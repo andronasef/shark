@@ -46,4 +46,14 @@ final class CloudStateTests: XCTestCase {
             XCTAssertTrue(error is CloudError)
         }
     }
+
+    /// A cell hides its children from VoiceOver, so the tags and iCloud state must be in its value.
+    func testCellAccessibilityValueSpeaksTagsAndCloudState() {
+        func item(tags: [FileTag] = [], cloud: CloudState = .notCloud) -> FileItem {
+            FileItem(url: URL(fileURLWithPath: "/a/b.txt"), name: "b.txt", isDirectory: false, kindDescription: "Text", cloudState: cloud, tags: tags)
+        }
+        XCTAssertEqual(item().accessibilityValue, "Text")
+        XCTAssertEqual(item(tags: [FileTag(name: "Red", color: 6)]).accessibilityValue, "Text, \(TagDots.label([FileTag(name: "Red", color: 6)]))")
+        XCTAssertTrue(item(cloud: .cloudOnly).accessibilityValue.hasSuffix(CloudBadge.description(for: item(cloud: .cloudOnly))!))
+    }
 }

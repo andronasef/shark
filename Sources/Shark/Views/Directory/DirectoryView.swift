@@ -942,13 +942,24 @@ extension String {
     }
 }
 
+extension FileItem {
+    /// What a cell says besides its name. The cell hides its children, so the tag dots and cloud badge
+    /// are spoken here instead.
+    var accessibilityValue: String {
+        var parts = [isDirectory ? "Folder" : kindDescription]
+        if !tags.isEmpty { parts.append(TagDots.label(tags)) }
+        if let cloud = CloudBadge.description(for: self) { parts.append(cloud) }
+        return parts.joined(separator: ", ")
+    }
+}
+
 extension View {
     /// Makes a custom file cell readable and openable with VoiceOver.
     func fileItemAccessibility(_ item: FileItem, isSelected: Bool, isRenaming: Bool = false, onOpen: @escaping () -> Void) -> some View {
         // While renaming, the text field inside must stay reachable.
         accessibilityElement(children: isRenaming ? .contain : .ignore)
             .accessibilityLabel(item.name)
-            .accessibilityValue(item.isDirectory ? "Folder" : item.kindDescription)
+            .accessibilityValue(item.accessibilityValue)
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { onOpen() }
     }
