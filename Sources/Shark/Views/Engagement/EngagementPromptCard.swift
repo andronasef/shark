@@ -1,13 +1,10 @@
 import SwiftUI
-import StoreKit
 
 public struct EngagementPromptCard: View {
     public let prompt: EngagementPromptType
     public let onPrimaryAction: () -> Void
     public let onSnooze: () -> Void
     public let onDismiss: () -> Void
-
-    @Environment(\.requestReview) private var requestReview
 
     public init(
         prompt: EngagementPromptType,
@@ -69,7 +66,7 @@ public struct EngagementPromptCard: View {
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
 
-                Button(action: handlePrimary) {
+                Button(action: onPrimaryAction) {
                     HStack(spacing: 4) {
                         Image(systemName: primaryIconName)
                             .font(.system(size: 11, weight: .medium))
@@ -87,13 +84,6 @@ public struct EngagementPromptCard: View {
         .padding(14)
         .frame(width: 340)
         .liquidGlassCard(cornerRadius: 14, material: .popover)
-    }
-
-    private func handlePrimary() {
-        if prompt == .rateAppStore {
-            requestReview()
-        }
-        onPrimaryAction()
     }
 
     @ViewBuilder

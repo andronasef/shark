@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import Inject
+import StoreKit
 
 public struct ContentView: View {
     @ObserveInjection var inject
@@ -21,6 +22,7 @@ public struct ContentView: View {
     @State private var isShowingActionPopover = false
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.requestReview) private var requestReview
 
     public init(workspaceState: WorkspaceState = WorkspaceState()) {
         self.workspaceState = workspaceState
@@ -383,16 +385,12 @@ public struct ContentView: View {
             }
         }
         .overlay(alignment: .bottomTrailing) {
-            if let prompt = EngagementPromptService.shared.activePrompt {
+            // Only the share card is custom. Ratings go through the system review sheet below (guideline 5.6.1).
+            if let prompt = EngagementPromptService.shared.activePrompt, prompt == .shareWithFriends {
                 EngagementPromptCard(
                     prompt: prompt,
                     onPrimaryAction: {
-                        switch prompt {
-                        case .rateAppStore:
-                            EngagementPromptService.shared.rateDirectly()
-                        case .shareWithFriends:
-                            EngagementPromptService.shared.shareShark()
-                        }
+                        EngagementPromptService.shared.shareShark()
                     },
                     onSnooze: {
                         EngagementPromptService.shared.snooze(prompt: prompt)
@@ -410,6 +408,12 @@ public struct ContentView: View {
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: EngagementPromptService.shared.activePrompt)
+        .onChange(of: EngagementPromptService.shared.activePrompt) { _, prompt in
+            guard prompt == .rateAppStore else { return }
+            // The system decides whether to show its own sheet; the prompt is spent either way.
+            requestReview()
+            EngagementPromptService.shared.snooze(prompt: .rateAppStore)
+        }
         .sheet(isPresented: $showingBatchRenameSheet) {
             let selectedItems = activeState.selectedItems
             BatchRenameSheet(

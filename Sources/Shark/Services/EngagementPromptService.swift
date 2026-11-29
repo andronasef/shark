@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import StoreKit
 import AppKit
 
 public enum EngagementPromptType: String, Sendable, CaseIterable {
@@ -189,15 +188,11 @@ public final class EngagementPromptService {
 
     // MARK: - User Actions
 
-    public func rateDirectly(requestReviewAction: (() -> Void)? = nil) {
+    /// The Help menu's "Rate Shark" item: opens the App Store review page. Only the user's own click gets here.
+    public func rateDirectly() {
         defaults.set(true, forKey: Self.hasRatedKey)
         activePrompt = nil
-
-        if let requestReviewAction {
-            requestReviewAction()
-        } else {
-            NSWorkspace.shared.open(AppLinks.macAppStoreReview)
-        }
+        NSWorkspace.shared.open(AppLinks.macAppStoreReview)
     }
 
     public func shareShark(from view: NSView? = nil) {
