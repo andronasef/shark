@@ -717,6 +717,8 @@
 "“%@” already exists" = "“%@” já existe";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re moving?" = "Um item chamado “%@” já existe neste local. Deseja substituí-lo pelo item que você está movendo?";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re copying?" = "Um item chamado “%@” já existe neste local. Deseja substituí-lo pelo item que você está copiando?";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re extracting?" = "Um item chamado “%@” já existe neste local. Deseja substituí-lo pelo item que você está extraindo?";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re putting back?" = "Um item chamado “%@” já existe neste local. Deseja substituí-lo pelo item que você está colocando de volta?";
 "Existing item" = "Item existente";
 "New item" = "Item novo";
 "Older" = "Mais antigo";

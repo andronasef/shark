@@ -717,6 +717,8 @@
 "“%@” already exists" = "\"%@\" موجود بالفعل";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re moving?" = "يوجد عنصر يسمى \"%@\" بالفعل في هذا الموقع. هل تريد استبداله بالعنصر الذي تنقله؟";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re copying?" = "يوجد عنصر يسمى \"%@\" بالفعل في هذا الموقع. هل تريد استبداله بالعنصر الذي تنسخه؟";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re extracting?" = "يوجد عنصر يسمى \"%@\" بالفعل في هذا الموقع. هل تريد استبداله بالعنصر الذي تستخرجه؟";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re putting back?" = "يوجد عنصر يسمى \"%@\" بالفعل في هذا الموقع. هل تريد استبداله بالعنصر الذي تعيده؟";
 "Existing item" = "العنصر الموجود";
 "New item" = "العنصر الجديد";
 "Older" = "أقدم";

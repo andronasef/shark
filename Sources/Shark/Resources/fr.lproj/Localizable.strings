@@ -717,6 +717,8 @@
 "“%@” already exists" = "« %@ » existe déjà";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re moving?" = "Un élément nommé « %@ » existe déjà à cet emplacement. Voulez-vous le remplacer par celui que vous déplacez ?";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re copying?" = "Un élément nommé « %@ » existe déjà à cet emplacement. Voulez-vous le remplacer par celui que vous copiez ?";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re extracting?" = "Un élément nommé « %@ » existe déjà à cet emplacement. Voulez-vous le remplacer par celui que vous extrayez ?";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re putting back?" = "Un élément nommé « %@ » existe déjà à cet emplacement. Voulez-vous le remplacer par celui que vous remettez ?";
 "Existing item" = "Élément existant";
 "New item" = "Nouvel élément";
 "Older" = "Plus ancien";

@@ -151,6 +151,20 @@ final class CollisionTransferTests: XCTestCase {
         XCTAssertEqual(text(dest.appendingPathComponent("same 2.txt")), "two")
     }
 
+    func testPurposeNamesThePromptAndTheUndoStep() async throws {
+        let a = try write("new", "a.txt", in: source)
+        try write("old", "a.txt", in: dest)
+        let answers = Answers([(.replace, false)])
+        let result = await FileOperationsService.shared.transfer(items: [a], to: dest, mode: .move, purpose: .extract, resolve: answers.handler)
+        XCTAssertEqual(answers.prompts.first?.purpose, .extract)
+        XCTAssertEqual(result.undoAction(for: .move)?.actionDescription, L10n.text("Extract"))
+        let plain = Answers([(.stop, false)])
+        let b = try write("b", "b.txt", in: source)
+        try write("b", "b.txt", in: dest)
+        _ = await FileOperationsService.shared.transfer(items: [b], to: dest, mode: .copy, resolve: plain.handler)
+        XCTAssertEqual(plain.prompts.first?.purpose, .copy, "defaults to the mechanical mode")
+    }
+
     func testMergeCombinesFoldersAndAsksAboutChildConflicts() async throws {
         let folder = source.appendingPathComponent("Project")
         try write("new-x", "x.txt", in: folder)

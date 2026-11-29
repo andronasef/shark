@@ -114,7 +114,7 @@ public enum ArchiveExtractor {
             try fileManager.moveItem(at: payload, to: item)
         }
 
-        var result = await FileOperationsService.shared.transfer(items: [item], to: directory, mode: .move, resolve: resolve)
+        var result = await FileOperationsService.shared.transfer(items: [item], to: directory, mode: .move, purpose: .extract, resolve: resolve)
         // The moves came out of staging, so undo means "remove what was extracted", not "move back".
         result.actions = result.actions.compactMap { action in
             switch action {

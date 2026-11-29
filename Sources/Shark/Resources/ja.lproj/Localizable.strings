@@ -717,6 +717,8 @@
 "“%@” already exists" = "「%@」はすでに存在します";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re moving?" = "「%@」という名前のアイテムはこの場所にすでに存在します。移動中のアイテムで置き換えますか？";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re copying?" = "「%@」という名前のアイテムはこの場所にすでに存在します。コピー中のアイテムで置き換えますか？";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re extracting?" = "「%@」という名前のアイテムはこの場所にすでに存在します。展開中のアイテムで置き換えますか？";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re putting back?" = "「%@」という名前のアイテムはこの場所にすでに存在します。元に戻そうとしているアイテムで置き換えますか？";
 "Existing item" = "既存のアイテム";
 "New item" = "新しいアイテム";
 "Older" = "古い";

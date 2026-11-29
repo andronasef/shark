@@ -7,10 +7,14 @@ struct CollisionSheet: View {
     @State private var applyToAll = false
 
     private var question: String {
-        L10n.format(prompt.mode == .move
-                    ? "An item named “%@” already exists in this location. Do you want to replace it with the one you’re moving?"
-                    : "An item named “%@” already exists in this location. Do you want to replace it with the one you’re copying?",
-                    L10n.literal(prompt.incoming.name))
+        // The existing item's name is the one that clashes; the incoming item may carry another (Put Back).
+        let name = L10n.literal(prompt.existing.name)
+        switch prompt.purpose {
+        case .move: return L10n.format("An item named “%@” already exists in this location. Do you want to replace it with the one you’re moving?", name)
+        case .copy: return L10n.format("An item named “%@” already exists in this location. Do you want to replace it with the one you’re copying?", name)
+        case .extract: return L10n.format("An item named “%@” already exists in this location. Do you want to replace it with the one you’re extracting?", name)
+        case .putBack: return L10n.format("An item named “%@” already exists in this location. Do you want to replace it with the one you’re putting back?", name)
+        }
     }
 
     private var incomingIsNewer: Bool? {
@@ -20,7 +24,7 @@ struct CollisionSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(L10n.format("“%@” already exists", L10n.literal(prompt.incoming.name)))
+                Text(L10n.format("“%@” already exists", L10n.literal(prompt.existing.name)))
                     .font(.headline)
                 Text(question)
                     .font(.callout)

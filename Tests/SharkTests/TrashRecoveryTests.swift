@@ -130,6 +130,7 @@ final class TrashRecoveryTests: XCTestCase {
         guard case .move(let pairs) = result.transfer.actions[0] else { return XCTFail("expected one move") }
         XCTAssertEqual(pairs[0].source.path, trashed.path)
         XCTAssertEqual(pairs[0].destination.lastPathComponent, "a.txt")
+        XCTAssertEqual(result.transfer.undoAction(for: .move)?.actionDescription, L10n.text("Put Back"), "not “Undo Move”")
     }
 
     func testPutBackMergeDropsTheEmptiedTrashFolderInsteadOfTrashingItAgain() async throws {

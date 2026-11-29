@@ -8,12 +8,29 @@ public enum TransferMode: Sendable {
     case move, copy
 }
 
+/// What the user is doing, for wording only (the sheet's question, the Undo menu title).
+/// Extract and Put Back are moves mechanically, but must not read as "moving".
+public enum TransferPurpose: Sendable {
+    case move, copy, extract, putBack
+
+    init(_ mode: TransferMode) { self = mode == .move ? .move : .copy }
+
+    var undoName: String {
+        switch self {
+        case .move: return L10n.text("Move")
+        case .copy: return L10n.text("Copy")
+        case .extract: return L10n.text("Extract")
+        case .putBack: return L10n.text("Put Back")
+        }
+    }
+}
+
 /// What the user is asked when a name is already taken in the destination.
 public struct CollisionPrompt: Identifiable, Sendable {
     public let id = UUID()
     public let incoming: FileItem
     public let existing: FileItem
-    public let mode: TransferMode
+    public let purpose: TransferPurpose
     /// Both are real folders (not packages or links), so their contents can be combined.
     public let canMerge: Bool
     /// More conflicts may follow, so "Apply to all" is worth offering.
@@ -27,13 +44,16 @@ public struct TransferResult: Sendable {
     public var actions: [FileUndoAction] = []
     public var stopped = false
     public var error: (any Error)?
+    /// Set by `transfer`; names the undo step. Without it the caller's `mode` decides.
+    public var purpose: TransferPurpose?
 
     /// One undo step for the whole transfer.
     public func undoAction(for mode: TransferMode) -> FileUndoAction? {
+        let name = (purpose ?? TransferPurpose(mode)).undoName
         switch actions.count {
         case 0: return nil
-        case 1: return actions[0]
-        default: return .batch(name: L10n.text(mode == .move ? "Move" : "Copy"), actions: actions)
+        case 1 where actions[0].actionDescription == name: return actions[0]
+        default: return .batch(name: name, actions: actions)
         }
     }
 }
@@ -61,6 +81,7 @@ extension FileItem {
 
 private struct TransferRun {
     let mode: TransferMode
+    let purpose: TransferPurpose
     let mayRepeat: Bool
     let resolve: CollisionHandler
     let control: TransferControl?
@@ -79,10 +100,13 @@ extension FileOperationsService {
     /// `name` gives a single item a different name at its destination (Put Back uses the original
     /// name of an item the Trash renamed); the clash flow runs for it even when nothing is in the way.
     public func transfer(items: [URL], to destinationDir: URL, mode: TransferMode, name: String? = nil,
+                         purpose: TransferPurpose? = nil,
                          resolve: @escaping CollisionHandler, control: TransferControl? = nil) async -> TransferResult {
         let dir = destinationDir.standardizedFileURL
         let sources = items.map(\.standardizedFileURL)
+        let purpose = purpose ?? TransferPurpose(mode)
         var result = TransferResult()
+        result.purpose = purpose
         if mode == .copy, let control { control.addTotal(FileCopier.totalSize(of: sources)) }
         guard name != nil || hasNameClash(sources, in: dir) else {
             do {
@@ -100,7 +124,7 @@ extension FileOperationsService {
             return result
         }
 
-        var run = TransferRun(mode: mode, mayRepeat: sources.count > 1, resolve: resolve, control: control)
+        var run = TransferRun(mode: mode, purpose: purpose, mayRepeat: sources.count > 1, resolve: resolve, control: control)
         do {
             for item in sources where !run.stopped { try await place(item, named: name, into: dir, run: &run) }
         } catch is CancellationError {
@@ -162,7 +186,7 @@ extension FileOperationsService {
         var choice = canMerge ? run.folderSticky : run.fileSticky
         if choice == nil {
             let prompt = CollisionPrompt(incoming: .describing(item), existing: .describing(destination),
-                                         mode: run.mode, canMerge: canMerge, mayRepeat: run.mayRepeat || canMerge)
+                                         purpose: run.purpose, canMerge: canMerge, mayRepeat: run.mayRepeat || canMerge)
             let answer = await run.resolve(prompt)
             choice = answer.choice
             if answer.applyToAll {

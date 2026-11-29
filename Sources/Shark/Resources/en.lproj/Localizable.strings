@@ -717,6 +717,8 @@
 "“%@” already exists" = "“%@” already exists";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re moving?" = "An item named “%@” already exists in this location. Do you want to replace it with the one you’re moving?";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re copying?" = "An item named “%@” already exists in this location. Do you want to replace it with the one you’re copying?";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re extracting?" = "An item named “%@” already exists in this location. Do you want to replace it with the one you’re extracting?";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re putting back?" = "An item named “%@” already exists in this location. Do you want to replace it with the one you’re putting back?";
 "Existing item" = "Existing item";
 "New item" = "New item";
 "Older" = "Older";

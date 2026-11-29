@@ -120,6 +120,7 @@ extension FileOperationsService {
     public func putBack(items: [URL], store: TrashRecordStore = .shared,
                         resolve: @escaping CollisionHandler) async -> PutBackResult {
         var result = PutBackResult()
+        result.transfer.purpose = .putBack
         for trashed in items {
             guard let original = store.original(forTrashed: trashed) else {
                 result.skipped.append((trashed, L10n.text("Shark has no record of where this item came from.")))
@@ -132,7 +133,7 @@ extension FileOperationsService {
                 continue
             }
             // The Trash may have renamed the item ("report 2"); it goes straight back under its original name.
-            let moved = await transfer(items: [trashed], to: parent, mode: .move, name: original.lastPathComponent, resolve: resolve)
+            let moved = await transfer(items: [trashed], to: parent, mode: .move, name: original.lastPathComponent, purpose: .putBack, resolve: resolve)
             result.transfer.actions += moved.actions
             if let error = moved.error { result.transfer.error = error }
             if moved.stopped { result.transfer.stopped = true }

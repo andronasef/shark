@@ -717,6 +717,8 @@
 "“%@” already exists" = "“%@”已存在";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re moving?" = "此位置已存在名为“%@”的项目。要用你正在移动的项目替换它吗？";
 "An item named “%@” already exists in this location. Do you want to replace it with the one you’re copying?" = "此位置已存在名为“%@”的项目。要用你正在拷贝的项目替换它吗？";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re extracting?" = "此位置已存在名为“%@”的项目。要用你正在解压的项目替换它吗？";
+"An item named “%@” already exists in this location. Do you want to replace it with the one you’re putting back?" = "此位置已存在名为“%@”的项目。要用你正在放回的项目替换它吗？";
 "Existing item" = "现有项目";
 "New item" = "新项目";
 "Older" = "较旧";
