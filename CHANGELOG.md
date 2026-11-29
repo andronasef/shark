@@ -43,6 +43,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - AirDrop and Network in the sidebar are actions (system AirDrop window, Connect to Server), not folders.
 
 ### Fixed
+- A Subfolders search on a disk where Spotlight is off or finds nothing now matches names by walking the folder, instead of showing no results.
 - Extracting an archive keeps the download's Gatekeeper quarantine flag on the extracted files, as Archive Utility does, so a downloaded app is still checked on first launch.
 - Put Back can no longer delete the item it was restoring when the move out of the Trash fails. An item the Trash had renamed ("report 2") is restored directly under its original name, and the step can be undone.
 - Put Back ignores a stale Trash record when a different file now has that Trash name, instead of moving the wrong file to the old folder. Records are dropped when an undo or Empty Trash takes the item out of the Trash, and on launch.

@@ -777,21 +777,8 @@ public final class NavigationState {
             return
         }
         if scope == .subfolders, !SpotlightIndex.isIndexed(currentURL) {
-            let root = currentURL
-            let hidden = showHiddenFiles
             searchStatus = L10n.text("Names only: this volume is not indexed.")
-            walkTask = Task { [weak self] in
-                await FolderWalk.run(root: root, text: text, showHidden: hidden, onMatches: { urls in
-                    Task { @MainActor in self?.addWalkMatches(urls, generation: generation) }
-                }, onProgress: { visited in
-                    Task { @MainActor in
-                        guard let self, generation == self.searchGeneration else { return }
-                        self.searchStatus = L10n.format("Names only: %d items checked.", visited)
-                    }
-                })
-                guard let self, generation == self.searchGeneration else { return }
-                self.isSearching = false
-            }
+            walkNames(text, under: currentURL, generation: generation)
             return
         }
         let live = SpotlightSearch()
@@ -807,9 +794,34 @@ public final class NavigationState {
                 self.searchFromNameIndex(text, under: root, generation: self.searchGeneration)
                 return
             }
+            // No index, but a folder is small enough to walk: Spotlight may simply be off for this disk.
+            if count == 0, let root {
+                self.spotlight?.stop(); self.spotlight = nil
+                self.searchGeneration += 1
+                self.searchStatus = L10n.text("Spotlight found nothing. Showing name matches.")
+                self.walkNames(text, under: root, generation: self.searchGeneration)
+                return
+            }
             self.isSearching = false
         }
         live.start(predicate: SearchPredicates.spotlight(for: text, nameOnly: searchNameOnly), scopeURL: root)
+    }
+
+    /// Matches names by reading the folder tree; contents are not searched.
+    private func walkNames(_ text: String, under root: URL, generation: Int) {
+        let hidden = showHiddenFiles
+        walkTask = Task { [weak self] in
+            await FolderWalk.run(root: root, text: text, showHidden: hidden, onMatches: { urls in
+                Task { @MainActor in self?.addWalkMatches(urls, generation: generation) }
+            }, onProgress: { visited in
+                Task { @MainActor in
+                    guard let self, generation == self.searchGeneration else { return }
+                    self.searchStatus = L10n.format("Names only: %d items checked.", visited)
+                }
+            })
+            guard let self, generation == self.searchGeneration else { return }
+            self.isSearching = false
+        }
     }
 
     private func searchFromNameIndex(_ text: String, under root: URL?, generation: Int) {
