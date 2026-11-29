@@ -36,9 +36,8 @@ public struct InlineRenameField: NSViewRepresentable {
         DispatchQueue.main.async {
             textField.window?.makeFirstResponder(textField)
             if let editor = textField.currentEditor() {
-                let ext = (initialName as NSString).pathExtension
-                let baseLength = ext.isEmpty ? initialName.count : (initialName.count - ext.count - 1)
-                editor.selectedRange = NSRange(location: 0, length: max(0, baseLength))
+                // UTF-16 units, as NSRange needs: String.count would split emoji and decomposed accents.
+                editor.selectedRange = RenameEditorMetrics.baseNameRange(of: initialName)
             }
         }
 
@@ -76,11 +75,10 @@ public struct InlineRenameField: NSViewRepresentable {
         private func commit(_ text: String) {
             guard !didComplete else { return }
             didComplete = true
-            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmed.isEmpty || trimmed == parent.initialName {
-                parent.onCancel()
+            if let name = RenameEditorMetrics.committedName(from: text, initialName: parent.initialName) {
+                parent.onCommit(name)
             } else {
-                parent.onCommit(trimmed)
+                parent.onCancel()
             }
         }
 
