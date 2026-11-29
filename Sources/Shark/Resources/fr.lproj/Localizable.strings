@@ -801,13 +801,13 @@
 "Connect to Server…" = "Se connecter au serveur…";
 "Remove" = "Supprimer";
 "Hold a dragged item over a folder" = "Maintenir un élément glissé au-dessus d’un dossier";
-"Opens it after the system spring-loading delay, or at once when you press Space. Moving away or letting go cancels it." = "L’ouvre après le délai d’ouverture automatique du système, ou immédiatement avec la barre d’espace. S’éloigner ou relâcher l’annule.";
+"Opens it after the system spring-loading delay. Moving away or letting go cancels it." = "L’ouvre après le délai d’ouverture automatique du système. S’éloigner ou relâcher l’annule.";
 "Hold a dragged item over a tab" = "Maintenir un élément glissé au-dessus d’un onglet";
-"Switch to that tab after the system spring-loading delay, or at once when you press Space." = "Passe à cet onglet après le délai d’ouverture automatique du système, ou immédiatement avec la barre d’espace.";
+"Switch to that tab after the system spring-loading delay." = "Passe à cet onglet après le délai d’ouverture automatique du système.";
 "Drop files onto a path segment" = "Déposer des fichiers sur un segment du chemin";
 "Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "Les déplace dans ce dossier. Maintenir le glissement dessus l’ouvre après le délai d’ouverture automatique.";
 "Click Recents or Network" = "Cliquer sur Récents ou Réseau";
-"Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "Récents liste les fichiers ouverts ces 30 derniers jours, les plus récents d’abord. Réseau ouvre Se connecter au serveur.";
+"Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server." = "Récents liste les fichiers ouverts ces 30 derniers jours, les plus récents d’abord ; si Spotlight ne trouve rien, seuls les fichiers récemment utilisés du Bureau, des Documents et des Téléchargements s’affichent. Réseau ouvre Se connecter au serveur.";
 "Make Alias" = "Créer un alias";
 "Make Symbolic Link" = "Créer un lien symbolique";
 "Copying “%@”" = "Copie de « %@ »";
@@ -856,3 +856,13 @@
 "Select an item to see its information." = "Sélectionnez un élément pour afficher ses informations.";
 "iCloud did not finish the download. Check your connection and try again." = "iCloud n’a pas terminé le téléchargement. Vérifiez votre connexion et réessayez.";
 "Another operation is still running. Wait for it or stop it, then try again." = "Une autre opération est encore en cours. Attendez qu’elle se termine ou arrêtez-la, puis réessayez.";
+
+"Open it in a new tab. Recents, AirDrop and Network are not folders, so nothing happens there." = "Ouvrez-le dans un nouvel onglet. Récents, AirDrop et Réseau ne sont pas des dossiers : rien ne se passe.";
+"Click a tag" = "Cliquer sur un tag";
+"Open a live Spotlight search for items with that tag." = "Ouvre une recherche Spotlight en direct des éléments portant ce tag.";
+"Click a Smart Folder" = "Cliquer sur un dossier intelligent";
+"Open its saved search and show live results." = "Ouvre sa recherche enregistrée et affiche les résultats en direct.";
+"Click the magnifier in the search field" = "Cliquer sur la loupe du champ de recherche";
+"Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only." = "Choisissez où chercher (Ce dossier, Sous-dossiers ou Ce Mac) et activez Nom uniquement.";
+"Click a recent server" = "Cliquer sur un serveur récent";
+"In Connect to Server, fill in that address. The x button forgets it." = "Dans Se connecter au serveur, remplit cette adresse. Le bouton x l’oublie.";

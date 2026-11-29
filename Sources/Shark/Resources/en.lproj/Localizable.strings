@@ -801,13 +801,13 @@
 "Connect to Server…" = "Connect to Server…";
 "Remove" = "Remove";
 "Hold a dragged item over a folder" = "Hold a dragged item over a folder";
-"Opens it after the system spring-loading delay, or at once when you press Space. Moving away or letting go cancels it." = "Opens it after the system spring-loading delay, or at once when you press Space. Moving away or letting go cancels it.";
+"Opens it after the system spring-loading delay. Moving away or letting go cancels it." = "Opens it after the system spring-loading delay. Moving away or letting go cancels it.";
 "Hold a dragged item over a tab" = "Hold a dragged item over a tab";
-"Switch to that tab after the system spring-loading delay, or at once when you press Space." = "Switch to that tab after the system spring-loading delay, or at once when you press Space.";
+"Switch to that tab after the system spring-loading delay." = "Switch to that tab after the system spring-loading delay.";
 "Drop files onto a path segment" = "Drop files onto a path segment";
 "Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "Move them into that folder. Holding the drag there opens it after the spring-loading delay.";
 "Click Recents or Network" = "Click Recents or Network";
-"Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server.";
+"Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server." = "Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server.";
 "Make Alias" = "Make Alias";
 "Make Symbolic Link" = "Make Symbolic Link";
 "Copying “%@”" = "Copying “%@”";
@@ -856,3 +856,13 @@
 "Select an item to see its information." = "Select an item to see its information.";
 "iCloud did not finish the download. Check your connection and try again." = "iCloud did not finish the download. Check your connection and try again.";
 "Another operation is still running. Wait for it or stop it, then try again." = "Another operation is still running. Wait for it or stop it, then try again.";
+
+"Open it in a new tab. Recents, AirDrop and Network are not folders, so nothing happens there." = "Open it in a new tab. Recents, AirDrop and Network are not folders, so nothing happens there.";
+"Click a tag" = "Click a tag";
+"Open a live Spotlight search for items with that tag." = "Open a live Spotlight search for items with that tag.";
+"Click a Smart Folder" = "Click a Smart Folder";
+"Open its saved search and show live results." = "Open its saved search and show live results.";
+"Click the magnifier in the search field" = "Click the magnifier in the search field";
+"Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only." = "Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only.";
+"Click a recent server" = "Click a recent server";
+"In Connect to Server, fill in that address. The x button forgets it." = "In Connect to Server, fill in that address. The x button forgets it.";

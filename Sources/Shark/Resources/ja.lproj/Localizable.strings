@@ -801,13 +801,13 @@
 "Connect to Server…" = "サーバへ接続…";
 "Remove" = "削除";
 "Hold a dragged item over a folder" = "ドラッグ中の項目をフォルダ上で保持";
-"Opens it after the system spring-loading delay, or at once when you press Space. Moving away or letting go cancels it." = "システムのスプリングロード遅延の後、またはスペースキーですぐに開きます。移動または放すと取り消されます。";
+"Opens it after the system spring-loading delay. Moving away or letting go cancels it." = "システムのスプリングローディング遅延の後に開きます。離れるか放すと取り消されます。";
 "Hold a dragged item over a tab" = "ドラッグ中の項目をタブ上で保持";
-"Switch to that tab after the system spring-loading delay, or at once when you press Space." = "システムのスプリングロード遅延の後、またはスペースキーですぐにそのタブへ切り替えます。";
+"Switch to that tab after the system spring-loading delay." = "システムのスプリングローディング遅延の後にそのタブに切り替えます。";
 "Drop files onto a path segment" = "パスの区間にファイルをドロップ";
 "Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "そのフォルダへ移動します。ドラッグを保持するとスプリングロード遅延の後に開きます。";
 "Click Recents or Network" = "「最近使った項目」または「ネットワーク」をクリック";
-"Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "「最近使った項目」は過去30日間に開いたファイルを新しい順に表示します。「ネットワーク」は「サーバへ接続」を開きます。";
+"Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server." = "「最近使った項目」は過去30日間に開いたファイルを新しい順に表示します。Spotlightで見つからない場合は、デスクトップ、書類、ダウンロードの最近使ったファイルのみ表示します。「ネットワーク」は「サーバへ接続」を開きます。";
 "Make Alias" = "エイリアスを作成";
 "Make Symbolic Link" = "シンボリックリンクを作成";
 "Copying “%@”" = "「%@」をコピー中";
@@ -856,3 +856,13 @@
 "Select an item to see its information." = "項目を選択すると情報が表示されます。";
 "iCloud did not finish the download. Check your connection and try again." = "iCloud がダウンロードを完了しませんでした。接続を確認してもう一度お試しください。";
 "Another operation is still running. Wait for it or stop it, then try again." = "別の操作がまだ実行中です。完了を待つか停止してから、もう一度お試しください。";
+
+"Open it in a new tab. Recents, AirDrop and Network are not folders, so nothing happens there." = "新しいタブで開きます。「最近使った項目」、AirDrop、「ネットワーク」はフォルダではないため、何も起こりません。";
+"Click a tag" = "タグをクリック";
+"Open a live Spotlight search for items with that tag." = "そのタグが付いた項目をSpotlightでライブ検索します。";
+"Click a Smart Folder" = "スマートフォルダをクリック";
+"Open its saved search and show live results." = "保存した検索を開き、ライブの結果を表示します。";
+"Click the magnifier in the search field" = "検索フィールドの虫眼鏡をクリック";
+"Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only." = "検索する場所（このフォルダ、サブフォルダ、このMac）を選び、「名前のみ」を切り替えます。";
+"Click a recent server" = "最近のサーバをクリック";
+"In Connect to Server, fill in that address. The x button forgets it." = "「サーバへ接続」でそのアドレスを入力します。×ボタンで履歴から削除します。";

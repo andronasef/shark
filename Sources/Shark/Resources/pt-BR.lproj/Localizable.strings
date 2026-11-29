@@ -801,13 +801,13 @@
 "Connect to Server…" = "Conectar ao servidor…";
 "Remove" = "Remover";
 "Hold a dragged item over a folder" = "Segurar um item arrastado sobre uma pasta";
-"Opens it after the system spring-loading delay, or at once when you press Space. Moving away or letting go cancels it." = "Abre após o atraso de abertura automática do sistema, ou na hora com a barra de espaço. Afastar-se ou soltar cancela.";
+"Opens it after the system spring-loading delay. Moving away or letting go cancels it." = "Abre-o após o atraso de abertura automática do sistema. Afastar-se ou soltar cancela.";
 "Hold a dragged item over a tab" = "Segurar um item arrastado sobre uma aba";
-"Switch to that tab after the system spring-loading delay, or at once when you press Space." = "Muda para essa aba após o atraso de abertura automática do sistema, ou na hora com a barra de espaço.";
+"Switch to that tab after the system spring-loading delay." = "Muda para essa aba após o atraso de abertura automática do sistema.";
 "Drop files onto a path segment" = "Soltar arquivos em um trecho do caminho";
 "Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "Move para essa pasta. Manter o arrasto ali a abre após o atraso de abertura automática.";
 "Click Recents or Network" = "Clicar em Recentes ou Rede";
-"Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "Recentes lista os arquivos abertos nos últimos 30 dias, os mais novos primeiro. Rede abre Conectar ao servidor.";
+"Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server." = "Recentes lista os arquivos abertos nos últimos 30 dias, os mais novos primeiro; se o Spotlight não achar nada, mostra só arquivos usados recentemente de Mesa, Documentos e Downloads. Rede abre Conectar ao servidor.";
 "Make Alias" = "Criar alias";
 "Make Symbolic Link" = "Criar link simbólico";
 "Copying “%@”" = "Copiando “%@”";
@@ -856,3 +856,13 @@
 "Select an item to see its information." = "Selecione um item para ver as informações dele.";
 "iCloud did not finish the download. Check your connection and try again." = "O iCloud não concluiu o download. Verifique sua conexão e tente novamente.";
 "Another operation is still running. Wait for it or stop it, then try again." = "Outra operação ainda está em andamento. Aguarde ou interrompa-a e tente novamente.";
+
+"Open it in a new tab. Recents, AirDrop and Network are not folders, so nothing happens there." = "Abra em uma nova aba. Recentes, AirDrop e Rede não são pastas, então nada acontece.";
+"Click a tag" = "Clique em uma etiqueta";
+"Open a live Spotlight search for items with that tag." = "Abre uma busca ao vivo do Spotlight por itens com essa etiqueta.";
+"Click a Smart Folder" = "Clique em uma pasta inteligente";
+"Open its saved search and show live results." = "Abre a busca salva e mostra os resultados ao vivo.";
+"Click the magnifier in the search field" = "Clique na lupa do campo de busca";
+"Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only." = "Escolha onde buscar (Esta pasta, Subpastas ou Este Mac) e ative Somente nome.";
+"Click a recent server" = "Clique em um servidor recente";
+"In Connect to Server, fill in that address. The x button forgets it." = "Em Conectar ao servidor, preenche esse endereço. O botão x o esquece.";
