@@ -852,3 +852,4 @@
 "Rename…" = "Renommer…";
 "Right-click a Smart Folder" = "Clic droit sur un dossier intelligent";
 "Rename it or remove it. Removing deletes only the saved search, never any files." = "Renommez-le ou retirez-le. Le retirer supprime seulement la recherche enregistrée, jamais de fichiers.";
+"Spotlight found nothing. Showing Desktop, Documents and Downloads only." = "Spotlight n’a rien trouvé. Seuls Bureau, Documents et Téléchargements sont affichés.";

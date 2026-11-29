@@ -52,6 +52,31 @@ final class SearchTests: XCTestCase {
         await task.value
     }
 
+    func testWorkingFolderScanSkipsJunkAndSortsByAccessDate() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("scan-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let fm = FileManager.default
+        for dir in ["node_modules", "Thing.app/Contents"] { try fm.createDirectory(at: root.appendingPathComponent(dir), withIntermediateDirectories: true) }
+        func make(_ path: String, daysAgo: Double) {
+            let url = root.appendingPathComponent(path)
+            fm.createFile(atPath: url.path, contents: Data())
+            let atime = timeval(tv_sec: Int(Date().timeIntervalSince1970 - daysAgo * 86_400), tv_usec: 0)
+            var times = [atime, atime]
+            utimes(url.path, &times)
+        }
+        make("older.txt", daysAgo: 2)
+        make("newer.txt", daysAgo: 1)
+        make("ancient.txt", daysAgo: 90)
+        make(".hidden.txt", daysAgo: 0)
+        make("node_modules/dep.txt", daysAgo: 0)
+        make("Thing.app/Contents/inner.txt", daysAgo: 0)
+        let since = Date().addingTimeInterval(-30 * 86_400)
+        let found = WorkingFolderScan.scan(roots: [root]) { _, values in
+            values.isDirectory != true && (values.contentAccessDate ?? .distantPast) >= since
+        }
+        XCTAssertEqual(found.map(\.lastPathComponent), ["newer.txt", "older.txt"])
+    }
+
     func testNameOnlyPredicateSkipsContents() {
         XCTAssertFalse(SearchPredicates.spotlight(for: "x", nameOnly: true).predicateFormat.contains("kMDItemTextContent"))
         XCTAssertTrue(SearchPredicates.spotlight(for: "x", nameOnly: false).predicateFormat.contains("kMDItemTextContent"))

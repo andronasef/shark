@@ -852,3 +852,4 @@
 "Rename…" = "إعادة تسمية…";
 "Right-click a Smart Folder" = "انقر بزر الماوس الأيمن على مجلد ذكي";
 "Rename it or remove it. Removing deletes only the saved search, never any files." = "أعد تسميته أو أزِله. الإزالة تحذف البحث المحفوظ فقط، وليس أي ملفات.";
+"Spotlight found nothing. Showing Desktop, Documents and Downloads only." = "لم يجد Spotlight شيئًا. يتم عرض سطح المكتب والمستندات والتنزيلات فقط.";

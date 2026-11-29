@@ -852,3 +852,4 @@
 "Rename…" = "重命名…";
 "Right-click a Smart Folder" = "右键点按智能文件夹";
 "Rename it or remove it. Removing deletes only the saved search, never any files." = "重命名或移除。移除只会删除已保存的搜索，不会删除任何文件。";
+"Spotlight found nothing. Showing Desktop, Documents and Downloads only." = "Spotlight 未找到任何内容。仅显示桌面、文稿和下载。";

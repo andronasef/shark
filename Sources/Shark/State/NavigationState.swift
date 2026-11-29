@@ -674,7 +674,7 @@ public final class NavigationState {
                 // Spotlight batch still being built.
                 self.spotlight?.stop(); self.spotlight = nil
                 self.searchGeneration += 1
-                self.walkHome(accept: virtual.accept, generation: self.searchGeneration)
+                self.scanWorkingFolders(accept: virtual.accept, generation: self.searchGeneration)
             }
             live.start(predicate: virtual.predicate, scopeURL: nil, sortKey: virtual.sortKey)
             return
@@ -709,37 +709,36 @@ public final class NavigationState {
     }
 
     /// The Spotlight query and file-by-file fallback behind a virtual place (a tag or Recents).
-    private var virtualQuery: (predicate: NSPredicate, sortKey: String, accept: @Sendable (URL) -> Bool)? {
+    private var virtualQuery: (predicate: NSPredicate, sortKey: String, accept: @Sendable (URL, URLResourceValues) -> Bool)? {
         if let name = activeTag?.name {
             return (SearchPredicates.tag(name), NSMetadataQueryResultContentRelevanceAttribute,
-                    { TagStore.read($0).contains { $0.name == name } })
+                    { url, _ in TagStore.read(url).contains { $0.name == name } })
         }
         guard showsRecents else { return nil }
         let since = Date().addingTimeInterval(-30 * 86_400)
-        return (SearchPredicates.recents(since: since), NSMetadataItemLastUsedDateKey, { url in
-            guard let v = try? url.resourceValues(forKeys: [.isDirectoryKey, .contentAccessDateKey]),
-                  v.isDirectory != true, let used = v.contentAccessDate else { return false }
-            return used >= since
+        return (SearchPredicates.recents(since: since), NSMetadataItemLastUsedDateKey, { _, values in
+            values.isDirectory != true && (values.contentAccessDate ?? .distantPast) >= since
         })
     }
 
-    /// Spotlight can be off or have nothing indexed; read the home folder directly instead.
-    private func walkHome(accept: @escaping @Sendable (URL) -> Bool, generation: Int) {
-        let hidden = showHiddenFiles
+    /// Spotlight is off or has nothing: read Desktop, Documents and Downloads directly, off the main thread.
+    private func scanWorkingFolders(accept: @escaping @Sendable (URL, URLResourceValues) -> Bool, generation: Int) {
+        searchStatus = L10n.text("Spotlight found nothing. Showing Desktop, Documents and Downloads only.")
+        let scan = Task.detached(priority: .userInitiated) {
+            WorkingFolderScan.scan(accept: accept).map { FileSystemService.makeItem($0) }
+        }
         walkTask = Task { [weak self] in
-            await FolderWalk.run(root: FileManager.default.homeDirectoryForCurrentUser, text: "", showHidden: hidden,
-                                 accept: accept,
-                                 onMatches: { urls in Task { @MainActor in self?.addWalkMatches(urls, generation: generation) } },
-                                 onProgress: { _ in })
-            guard let self, generation == self.searchGeneration else { return }
+            let items = await withTaskCancellationHandler { await scan.value } onCancel: { scan.cancel() }
+            guard !Task.isCancelled, let self, generation == self.searchGeneration else { return }
+            self.searchResults = items
             self.isSearching = false
+            self.refreshSortedItems()
         }
     }
 
     private func addWalkMatches(_ urls: [URL], generation: Int) {
         guard generation == searchGeneration else { return }
         searchResults += urls.map { FileSystemService.makeItem($0) }
-        if showsRecents { searchResults.sort { $0.dateModified > $1.dateModified } }
         refreshSortedItems()
     }
 

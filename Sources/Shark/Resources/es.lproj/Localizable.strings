@@ -852,3 +852,4 @@
 "Rename…" = "Renombrar…";
 "Right-click a Smart Folder" = "Clic derecho en una carpeta inteligente";
 "Rename it or remove it. Removing deletes only the saved search, never any files." = "Cámbiale el nombre o quítala. Quitarla solo borra la búsqueda guardada, nunca archivos.";
+"Spotlight found nothing. Showing Desktop, Documents and Downloads only." = "Spotlight no encontró nada. Solo se muestran Escritorio, Documentos y Descargas.";

@@ -852,3 +852,4 @@
 "Rename…" = "名称変更…";
 "Right-click a Smart Folder" = "スマートフォルダを右クリック";
 "Rename it or remove it. Removing deletes only the saved search, never any files." = "名前を変更または削除します。削除されるのは保存した検索だけで、ファイルは削除されません。";
+"Spotlight found nothing. Showing Desktop, Documents and Downloads only." = "Spotlight では見つかりませんでした。デスクトップ、書類、ダウンロードのみ表示しています。";

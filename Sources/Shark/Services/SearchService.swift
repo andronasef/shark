@@ -99,6 +99,37 @@ final class SpotlightSearch {
     }
 }
 
+/// Stand-in for Spotlight when it returns nothing for Recents or a tag: reads Desktop, Documents and
+/// Downloads file by file. Hidden items, packages and build folders are skipped, so Library and app
+/// bundles are never walked. Newest access date first.
+enum WorkingFolderScan {
+    static let skippedFolders: Set<String> = ["node_modules", "DerivedData", "Pods", "build", ".build"]
+
+    static var roots: [URL] {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        return ["Desktop", "Documents", "Downloads"].map { home.appendingPathComponent($0, isDirectory: true) }
+    }
+
+    /// Runs off the main thread; returns early with nothing once the surrounding task is cancelled.
+    static func scan(roots: [URL] = WorkingFolderScan.roots, accept: (URL, URLResourceValues) -> Bool) -> [URL] {
+        let keys: Set<URLResourceKey> = [.isDirectoryKey, .contentAccessDateKey]
+        var found: [(url: URL, used: Date)] = []
+        for root in roots {
+            guard let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: Array(keys),
+                                                              options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { continue }
+            var visited = 0
+            while let url = walker.nextObject() as? URL {
+                visited += 1
+                if visited % 200 == 0, Task.isCancelled { return [] }
+                guard let values = try? url.resourceValues(forKeys: keys) else { continue }
+                if values.isDirectory == true, skippedFolders.contains(url.lastPathComponent) { walker.skipDescendants(); continue }
+                if accept(url, values) { found.append((url, values.contentAccessDate ?? .distantPast)) }
+            }
+        }
+        return found.sorted { $0.used > $1.used }.map(\.url)
+    }
+}
+
 /// Name-only walk for folders Spotlight does not index. Cancellable; reports how many items it
 /// has looked at, since the total is unknown until the walk is over.
 public enum FolderWalk {
