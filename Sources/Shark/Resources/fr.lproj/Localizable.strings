@@ -882,3 +882,6 @@
 "No One" = "Personne";
 "Contacts Only" = "Contacts uniquement";
 "Everyone" = "Tout le monde";
+"Shark will open folders after you restart your Mac." = "Shark ouvrira les dossiers après le redémarrage de votre Mac.";
+"Finder will open folders again after you restart your Mac." = "Le Finder ouvrira de nouveau les dossiers après le redémarrage de votre Mac.";
+"Shark is already set to open folders, but macOS has not applied it. Restart your Mac; if you already did, this macOS version does not allow it." = "Shark est déjà défini pour ouvrir les dossiers, mais macOS ne l’a pas encore appliqué. Redémarrez votre Mac ; si c’est déjà fait, cette version de macOS ne le permet pas.";

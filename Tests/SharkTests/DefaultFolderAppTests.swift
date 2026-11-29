@@ -120,6 +120,30 @@ final class DefaultFolderAppTests: XCTestCase {
         XCTAssertNil(service.errorMessage)
     }
 
+    func testRejectedFolderTypeWritesThePreferenceOnceAndRestoreTakesItBack() async {
+        var pending = false
+        var writes: [Bool] = []
+        let service = DefaultFolderAppService(applicationURL: shark, currentApplication: { self.finder },
+            setDefaultApplication: { _ in throw NSError(domain: NSOSStatusErrorDomain, code: -50) },
+            findFinder: { self.finder },
+            preferencesPointToShark: { pending },
+            writePreferences: { writes.append($0); pending = $0; return true })
+        let changed = await service.makeSharkDefault()
+        XCTAssertFalse(changed, "Not the default until macOS applies it")
+        XCTAssertEqual(writes, [true])
+        XCTAssertTrue(service.noticeMessage?.contains("restart") == true)
+        XCTAssertNil(service.errorMessage)
+        // Asking again must not promise another restart will help.
+        _ = await service.makeSharkDefault()
+        XCTAssertEqual(writes, [true])
+        XCTAssertNil(service.noticeMessage)
+        XCTAssertNotNil(service.errorMessage)
+        _ = await service.restoreFinder()
+        XCTAssertEqual(writes, [true, false])
+        XCTAssertFalse(pending)
+        XCTAssertNil(service.errorMessage)
+    }
+
     func testFolderWriterFallsBackOnlyForUnsupportedFolderParameter() async throws {
         var fallbackTargets: [URL] = []
         let writer = FolderAssociationWriter(modern: { _ in

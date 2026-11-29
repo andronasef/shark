@@ -36,6 +36,11 @@ struct DefaultFolderAppControls: View {
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if let notice = service.noticeMessage {
+                Text(notice)
+                    .font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if allowsRestore || service.requiresManualSetup {
                 Button(L10n.text("Manual Setup…")) { showsManualSetup = true }
                 Text(L10n.text("If you ran a manual command, use Manual Setup’s restore command to undo it before restarting."))
@@ -57,7 +62,7 @@ private struct ManualFolderSetupView: View {
     @State private var copiedCommand: String?
 
     // Same folder-handler preference used in other Mac file managers' manual setup guides.
-    // Shark never writes NSFileViewer itself; it does answer Reveal events if the user sets it.
+    // Shark writes the same preferences itself when macOS rejects the APIs; these stay for sandboxed builds.
     private func command(for identifier: String) -> String {
         if identifier == Self.fileViewerKey { return "defaults write -g NSFileViewer -string com.increasinglabs.shark" }
         if identifier == Self.fileViewerRestoreKey { return "defaults delete -g NSFileViewer" }
