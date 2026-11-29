@@ -848,6 +848,7 @@
 "Rename Smart Folder" = "重命名智能文件夹";
 "Remove Smart Folder" = "移除智能文件夹";
 "Earlier" = "更早";
+"Other" = "其他";
 "The folder for “%@” is missing: %@" = "“%@”的文件夹已丢失：%@";
 "Rename…" = "重命名…";
 "Right-click a Smart Folder" = "右键点按智能文件夹";

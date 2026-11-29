@@ -848,6 +848,7 @@
 "Rename Smart Folder" = "Renommer le dossier intelligent";
 "Remove Smart Folder" = "Supprimer le dossier intelligent";
 "Earlier" = "Plus ancien";
+"Other" = "Autres";
 "The folder for “%@” is missing: %@" = "Le dossier de « %@ » est introuvable : %@";
 "Rename…" = "Renommer…";
 "Right-click a Smart Folder" = "Clic droit sur un dossier intelligent";

@@ -22,6 +22,11 @@ final class GroupingTests: XCTestCase {
         XCTAssertEqual(groups.map(\.title), ["Application", "Folder"])
     }
 
+    func testItemWithoutAKindGetsANamedGroup() {
+        let plain = FileItem(url: URL(fileURLWithPath: "/g/x"), name: "x", isDirectory: false)
+        XCTAssertEqual(Grouping.group([plain], by: .kind).map(\.title), ["Other"])
+    }
+
     func testNoneProducesNoGroups() {
         XCTAssertTrue(Grouping.group([item("a", daysAgo: 0, now: Date())], by: .none).isEmpty)
     }

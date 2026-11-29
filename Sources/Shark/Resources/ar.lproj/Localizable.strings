@@ -848,6 +848,7 @@
 "Rename Smart Folder" = "إعادة تسمية المجلد الذكي";
 "Remove Smart Folder" = "إزالة المجلد الذكي";
 "Earlier" = "أقدم";
+"Other" = "أخرى";
 "The folder for “%@” is missing: %@" = "المجلد الخاص بـ «%@» مفقود: %@";
 "Rename…" = "إعادة تسمية…";
 "Right-click a Smart Folder" = "انقر بزر الماوس الأيمن على مجلد ذكي";

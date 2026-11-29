@@ -848,6 +848,7 @@
 "Rename Smart Folder" = "Intelligenten Ordner umbenennen";
 "Remove Smart Folder" = "Intelligenten Ordner entfernen";
 "Earlier" = "Früher";
+"Other" = "Sonstige";
 "The folder for “%@” is missing: %@" = "Der Ordner für „%@“ fehlt: %@";
 "Rename…" = "Umbenennen…";
 "Right-click a Smart Folder" = "Smart-Ordner rechtsklicken";

@@ -848,6 +848,7 @@
 "Rename Smart Folder" = "スマートフォルダの名称変更";
 "Remove Smart Folder" = "スマートフォルダを削除";
 "Earlier" = "それ以前";
+"Other" = "その他";
 "The folder for “%@” is missing: %@" = "「%@」のフォルダが見つかりません: %@";
 "Rename…" = "名称変更…";
 "Right-click a Smart Folder" = "スマートフォルダを右クリック";

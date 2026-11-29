@@ -34,7 +34,8 @@ enum Grouping {
         case .none: return (0, "")
         case .kind:
             // A package (an app, a photo library) is a file to the user, not a folder.
-            return (0, item.isNavigableDirectory ? "Folder" : item.kindDescription)
+            if item.isNavigableDirectory { return (0, "Folder") }
+            return (0, item.kindDescription.isEmpty ? "Other" : item.kindDescription)
         case .dateModified:
             let start = calendar.startOfDay(for: now)
             let day = calendar.startOfDay(for: item.dateModified)
