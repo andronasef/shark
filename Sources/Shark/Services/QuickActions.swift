@@ -44,9 +44,10 @@ enum QuickActions {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { throw Failure.unreadable(url.lastPathComponent) }
         let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
         let longest = max(props?[kCGImagePropertyPixelWidth] as? Int ?? 0, props?[kCGImagePropertyPixelHeight] as? Int ?? 0)
+        guard longest > 0 else { throw Failure.unreadable(url.lastPathComponent) }   // no size, so a thumbnail would be 1x1
         let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
                                         kCGImageSourceCreateThumbnailWithTransform: true,
-                                        kCGImageSourceThumbnailMaxPixelSize: max(longest, 1)]
+                                        kCGImageSourceThumbnailMaxPixelSize: longest]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { throw Failure.unreadable(url.lastPathComponent) }
         var keep = props ?? [:]
         keep[kCGImagePropertyOrientation] = nil
@@ -104,7 +105,8 @@ enum QuickActions {
         let document = PDFDocument()
         for url in urls {
             if isPDF(url) {
-                guard let source = PDFDocument(url: url) else { throw Failure.unreadable(url.lastPathComponent) }
+                // A locked document reports no pages; copying it would silently produce a shorter PDF.
+                guard let source = PDFDocument(url: url), !source.isLocked, source.pageCount > 0 else { throw Failure.unreadable(url.lastPathComponent) }
                 for index in 0..<source.pageCount { if let page = source.page(at: index) { document.insert(page, at: document.pageCount) } }
             } else {
                 guard let image = try? upright(url).0 else { throw Failure.unreadable(url.lastPathComponent) }

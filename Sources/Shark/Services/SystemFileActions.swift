@@ -42,6 +42,7 @@ enum SystemFileActions {
             operation.jobTitle = url.lastPathComponent
             operation.run()
         }
+        if !failed.isEmpty { NSSound.beep() }   // every caller ignores the list, so the one place that knows says so
         return failed
     }
 

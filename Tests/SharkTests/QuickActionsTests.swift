@@ -60,6 +60,16 @@ final class QuickActionsTests: XCTestCase {
         XCTAssertFalse(QuickActions.canMakeImages([pdf]))
     }
 
+    func testLockedPDFIsRefusedInsteadOfDroppingItsPages() throws {
+        let plain = PDFDocument()
+        plain.insert(PDFPage(image: NSImage(size: NSSize(width: 10, height: 10), flipped: false) { _ in true })!, at: 0)
+        let locked = dir.appendingPathComponent("locked.pdf")
+        XCTAssertTrue(plain.write(to: locked, withOptions: [.userPasswordOption: "pw", .ownerPasswordOption: "pw"]))
+        XCTAssertEqual(PDFDocument(url: locked)?.isLocked, true)
+        XCTAssertThrowsError(try QuickActions.createPDF(from: [locked]))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".pdf") }, ["locked.pdf"], "no PDF was written")
+    }
+
     func testUnreadableImageFailsWithoutLeavingOutput() throws {
         let bad = dir.appendingPathComponent("bad.png"); try "nope".write(to: bad, atomically: true, encoding: .utf8)
         let good = try makePNG("g.png", width: 4, height: 4)
