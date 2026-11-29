@@ -1,0 +1,112 @@
+import Foundation
+import SwiftUI
+
+/// A Finder tag: a name and one of Finder's seven label colors (0 = none).
+public struct FileTag: Hashable, Sendable {
+    public let name: String
+    public let color: Int
+
+    public init(name: String, color: Int = 0) {
+        self.name = name
+        self.color = (0...7).contains(color) ? color : 0
+    }
+
+    /// Finder's standard tags, in its order (color index 6 is red, 7 orange, and so on).
+    public static let standard: [FileTag] = [
+        FileTag(name: "Red", color: 6), FileTag(name: "Orange", color: 7), FileTag(name: "Yellow", color: 5),
+        FileTag(name: "Green", color: 2), FileTag(name: "Blue", color: 4), FileTag(name: "Purple", color: 3),
+        FileTag(name: "Gray", color: 1),
+    ]
+
+    public var swiftUIColor: Color {
+        switch color {
+        case 1: return .gray
+        case 2: return .green
+        case 3: return .purple
+        case 4: return .blue
+        case 5: return .yellow
+        case 6: return .red
+        case 7: return .orange
+        default: return Color.secondary.opacity(0.6)
+        }
+    }
+
+    /// The name shown to the user; Finder's standard names are translated.
+    public var displayName: String {
+        Self.standard.contains { $0.name == name } ? L10n.text(name) : name
+    }
+}
+
+/// Reads and writes the same extended attribute Finder and Spotlight use for tags
+/// (`com.apple.metadata:_kMDItemUserTags`, a plist of "Name\nColor" strings).
+public enum TagStore {
+    static let attribute = "com.apple.metadata:_kMDItemUserTags"
+
+    public static func read(_ url: URL) -> [FileTag] {
+        url.withUnsafeFileSystemRepresentation { path in
+            guard let path else { return [] }
+            let size = getxattr(path, attribute, nil, 0, 0, XATTR_NOFOLLOW)
+            guard size > 0 else { return [] }
+            var data = Data(count: size)
+            let read = data.withUnsafeMutableBytes { getxattr(path, attribute, $0.baseAddress, size, 0, XATTR_NOFOLLOW) }
+            guard read == size else { return [] }
+            return decode(data)
+        }
+    }
+
+    static func decode(_ data: Data) -> [FileTag] {
+        guard let strings = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String] else { return [] }
+        return strings.map { entry in
+            let parts = entry.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
+            let name = String(parts[0])
+            if parts.count > 1, let color = Int(parts[1]) { return FileTag(name: name, color: color) }
+            return FileTag(name: name, color: FileTag.standard.first { $0.name == name }?.color ?? 0)
+        }
+    }
+
+    static func encode(_ tags: [FileTag]) -> Data? {
+        let strings = tags.map { $0.color == 0 ? $0.name : "\($0.name)\n\($0.color)" }
+        return try? PropertyListSerialization.data(fromPropertyList: strings, format: .binary, options: 0)
+    }
+
+    public static func write(_ tags: [FileTag], to url: URL) throws {
+        try url.withUnsafeFileSystemRepresentation { path in
+            guard let path else { throw CocoaError(.fileNoSuchFile) }
+            if tags.isEmpty {
+                if removexattr(path, attribute, XATTR_NOFOLLOW) != 0, errno != ENOATTR { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+                return
+            }
+            guard let data = encode(tags) else { throw CocoaError(.propertyListWriteInvalid) }
+            let result = data.withUnsafeBytes { setxattr(path, attribute, $0.baseAddress, data.count, 0, XATTR_NOFOLLOW) }
+            if result != 0 { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        }
+    }
+
+    /// Adds `tag` to every item unless all of them have it, in which case it is removed from all.
+    /// Returns each changed item's previous tags so the change can be undone.
+    @discardableResult
+    public static func toggle(_ tag: FileTag, on urls: [URL]) throws -> [(url: URL, previous: [FileTag])] {
+        let current = urls.map { ($0, read($0)) }
+        let allHave = current.allSatisfy { $0.1.contains { $0.name == tag.name } }
+        var changed: [(URL, [FileTag])] = []
+        for (url, tags) in current {
+            var updated = tags.filter { $0.name != tag.name }
+            if !allHave { updated.append(tag) }
+            try write(updated, to: url)
+            changed.append((url, tags))
+        }
+        return changed
+    }
+
+    /// Sets exactly `names` as the tags of every item, keeping the color an item already had for a name.
+    public static func set(names: [String], on urls: [URL]) throws -> [(url: URL, previous: [FileTag])] {
+        var changed: [(URL, [FileTag])] = []
+        for url in urls {
+            let tags = read(url)
+            let updated = names.map { name in tags.first { $0.name == name } ?? FileTag(name: name, color: FileTag.standard.first { $0.name == name }?.color ?? 0) }
+            try write(updated, to: url)
+            changed.append((url, tags))
+        }
+        return changed
+    }
+}

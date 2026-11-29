@@ -385,6 +385,7 @@ public struct DirectoryView: View {
                     Text(item.name)
                         .font(.headline)
                         .lineLimit(1)
+                    TagDots(tags: item.tags, size: 10)
 
                     Text("\(item.kindDescription) • \(item.formattedSize)")
                         .font(.caption)
@@ -413,6 +414,7 @@ public struct DirectoryView: View {
                                 .frame(width: 60)
                                 .padding(.horizontal, 4)
                                 .padding(.vertical, 1)
+                                .overlay(alignment: .bottom) { TagDots(tags: item.tags, size: 7).offset(y: 7) }
                                 .background(
                                     RoundedRectangle(cornerRadius: 3)
                                         .fill(isSelected ? Color.accentColor : Color.clear)
@@ -734,6 +736,22 @@ public struct DirectoryView: View {
         }
     }
 
+    /// Finder's colored tags (checked when every item has it) and a Tags… editor. Acts on real file metadata.
+    @ViewBuilder
+    private func tagMenuItems(_ items: [FileItem]) -> some View {
+        Menu(L10n.text("Tags"), systemImage: "tag") {
+            ForEach(FileTag.standard, id: \.name) { tag in
+                let on = items.allSatisfy { $0.tags.contains { $0.name == tag.name } }
+                Button { Task { await navigationState.toggleTag(tag, on: items) } } label: {
+                    Label(tag.displayName, systemImage: on ? "checkmark.circle.fill" : "circle.fill")
+                        .foregroundStyle(tag.swiftUIColor)
+                }
+            }
+            Divider()
+            Button(L10n.text("Tags…")) { Task { await navigationState.editTags(items) } }
+        }
+    }
+
     /// Put Back only for items Shark trashed (it knows where they came from); Empty Trash goes through Finder.
     @ViewBuilder
     private func trashMenuItems(_ urls: [URL]) -> some View {
@@ -781,6 +799,7 @@ public struct DirectoryView: View {
             Button(L10n.text("Show in Finder"), systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting(urls) }
             if navigationState.isTrashFolder { trashMenuItems(urls) }
             cloudMenuItems(selected)
+            tagMenuItems(selected)
             Divider()
             Button(L10n.text("Cut"), systemImage: "scissors") { FileClipboardService.shared.cut(urls) }
             Button(L10n.text("Copy"), systemImage: "doc.on.doc") { FileClipboardService.shared.copy(urls) }

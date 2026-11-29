@@ -4,6 +4,7 @@ import AppKit
 public struct InspectorPanelView: View {
     let targetURL: URL
     @Binding var isPresented: Bool
+    var navigationState: NavigationState?
 
     @State private var metadata: FileMetadata?
     @State private var thumbnail: NSImage?
@@ -12,8 +13,9 @@ public struct InspectorPanelView: View {
     @State private var hashTask: Task<Void, Never>?
     @State private var hashID = UUID()
 
-    public init(targetURL: URL, isPresented: Binding<Bool>) {
+    public init(targetURL: URL, isPresented: Binding<Bool>, navigationState: NavigationState? = nil) {
         self.targetURL = targetURL
+        self.navigationState = navigationState
         self._isPresented = isPresented
     }
 
@@ -147,6 +149,8 @@ public struct InspectorPanelView: View {
                 .help(L10n.text("Copy Path"))
             }
 
+            tagsRow
+
             if let mod = meta.dateModified {
                 metadataRow(L10n.text("Modified"), mod.formatted(date: .abbreviated, time: .shortened))
             }
@@ -218,6 +222,35 @@ public struct InspectorPanelView: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
+            }
+        }
+    }
+
+    /// Tags of the whole selection (the target when nothing is selected), edited in one step.
+    @ViewBuilder private var tagsRow: some View {
+        if let nav = navigationState {
+            let selected = nav.selectedItems
+            let targets = selected.isEmpty ? nav.items.filter { $0.url == targetURL } : selected
+            if !targets.isEmpty {
+                let shared = targets[0].tags.filter { tag in targets.allSatisfy { $0.tags.contains(tag) } }
+                HStack(alignment: .center) {
+                    Text(L10n.text("Tags"))
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                        .frame(width: 65, alignment: .leading)
+                    if shared.isEmpty {
+                        Text("--").font(.system(size: 11)).foregroundColor(.secondary)
+                    } else {
+                        TagDots(tags: shared)
+                    }
+                    Spacer()
+                    Button { Task { await nav.editTags(targets) } } label: {
+                        Image(systemName: "tag").font(.system(size: 10)).foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help(L10n.text("Tags…"))
+                    .accessibilityLabel(L10n.text("Tags…"))
+                }
             }
         }
     }

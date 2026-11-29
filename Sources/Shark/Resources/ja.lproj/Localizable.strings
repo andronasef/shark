@@ -782,3 +782,7 @@
 "Names only: %d items checked." = "名前のみ: %d 項目を確認しました。";
 "Search results are not a folder. Close the search, then create the item in a folder." = "検索結果はフォルダではありません。検索を閉じて、フォルダ内で項目を作成してください。";
 "Search results are not a folder. Close the search, or paste into a folder." = "検索結果はフォルダではありません。検索を閉じるか、フォルダにペーストしてください。";
+"Tags…" = "タグ…";
+"Tags: %@" = "タグ: %@";
+"Files tagged %@" = "「%@」タグ付きのファイル";
+"Separate tags with commas. Red, Orange, Yellow, Green, Blue, Purple and Gray are Finder's colored tags." = "タグはカンマで区切ります。赤、オレンジ、黄、緑、青、紫、グレイはFinderのカラータグです。";

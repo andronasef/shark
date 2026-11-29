@@ -50,9 +50,9 @@ Every requirement below is authorized current scope, including Group 3. Details 
 
 ### Finder tags (TAG)
 
-- [ ] **TAG-01**: Users can read/write real Finder tags, choose standard color dots or custom Tags… in context menus, and edit inspector tags for one or multiple selected items.
-- [ ] **TAG-02**: The sidebar lists standard/used tags and opens a real Spotlight tag search when one is chosen.
-- [ ] **TAG-03**: List/column names show trailing tag dots; icon/gallery names show dots below, capped at three plus +N, with accessible labels and an optional sortable Tags column off by default.
+- [x] **TAG-01**: Users can read/write real Finder tags, choose standard color dots or custom Tags… in context menus, and edit inspector tags for one or multiple selected items.
+- [x] **TAG-02**: The sidebar lists standard/used tags and opens a real Spotlight tag search when one is chosen.
+- [x] **TAG-03**: List/column names show trailing tag dots; icon/gallery names show dots below, capped at three plus +N, with accessible labels and an optional sortable Tags column off by default.
 
 ### Recents and places (PLACE)
 
@@ -156,9 +156,9 @@ No capability from the three authorized groups is deferred. Git badges and an in
 | SEARCH-02 | Phase 18 | Complete |
 | SEARCH-03 | Phase 18 | Complete |
 | SEARCH-04 | Phase 18 | Complete |
-| TAG-01 | Phase 19 | Pending |
-| TAG-02 | Phase 19 | Pending |
-| TAG-03 | Phase 19 | Pending |
+| TAG-01 | Phase 19 | Complete |
+| TAG-02 | Phase 19 | Complete |
+| TAG-03 | Phase 19 | Complete |
 | PLACE-01 | Phase 20 | Pending |
 | PLACE-02 | Phase 20 | Pending |
 | PLACE-03 | Phase 20 | Pending |

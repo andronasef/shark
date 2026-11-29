@@ -782,3 +782,7 @@
 "Names only: %d items checked." = "الأسماء فقط: تم فحص %d عنصر.";
 "Search results are not a folder. Close the search, then create the item in a folder." = "نتائج البحث ليست مجلدًا. أغلق البحث ثم أنشئ العنصر في مجلد.";
 "Search results are not a folder. Close the search, or paste into a folder." = "نتائج البحث ليست مجلدًا. أغلق البحث أو الصق في مجلد.";
+"Tags…" = "الوسوم…";
+"Tags: %@" = "الوسوم: %@";
+"Files tagged %@" = "الملفات الموسومة %@";
+"Separate tags with commas. Red, Orange, Yellow, Green, Blue, Purple and Gray are Finder's colored tags." = "افصل الوسوم بفواصل. الأحمر والبرتقالي والأصفر والأخضر والأزرق والأرجواني والرمادي هي وسوم Finder الملونة.";

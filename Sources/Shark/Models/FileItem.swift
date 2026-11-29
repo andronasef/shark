@@ -20,6 +20,7 @@ public struct FileItem: Identifiable, Hashable, Sendable {
     public let groupName: String
     public let cloudState: CloudState
     public let isCloudShared: Bool
+    public let tags: [FileTag]
 
     public init(
         url: URL,
@@ -37,7 +38,8 @@ public struct FileItem: Identifiable, Hashable, Sendable {
         ownerName: String = "",
         groupName: String = "",
         cloudState: CloudState = .notCloud,
-        isCloudShared: Bool = false
+        isCloudShared: Bool = false,
+        tags: [FileTag] = []
     ) {
         self.url = url
         self.name = name
@@ -55,7 +57,11 @@ public struct FileItem: Identifiable, Hashable, Sendable {
         self.groupName = groupName
         self.cloudState = cloudState
         self.isCloudShared = isCloudShared
+        self.tags = tags
     }
+
+    /// Sort key for the Tags column.
+    public var tagsSortKey: String { tags.map(\.name).joined(separator: ",") }
 
     public var isNavigableDirectory: Bool {
         isDirectory && !isPackage

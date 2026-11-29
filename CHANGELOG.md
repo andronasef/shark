@@ -8,12 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### User Changelog
 - **Search Beyond This Folder**: search subfolders or your whole Mac (⌥⌘F) by name or file contents, with results appearing as they are found.
+- **Finder Tags**: add, remove and see your real Finder tags as colored dots, and click a tag in the sidebar to find everything with it.
 
 ### Added
 - The toolbar search has a scope menu: This Folder (instant filter, unchanged), Subfolders and This Mac, plus a Name Only switch. ⌥⌘F focuses search with This Mac selected.
 - Subfolders and This Mac use Spotlight live, uncapped and ranked by best match; clicking a column header switches to ordinary sorting. The status bar shows Searching… while results stream in, and stale queries are dropped.
 - Subfolders on a network or non-indexed volume walks the folder by name, can be stopped by clearing the search, and shows how many items it has checked; contents are not searched there.
 - Results show real files: open, Quick Look, Trash and other file actions act on the actual items. Escape, Back or opening a folder leaves the results and returns to the folder you searched from. Paste and New Folder/File are refused while results are shown, so nothing lands in a place you didn't choose.
+- Tags are the real Finder tags (the file's tag attribute), so they match Finder and Spotlight. Right-click › Tags toggles the seven standard colors, with a check where every selected item has one; Tags… sets custom names for one or several items. Changes are undoable.
+- The Inspector has a Tags row with an edit button; it follows the whole selection.
+- Names show up to three tag dots (then +N) in list and column views and below the name in icon and gallery views, with an accessible “Tags: …” label.
+- The sidebar has a Tags section (the seven standard tags); choosing one runs a live Spotlight search for that tag. Details view has an optional sortable Tags column, hidden by default (right-click the header to show it); Sort By also offers Tags.
 
 ## [1.0.0-alpha.5] - 2026-11-16
 

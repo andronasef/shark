@@ -159,6 +159,10 @@ public struct PlacesSidebarView: View {
                     }
                 }
                 }
+
+                SidebarSectionGroup("Tags", focus: $sidebarFocus) {
+                    ForEach(FileTag.standard, id: \.name) { tag in tagRow(tag) }
+                }
             }
             .padding(.horizontal, 14)
             .padding(.top, 9)
@@ -383,6 +387,31 @@ public struct PlacesSidebarView: View {
         }
     }
 
+    /// A tag in the sidebar opens a live Spotlight search for files with that tag.
+    private func tagRow(_ tag: FileTag) -> some View {
+        let rowID = "Tags:" + tag.name
+        let selected = navigationState.activeTag == tag
+        let activate = { sidebarFocus = rowID; navigationState.showTag(tag) }
+        return Button(action: activate) {
+            HStack(spacing: 10) {
+                Circle().fill(tag.swiftUIColor).frame(width: 12, height: 12).frame(width: 22)
+                Text(tag.displayName).font(.system(size: 14)).lineLimit(1)
+                Spacer()
+            }
+            .frame(height: 32)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focusable()
+        .focused($sidebarFocus, equals: rowID)
+        .onKeyPress(.space) { activate(); return .handled }
+        .onKeyPress(.return) { activate(); return .handled }
+        .padding(.horizontal, 10)
+        .background(selected ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .modifier(SidebarRowFeedback(isFocused: sidebarFocus == rowID))
+        .accessibilityLabel(L10n.format("Files tagged %@", tag.displayName))
+    }
+
     private func moveSidebarFocus(by offset: Int) {
         var order = isTree ? [] : ["Top:" + FileManager.default.homeDirectoryForCurrentUser.path, "Top:/Users/Shared"]
         func expanded(_ section: String) -> Bool {
@@ -405,6 +434,8 @@ public struct PlacesSidebarView: View {
             order.append("Locations:header")
             if expanded("Locations") { order += locations.map { "Locations:" + $0.url.path } }
         }
+        order.append("Tags:header")
+        if expanded("Tags") { order += FileTag.standard.map { "Tags:" + $0.name } }
         let current = sidebarFocus.flatMap { order.firstIndex(of: $0) } ?? (offset > 0 ? -1 : order.count)
         sidebarFocus = order[max(0, min(current + offset, order.count - 1))]
     }

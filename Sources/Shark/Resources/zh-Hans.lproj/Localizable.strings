@@ -782,3 +782,7 @@
 "Names only: %d items checked." = "仅名称：已检查 %d 个项目。";
 "Search results are not a folder. Close the search, then create the item in a folder." = "搜索结果不是文件夹。请先关闭搜索，再在文件夹中创建项目。";
 "Search results are not a folder. Close the search, or paste into a folder." = "搜索结果不是文件夹。请关闭搜索，或粘贴到文件夹中。";
+"Tags…" = "标签…";
+"Tags: %@" = "标签:%@";
+"Files tagged %@" = "带有“%@”标签的文件";
+"Separate tags with commas. Red, Orange, Yellow, Green, Blue, Purple and Gray are Finder's colored tags." = "用逗号分隔标签。红色、橙色、黄色、绿色、蓝色、紫色和灰色是“访达”的彩色标签。";

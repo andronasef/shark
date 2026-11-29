@@ -26,6 +26,10 @@ public enum SearchPredicates {
         ])
     }
 
+    static func tag(_ name: String) -> NSPredicate {
+        NSPredicate(format: "kMDItemUserTags == %@", name)
+    }
+
     /// Same matching rule as the instant filter, for the folder walk.
     static func matches(name: String, text: String) -> Bool {
         name.localizedStandardContains(text)
@@ -54,8 +58,8 @@ final class SpotlightSearch {
     var onResults: (([String]) -> Void)?
     var onFinish: (() -> Void)?
 
-    func start(text: String, nameOnly: Bool, scopeURL: URL?) {
-        query.predicate = SearchPredicates.spotlight(for: text, nameOnly: nameOnly)
+    func start(predicate: NSPredicate, scopeURL: URL?) {
+        query.predicate = predicate
         query.searchScopes = scopeURL.map { [$0] } ?? [NSMetadataQueryIndexedLocalComputerScope]
         query.sortDescriptors = [NSSortDescriptor(key: NSMetadataQueryResultContentRelevanceAttribute, ascending: false)]
         query.notificationBatchingInterval = 0.3

@@ -782,3 +782,7 @@
 "Names only: %d items checked." = "Noms uniquement : %d éléments vérifiés.";
 "Search results are not a folder. Close the search, then create the item in a folder." = "Les résultats de recherche ne sont pas un dossier. Fermez la recherche, puis créez l’élément dans un dossier.";
 "Search results are not a folder. Close the search, or paste into a folder." = "Les résultats de recherche ne sont pas un dossier. Fermez la recherche ou collez dans un dossier.";
+"Tags…" = "Étiquettes…";
+"Tags: %@" = "Étiquettes : %@";
+"Files tagged %@" = "Fichiers étiquetés %@";
+"Separate tags with commas. Red, Orange, Yellow, Green, Blue, Purple and Gray are Finder's colored tags." = "Séparez les étiquettes par des virgules. Rouge, orange, jaune, vert, bleu, violet et gris sont les étiquettes de couleur du Finder.";

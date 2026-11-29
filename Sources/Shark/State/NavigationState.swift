@@ -7,6 +7,7 @@ public enum SortField: String, CaseIterable, Identifiable, Sendable {
     case size = "Size"
     case kind = "Kind"
     case permissions = "Permissions"
+    case tags = "Tags"
 
     public var id: String { rawValue }
 }
@@ -116,7 +117,17 @@ public final class NavigationState {
 
     private var trimmedFilter: String { filterText.trimmingCharacters(in: .whitespaces) }
     /// True while the listing is search results rather than the folder's own items.
-    public var isShowingSearchResults: Bool { searchScope != .folder && !trimmedFilter.isEmpty }
+    public var isShowingSearchResults: Bool { activeTag != nil || (searchScope != .folder && !trimmedFilter.isEmpty) }
+
+    /// A tag chosen in the sidebar: the listing is a live Spotlight search for files with that tag.
+    public private(set) var activeTag: FileTag?
+
+    public func showTag(_ tag: FileTag) {
+        filterText = ""
+        searchScope = .folder
+        activeTag = tag
+        restartSearch()
+    }
 
     public var viewMode: ViewMode = .grid
     public var iconSize: CGFloat = 80.0
@@ -261,6 +272,7 @@ public final class NavigationState {
 
     /// Closes the search and shows the folder it was started from.
     public func endSearch() {
+        if activeTag != nil { activeTag = nil; restartSearch() }
         guard searchScope != .folder || !filterText.isEmpty else { return }
         searchScope = .folder
         filterText = ""
@@ -417,6 +429,9 @@ public final class NavigationState {
             case .kind:
                 let comp = itemA.kindDescription.localizedStandardCompare(itemB.kindDescription)
                 return ascending ? comp == .orderedAscending : comp == .orderedDescending
+            case .tags:
+                let comp = itemA.tagsSortKey.localizedStandardCompare(itemB.tagsSortKey)
+                return ascending ? comp == .orderedAscending : comp == .orderedDescending
             case .permissions:
                 let comp = itemA.permissionsString.localizedStandardCompare(itemB.permissionsString)
                 return ascending ? comp == .orderedAscending : comp == .orderedDescending
@@ -444,6 +459,69 @@ public final class NavigationState {
         }
     }
 
+    // MARK: - Tags
+
+    /// Adds `tag` to the items, or removes it when every one already has it. One undo step.
+    public func toggleTag(_ tag: FileTag, on targets: [FileItem]) async {
+        await retag(targets) { urls in try TagStore.toggle(tag, on: urls) }
+    }
+
+    /// Replaces the tags of the items with exactly `names`.
+    public func setTags(_ names: [String], on targets: [FileItem]) async {
+        await retag(targets) { urls in try TagStore.set(names: names, on: urls) }
+    }
+
+    /// Asks for the tag names (comma separated) and sets exactly those on the items.
+    public func editTags(_ targets: [FileItem]) async {
+        guard !targets.isEmpty else { return }
+        let alert = NSAlert()
+        alert.messageText = L10n.text("Tags")
+        alert.informativeText = L10n.text("Separate tags with commas. Red, Orange, Yellow, Green, Blue, Purple and Gray are Finder's colored tags.")
+        let common = targets.map { Set($0.tags.map(\.name)) }.reduce(nil as Set<String>?) { $0?.intersection($1) ?? $1 } ?? []
+        let ordered = targets[0].tags.map(\.name).filter(common.contains)
+        let field = NSTextField(string: ordered.joined(separator: ", "))
+        field.frame = NSRect(x: 0, y: 0, width: 280, height: 24)
+        alert.accessoryView = field
+        alert.addButton(withTitle: L10n.text("Save"))
+        alert.addButton(withTitle: L10n.text("Cancel"))
+        alert.window.initialFirstResponder = field
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let names = field.stringValue.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let unique = names.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        // Several items keep their other tags; one item is set to exactly what was typed.
+        if targets.count == 1 {
+            await setTags(unique, on: targets)
+        } else {
+            let removed = common.subtracting(unique)
+            await retag(targets) { urls in
+                try urls.map { url in
+                    let before = TagStore.read(url)
+                    var updated = before.filter { !removed.contains($0.name) }
+                    for name in unique where !updated.contains(where: { $0.name == name }) {
+                        updated.append(FileTag(name: name, color: FileTag.standard.first { $0.name == name }?.color ?? 0))
+                    }
+                    try TagStore.write(updated, to: url)
+                    return (url: url, previous: before)
+                }
+            }
+        }
+    }
+
+    private func retag(_ targets: [FileItem], _ change: @escaping @Sendable ([URL]) throws -> [(url: URL, previous: [FileTag])]) async {
+        let urls = targets.map(\.url)
+        guard !urls.isEmpty else { return }
+        do {
+            let changed = try await Task.detached { try change(urls) }.value
+            let after = changed.map { (url: $0.url, before: $0.previous, after: TagStore.read($0.url)) }
+            let real = after.filter { $0.before != $0.after }
+            if !real.isEmpty { FileUndoService.shared.record(.retag(changes: real)) }
+        } catch {
+            operationError = L10n.format("%@ failed: %@", L10n.text("Tags"), error.localizedDescription)
+        }
+        await reloadCurrentDirectory()
+        if isShowingSearchResults { restartSearch() }
+    }
+
     // MARK: - Search
 
     private func restartSearch() {
@@ -455,7 +533,7 @@ public final class NavigationState {
         searchItemCache = [:]
         searchStatus = nil
         let text = trimmedFilter
-        guard searchScope != .folder, !text.isEmpty else {
+        guard activeTag != nil || (searchScope != .folder && !text.isEmpty) else {
             isSearching = false
             refreshSortedItems()
             return
@@ -472,6 +550,17 @@ public final class NavigationState {
     }
 
     private func beginSearch(_ text: String, generation: Int) {
+        if let tag = activeTag {
+            let live = SpotlightSearch()
+            spotlight = live
+            live.onResults = { [weak self] paths in self?.applySpotlight(paths, generation: generation) }
+            live.onFinish = { [weak self] in
+                guard let self, generation == self.searchGeneration else { return }
+                self.isSearching = false
+            }
+            live.start(predicate: SearchPredicates.tag(tag.name), scopeURL: nil)
+            return
+        }
         let scope = searchScope
         if scope == .subfolders, !SpotlightIndex.isIndexed(currentURL) {
             let root = currentURL
@@ -498,7 +587,7 @@ public final class NavigationState {
             guard let self, generation == self.searchGeneration else { return }
             self.isSearching = false
         }
-        live.start(text: text, nameOnly: searchNameOnly, scopeURL: scope == .subfolders ? currentURL : nil)
+        live.start(predicate: SearchPredicates.spotlight(for: text, nameOnly: searchNameOnly), scopeURL: scope == .subfolders ? currentURL : nil)
     }
 
     private func addWalkMatches(_ urls: [URL], generation: Int) {

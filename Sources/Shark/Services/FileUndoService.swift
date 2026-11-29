@@ -13,11 +13,14 @@ public enum FileUndoAction: Sendable {
     /// Several steps that undo and redo as one (a Replace is "trash the old item, then move the new one in").
     /// Steps are listed in the order they were performed.
     case batch(name: String, actions: [FileUndoAction])
+    /// Finder tags changed on items; undo writes `before`, redo writes `after`.
+    case retag(changes: [(url: URL, before: [FileTag], after: [FileTag])])
 
     public var actionDescription: String {
         switch self {
         case .move: return L10n.text("Move")
         case .rename, .batchRename: return L10n.text("Rename")
+        case .retag: return L10n.text("Tags")
         case .trash: return L10n.text("Trash")
         case .create(_, let name), .restoreCreated(_, let name), .batch(let name, _): return name
         }
@@ -123,6 +126,9 @@ public final class FileUndoService {
         case .restoreCreated(let restorations, let name):
             try moveBack(restorations.map { ($0.original, $0.inTrash) })
             return .create(urls: restorations.map(\.original), name: name)
+        case .retag(let changes):
+            for change in changes { try TagStore.write(change.before, to: change.url) }
+            return action
         case .batch(let name, let actions):
             // Newest step first. moveBack skips what is already back, so retrying a failed batch is safe.
             var inverses: [FileUndoAction] = []
@@ -151,6 +157,9 @@ public final class FileUndoService {
             return .create(urls: restorations.map(\.original), name: name)
         case .create:
             return try await reverse(action)
+        case .retag(let changes):
+            for change in changes { try TagStore.write(change.after, to: change.url) }
+            return action
         case .batch(let name, let actions):
             var done: [FileUndoAction] = []
             for step in actions { done.append(try await replay(step)) }

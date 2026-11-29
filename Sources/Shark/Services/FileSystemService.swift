@@ -70,7 +70,8 @@ public actor FileSystemService {
                 kindDescription: resourceValues.localizedTypeDescription ?? (isDirectory ? L10n.text("Folder") : L10n.text("File")),
                 posixPermissions: permissions,
                 cloudState: cloud.state,
-                isCloudShared: cloud.isShared
+                isCloudShared: cloud.isShared,
+                tags: TagStore.read(fileURL)
             )
         } catch {
             return FileItem(

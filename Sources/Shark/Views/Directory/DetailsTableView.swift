@@ -19,6 +19,8 @@ public struct DetailsTableView: View {
         self.contextMenuBuilder = { item in AnyView(DeferredMenu { contextMenu(item) }) }
     }
 
+    @SceneStorage("detailsColumns") private var columnCustomization = TableColumnCustomization<FileItem>()
+
     public var body: some View {
         Table(
             of: FileItem.self,
@@ -28,7 +30,8 @@ public struct DetailsTableView: View {
                 set: { newOrder in
                     handleSortChange(newOrder)
                 }
-            )
+            ),
+            columnCustomization: $columnCustomization
         ) {
             TableColumn("Name", value: \.name) { item in
                 HoverReveal { hovering in
@@ -51,6 +54,7 @@ public struct DetailsTableView: View {
                         } else {
                             Text(item.name)
                                 .lineLimit(1)
+                            TagDots(tags: item.tags)
                         }
 
                         SubfolderTip(item: item, isHovering: hovering, size: 20) { targetURL, inNewTab in
@@ -130,6 +134,13 @@ public struct DetailsTableView: View {
                     .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
             }
             .width(min: 120, ideal: 150)
+
+            TableColumn(L10n.text("Tags"), value: \.tagsSortKey) { item in
+                TagDots(tags: item.tags)
+            }
+            .width(min: 60, ideal: 90)
+            .customizationID("tags")
+            .defaultVisibility(.hidden)
         } rows: {
             ForEach(navigationState.filteredAndSortedItems) { item in
                 TableRow(item).contextMenu { contextMenuBuilder(item) }
@@ -152,6 +163,8 @@ public struct DetailsTableView: View {
             return KeyPathComparator(\FileItem.kindDescription, order: order)
         case .permissions:
             return KeyPathComparator(\FileItem.posixPermissions, order: order)
+        case .tags:
+            return KeyPathComparator(\FileItem.tagsSortKey, order: order)
         }
     }
 
@@ -167,6 +180,8 @@ public struct DetailsTableView: View {
             field = .dateModified
         } else if primary.keyPath == \FileItem.kindDescription {
             field = .kind
+        } else if primary.keyPath == \FileItem.tagsSortKey {
+            field = .tags
         } else if primary.keyPath == \FileItem.posixPermissions {
             field = .permissions
         }

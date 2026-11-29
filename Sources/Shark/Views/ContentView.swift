@@ -293,7 +293,8 @@ public struct ContentView: View {
                         Divider()
                         InspectorPanelView(
                             targetURL: inspectorTargetURL,
-                            isPresented: $isInspectorVisible
+                            isPresented: $isInspectorVisible,
+                            navigationState: activeState
                         )
                     }
                 }
