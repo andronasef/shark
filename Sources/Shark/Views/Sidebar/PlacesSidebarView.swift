@@ -247,6 +247,8 @@ public struct PlacesSidebarView: View {
         let available = favorite?.isAvailable ?? true
         let isAncestor = favorite != nil && SidebarFavoritesStore.contains(url, currentFolder: navigationState.currentURL)
         let isRecents = iconName == "clock"
+        // Recents, AirDrop and Network are not folders: their url is only a placeholder, so nothing opens, reveals or lands there.
+        let isVirtualRow = ["clock", "airdrop", "network"].contains(iconName)
         let isSelected = isRecents ? navigationState.showsRecents : iconName != "airdrop" && iconName != "network" && !navigationState.showsRecents && navigationState.currentURL.standardizedFileURL.path == url.standardizedFileURL.path
 
         let activate = {
@@ -365,18 +367,18 @@ public struct PlacesSidebarView: View {
             return .handled
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .help(available ? url.path : L10n.text("Folder unavailable. Click to locate it."))
+        .help(available ? (isVirtualRow ? name : url.path) : L10n.text("Folder unavailable. Click to locate it."))
         .onMiddleClick {
-            guard available else { return }
+            guard available, !isVirtualRow else { return }
             workspace?.open(url, from: navigationState, newTab: true)
         }
         .contextMenu {
             Button(L10n.text("Open in New Tab"), systemImage: "plus.rectangle.on.rectangle") {
                 workspace?.open(url, from: navigationState, newTab: true)
             }
-            .disabled(!available)
+            .disabled(!available || isVirtualRow)
             Button(L10n.text("Show in Finder"), systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-                .disabled(!available)
+                .disabled(!available || isVirtualRow)
             if TrashLocation.isTrash(url) {
                 Button(L10n.text("Empty Trash…"), systemImage: "trash.slash", role: .destructive) {
                     Task { await navigationState.emptyTrash() }
@@ -395,12 +397,19 @@ public struct PlacesSidebarView: View {
         }
         .dropDestination(for: URL.self) { urls, _ in
             guard available else { return false }
+            if isVirtualRow {
+                // Dropping on AirDrop shares the files; Recents and Network accept nothing.
+                guard iconName == "airdrop", let service = NSSharingService(named: .sendViaAirDrop),
+                      service.canPerform(withItems: urls) else { return false }
+                service.perform(withItems: urls)
+                return true
+            }
             let modifiers = NSEvent.modifierFlags
             Task { await navigationState.drop(urls, into: url, modifiers: modifiers) }
             return true
         } isTargeted: { targeted in
-            dropTargetRow = targeted ? rowID : nil
-            if available && iconName != "airdrop" && iconName != "network" && iconName != "clock" {
+            dropTargetRow = targeted && (!isVirtualRow || iconName == "airdrop") ? rowID : nil
+            if available && !isVirtualRow {
                 SpringLoader.shared.target(targeted, id: rowID) { navigationState.navigateTo(url) }
             }
         }
