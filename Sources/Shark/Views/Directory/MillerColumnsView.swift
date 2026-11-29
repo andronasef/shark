@@ -121,7 +121,7 @@ public struct MillerColumnsView: View {
                                     .font(.system(size: 12))
                                     .lineLimit(1)
                                     .foregroundColor(isSelected ? .white : .primary)
-                                TagDots(tags: item.tags, size: 7)
+                                TagDots(tags: item.tags)
 
                                 Spacer()
 

@@ -54,7 +54,10 @@ public struct DetailsTableView: View {
                         } else {
                             Text(item.name)
                                 .lineLimit(1)
-                            TagDots(tags: item.tags)
+                            // The Tags column shows the same dots; drawing both repeats them in one row.
+                            if columnCustomization[visibility: "tags"] != .visible {
+                                TagDots(tags: item.tags)
+                            }
                         }
 
                         SubfolderTip(item: item, isHovering: hovering, size: 20) { targetURL, inNewTab in

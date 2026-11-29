@@ -377,7 +377,7 @@ struct IconGridItemView: View {
                         .fill(isSelected ? Color.accentColor : Color.clear)
                 )
                 .opacity(isRenaming ? 0 : 1)
-                .overlay(alignment: .bottom) { TagDots(tags: item.tags, size: 8).offset(y: 9) }
+                .overlay(alignment: .bottom) { TagDots(tags: item.tags).offset(y: 8) }
                 .overlay(alignment: .top) {
                     if isRenaming {
                         WrappingRenameField(

@@ -404,7 +404,7 @@ public struct DirectoryView: View {
                     Text(item.name)
                         .font(.headline)
                         .lineLimit(1)
-                    TagDots(tags: item.tags, size: 10)
+                    TagDots(tags: item.tags)
 
                     Text("\(item.kindDescription) • \(item.formattedSize)")
                         .font(.caption)
@@ -433,7 +433,7 @@ public struct DirectoryView: View {
                                 .frame(width: 60)
                                 .padding(.horizontal, 4)
                                 .padding(.vertical, 1)
-                                .overlay(alignment: .bottom) { TagDots(tags: item.tags, size: 7).offset(y: 7) }
+                                .overlay(alignment: .bottom) { TagDots(tags: item.tags).offset(y: 7) }
                                 .background(
                                     RoundedRectangle(cornerRadius: 3)
                                         .fill(isSelected ? Color.accentColor : Color.clear)

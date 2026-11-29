@@ -3,7 +3,7 @@ import SwiftUI
 /// Finder-style colored dots for an item's tags: at most three, then "+N". Reads as one accessible element.
 struct TagDots: View {
     let tags: [FileTag]
-    var size: CGFloat = 8
+    var size: CGFloat = 7   // DESIGN.md: 7 pt circles
     static let limit = 3
 
     static func label(_ tags: [FileTag]) -> String {
