@@ -5,7 +5,7 @@ Native macOS file manager (Swift 6, SwiftUI with AppKit bridges, macOS 14+). Pro
 ## Build, run, test
 
 - `swift build` builds; `swift test` runs the suite (keep it green).
-- `bash scripts/run.sh` builds, bundles `Shark.app`, re-signs it ad hoc, and relaunches. The ad hoc signature changes on every build, so macOS asks again for Documents/Downloads access after each run. Answer the prompt yourself; do not script it.
+- `bash scripts/run.sh` builds, bundles `Shark.app`, re-signs it (Developer ID when present, else the "Shark Dev" cert, else ad hoc), and relaunches. With Developer ID, privacy grants made for the installed Shark also cover this build; an ad hoc signature changes on every build, so macOS asks again after each run. Answer the prompt yourself; do not script it.
 - Check UI changes in the running app. A passing build is not proof that a view looks or behaves right.
 
 ## Where things live

@@ -21,9 +21,14 @@ for bundle in .build/debug/Shark_*.bundle; do
     [ -d "$resource_dir" ] || resource_dir="$bundle"
     cp -R "$resource_dir"/*.lproj Shark.app/Contents/Resources/
 done
-# Stable "Shark Dev" cert keeps macOS permission grants across builds; ad hoc if absent.
-security find-identity -v -p codesigning | grep -q "Shark Dev" && id="Shark Dev" || id=-
-codesign --force --deep --sign "$id" Shark.app 2>/dev/null || true
+# Sign with the release Developer ID when it's here, so a Full Disk Access or Automation grant
+# made for /Applications/Shark.app also covers this build (macOS keys grants to the signing team).
+# Otherwise the stable "Shark Dev" cert keeps grants across builds; ad hoc as a last resort.
+identities=$(security find-identity -v -p codesigning)
+if id=$(grep -o '"Developer ID Application: [^"]*"' <<<"$identities" | head -1 | tr -d '"') && [ -n "$id" ]; then :
+elif grep -q "Shark Dev" <<<"$identities"; then id="Shark Dev"
+else id=-; fi
+codesign --force --deep --timestamp=none --sign "$id" Shark.app
 pkill -x Shark 2>/dev/null || true
 sleep 0.5
 open Shark.app
