@@ -159,18 +159,21 @@ public enum TrashEmptier {
 
     /// `errAEEventNotPermitted`: the user denied the Automation prompt.
     static let notPermittedCode = -1743
+    /// `errAETimeout`: Finder did not answer within the Apple Event timeout, which a very large Trash can exceed.
+    static let timedOutCode = -1712
 
+    /// NSAppleScript is main-thread only, so this runs there; the call returns when Finder answers.
+    @MainActor
     public static func emptyViaFinder() async -> Outcome {
-        await withCheckedContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
-                var error: NSDictionary?
-                NSAppleScript(source: "tell application \"Finder\" to empty trash")?.executeAndReturnError(&error)
-                guard let error else { return continuation.resume(returning: .done) }
-                let code = error[NSAppleScript.errorNumber] as? Int
-                if code == notPermittedCode { return continuation.resume(returning: .notAllowed) }
-                let message = error[NSAppleScript.errorMessage] as? String ?? L10n.text("Finder did not empty the Trash.")
-                continuation.resume(returning: .failed(message))
-            }
-        }
+        let failure = L10n.text("Finder did not empty the Trash.")
+        guard let script = NSAppleScript(source: "tell application \"Finder\" to empty trash") else { return .failed(failure) }
+        var error: NSDictionary?
+        script.executeAndReturnError(&error)
+        guard let error else { return .done }
+        let code = error[NSAppleScript.errorNumber] as? Int
+        if code == notPermittedCode { return .notAllowed }
+        // Finder carries on emptying after the event times out, so this is not a failure.
+        if code == timedOutCode { return .done }
+        return .failed(error[NSAppleScript.errorMessage] as? String ?? failure)
     }
 }
