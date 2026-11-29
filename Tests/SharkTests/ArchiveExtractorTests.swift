@@ -85,6 +85,18 @@ final class ArchiveExtractorTests: XCTestCase {
         XCTAssertEqual(seen.value, [], "no hidden staging folder in the archive's folder while extracting")
     }
 
+    func testMergingAnExtractedFolderLeavesNothingInTheTrash() async throws {
+        let name = "Merge-\(UUID().uuidString)"
+        let archive = try makeZip(named: "m.zip", files: ["\(name)/new.txt": "N"])
+        try write("old", "\(name)/old.txt", in: root)
+        let result = try await ArchiveExtractor.extract(archive) { _ in (.merge, false) }
+        XCTAssertNil(result.error)
+        XCTAssertEqual(text("\(name)/new.txt"), "N")
+        XCTAssertEqual(text("\(name)/old.txt"), "old")
+        let trashed = (try? fm.contentsOfDirectory(atPath: TrashLocation.userTrash.path)) ?? []
+        XCTAssertFalse(trashed.contains { $0.hasPrefix(name) }, "the emptied staging folder is deleted, not trashed")
+    }
+
     func testSeveralTopLevelItemsGoIntoAFolderNamedAfterTheArchive() async throws {
         let archive = try makeZip(named: "bundle.zip", files: ["a.txt": "A", "b.txt": "B"])
         _ = try await ArchiveExtractor.extract(archive, resolve: keepAll)

@@ -126,7 +126,6 @@ public enum ArchiveExtractor {
         result.actions = result.actions.compactMap { action in
             switch action {
             case .move(let pairs): return .create(urls: pairs.map(\.destination), name: L10n.text("Extract"))
-            case .trash(let restorations) where restorations.contains(where: { $0.original.path.hasPrefix(staging.path) }): return nil
             default: return action
             }
         }
