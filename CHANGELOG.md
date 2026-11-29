@@ -42,11 +42,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Make Alias (a real macOS alias, "name alias") and, with Option held, Make Symbolic Link in the item and background context menus; one Undo step removes the links. The Option swap was checked only by unit test, not driven live.
 - Copies run through the system copy engine with progress, Pause/Resume and Cancel in the status bar and a click-through list. Cancel removes the partial output and keeps the source, earlier items and any Replace victim restored. Verified live copying 12 GB to a second volume (progress, pause held the byte count, cancel left nothing behind); moves across volumes still use the plain move and have no progress.
-- The Inspector has Comments (Finder comment attribute, saved on Return), Locked (the user immutable flag), and Open with: an app picker plus Open and Change All… (confirms, then sets the default app for each selected file type; macOS may ask again). With several items selected it shows count, total size (folders count once their size is known) and kinds, with batch Tags and Open with; Change All… lists each failing file. Comments and Locked were checked live; Change All… and the batch Open with were not driven live.
+- The Inspector has Comments (Finder comment attribute, saved on Return, when you click away, or when the selection changes), Locked (the user immutable flag), and Open with: an app picker plus Open and Change All… (confirms, then sets the default app for each selected file type; macOS may ask again). With several items selected it shows count, total size (folders count once their size is known) and kinds, with batch Tags and Open with; Change All… lists each failing file. Comments and Locked were checked live; Change All… and the batch Open with were not driven live.
 - Right-click › Quick Actions appears only when it applies: Rotate Left/Right and Convert Image (PNG, JPEG, HEIC, TIFF) for image selections; Create PDF for images and PDFs (pages in selection order, named after the first file); Markup in Preview opens the files in Preview, where you choose Markup (it is a handoff, not a Shark editor). Results are new files beside the originals ("name rotated", then "name rotated 2"), selected afterwards, and Undo removes them. The menu entry was checked live; the actions themselves are covered by unit tests only, because the automation cannot open a SwiftUI submenu.
 
 ### Changed
 - AirDrop and Network in the sidebar are actions (system AirDrop window, Connect to Server), not folders.
+
+### Fixed
+- Extracting an archive keeps the download's Gatekeeper quarantine flag on the extracted files, as Archive Utility does, so a downloaded app is still checked on first launch.
+- Put Back can no longer delete the item it was restoring when the move out of the Trash fails. An item the Trash had renamed ("report 2") is restored directly under its original name, and the step can be undone.
+- Put Back ignores a stale Trash record when a different file now has that Trash name, instead of moving the wrong file to the old folder. Records are dropped when an undo or Empty Trash takes the item out of the Trash, and on launch.
+- Put Back with Merge no longer sends the emptied folder back to the Trash or leaves an undo step that blocks every older undo. Merging an extracted folder no longer puts its empty staging folder in the Trash.
+- Choosing Keep ".txt" when you change an extension gives "report.txt" instead of "report.md.txt", and keeping the extension after typing only the stem no longer adds a do-nothing Undo entry.
+- The conflict sheet says "the one you're extracting" or "putting back", and the Undo menu says Undo Extract and Undo Put Back, instead of "moving".
+- A failed Replace tells you when the original is still in the Trash and keeps its undo step. A second paste, drop or extract while a conflict sheet is open stops the first transfer instead of leaving it stuck.
+- Extraction stages in the system scratch folder instead of a hidden folder beside the archive. Multi-item archives named "payload", "errors.txt" or "listing.txt" extract correctly.
+- A failed copy removes only what it made: copies are built under a private name and published with an exclusive rename.
+- Empty Trash runs its Finder script on the main thread, and a Finder timeout on a very large Trash no longer reports a failure while Finder keeps emptying.
+- Get Info keeps a comment you typed when you click away, change selection or close the panel, and no longer offers Open with or Change All for folders. Print… beeps for files it can't prepare, and combining a locked PDF or a size-less image into a PDF now fails with a message instead of producing an incomplete file.
+- Keep Both and copy names no longer split a folder name at a dot ("v1.2 release 2", not "v1 2.2 release").
 
 ## [1.0.0-alpha.5] - 2026-11-16
 
