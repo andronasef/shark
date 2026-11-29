@@ -33,7 +33,8 @@ enum Grouping {
         switch field {
         case .none: return (0, "")
         case .kind:
-            return (0, item.isDirectory ? "Folder" : item.kindDescription)
+            // A package (an app, a photo library) is a file to the user, not a folder.
+            return (0, item.isNavigableDirectory ? "Folder" : item.kindDescription)
         case .dateModified:
             let start = calendar.startOfDay(for: now)
             let day = calendar.startOfDay(for: item.dateModified)
@@ -59,7 +60,7 @@ enum Grouping {
         return buckets
             .sorted { a, b in
                 a.value.rank != b.value.rank ? a.value.rank < b.value.rank
-                    : a.key.localizedStandardCompare(b.key) == .orderedAscending
+                    : L10n.text(a.key).localizedStandardCompare(L10n.text(b.key)) == .orderedAscending
             }
             .map { ItemGroup(title: $0.key, items: $0.value.items) }
     }

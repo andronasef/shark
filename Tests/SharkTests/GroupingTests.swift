@@ -15,6 +15,13 @@ final class GroupingTests: XCTestCase {
         XCTAssertEqual(groups[0].items.map(\.name), ["b", "c"])
     }
 
+    func testKindGroupsKeepPackagesOutOfFolder() {
+        let folder = FileItem(url: URL(fileURLWithPath: "/g/dir"), name: "dir", isDirectory: true)
+        let app = FileItem(url: URL(fileURLWithPath: "/g/Thing.app"), name: "Thing.app", isDirectory: true, isPackage: true, kindDescription: "Application")
+        let groups = Grouping.group([folder, app], by: .kind)
+        XCTAssertEqual(groups.map(\.title), ["Application", "Folder"])
+    }
+
     func testNoneProducesNoGroups() {
         XCTAssertTrue(Grouping.group([item("a", daysAgo: 0, now: Date())], by: .none).isEmpty)
     }
