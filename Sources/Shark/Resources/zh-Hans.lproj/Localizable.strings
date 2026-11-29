@@ -699,12 +699,10 @@
 "Eject the volume. Available in Places and Folder Tree; macOS reports an error if it is busy." = "推出宗卷。在“位置”和“文件夹树”中均可使用；如果宗卷正被使用，macOS 会报告错误。";
 
 // Engagement Prompts
-"Enjoying Shark?" = "喜欢使用 Shark 吗？";
-"100 Fast Hops! 🎉" = "完成 100 次快速跳转！🎉";
-"Mac App Store Review" = "Mac App Store 评价";
-"Milestone Reached" = "达成里程碑";
-"If Shark makes managing your files faster, rating it on the Mac App Store helps other Mac users discover it!" = "如果 Shark 提升了您的文件管理效率，在 Mac App Store 上评价将帮助更多 Mac 用户发现它！";
-"You've navigated over 100 folders and tabs! Share Shark with friends or coworkers who love fast Mac tools." = "您已浏览超过 100 个文件夹与标签页！向身边喜欢高效 Mac 工具的朋友或同事推荐 Shark 吧。";
+"A note from Andrew" = "来自 Andrew 的留言";
+"One small favor?" = "能帮个小忙吗？";
+"Hi! I'm Andrew, and I build Shark on my own. A quick rating on the Mac App Store helps more people find it and keeps me going. Thank you for using it!" = "你好！我是 Andrew，Shark 由我独自开发。在 Mac App Store 上快速评个分，能让更多人发现它，也能鼓励我继续做下去。感谢你使用 Shark！";
+"I build Shark on my own, with no ad budget. Most people find it because a friend sent it to them. Know someone who'd like it? Sending it their way helps more than you think." = "Shark 由我独自开发，没有广告预算。大多数人是因为朋友推荐才知道它的。认识可能喜欢它的人吗？把它发给对方，帮助比你想象的更大。";
 "Rate on App Store" = "前往 App Store 评价";
 "Share with Friends" = "与好友分享";
 "Maybe Later" = "稍后再说";

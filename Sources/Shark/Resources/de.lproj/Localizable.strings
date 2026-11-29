@@ -699,12 +699,10 @@
 "Eject the volume. Available in Places and Folder Tree; macOS reports an error if it is busy." = "Das Volume auswerfen. In Orte und Ordnerbaum verfügbar; macOS meldet einen Fehler, wenn es verwendet wird.";
 
 // Engagement Prompts
-"Enjoying Shark?" = "Gefällt dir Shark?";
-"100 Fast Hops! 🎉" = "100 schnelle Sprünge! 🎉";
-"Mac App Store Review" = "Mac App Store-Bewertung";
-"Milestone Reached" = "Meilenstein erreicht";
-"If Shark makes managing your files faster, rating it on the Mac App Store helps other Mac users discover it!" = "Wenn Shark deine Dateiverwaltung beschleunigt, hilft eine Bewertung im Mac App Store anderen Mac-Nutzern, es zu entdecken!";
-"You've navigated over 100 folders and tabs! Share Shark with friends or coworkers who love fast Mac tools." = "Du hast über 100 Ordner und Tabs durchsucht! Teile Shark mit Freunden oder Kollegen, die schnelle Mac-Tools schätzen.";
+"A note from Andrew" = "Eine Notiz von Andrew";
+"One small favor?" = "Eine kleine Bitte?";
+"Hi! I'm Andrew, and I build Shark on my own. A quick rating on the Mac App Store helps more people find it and keeps me going. Thank you for using it!" = "Hallo! Ich bin Andrew und entwickle Shark allein. Eine kurze Bewertung im Mac App Store hilft anderen, Shark zu finden, und motiviert mich weiterzumachen. Danke, dass Sie es nutzen!";
+"I build Shark on my own, with no ad budget. Most people find it because a friend sent it to them. Know someone who'd like it? Sending it their way helps more than you think." = "Ich entwickle Shark allein und ohne Werbebudget. Die meisten finden es, weil Freunde es ihnen schicken. Kennen Sie jemanden, dem es gefallen könnte? Es weiterzuschicken hilft mehr, als Sie denken.";
 "Rate on App Store" = "Im App Store bewerten";
 "Share with Friends" = "Mit Freunden teilen";
 "Maybe Later" = "Vielleicht später";

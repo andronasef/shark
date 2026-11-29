@@ -1,5 +1,9 @@
+import AppKit
+import CoreText
 import SwiftUI
 
+/// The rate and share asks, written as a short signed note from the developer rather than a
+/// celebration banner: photo, a plain request, a handwritten signature and the full name.
 public struct EngagementPromptCard: View {
     public let prompt: EngagementPromptType
     public let onPrimaryAction: () -> Void
@@ -19,22 +23,13 @@ public struct EngagementPromptCard: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Header
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 10) {
-                iconBadge
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.primary)
-                    Text(subtitle)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                }
-
+                photo
+                Text(title)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.primary)
                 Spacer(minLength: 8)
-
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
                         .font(.system(size: 10, weight: .bold))
@@ -44,136 +39,100 @@ public struct EngagementPromptCard: View {
                 }
                 .buttonStyle(.plain)
                 .help(L10n.text("Don't ask again"))
+                .accessibilityLabel(L10n.text("Don't ask again"))
             }
 
-            // Message
             Text(message)
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .lineSpacing(2)
+                .padding(.top, 12)
 
-            // Buttons
-            HStack(spacing: 8) {
-                Spacer()
-
-                Button(action: onSnooze) {
-                    Text(L10n.text("Maybe Later"))
-                        .font(.system(size: 12))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                }
-                .buttonStyle(.borderless)
+            // A Latin signature in every language, like a real one.
+            Text(verbatim: "Andrew")
+                .font(.custom(Self.signatureFont, size: 34))
+                .foregroundStyle(.primary)
+                .environment(\.layoutDirection, .leftToRight)
+                .padding(.top, 6)
+                .accessibilityHidden(true)
+            Text(verbatim: "Andrew Nasef")
+                .font(.system(size: 11))
                 .foregroundStyle(.secondary)
 
+            HStack(spacing: 8) {
+                Spacer()
+                Button(L10n.text("Maybe Later"), action: onSnooze)
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(.secondary)
+                    .font(.system(size: 12))
                 Button(action: onPrimaryAction) {
-                    HStack(spacing: 4) {
-                        Image(systemName: primaryIconName)
-                            .font(.system(size: 11, weight: .medium))
-                        Text(primaryActionTitle)
-                            .font(.system(size: 12, weight: .medium))
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 5)
+                    Label(primaryActionTitle, systemImage: primaryIconName)
+                        .font(.system(size: 12, weight: .medium))
+                        .padding(.horizontal, 4)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(accentTint)
-                .controlSize(.small)
+                .controlSize(.regular)
+                .keyboardShortcut(.defaultAction)
             }
+            .padding(.top, 14)
         }
-        .padding(14)
+        .padding(16)
         .frame(width: 340)
         .liquidGlassCard(cornerRadius: 14, material: .popover)
     }
 
-    @ViewBuilder
-    private var iconBadge: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(badgeBackground)
-                .frame(width: 32, height: 32)
-
-            Image(systemName: badgeIconName)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white)
+    private var photo: some View {
+        Group {
+            if let image = Self.developerPhoto {
+                Image(nsImage: image).resizable().scaledToFill()
+            } else {
+                Image(systemName: "person.crop.circle.fill").resizable().foregroundStyle(.secondary)
+            }
         }
+        .frame(width: 40, height: 40)
+        .clipShape(Circle())
+        .accessibilityHidden(true)
     }
 
-    private var badgeBackground: LinearGradient {
-        switch prompt {
-        case .rateAppStore:
-            return LinearGradient(
-                colors: [Color.blue, Color.cyan],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        case .shareWithFriends:
-            return LinearGradient(
-                colors: [Color.indigo, Color.purple],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        }
-    }
+    private static let developerPhoto: NSImage? = Bundle.module.url(forResource: "developer", withExtension: "jpg")
+        .flatMap(NSImage.init(contentsOf:))
 
-    private var badgeIconName: String {
-        switch prompt {
-        case .rateAppStore: return "star.fill"
-        case .shareWithFriends: return "sparkles"
+    /// Registers the bundled signature font (Herr Von Muellerhoff, OFL) once and returns its name.
+    private static let signatureFont: String = {
+        if let url = Bundle.module.url(forResource: "HerrVonMuellerhoff-Regular", withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
         }
-    }
+        return "HerrVonMuellerhoff-Regular"
+    }()
 
     private var title: String {
         switch prompt {
-        case .rateAppStore:
-            return L10n.text("Enjoying Shark?")
-        case .shareWithFriends:
-            return L10n.text("100 Fast Hops! 🎉")
-        }
-    }
-
-    private var subtitle: String {
-        switch prompt {
-        case .rateAppStore:
-            return L10n.text("Mac App Store Review")
-        case .shareWithFriends:
-            return L10n.text("Milestone Reached")
+        case .rateAppStore: L10n.text("A note from Andrew")
+        case .shareWithFriends: L10n.text("One small favor?")
         }
     }
 
     private var message: String {
         switch prompt {
         case .rateAppStore:
-            return L10n.text("If Shark makes managing your files faster, rating it on the Mac App Store helps other Mac users discover it!")
+            L10n.text("Hi! I'm Andrew, and I build Shark on my own. A quick rating on the Mac App Store helps more people find it and keeps me going. Thank you for using it!")
         case .shareWithFriends:
-            return L10n.text("You've navigated over 100 folders and tabs! Share Shark with friends or coworkers who love fast Mac tools.")
+            L10n.text("I build Shark on my own, with no ad budget. Most people find it because a friend sent it to them. Know someone who'd like it? Sending it their way helps more than you think.")
         }
     }
 
     private var primaryActionTitle: String {
         switch prompt {
-        case .rateAppStore:
-            return L10n.text("Rate on App Store")
-        case .shareWithFriends:
-            return L10n.text("Share with Friends")
+        case .rateAppStore: L10n.text("Rate on App Store")
+        case .shareWithFriends: L10n.text("Share with Friends")
         }
     }
 
     private var primaryIconName: String {
         switch prompt {
-        case .rateAppStore:
-            return "arrow.up.forward.app"
-        case .shareWithFriends:
-            return "square.and.arrow.up"
-        }
-    }
-
-    private var accentTint: Color {
-        switch prompt {
-        case .rateAppStore:
-            return Color.blue
-        case .shareWithFriends:
-            return Color.indigo
+        case .rateAppStore: "arrow.up.forward.app"
+        case .shareWithFriends: "square.and.arrow.up"
         }
     }
 }

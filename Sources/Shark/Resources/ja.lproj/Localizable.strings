@@ -699,12 +699,10 @@
 "Eject the volume. Available in Places and Folder Tree; macOS reports an error if it is busy." = "ボリュームを取り出します。「場所」と「フォルダツリー」で利用できます。使用中の場合はmacOSがエラーを表示します。";
 
 // Engagement Prompts
-"Enjoying Shark?" = "Shark を気に入っていただけましたか？";
-"100 Fast Hops! 🎉" = "100 回の高速移動！ 🎉";
-"Mac App Store Review" = "Mac App Store の評価";
-"Milestone Reached" = "マイルストーン達成";
-"If Shark makes managing your files faster, rating it on the Mac App Store helps other Mac users discover it!" = "Shark でファイル管理が快適になったら、Mac App Store でのレビューが他の Mac ユーザーの発見に役立ちます！";
-"You've navigated over 100 folders and tabs! Share Shark with friends or coworkers who love fast Mac tools." = "100 以上のフォルダとタブを移動しました！キーボード重視の高速 Mac ツールを好む友人や同僚と Shark を共有しましょう。";
+"A note from Andrew" = "Andrewからのメッセージ";
+"One small favor?" = "ひとつお願いしてもいいですか？";
+"Hi! I'm Andrew, and I build Shark on my own. A quick rating on the Mac App Store helps more people find it and keeps me going. Thank you for using it!" = "こんにちは、Andrewです。Sharkはひとりで開発しています。Mac App Storeで評価していただくと、より多くの人に見つけてもらえ、開発を続ける励みになります。使ってくださってありがとうございます！";
+"I build Shark on my own, with no ad budget. Most people find it because a friend sent it to them. Know someone who'd like it? Sending it their way helps more than you think." = "Sharkはひとりで、広告費なしで開発しています。ほとんどの方は友人から教えてもらって知ってくれました。気に入りそうな人はいませんか？送っていただくだけで、想像以上に助かります。";
 "Rate on App Store" = "App Store で評価";
 "Share with Friends" = "友達と共有";
 "Maybe Later" = "後で";
