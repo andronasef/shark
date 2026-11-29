@@ -103,6 +103,9 @@ public enum ArchiveExtractor {
         for junk in ["__MACOSX", ".DS_Store"] { try? fileManager.removeItem(at: payload.appendingPathComponent(junk)) }
         let children = try fileManager.contentsOfDirectory(at: payload, includingPropertiesForKeys: nil, options: [])
         guard !children.isEmpty else { throw ArchiveError.empty(name) }
+        // bsdtar drops the Gatekeeper flag a download carries; Archive Utility keeps it. Re-apply it
+        // before anything leaves staging.
+        carryQuarantine(from: archive, to: payload)
         let item: URL
         if children.count == 1 {
             item = children[0]
@@ -121,6 +124,19 @@ public enum ArchiveExtractor {
             }
         }
         return result
+    }
+
+    private static let quarantineKey = "com.apple.quarantine"
+
+    /// Copies the archive's quarantine attribute onto everything extracted from it (links themselves, not their targets).
+    static func carryQuarantine(from archive: URL, to payload: URL) {
+        let size = getxattr(archive.path, quarantineKey, nil, 0, 0, 0)
+        guard size > 0 else { return }
+        var value = [UInt8](repeating: 0, count: size)
+        guard getxattr(archive.path, quarantineKey, &value, size, 0, 0) == size else { return }
+        func flag(_ url: URL) { _ = setxattr(url.path, quarantineKey, value, size, 0, XATTR_NOFOLLOW) }
+        guard let entries = FileManager.default.enumerator(at: payload, includingPropertiesForKeys: nil) else { return }
+        for case let url as URL in entries { flag(url) }
     }
 
     /// One bsdtar run. Output goes to files so a large listing can never fill a pipe and stall it.

@@ -54,6 +54,17 @@ final class ArchiveExtractorTests: XCTestCase {
         XCTAssertTrue(stagingLeftovers().isEmpty)
     }
 
+    func testExtractedItemsKeepTheArchivesQuarantineFlag() async throws {
+        let archive = try makeZip(named: "dl.zip", files: ["Tool/run.sh": "x", "Tool/doc.txt": "d"])
+        let flag = "0081;5f000000;Safari;"
+        XCTAssertEqual(setxattr(archive.path, "com.apple.quarantine", flag, flag.utf8.count, 0, 0), 0)
+        _ = try await ArchiveExtractor.extract(archive, resolve: keepAll)
+        for relative in ["Tool", "Tool/run.sh", "Tool/doc.txt"] {
+            let url = root.appendingPathComponent(relative)
+            XCTAssertGreaterThan(getxattr(url.path, "com.apple.quarantine", nil, 0, 0, 0), 0, "\(relative) lost its quarantine flag")
+        }
+    }
+
     func testSeveralTopLevelItemsGoIntoAFolderNamedAfterTheArchive() async throws {
         let archive = try makeZip(named: "bundle.zip", files: ["a.txt": "A", "b.txt": "B"])
         _ = try await ArchiveExtractor.extract(archive, resolve: keepAll)
