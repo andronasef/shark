@@ -114,9 +114,12 @@ private struct SidebarSectionDropDelegate: DropDelegate {
 
     func dropEntered(info: DropInfo) { entered() }
     func dropExited(info: DropInfo) { exited() }
-    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: allowsDrop ? .copy : .forbidden) }
+    // A favorite already in the list moves only at a gap between rows; anywhere else it slides back.
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: allowsDrop && !info.hasItemsConforming(to: [UTType.sharkFavorite]) ? .copy : .forbidden)
+    }
     func performDrop(info: DropInfo) -> Bool {
-        guard allowsDrop else { exited(); return false }
+        guard allowsDrop, !info.hasItemsConforming(to: [UTType.sharkFavorite]) else { exited(); return false }
         let providers = info.itemProviders(for: [UTType.sharkFavorite, UTType.fileURL])
         guard !providers.isEmpty else { return false }
         Task { @MainActor in

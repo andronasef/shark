@@ -157,9 +157,7 @@ public struct MillerColumnsView: View {
                             }
                             .dropDestination(for: URL.self) { urls, _ in
                                 guard item.isNavigableDirectory else { return false }
-                                let modifiers = NSEvent.modifierFlags
-                                Task { await navigationState.drop(urls, into: item.url, modifiers: modifiers) }
-                                return true
+                                return navigationState.acceptDrop(urls, into: item.url)
                             } isTargeted: { targeted in
                                 guard item.isNavigableDirectory else { return }
                                 // Like the other views: onActivate would open a new tab while ⌘ is held for a move.

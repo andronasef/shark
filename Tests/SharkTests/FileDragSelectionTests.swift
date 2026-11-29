@@ -26,4 +26,15 @@ struct FileDragSelectionTests {
         #expect(FileDragSelection.normalized(urls) == urls)
     }
 
+    @Test func dropBackIntoItsOwnFolderChangesNothingUnlessCopying() {
+        let folder = URL(fileURLWithPath: "/tmp/Folder")
+        let file = folder.appendingPathComponent("a.txt")
+        let other = URL(fileURLWithPath: "/tmp/Other")
+        #expect(FileDragSelection.changesNothing([file], into: folder, copying: false))
+        #expect(!FileDragSelection.changesNothing([file], into: folder, copying: true), "Option duplicates in place")
+        #expect(FileDragSelection.changesNothing([other], into: other, copying: true), "A folder onto itself")
+        #expect(!FileDragSelection.changesNothing([file, other.appendingPathComponent("b")], into: folder, copying: false))
+        #expect(!FileDragSelection.changesNothing([file], into: other, copying: false))
+        #expect(!FileDragSelection.changesNothing([], into: folder, copying: false))
+    }
 }

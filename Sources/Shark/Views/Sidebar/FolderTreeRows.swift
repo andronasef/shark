@@ -71,10 +71,7 @@ struct FolderTreeRows: View {
             .onMiddleClick { workspace?.open(row.url, from: navigationState, newTab: true) }
             .contextMenu { rowMenu(row) }
             .dropDestination(for: URL.self) { urls, _ in
-                let modifiers = NSEvent.modifierFlags
-                let destination = row.url
-                Task { await navigationState.drop(urls, into: destination, modifiers: modifiers) }
-                return true
+                navigationState.acceptDrop(urls, into: row.url)
             } isTargeted: { targeted in
                 dropTarget = targeted ? rowID : nil
                 SpringLoader.shared.target(targeted, id: rowID) { navigationState.navigateTo(row.url) }

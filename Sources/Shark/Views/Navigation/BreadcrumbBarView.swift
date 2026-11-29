@@ -88,9 +88,7 @@ public struct BreadcrumbBarView: View {
                             .buttonStyle(.plain)
                             .help(segment.url.path)
                             .dropDestination(for: URL.self) { urls, _ in
-                                let modifiers = NSEvent.modifierFlags
-                                Task { await navigationState.drop(urls, into: segment.url, modifiers: modifiers) }
-                                return true
+                                navigationState.acceptDrop(urls, into: segment.url)
                             } isTargeted: { targeted in
                                 SpringLoader.shared.target(targeted, id: segment.url) { navigationState.navigateTo(segment.url) }
                             }

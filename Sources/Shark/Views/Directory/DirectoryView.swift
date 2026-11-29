@@ -34,10 +34,7 @@ public struct DirectoryView: View {
             contentArea
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .dropDestination(for: URL.self) { urls, _ in
-                    let modifiers = NSEvent.modifierFlags
-                    let destination = navigationState.currentURL
-                    Task { await navigationState.drop(urls, into: destination, modifiers: modifiers) }
-                    return true
+                    navigationState.acceptDrop(urls, into: navigationState.currentURL)
                 }
                 .onCommandScrollZoom { delta in
                     navigationState.adjustZoom(delta: delta)
@@ -460,9 +457,7 @@ public struct DirectoryView: View {
                         }
                         .dropDestination(for: URL.self) { urls, _ in
                             guard item.isNavigableDirectory else { return false }
-                            let modifiers = NSEvent.modifierFlags
-                            Task { await navigationState.drop(urls, into: item.url, modifiers: modifiers) }
-                            return true
+                            return navigationState.acceptDrop(urls, into: item.url)
                         } isTargeted: { targeted in
                             guard item.isNavigableDirectory else { return }
                             SpringLoader.shared.target(targeted, id: item.url) { navigationState.navigateTo(item.url) }

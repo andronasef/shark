@@ -38,7 +38,7 @@ private final class FileDragRegistry {
             guard let source = candidate,
                   hypot(event.locationInWindow.x - start.x, event.locationInWindow.y - start.y) > 5 else { return event }
             candidate = nil
-            source.startDrag(event)
+            source.startDrag(event, from: start)
             return nil
         default: break
         }
@@ -54,7 +54,8 @@ private class DragSourceNSView: NSView, NSDraggingSource {
         super.viewDidMoveToWindow()
         if window != nil { FileDragRegistry.shared.register(self) }
     }
-    func startDrag(_ event: NSEvent) {}
+    /// `origin` is the mouse-down point in window coordinates, where a cancelled drag slides back to.
+    func startDrag(_ event: NSEvent, from origin: CGPoint) {}
     func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation { [] }
 }
 
@@ -62,20 +63,21 @@ private class DragSourceNSView: NSView, NSDraggingSource {
 private final class FileDragNSView: DragSourceNSView {
     var urls: () -> [URL] = { [] }
 
-    override func startDrag(_ event: NSEvent) {
+    override func startDrag(_ event: NSEvent, from origin: CGPoint) {
         let payload = urls()
         guard !payload.isEmpty else { return }
-        let point = convert(event.locationInWindow, from: nil)
+        let point = convert(origin, from: nil)
         let fallback = NSImage(systemSymbolName: "doc", accessibilityDescription: nil)
         let items = payload.enumerated().map { index, url in
             let item = NSDraggingItem(pasteboardWriter: url as NSURL)
             // Only the front of a pile needs custom artwork; every URL remains in the payload.
             let icon = index < 6 ? NSWorkspace.shared.icon(forFile: url.path) : fallback
-            item.setDraggingFrame(CGRect(x: point.x + CGFloat(min(index, 5) * 3), y: point.y, width: 32, height: 32), contents: icon)
+            item.setDraggingFrame(CGRect(x: point.x - 16 + CGFloat(min(index, 5) * 3), y: point.y - 16, width: 32, height: 32), contents: icon)
             return item
         }
         let session = beginDraggingSession(with: items, event: event, source: self)
         session.draggingFormation = .pile
+        session.animatesToStartingPositionsOnCancelOrFail = true
     }
 
     override func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation { [.copy, .move] }
@@ -88,12 +90,12 @@ private final class FavoriteDragNSView: DragSourceNSView {
     var url = URL(fileURLWithPath: "/")
     var onRemove: () -> Void = {}
 
-    override func startDrag(_ event: NSEvent) {
+    override func startDrag(_ event: NSEvent, from origin: CGPoint) {
         guard let data = try? JSONEncoder().encode(FavoriteShortcutTransfer(url: url)) else { return }
         let pasteboardItem = NSPasteboardItem()
         pasteboardItem.setData(data, forType: NSPasteboard.PasteboardType(UTType.sharkFavorite.identifier))
         let item = NSDraggingItem(pasteboardWriter: pasteboardItem)
-        let point = convert(event.locationInWindow, from: nil)
+        let point = convert(origin, from: nil)
         item.setDraggingFrame(CGRect(x: point.x - 10, y: point.y - 10, width: 20, height: 20),
                               contents: NSImage(systemSymbolName: "folder", accessibilityDescription: nil))
         let session = beginDraggingSession(with: [item], event: event, source: self)

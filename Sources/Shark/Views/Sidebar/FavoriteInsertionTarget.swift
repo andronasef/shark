@@ -40,6 +40,7 @@ enum SidebarDropReader {
 struct FavoriteInsertionTarget: View {
     let insert: ([URL]) -> Bool
     @State private var isTargeted = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Rectangle()
@@ -53,7 +54,10 @@ struct FavoriteInsertionTarget: View {
             }
             .contentShape(Rectangle())
             .onDrop(of: [.sharkFavorite, .fileURL], isTargeted: $isTargeted) { providers in
-                Task { @MainActor in _ = insert(await SidebarDropReader.urls(from: providers)) }
+                Task { @MainActor in
+                    let urls = await SidebarDropReader.urls(from: providers)
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { _ = insert(urls) }
+                }
                 return !providers.isEmpty
             }
             .accessibilityHidden(true)

@@ -957,6 +957,15 @@ public final class NavigationState {
 
     /// Drops `urls` into `directory`. Like Finder, a drop moves within a volume and copies across
     /// volumes; ⌥ forces a copy and ⌘ forces a move.
+    /// For drop handlers: starts the drop and says whether it does anything. A drop that changes
+    /// nothing is declined, so AppKit slides the drag image back instead of dropping it in place.
+    func acceptDrop(_ urls: [URL], into directory: URL) -> Bool {
+        let modifiers = NSEvent.modifierFlags
+        guard !FileDragSelection.changesNothing(urls, into: directory, copying: modifiers.contains(.option)) else { return false }
+        Task { await drop(urls, into: directory, modifiers: modifiers) }
+        return true
+    }
+
     public func drop(_ urls: [URL], into directory: URL, modifiers: NSEvent.ModifierFlags) async {
         let urls = FileDragSelection.normalized(urls)
         guard !urls.isEmpty else { return }

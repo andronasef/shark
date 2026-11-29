@@ -408,9 +408,7 @@ public struct PlacesSidebarView: View {
                 SystemFileActions.airDrop(urls)
                 return true
             }
-            let modifiers = NSEvent.modifierFlags
-            Task { await navigationState.drop(urls, into: url, modifiers: modifiers) }
-            return true
+            return navigationState.acceptDrop(urls, into: url)
         } isTargeted: { targeted in
             dropTargetRow = targeted && (!isVirtualRow || kind == .airdrop) ? rowID : nil
             if available && !isVirtualRow {

@@ -20,4 +20,15 @@ enum FileDragSelection {
             return true
         }
     }
+
+    /// A drop that would leave everything where it is: items dropped back into their own folder
+    /// (or onto themselves) without ⌥ to copy. Declining it lets the drag image slide home.
+    static func changesNothing(_ urls: [URL], into directory: URL, copying: Bool) -> Bool {
+        let urls = normalized(urls)
+        let target = directory.standardizedFileURL.resolvingSymlinksInPath().path
+        return !urls.isEmpty && urls.allSatisfy { url in
+            let item = url.resolvingSymlinksInPath()
+            return item.path == target || (!copying && item.deletingLastPathComponent().path == target)
+        }
+    }
 }

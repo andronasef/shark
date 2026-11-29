@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Recents & Sidebar Places**: open files from the last 30 days in one click, and choose which places the sidebar shows.
 - **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled without leaving half-copied files.
 - **Group By**: group a folder by kind or date with clear headers, in both list and icon views.
+- **Smoother Drag and Drop**: a drag you let go of with nowhere to land now slides back home instead of freezing and vanishing.
 - **Trash Opens Without Extra Setup**: Shark now shows what's in your Trash even without Full Disk Access.
 
 ### Added
@@ -49,6 +50,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - AirDrop and Network in the sidebar are not folders: AirDrop opens Shark's AirDrop page and Network opens Connect to Server.
 
 ### Fixed
+- Drags that would change nothing (dropped back into their own folder, or a folder onto itself) are declined, so the drag image slides back to the item instead of stopping and disappearing. A sidebar favorite released anywhere but a gap between rows slides back too, and a reordered favorite glides into its new place.
 - `scripts/run.sh` no longer hangs when codesign waits on a keychain prompt for the Developer ID key: it gives up after 20 s and signs with the Shark Dev certificate (or ad hoc).
 - The Trash opened to "Shark can't read the Trash yet" without Full Disk Access. Shark now asks Finder for the Trash items (Apple Events; macOS asks once for Automation access) and lists them; a 15,000-item Trash takes about 10 s. The Full Disk Access screen appears only when Finder can't be asked either.
 - In a narrow window the toolbar path keeps the current folder in view instead of cutting it off after the disk name.
