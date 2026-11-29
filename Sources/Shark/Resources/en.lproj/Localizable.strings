@@ -888,3 +888,22 @@
 "Loading %d of %d…" = "Loading %d of %d…";
 "Updating…" = "Updating…";
 "A large Trash can take a few seconds the first time." = "A large Trash can take a few seconds the first time.";
+
+/* Tag library */
+"New Tag" = "New Tag";
+"Rename “%@”" = "Rename “%@”";
+"Delete the tag “%@”?" = "Delete the tag “%@”?";
+"No files have this tag." = "No files have this tag.";
+"It will be removed from %d files. You can undo this with Edit › Undo." = "It will be removed from %d files. You can undo this with Edit › Undo.";
+"Delete Tag" = "Delete Tag";
+"A tag named “%@” already exists." = "A tag named “%@” already exists.";
+"No Color" = "No Color";
+"Color" = "Color";
+"Delete Tag…" = "Delete Tag…";
+"Color of %@" = "Color of %@";
+"Edit %@" = "Edit %@";
+"New Tag…" = "New Tag…";
+"Renaming, recoloring or deleting a tag also changes it on every file that has it. Edit › Undo reverses it." = "Renaming, recoloring or deleting a tag also changes it on every file that has it. Edit › Undo reverses it.";
+"Manage Tags…" = "Manage Tags…";
+"Right-click a tag" = "Right-click a tag";
+"Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags….";

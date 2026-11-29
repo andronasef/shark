@@ -888,3 +888,22 @@
 "Loading %d of %d…" = "Chargement de %d sur %d…";
 "Updating…" = "Mise à jour…";
 "A large Trash can take a few seconds the first time." = "Une corbeille volumineuse peut prendre quelques secondes la première fois.";
+
+/* Tag library */
+"New Tag" = "Nouveau tag";
+"Rename “%@”" = "Renommer « %@ »";
+"Delete the tag “%@”?" = "Supprimer le tag « %@ » ?";
+"No files have this tag." = "Aucun fichier n’a ce tag.";
+"It will be removed from %d files. You can undo this with Edit › Undo." = "Il sera retiré de %d fichiers. Vous pouvez l’annuler avec Édition › Annuler.";
+"Delete Tag" = "Supprimer le tag";
+"A tag named “%@” already exists." = "Un tag nommé « %@ » existe déjà.";
+"No Color" = "Aucune couleur";
+"Color" = "Couleur";
+"Delete Tag…" = "Supprimer le tag…";
+"Color of %@" = "Couleur de %@";
+"Edit %@" = "Modifier %@";
+"New Tag…" = "Nouveau tag…";
+"Renaming, recoloring or deleting a tag also changes it on every file that has it. Edit › Undo reverses it." = "Renommer, recolorer ou supprimer un tag le modifie aussi sur tous les fichiers qui l’ont. Édition › Annuler l’annule.";
+"Manage Tags…" = "Gérer les tags…";
+"Right-click a tag" = "Clic droit sur un tag";
+"Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "Renommez-le, changez sa couleur ou supprimez-le ; les fichiers qui l’ont changent aussi. Clic droit sur l’en-tête Balises pour Nouveau tag… et Gérer les tags….";

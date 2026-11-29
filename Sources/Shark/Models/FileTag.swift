@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 
 /// A Finder tag: a name and one of Finder's seven label colors (0 = none).
-public struct FileTag: Hashable, Sendable {
+public struct FileTag: Hashable, Sendable, Codable {
     public let name: String
     public let color: Int
 

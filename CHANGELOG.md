@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### User Changelog
 - **Automatic Updates**: copies from the website or Homebrew now update themselves, after showing what's new and asking first.
 - **Search That Goes Deep**: search now covers this folder and everything inside it; one click switches to your whole Mac.
-- **Finder Tags**: add, remove and see your real Finder tags as colored dots, and click a tag to find everything with it.
+- **Finder Tags**: add, remove and see your real Finder tags as colored dots, create and rename your own, and click one to find everything with it.
 - **AirDrop Without Leaving Shark**: click AirDrop in the sidebar for a page that sends dropped or selected files.
 - **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled safely.
 
@@ -27,7 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Tags are the real Finder tags (the file's tag attribute), so they match Finder and Spotlight. Right-click › Tags toggles the seven standard colors, with a check where every selected item has one; Tags… sets custom names for one or several items. Changes are undoable.
 - The Inspector has a Tags row with an edit button; it follows the whole selection.
 - Names show up to three tag dots (then +N) in list and column views and below the name in icon and gallery views, with an accessible “Tags: …” label.
-- The sidebar has a Tags section (the seven standard tags); choosing one runs a live Spotlight search for that tag. Details view has an optional sortable Tags column, hidden by default (right-click the header to show it); Sort By also offers Tags.
+- Tag manager: Settings › Tags lists every tag (the seven colors plus custom tags Shark creates or sees on files), saved across launches. Create, rename, recolor, drag to reorder and delete there, or right-click a tag in the sidebar (Rename…, Color, Delete Tag…) or the Tags heading (New Tag…, Manage Tags…). Renaming, recoloring or deleting rewrites the tag on every file Shark finds with it (Spotlight, else Desktop, Documents and Downloads) as one Undo step; delete asks first and says how many files it touches. Right-click › Tags lists all of them and has New Tag….
+- The sidebar has a Tags section (Shark's tag list, in Settings order); choosing one runs a live Spotlight search for that tag. Details view has an optional sortable Tags column, hidden by default (right-click the header to show it); Sort By also offers Tags.
 
 ### Added (places, servers, spring loading, iCloud)
 - Recents is a virtual 30-day list (Spotlight; if Spotlight finds nothing, only recently used files in Desktop, Documents and Downloads). Settings › General › Sidebar Places hides or shows Recents, Applications, Desktop, Documents, Downloads, iCloud Drive and Network.

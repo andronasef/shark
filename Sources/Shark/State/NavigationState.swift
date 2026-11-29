@@ -132,7 +132,10 @@ public final class NavigationState {
     public private(set) var forwardStack: [URL] = []
 
     public var items: [FileItem] = [] {
-        didSet { refreshSortedItems() }
+        didSet {
+            refreshSortedItems()
+            TagLibrary.shared.learn(items.flatMap(\.tags))
+        }
     }
     /// `items` after the filter and sort, recomputed only when one of them changes.
     public private(set) var filteredAndSortedItems: [FileItem] = []
@@ -336,6 +339,7 @@ public final class NavigationState {
             try await fileSystemService.contentsOfDirectory(at: url, showHidden: hidden, onBatch: onBatch)
         }
         self.pathInputText = self.currentURL.path
+        observeTagLibrary()
     }
 
     init(initialURL: URL, readDirectory: @escaping @Sendable (URL, Bool) async throws -> [FileItem]) {
@@ -343,6 +347,25 @@ public final class NavigationState {
         fileSystemService = .shared
         self.readDirectory = { url, hidden, _ in try await readDirectory(url, hidden) }
         pathInputText = currentURL.path
+        observeTagLibrary()
+    }
+
+    @ObservationIgnored private var tagObserver: NSObjectProtocol?
+
+    /// A tag renamed, recolored or deleted elsewhere: its listing follows it, and a deleted one closes.
+    private func observeTagLibrary() {
+        tagObserver = NotificationCenter.default.addObserver(forName: TagLibrary.changed, object: nil, queue: .main) { [weak self] note in
+            let old = note.userInfo?["old"] as? String
+            let new = note.userInfo?["new"] as? FileTag
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if let active = self.activeTag, let old, FileTag.sameName(active.name, old) {
+                    if let new { self.showTag(new) } else { self.endSearch() }
+                } else if self.isShowingSearchResults {
+                    self.restartSearch()
+                }
+            }
+        }
     }
 
     /// A closed tab must not leave a Spotlight query or a folder scan running for nobody.
@@ -352,6 +375,7 @@ public final class NavigationState {
         applyTask?.cancel()
         searchDebounce?.cancel()
         scheduledReload?.cancel()
+        tagObserver.map(NotificationCenter.default.removeObserver)
     }
 
     public func setSort(field: SortField, ascending: Bool) {

@@ -858,8 +858,8 @@
 "Another operation is still running. Wait for it or stop it, then try again." = "لا تزال هناك عملية أخرى قيد التشغيل. انتظر انتهاءها أو أوقفها ثم حاول مرة أخرى.";
 
 "Open it in a new tab. Recents, AirDrop and Network are not folders, so nothing happens there." = "افتحه في تبويب جديد. «الأخيرة» وAirDrop و«الشبكة» ليست مجلدات، لذا لا يحدث شيء.";
-"Click a tag" = "انقر على وسم";
-"Open a live Spotlight search for items with that tag." = "يفتح بحث Spotlight مباشرًا عن العناصر التي تحمل هذا الوسم.";
+"Click a tag" = "انقر على علامة";
+"Open a live Spotlight search for items with that tag." = "يفتح بحث Spotlight مباشرًا عن العناصر التي تحمل هذه العلامة.";
 "Click a Smart Folder" = "انقر على مجلد ذكي";
 "Open its saved search and show live results." = "يفتح بحثه المحفوظ ويعرض النتائج مباشرة.";
 "Click the magnifier in the search field" = "انقر على العدسة في حقل البحث";
@@ -888,3 +888,22 @@
 "Loading %d of %d…" = "جارٍ تحميل %d من %d…";
 "Updating…" = "جارٍ التحديث…";
 "A large Trash can take a few seconds the first time." = "قد تستغرق سلة المهملات الكبيرة بضع ثوانٍ في المرة الأولى.";
+
+/* Tag library */
+"New Tag" = "علامة جديدة";
+"Rename “%@”" = "إعادة تسمية “%@”";
+"Delete the tag “%@”?" = "حذف العلامة “%@”؟";
+"No files have this tag." = "لا توجد ملفات تحمل هذه العلامة.";
+"It will be removed from %d files. You can undo this with Edit › Undo." = "ستتم إزالتها من %d ملفات. يمكنك التراجع عن ذلك عبر تحرير › تراجع.";
+"Delete Tag" = "حذف العلامة";
+"A tag named “%@” already exists." = "توجد علامة باسم “%@” بالفعل.";
+"No Color" = "بلا لون";
+"Color" = "اللون";
+"Delete Tag…" = "حذف العلامة…";
+"Color of %@" = "لون %@";
+"Edit %@" = "تحرير %@";
+"New Tag…" = "علامة جديدة…";
+"Renaming, recoloring or deleting a tag also changes it on every file that has it. Edit › Undo reverses it." = "إعادة تسمية علامة أو تغيير لونها أو حذفها يغيّرها أيضًا في كل ملف يحملها. يمكنك التراجع عبر تحرير › تراجع.";
+"Manage Tags…" = "إدارة العلامات…";
+"Right-click a tag" = "انقر بزر الماوس الأيمن على علامة";
+"Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "أعد تسميتها أو غيّر لونها أو احذفها؛ وتتغير الملفات التي تحملها أيضًا. انقر بزر الماوس الأيمن على عنوان العلامات لاختيار علامة جديدة… أو إدارة العلامات….";

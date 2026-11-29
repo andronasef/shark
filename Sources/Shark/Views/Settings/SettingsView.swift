@@ -5,11 +5,16 @@ public struct SettingsView: View {
     @AppStorage(AppLocalization.preferenceKey) private var language = AppLanguage.system.rawValue
     @AppStorage("openImagesInShark") private var openImagesInShark = false
     @AppStorage(SidebarStyle.storageKey) private var sidebarStyle = SidebarStyle.places.rawValue
+    @AppStorage(Self.tabKey) private var selectedTab = 0
+
+    /// The open tab, so the sidebar's Manage Tags… can open Settings on Tags.
+    static let tabKey = "settings.selectedTab"
+    static let tagsTab = 5
 
     public init() {}
 
     public var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             generalTab
                 .tabItem {
                     Label(L10n.text("General"), systemImage: "gearshape")
@@ -33,6 +38,12 @@ public struct SettingsView: View {
                     Label(L10n.text("Mouse"), systemImage: "computermouse")
                 }
                 .tag(3)
+
+            TagsSettingsTab()
+                .tabItem {
+                    Label(L10n.text("Tags"), systemImage: "tag")
+                }
+                .tag(Self.tagsTab)
 
             privacyTab
                 .tabItem {

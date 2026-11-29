@@ -90,6 +90,7 @@ enum MouseHelp {
                 HelpBinding(gesture: L10n.text("Click Recents or Network"), action: L10n.text("Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server.")),
                 HelpBinding(gesture: L10n.text("Click AirDrop, or drop files onto it"), action: L10n.text("Open the AirDrop page: send the files you had selected, drop files on it, or choose files. Files dropped on the row are sent right away. Right-click it to open the AirDrop window.")),
                 HelpBinding(gesture: L10n.text("Click a tag"), action: L10n.text("Open a live Spotlight search for items with that tag.")),
+                HelpBinding(gesture: L10n.text("Right-click a tag"), action: L10n.text("Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags….")),
                 HelpBinding(gesture: L10n.text("Click a Smart Folder"), action: L10n.text("Open its saved search and show live results.")),
                 HelpBinding(gesture: L10n.text("Right-click an ejectable volume"), action: L10n.text("Eject the volume. Available in Places and Folder Tree; macOS reports an error if it is busy.")),
                 HelpBinding(gesture: L10n.text("Right-click a place or folder"), action: L10n.text("Open in a new tab, show in Finder, add to Favorites, or refresh the tree.")),

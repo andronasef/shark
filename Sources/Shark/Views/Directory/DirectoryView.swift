@@ -769,18 +769,21 @@ public struct DirectoryView: View {
         }
     }
 
-    /// Finder's colored tags (checked when every item has it) and a Tags… editor. Acts on real file metadata.
+    /// Every tag in the library (checked when every item has it), New Tag… and a Tags… editor. Acts on real file metadata.
     @ViewBuilder
     private func tagMenuItems(_ items: [FileItem]) -> some View {
         Menu(L10n.text("Tags"), systemImage: "tag") {
-            ForEach(FileTag.standard, id: \.name) { tag in
-                let on = items.allSatisfy { $0.tags.contains { $0.name == tag.name } }
+            ForEach(TagLibrary.shared.tags, id: \.name) { tag in
+                let on = items.allSatisfy { $0.tags.contains { FileTag.sameName($0.name, tag.name) } }
                 Button { Task { await navigationState.toggleTag(tag, on: items) } } label: {
                     Label(tag.displayName, systemImage: on ? "checkmark.circle.fill" : "circle.fill")
                         .foregroundStyle(tag.swiftUIColor)
                 }
             }
             Divider()
+            Button(L10n.text("New Tag…")) {
+                if let tag = TagActions.newTag() { Task { await navigationState.toggleTag(tag, on: items) } }
+            }
             Button(L10n.text("Tags…")) { Task { await navigationState.editTags(items) } }
         }
     }

@@ -888,3 +888,22 @@
 "Loading %d of %d…" = "%d 件を読み込み中（全 %d 件）…";
 "Updating…" = "アップデート中…";
 "A large Trash can take a few seconds the first time." = "大きなゴミ箱は初回の表示に数秒かかることがあります。";
+
+/* Tag library */
+"New Tag" = "新規タグ";
+"Rename “%@”" = "“%@”の名前を変更";
+"Delete the tag “%@”?" = "タグ“%@”を削除しますか？";
+"No files have this tag." = "このタグが付いたファイルはありません。";
+"It will be removed from %d files. You can undo this with Edit › Undo." = "%d 個のファイルから削除されます。編集 › 取り消すで元に戻せます。";
+"Delete Tag" = "タグを削除";
+"A tag named “%@” already exists." = "“%@”という名前のタグはすでにあります。";
+"No Color" = "カラーなし";
+"Color" = "カラー";
+"Delete Tag…" = "タグを削除…";
+"Color of %@" = "%@のカラー";
+"Edit %@" = "%@を編集";
+"New Tag…" = "新規タグ…";
+"Renaming, recoloring or deleting a tag also changes it on every file that has it. Edit › Undo reverses it." = "タグの名前変更、カラー変更、削除は、そのタグが付いたすべてのファイルにも反映されます。編集 › 取り消すで元に戻せます。";
+"Manage Tags…" = "タグを管理…";
+"Right-click a tag" = "タグを右クリック";
+"Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "名前の変更、色の変更、削除ができます。そのタグが付いたファイルも変わります。「タグ」見出しを右クリックすると「新規タグ…」と「タグを管理…」が使えます。";

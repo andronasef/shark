@@ -888,3 +888,22 @@
 "Loading %d of %d…" = "%d von %d werden geladen…";
 "Updating…" = "Wird aktualisiert…";
 "A large Trash can take a few seconds the first time." = "Ein großer Papierkorb kann beim ersten Mal einige Sekunden dauern.";
+
+/* Tag library */
+"New Tag" = "Neues Tag";
+"Rename “%@”" = "„%@“ umbenennen";
+"Delete the tag “%@”?" = "Tag „%@“ löschen?";
+"No files have this tag." = "Keine Dateien haben dieses Tag.";
+"It will be removed from %d files. You can undo this with Edit › Undo." = "Es wird von %d Dateien entfernt. Sie können dies mit Bearbeiten › Widerrufen rückgängig machen.";
+"Delete Tag" = "Tag löschen";
+"A tag named “%@” already exists." = "Ein Tag namens „%@“ existiert bereits.";
+"No Color" = "Keine Farbe";
+"Color" = "Farbe";
+"Delete Tag…" = "Tag löschen …";
+"Color of %@" = "Farbe von %@";
+"Edit %@" = "%@ bearbeiten";
+"New Tag…" = "Neues Tag …";
+"Renaming, recoloring or deleting a tag also changes it on every file that has it. Edit › Undo reverses it." = "Umbenennen, Umfärben oder Löschen eines Tags ändert es auch an allen Dateien, die es haben. Bearbeiten › Widerrufen macht es rückgängig.";
+"Manage Tags…" = "Tags verwalten …";
+"Right-click a tag" = "Rechtsklick auf ein Tag";
+"Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "Umbenennen, Farbe ändern oder löschen; Dateien mit diesem Tag ändern sich mit. Rechtsklick auf die Überschrift „Schlagworte“ für „Neues Tag …“ und „Tags verwalten …“.";

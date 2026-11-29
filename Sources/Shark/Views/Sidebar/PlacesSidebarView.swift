@@ -21,6 +21,7 @@ public struct PlacesSidebarView: View {
     @Environment(WorkspaceState.self) private var workspace: WorkspaceState?
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var favoritesStore = SidebarFavoritesStore.shared
     @FocusState private var sidebarFocus: String?
@@ -188,7 +189,15 @@ public struct PlacesSidebarView: View {
                 }
 
                 SidebarSectionGroup("Tags", focus: $sidebarFocus) {
-                    ForEach(FileTag.standard, id: \.name) { tag in tagRow(tag) }
+                    ForEach(TagLibrary.shared.tags, id: \.name) { tag in tagRow(tag) }
+                }
+                // The header's menu; each tag row has its own.
+                .contextMenu {
+                    Button(L10n.text("New Tag…"), systemImage: "plus") { TagActions.newTag() }
+                    Button(L10n.text("Manage Tags…"), systemImage: "tag") {
+                        UserDefaults.standard.set(SettingsView.tagsTab, forKey: SettingsView.tabKey)
+                        openSettings()
+                    }
                 }
             }
             .padding(.horizontal, 14)
@@ -456,7 +465,7 @@ public struct PlacesSidebarView: View {
         }
     }
 
-    /// A tag in the sidebar opens a live Spotlight search for files with that tag.
+    /// A tag in the sidebar opens a live Spotlight search for files with that tag; right-click edits it.
     private func tagRow(_ tag: FileTag) -> some View {
         let rowID = "Tags:" + tag.name
         let selected = navigationState.activeTag == tag
@@ -479,6 +488,7 @@ public struct PlacesSidebarView: View {
         .background(selected ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 8))
         .modifier(SidebarRowFeedback(isFocused: sidebarFocus == rowID))
         .accessibilityLabel(L10n.format("Files tagged %@", tag.displayName))
+        .contextMenu { TagEditMenu(tag: tag) }
     }
 
     /// Favorites minus the default folders switched off in Settings.
@@ -525,7 +535,7 @@ public struct PlacesSidebarView: View {
             if expanded("Locations") { order += visibleLocations.map { "Locations:" + $0.url.path } }
         }
         order.append("Tags:header")
-        if expanded("Tags") { order += FileTag.standard.map { "Tags:" + $0.name } }
+        if expanded("Tags") { order += TagLibrary.shared.tags.map { "Tags:" + $0.name } }
         let current = sidebarFocus.flatMap { order.firstIndex(of: $0) } ?? (offset > 0 ? -1 : order.count)
         sidebarFocus = order[max(0, min(current + offset, order.count - 1))]
     }

@@ -888,3 +888,22 @@
 "Loading %d of %d…" = "Cargando %d de %d…";
 "Updating…" = "Actualizando…";
 "A large Trash can take a few seconds the first time." = "Una Papelera grande puede tardar unos segundos la primera vez.";
+
+/* Tag library */
+"New Tag" = "Nueva etiqueta";
+"Rename “%@”" = "Renombrar “%@”";
+"Delete the tag “%@”?" = "¿Eliminar la etiqueta “%@”?";
+"No files have this tag." = "Ningún archivo tiene esta etiqueta.";
+"It will be removed from %d files. You can undo this with Edit › Undo." = "Se quitará de %d archivos. Puedes deshacerlo con Edición › Deshacer.";
+"Delete Tag" = "Eliminar etiqueta";
+"A tag named “%@” already exists." = "Ya existe una etiqueta llamada “%@”.";
+"No Color" = "Sin color";
+"Color" = "Color";
+"Delete Tag…" = "Eliminar etiqueta…";
+"Color of %@" = "Color de %@";
+"Edit %@" = "Editar %@";
+"New Tag…" = "Nueva etiqueta…";
+"Renaming, recoloring or deleting a tag also changes it on every file that has it. Edit › Undo reverses it." = "Renombrar, cambiar el color o eliminar una etiqueta también la cambia en todos los archivos que la tienen. Edición › Deshacer lo revierte.";
+"Manage Tags…" = "Gestionar etiquetas…";
+"Right-click a tag" = "Clic derecho en una etiqueta";
+"Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "Renómbrala, cambia su color o elimínala; los archivos que la tienen también cambian. Clic derecho en el encabezado Etiquetas para Nueva etiqueta… y Gestionar etiquetas….";

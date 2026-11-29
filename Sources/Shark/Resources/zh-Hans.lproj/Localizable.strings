@@ -888,3 +888,22 @@
 "Loading %d of %d…" = "正在载入 %d / %d…";
 "Updating…" = "正在更新…";
 "A large Trash can take a few seconds the first time." = "废纸篓较大时，首次打开可能需要几秒钟。";
+
+/* Tag library */
+"New Tag" = "新建标签";
+"Rename “%@”" = "重命名“%@”";
+"Delete the tag “%@”?" = "删除标签“%@”？";
+"No files have this tag." = "没有文件带有此标签。";
+"It will be removed from %d files. You can undo this with Edit › Undo." = "将从 %d 个文件中移除。可使用“编辑 › 撤销”还原。";
+"Delete Tag" = "删除标签";
+"A tag named “%@” already exists." = "已存在名为“%@”的标签。";
+"No Color" = "无颜色";
+"Color" = "颜色";
+"Delete Tag…" = "删除标签…";
+"Color of %@" = "%@ 的颜色";
+"Edit %@" = "编辑 %@";
+"New Tag…" = "新建标签…";
+"Renaming, recoloring or deleting a tag also changes it on every file that has it. Edit › Undo reverses it." = "重命名、更改颜色或删除标签时，所有带有该标签的文件也会随之更改。可使用“编辑 › 撤销”还原。";
+"Manage Tags…" = "管理标签…";
+"Right-click a tag" = "右键点按标签";
+"Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "重新命名、更改颜色或删除它；带有该标签的文件也会随之更改。右键点按“标签”标题可使用“新建标签…”和“管理标签…”。";
