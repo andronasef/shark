@@ -78,7 +78,13 @@ final class SpotlightSearch {
         observers.append(center.addObserver(forName: .NSMetadataQueryDidFinishGathering, object: query, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { if let count = self?.publish() { self?.onFinish?(count) } }
         })
-        query.start()
+        // A query that cannot start never finishes: report it as finished with nothing.
+        guard query.start() else {
+            let finish = onFinish
+            stop()
+            finish?(0)
+            return
+        }
     }
 
     @discardableResult

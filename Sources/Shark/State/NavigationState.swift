@@ -283,6 +283,15 @@ public final class NavigationState {
         pathInputText = currentURL.path
     }
 
+    /// A closed tab must not leave a Spotlight query or a folder scan running for nobody.
+    isolated deinit {
+        spotlight?.stop()
+        walkTask?.cancel()
+        applyTask?.cancel()
+        searchDebounce?.cancel()
+        scheduledReload?.cancel()
+    }
+
     public func setSort(field: SortField, ascending: Bool) {
         bestMatchOrder = false
         guard field != sortField || ascending != sortAscending else { return }
