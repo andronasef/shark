@@ -148,9 +148,10 @@ extension FileOperationsService {
     }
 
     /// The name Keep Both gives an incoming item: "name 2", "name 3", keeping the extension.
-    func keepBothName(for filename: String, in directory: URL) -> URL {
-        let ext = (filename as NSString).pathExtension
-        let base = (filename as NSString).deletingPathExtension
+    /// A folder has no extension: the dot in "v1.2 release" is part of its name.
+    func keepBothName(for filename: String, in directory: URL, isFolder: Bool = false) -> URL {
+        let ext = isFolder ? "" : (filename as NSString).pathExtension
+        let base = isFolder ? filename : (filename as NSString).deletingPathExtension
         var counter = 2
         while true {
             let name = ext.isEmpty ? "\(base) \(counter)" : "\(base) \(counter).\(ext)"
@@ -176,7 +177,7 @@ extension FileOperationsService {
     }
 
     /// A real folder that Merge may open. Links to folders and packages (.app, .pages) are not.
-    private func isMergeableFolder(_ url: URL) -> Bool {
+    func isPlainFolder(_ url: URL) -> Bool {
         let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isPackageKey])
         return values?.isSymbolicLink != true && values?.isDirectory == true && values?.isPackage != true
     }
@@ -186,13 +187,13 @@ extension FileOperationsService {
         let destination = dir.appendingPathComponent(name)
         if item.deletingLastPathComponent().path == dir.path {
             // Already here: a move does nothing, a copy is a duplicate.
-            if run.mode == .copy { try await perform(item, to: availableCopyName(for: name, in: dir), run: &run) }
+            if run.mode == .copy { try await perform(item, to: availableCopyName(for: name, in: dir, isFolder: isPlainFolder(item)), run: &run) }
             return
         }
         if Self.isSelfOrDescendant(dir, of: item) { throw FileOperationError.intoItself(name) }
         guard exists(destination) else { return try await perform(item, to: destination, run: &run) }
 
-        let canMerge = isMergeableFolder(item) && isMergeableFolder(destination)
+        let canMerge = isPlainFolder(item) && isPlainFolder(destination)
         var choice = canMerge ? run.folderSticky : run.fileSticky
         if choice == nil {
             let prompt = CollisionPrompt(incoming: .describing(item), existing: .describing(destination),
@@ -210,7 +211,7 @@ extension FileOperationsService {
         case .skip:
             break
         case .keepBoth:
-            try await perform(item, to: keepBothName(for: name, in: dir), run: &run)
+            try await perform(item, to: keepBothName(for: name, in: dir, isFolder: isPlainFolder(item)), run: &run)
         case .replace:
             // Replacing an item that holds the source would trash the very thing being moved.
             if Self.isSelfOrDescendant(item.deletingLastPathComponent(), of: destination) {

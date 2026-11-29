@@ -190,7 +190,7 @@ public actor FileOperationsService {
         }
         var created: [URL] = []
         for request in requests {
-            let target = availableCopyName(for: request.item.lastPathComponent, in: request.directory)
+            let target = availableCopyName(for: request.item.lastPathComponent, in: request.directory, isFolder: isPlainFolder(request.item))
             do {
                 try await FileCopier.copy(request.item, to: target, control: control)
             } catch {
@@ -236,10 +236,10 @@ public actor FileOperationsService {
         return created
     }
 
-    func availableCopyName(for filename: String, in directory: URL) -> URL {
+    func availableCopyName(for filename: String, in directory: URL, isFolder: Bool = false) -> URL {
         var target = directory.appendingPathComponent(filename)
-        let ext = (filename as NSString).pathExtension
-        let base = (filename as NSString).deletingPathExtension
+        let ext = isFolder ? "" : (filename as NSString).pathExtension
+        let base = isFolder ? filename : (filename as NSString).deletingPathExtension
         var counter = 1
         while fileManager.fileExists(atPath: target.path) {
             let newName = ext.isEmpty ? "\(base) copy \(counter)" : "\(base) copy \(counter).\(ext)"

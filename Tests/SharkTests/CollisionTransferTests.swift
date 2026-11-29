@@ -67,6 +67,17 @@ final class CollisionTransferTests: XCTestCase {
         XCTAssertEqual(text(a), "new", "a copy leaves the source")
     }
 
+    func testFolderNamesWithADotAreNotSplitIntoAnExtension() async throws {
+        let folder = source.appendingPathComponent("v1.2 release")
+        try write("n", "f.txt", in: folder)
+        try write("o", "f.txt", in: dest.appendingPathComponent("v1.2 release"))
+        let keepBoth = Answers([(.keepBoth, false)])
+        _ = await FileOperationsService.shared.transfer(items: [folder], to: dest, mode: .copy, resolve: keepBoth.handler)
+        XCTAssertTrue(fm.fileExists(atPath: dest.appendingPathComponent("v1.2 release 2").path), "not “v1 2.2 release”")
+        let copies = try await FileOperationsService.shared.copy(items: [folder], to: source)
+        XCTAssertEqual(copies.map(\.lastPathComponent), ["v1.2 release copy 1"])
+    }
+
     func testDuplicateNamingIsUnchanged() async throws {
         let a = try write("a", "doc.txt", in: dest)
         let created = try await FileOperationsService.shared.duplicate(items: [a])
