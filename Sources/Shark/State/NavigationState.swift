@@ -949,7 +949,10 @@ public final class NavigationState {
         await refreshAfterMutation()
     }
 
+    /// Only Icons and List draw an editor. Elsewhere rename mode would never end and would switch off
+    /// keyboard navigation, so it is not entered.
     public func startRenaming(url: URL) {
+        guard viewMode == .grid || viewMode == .details else { return }
         renamingItemURL = url
     }
 

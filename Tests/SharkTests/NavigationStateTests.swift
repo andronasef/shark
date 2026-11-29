@@ -231,4 +231,20 @@ final class NavigationStateTests: XCTestCase {
         state.selectNextItem()
         XCTAssertEqual(state.selectedItemIDs, [items[4].id])
     }
+
+    /// Columns and Gallery draw no rename editor; entering rename mode there would switch off the keyboard for good.
+    func testRenameModeOnlyStartsWhereAnEditorExists() {
+        let (state, items) = gridState(count: 2, columns: 2)
+        for mode in [ViewMode.compact, .gallery] {
+            state.viewMode = mode
+            state.startRenaming(url: items[0].url)
+            XCTAssertNil(state.renamingItemURL, "\(mode)")
+        }
+        for mode in [ViewMode.grid, .details] {
+            state.viewMode = mode
+            state.startRenaming(url: items[0].url)
+            XCTAssertEqual(state.renamingItemURL, items[0].url, "\(mode)")
+            state.cancelRenaming()
+        }
+    }
 }
