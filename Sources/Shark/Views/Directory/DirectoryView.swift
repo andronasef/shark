@@ -610,8 +610,10 @@ public struct DirectoryView: View {
                 navigationState.navigateTo(item.url)
             }
         } else if UserDefaults.standard.bool(forKey: "openImagesInShark"), PhotoViewerWindowController.supports(url: item.url) {
+            RecentItems.record(item.url)
             PhotoViewerWindowController.open(items: navigationState.filteredAndSortedItems, initialURL: item.url)
         } else {
+            RecentItems.record(item.url)
             NSWorkspace.shared.open(item.url)
         }
     }

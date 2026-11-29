@@ -805,7 +805,7 @@
 "Drop files onto a path segment" = "أفلت الملفات على جزء من المسار";
 "Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "ينقلها إلى ذلك المجلد. إبقاء السحب هناك يفتحه بعد مهلة الفتح التلقائي.";
 "Click Recents or Network" = "انقر على «الأخيرة» أو «الشبكة»";
-"Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server." = "تعرض «الأخيرة» الملفات التي فتحتها خلال آخر 30 يومًا، الأحدث أولًا؛ وإن لم يجد Spotlight شيئًا تعرض فقط الملفات المستخدمة مؤخرًا من سطح المكتب والمستندات والتنزيلات. تفتح «الشبكة» نافذة الاتصال بالخادم.";
+"Recents lists the last 100 files and folders you used, newest first: those you opened in Shark, plus what Spotlight saw you use (or, with Spotlight off, recent files in Desktop, Documents and Downloads). Network opens Connect to Server." = "تعرض «الأخيرة» آخر 100 ملف ومجلد استخدمتها، الأحدث أولًا: ما فتحته في Shark، وما رصده Spotlight من استخدامك (أو، إن كان Spotlight متوقفًا، الملفات الحديثة في سطح المكتب والمستندات والتنزيلات). «الشبكة» تفتح «الاتصال بخادم».";
 "Make Alias" = "إنشاء اسم مستعار";
 "Make Symbolic Link" = "إنشاء رابط رمزي";
 "Copying “%@”" = "نسخ «%@»";

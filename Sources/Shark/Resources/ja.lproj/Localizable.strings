@@ -805,7 +805,7 @@
 "Drop files onto a path segment" = "パスの区間にファイルをドロップ";
 "Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "そのフォルダへ移動します。ドラッグを保持するとスプリングロード遅延の後に開きます。";
 "Click Recents or Network" = "「最近使った項目」または「ネットワーク」をクリック";
-"Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server." = "「最近使った項目」は過去30日間に開いたファイルを新しい順に表示します。Spotlightで見つからない場合は、デスクトップ、書類、ダウンロードの最近使ったファイルのみ表示します。「ネットワーク」は「サーバへ接続」を開きます。";
+"Recents lists the last 100 files and folders you used, newest first: those you opened in Shark, plus what Spotlight saw you use (or, with Spotlight off, recent files in Desktop, Documents and Downloads). Network opens Connect to Server." = "「最近使った項目」は、最近使ったファイルとフォルダ100件を新しい順に表示します。Sharkで開いたものと、Spotlightが記録した使用項目です（Spotlightがオフの場合は、デスクトップ、書類、ダウンロードの最近のファイル）。「ネットワーク」は「サーバへ接続」を開きます。";
 "Make Alias" = "エイリアスを作成";
 "Make Symbolic Link" = "シンボリックリンクを作成";
 "Copying “%@”" = "「%@」をコピー中";

@@ -35,9 +35,9 @@ public enum SearchPredicates {
         NSPredicate(format: "kMDItemUserTags == %@", name)
     }
 
-    /// Files used in the last 30 days. Spotlight keeps `kMDItemLastUsedDate` for anything opened in an app.
-    static func recents(since: Date = Date().addingTimeInterval(-30 * 86_400)) -> NSPredicate {
-        NSPredicate(format: "kMDItemLastUsedDate >= %@", since as NSDate)
+    /// Anything ever used. Spotlight keeps `kMDItemLastUsedDate` for anything opened in an app.
+    static func recents() -> NSPredicate {
+        NSPredicate(format: "kMDItemLastUsedDate >= %@", Date.distantPast as NSDate)
     }
 
     /// Same matching rule as the instant filter, for the folder walk.
@@ -123,6 +123,11 @@ enum WorkingFolderScan {
 
     /// Runs off the main thread; returns early with nothing once the surrounding task is cancelled.
     static func scan(roots: [URL] = WorkingFolderScan.roots, accept: (URL, URLResourceValues) -> Bool) -> [URL] {
+        scanDated(roots: roots, accept: accept).map(\.url)
+    }
+
+    /// `scan`, with each file's access date.
+    static func scanDated(roots: [URL] = WorkingFolderScan.roots, accept: (URL, URLResourceValues) -> Bool) -> [(url: URL, used: Date)] {
         let keys: Set<URLResourceKey> = [.isDirectoryKey, .contentAccessDateKey]
         var found: [(url: URL, used: Date)] = []
         for root in roots {
@@ -137,7 +142,7 @@ enum WorkingFolderScan {
                 if accept(url, values) { found.append((url, values.contentAccessDate ?? .distantPast)) }
             }
         }
-        return found.sorted { $0.used > $1.used }.map(\.url)
+        return found.sorted { $0.used > $1.used }
     }
 }
 

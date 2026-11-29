@@ -31,7 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The sidebar has a Tags section (Shark's tag list, in Settings order); choosing one runs a live Spotlight search for that tag. Details view has an optional sortable Tags column, hidden by default (right-click the header to show it); Sort By also offers Tags.
 
 ### Added (places, servers, spring loading, iCloud)
-- Recents is a virtual 30-day list (Spotlight; if Spotlight finds nothing, only recently used files in Desktop, Documents and Downloads). Settings › General › Sidebar Places hides or shows Recents, Applications, Desktop, Documents, Downloads, iCloud Drive and Network.
+- Recents is a virtual list of the last 100 files and folders used, with no time limit: Shark's own history of opened files and visited folders, merged with Spotlight's last-used items (with Spotlight off, recently read files in Desktop, Documents and Downloads). Settings › General › Sidebar Places hides or shows Recents, Applications, Desktop, Documents, Downloads, iCloud Drive and Network.
 - Network row and Go › Connect to Server… (⇧⌘K): validates smb/afp/nfs addresses, hands them to macOS, remembers recent servers without credentials.
 - Spring loading follows the macOS preference and delay: dragging over folders, sidebar places, tree rows, path segments and tabs opens them; leaving or releasing cancels. Path segments are now drop targets.
 - iCloud status badges, Download Now / Remove Download and download-before-open were already in the code; they are now documented. They could not be checked live on the development Mac, which has no iCloud Drive.

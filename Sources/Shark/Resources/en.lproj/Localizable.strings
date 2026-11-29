@@ -805,7 +805,7 @@
 "Drop files onto a path segment" = "Drop files onto a path segment";
 "Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "Move them into that folder. Holding the drag there opens it after the spring-loading delay.";
 "Click Recents or Network" = "Click Recents or Network";
-"Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server." = "Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server.";
+"Recents lists the last 100 files and folders you used, newest first: those you opened in Shark, plus what Spotlight saw you use (or, with Spotlight off, recent files in Desktop, Documents and Downloads). Network opens Connect to Server." = "Recents lists the last 100 files and folders you used, newest first: those you opened in Shark, plus what Spotlight saw you use (or, with Spotlight off, recent files in Desktop, Documents and Downloads). Network opens Connect to Server.";
 "Make Alias" = "Make Alias";
 "Make Symbolic Link" = "Make Symbolic Link";
 "Copying “%@”" = "Copying “%@”";

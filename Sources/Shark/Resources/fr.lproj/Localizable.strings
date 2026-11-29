@@ -805,7 +805,7 @@
 "Drop files onto a path segment" = "Déposer des fichiers sur un segment du chemin";
 "Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "Les déplace dans ce dossier. Maintenir le glissement dessus l’ouvre après le délai d’ouverture automatique.";
 "Click Recents or Network" = "Cliquer sur Récents ou Réseau";
-"Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server." = "Récents liste les fichiers ouverts ces 30 derniers jours, les plus récents d’abord ; si Spotlight ne trouve rien, seuls les fichiers récemment utilisés du Bureau, des Documents et des Téléchargements s’affichent. Réseau ouvre Se connecter au serveur.";
+"Recents lists the last 100 files and folders you used, newest first: those you opened in Shark, plus what Spotlight saw you use (or, with Spotlight off, recent files in Desktop, Documents and Downloads). Network opens Connect to Server." = "Récents liste les 100 derniers fichiers et dossiers utilisés, les plus récents d’abord : ceux ouverts dans Shark et ceux que Spotlight a vus utilisés (ou, si Spotlight est désactivé, les fichiers récents du Bureau, de Documents et de Téléchargements). Réseau ouvre Se connecter au serveur.";
 "Make Alias" = "Créer un alias";
 "Make Symbolic Link" = "Créer un lien symbolique";
 "Copying “%@”" = "Copie de « %@ »";

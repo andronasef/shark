@@ -43,6 +43,7 @@ enum OpenWithService {
     }
 
     static func open(_ urls: [URL], with app: URL, onError: @escaping @MainActor @Sendable (String) -> Void) {
+        urls.forEach { RecentItems.record($0) }
         NSWorkspace.shared.open(urls, withApplicationAt: app, configuration: .init()) { _, error in
             if let error { DispatchQueue.main.async { onError(error.localizedDescription) } }
         }

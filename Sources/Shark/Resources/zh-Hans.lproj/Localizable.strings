@@ -805,7 +805,7 @@
 "Drop files onto a path segment" = "将文件放到路径片段上";
 "Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "移动到该文件夹。在此停留拖移会在弹簧式延迟后将其打开。";
 "Click Recents or Network" = "点按“最近使用”或“网络”";
-"Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server." = "“最近使用”按时间从新到旧列出过去30天打开的文件；如果 Spotlight 没有结果，则只显示桌面、文稿和下载中最近使用的文件。“网络”会打开“连接服务器”。";
+"Recents lists the last 100 files and folders you used, newest first: those you opened in Shark, plus what Spotlight saw you use (or, with Spotlight off, recent files in Desktop, Documents and Downloads). Network opens Connect to Server." = "“最近使用”按从新到旧列出你最近使用的 100 个文件和文件夹：在 Shark 中打开的，以及 Spotlight 记录的使用项（Spotlight 关闭时，则为桌面、文稿和下载中的最近文件）。“网络”会打开“连接服务器”。";
 "Make Alias" = "制作替身";
 "Make Symbolic Link" = "制作符号链接";
 "Copying “%@”" = "正在拷贝“%@”";

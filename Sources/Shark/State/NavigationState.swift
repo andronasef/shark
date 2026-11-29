@@ -249,7 +249,7 @@ public final class NavigationState {
         return activeTag != nil ? "tag" : "magnifyingglass"
     }
 
-    /// The Recents place: files used in the last 30 days, newest first. Virtual, like a tag search.
+    /// The Recents place: the last 100 files and folders used, newest first. Virtual, like a tag search.
     public private(set) var showsRecents = false
 
     /// The AirDrop place: a send page in place of the listing, like Finder's AirDrop window.
@@ -624,6 +624,7 @@ public final class NavigationState {
             if lastRecordedVisit != url {
                 lastRecordedVisit = url
                 RecentFoldersService.shared.recordVisit(to: url)
+                RecentItems.record(url)
             }
         } catch {
             guard reloadID == id, url == currentURL, !Task.isCancelled, !(error is CancellationError) else { return }
@@ -821,7 +822,10 @@ public final class NavigationState {
         if let virtual = virtualQuery {
             let live = SpotlightSearch()
             spotlight = live
-            live.onResults = { [weak self] paths in self?.applySpotlight(paths, generation: generation) }
+            let recents = showsRecents
+            live.onResults = { [weak self] paths in
+                if recents { self?.applyRecents(paths, generation: generation) } else { self?.applySpotlight(paths, generation: generation) }
+            }
             live.onFinish = { [weak self] count in
                 guard let self, generation == self.searchGeneration else { return }
                 // `searchResults` is filled asynchronously and still empty here, so ask Spotlight how many it found.
@@ -831,7 +835,8 @@ public final class NavigationState {
                 // Spotlight batch still being built.
                 self.spotlight?.stop(); self.spotlight = nil
                 self.searchGeneration += 1
-                self.scanWorkingFolders(accept: virtual.accept, generation: self.searchGeneration)
+                if recents { self.scanRecents(generation: self.searchGeneration) }
+                else { self.scanWorkingFolders(accept: virtual.accept, generation: self.searchGeneration) }
             }
             live.start(predicate: virtual.predicate, scopeURL: nil, sortKey: virtual.sortKey, ascending: virtual.ascending)
             return
@@ -909,10 +914,38 @@ public final class NavigationState {
                     { url, _ in TagStore.read(url).contains { $0.name == name } })
         }
         guard showsRecents else { return nil }
-        let since = Date().addingTimeInterval(-30 * 86_400)
-        return (SearchPredicates.recents(since: since), NSMetadataItemLastUsedDateKey, false, { _, values in
-            values.isDirectory != true && (values.contentAccessDate ?? .distantPast) >= since
-        })
+        // Recents builds its own list (`applyRecents`, `scanRecents`), so it needs no file test.
+        return (SearchPredicates.recents(), NSMetadataItemLastUsedDateKey, false, { _, _ in false })
+    }
+
+    /// Recents: Shark's history merged with the newest of what Spotlight says was used, newest first.
+    private func applyRecents(_ systemPaths: [String], generation: Int) {
+        let top = Array(systemPaths.prefix(RecentItems.limit))
+        Task { [weak self] in
+            let paths = await Task.detached(priority: .userInitiated) {
+                let system = top.compactMap { path in RecentItems.lastUsed(path).map { RecentItems.Entry(path: path, used: $0) } }
+                return RecentItems.merge(RecentItems.existingHistory(), system)
+            }.value
+            guard let self, generation == self.searchGeneration else { return }
+            self.applySpotlight(paths, generation: generation)
+        }
+    }
+
+    /// Recents with Spotlight off: Shark's history plus the files in Desktop, Documents and Downloads
+    /// read most recently. Folders come only from the history, since listing a folder updates its access date.
+    private func scanRecents(generation: Int) {
+        searchStatus = L10n.text("Spotlight found nothing. Showing Desktop, Documents and Downloads only.")
+        let scan = Task.detached(priority: .userInitiated) {
+            let files = WorkingFolderScan.scanDated { _, values in values.isDirectory != true }
+                .prefix(RecentItems.limit).map { RecentItems.Entry(path: $0.url.path, used: $0.used) }
+            return RecentItems.merge(RecentItems.existingHistory(), Array(files))
+        }
+        walkTask = Task { [weak self] in
+            let paths = await withTaskCancellationHandler { await scan.value } onCancel: { scan.cancel() }
+            guard !Task.isCancelled, let self, generation == self.searchGeneration else { return }
+            self.applySpotlight(paths, generation: generation)
+            self.isSearching = false
+        }
     }
 
     /// Spotlight is off or has nothing: read Desktop, Documents and Downloads directly, off the main thread.
