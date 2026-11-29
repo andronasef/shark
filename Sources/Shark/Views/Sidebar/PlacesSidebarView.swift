@@ -249,7 +249,8 @@ public struct PlacesSidebarView: View {
         let isRecents = iconName == "clock"
         // Recents, AirDrop and Network are not folders: their url is only a placeholder, so nothing opens, reveals or lands there.
         let isVirtualRow = ["clock", "airdrop", "network"].contains(iconName)
-        let isSelected = isRecents ? navigationState.showsRecents : iconName != "airdrop" && iconName != "network" && !navigationState.showsRecents && navigationState.currentURL.standardizedFileURL.path == url.standardizedFileURL.path
+        // One row is highlighted: the virtual place showing (Recents, a tag, a Smart Folder), else the current folder.
+        let isSelected = isRecents ? navigationState.showsRecents : iconName != "airdrop" && iconName != "network" && navigationState.locationTitle == nil && navigationState.currentURL.standardizedFileURL.path == url.standardizedFileURL.path
 
         let activate = {
             sidebarFocus = rowID

@@ -92,6 +92,17 @@ final class SearchTests: XCTestCase {
         XCTAssertTrue(nav.bestMatchOrder)
     }
 
+    @MainActor
+    func testOpeningRecentsOrATagDeselectsTheSmartFolder() {
+        let nav = NavigationState(initialURL: URL(fileURLWithPath: "/tmp"), readDirectory: { _, _ in [] })
+        nav.activeSmartFolderID = UUID()
+        nav.showRecents()
+        XCTAssertNil(nav.activeSmartFolderID)
+        nav.activeSmartFolderID = UUID()
+        nav.showTag(FileTag.standard[0])
+        XCTAssertNil(nav.activeSmartFolderID)
+    }
+
     func testCancelledWalkStopsEarly() async throws {
         let root = try makeTree()
         defer { try? FileManager.default.removeItem(at: root) }

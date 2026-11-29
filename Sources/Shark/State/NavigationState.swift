@@ -180,6 +180,7 @@ public final class NavigationState {
     public private(set) var activeTag: FileTag?
 
     public func showTag(_ tag: FileTag) {
+        activeSmartFolderID = nil
         filterText = ""
         searchScope = .folder
         showsRecents = false
@@ -207,6 +208,7 @@ public final class NavigationState {
     public private(set) var showsRecents = false
 
     public func showRecents() {
+        activeSmartFolderID = nil
         filterText = ""
         searchScope = .folder
         activeTag = nil
@@ -659,6 +661,13 @@ public final class NavigationState {
     // MARK: - Search
 
     private func restartSearch() {
+        // A Smart Folder stays selected only while the search still is its saved definition.
+        if let id = activeSmartFolderID {
+            let folder = SmartFolderStore.shared.items.first { $0.id == id }
+            if folder == nil || folder?.query != trimmedFilter || folder?.scope != searchScope || folder?.nameOnly != searchNameOnly {
+                activeSmartFolderID = nil
+            }
+        }
         searchGeneration += 1
         spotlight?.stop(); spotlight = nil
         walkTask?.cancel(); walkTask = nil
