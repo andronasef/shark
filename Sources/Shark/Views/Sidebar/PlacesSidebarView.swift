@@ -394,6 +394,9 @@ public struct PlacesSidebarView: View {
             return true
         } isTargeted: { targeted in
             dropTargetRow = targeted ? rowID : nil
+            if available && iconName != "airdrop" && iconName != "network" && iconName != "clock" {
+                SpringLoader.shared.target(targeted, id: rowID) { navigationState.navigateTo(url) }
+            }
         }
     }
 

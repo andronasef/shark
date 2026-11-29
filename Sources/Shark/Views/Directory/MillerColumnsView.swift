@@ -160,6 +160,9 @@ public struct MillerColumnsView: View {
                                 let modifiers = NSEvent.modifierFlags
                                 Task { await navigationState.drop(urls, into: item.url, modifiers: modifiers) }
                                 return true
+                            } isTargeted: { targeted in
+                                guard item.isNavigableDirectory else { return }
+                                SpringLoader.shared.target(targeted, id: item.url) { onActivate(item) }
                             }
                             .contextMenu {
                                 contextMenuBuilder(item)

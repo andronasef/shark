@@ -797,3 +797,11 @@
 "The address needs a server name." = "The address needs a server name.";
 "Connect to Server…" = "Connect to Server…";
 "Remove" = "Remove";
+"Hold a dragged item over a folder" = "Hold a dragged item over a folder";
+"Opens it after the system spring-loading delay, or at once when you press Space. Moving away or letting go cancels it." = "Opens it after the system spring-loading delay, or at once when you press Space. Moving away or letting go cancels it.";
+"Hold a dragged item over a tab" = "Hold a dragged item over a tab";
+"Switch to that tab after the system spring-loading delay, or at once when you press Space." = "Switch to that tab after the system spring-loading delay, or at once when you press Space.";
+"Drop files onto a path segment" = "Drop files onto a path segment";
+"Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "Move them into that folder. Holding the drag there opens it after the spring-loading delay.";
+"Click Recents or Network" = "Click Recents or Network";
+"Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server.";

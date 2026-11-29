@@ -444,6 +444,9 @@ public struct DirectoryView: View {
                             let modifiers = NSEvent.modifierFlags
                             Task { await navigationState.drop(urls, into: item.url, modifiers: modifiers) }
                             return true
+                        } isTargeted: { targeted in
+                            guard item.isNavigableDirectory else { return }
+                            SpringLoader.shared.target(targeted, id: item.url) { navigationState.navigateTo(item.url) }
                         }
                         .onMiddleClick {
                             if item.isNavigableDirectory {

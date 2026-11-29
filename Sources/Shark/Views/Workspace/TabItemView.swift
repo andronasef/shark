@@ -121,6 +121,10 @@ public struct TabItemView: View {
         }
         .frame(height: 28)
         .contentShape(Rectangle())
+        // Files are not dropped onto a tab (like Finder); hovering one only spring-loads the tab open.
+        .dropDestination(for: URL.self) { _, _ in false } isTargeted: { targeted in
+            SpringLoader.shared.target(targeted, id: tab.id) { workspace.selectTab(id: tab.id) }
+        }
         .onTapGesture {
             workspace.selectTab(id: tab.id)
         }

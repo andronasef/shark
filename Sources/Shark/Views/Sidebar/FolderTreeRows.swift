@@ -77,6 +77,7 @@ struct FolderTreeRows: View {
                 return true
             } isTargeted: { targeted in
                 dropTarget = targeted ? rowID : nil
+                SpringLoader.shared.target(targeted, id: rowID) { navigationState.navigateTo(row.url) }
             }
     }
 

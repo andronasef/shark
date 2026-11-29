@@ -797,3 +797,11 @@
 "The address needs a server name." = "يحتاج العنوان إلى اسم خادم.";
 "Connect to Server…" = "الاتصال بخادم…";
 "Remove" = "إزالة";
+"Hold a dragged item over a folder" = "أبقِ عنصرًا مسحوبًا فوق مجلد";
+"Opens it after the system spring-loading delay, or at once when you press Space. Moving away or letting go cancels it." = "يفتحه بعد مهلة الفتح التلقائي في النظام، أو فورًا عند الضغط على المسافة. الابتعاد أو إفلات العنصر يلغي ذلك.";
+"Hold a dragged item over a tab" = "أبقِ عنصرًا مسحوبًا فوق علامة تبويب";
+"Switch to that tab after the system spring-loading delay, or at once when you press Space." = "ينتقل إلى علامة التبويب بعد مهلة الفتح التلقائي في النظام، أو فورًا عند الضغط على المسافة.";
+"Drop files onto a path segment" = "أفلت الملفات على جزء من المسار";
+"Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "ينقلها إلى ذلك المجلد. إبقاء السحب هناك يفتحه بعد مهلة الفتح التلقائي.";
+"Click Recents or Network" = "انقر على «الأخيرة» أو «الشبكة»";
+"Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "تعرض «الأخيرة» الملفات التي فتحتها خلال آخر 30 يومًا، الأحدث أولًا. تفتح «الشبكة» نافذة الاتصال بخادم.";

@@ -797,3 +797,11 @@
 "The address needs a server name." = "L’adresse doit contenir un nom de serveur.";
 "Connect to Server…" = "Se connecter au serveur…";
 "Remove" = "Supprimer";
+"Hold a dragged item over a folder" = "Maintenir un élément glissé au-dessus d’un dossier";
+"Opens it after the system spring-loading delay, or at once when you press Space. Moving away or letting go cancels it." = "L’ouvre après le délai d’ouverture automatique du système, ou immédiatement avec la barre d’espace. S’éloigner ou relâcher l’annule.";
+"Hold a dragged item over a tab" = "Maintenir un élément glissé au-dessus d’un onglet";
+"Switch to that tab after the system spring-loading delay, or at once when you press Space." = "Passe à cet onglet après le délai d’ouverture automatique du système, ou immédiatement avec la barre d’espace.";
+"Drop files onto a path segment" = "Déposer des fichiers sur un segment du chemin";
+"Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "Les déplace dans ce dossier. Maintenir le glissement dessus l’ouvre après le délai d’ouverture automatique.";
+"Click Recents or Network" = "Cliquer sur Récents ou Réseau";
+"Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "Récents liste les fichiers ouverts ces 30 derniers jours, les plus récents d’abord. Réseau ouvre Se connecter au serveur.";
