@@ -166,6 +166,8 @@ public final class NavigationState {
     @ObservationIgnored private var spotlight: SpotlightSearch?
     @ObservationIgnored private var walkTask: Task<Void, Never>?
     @ObservationIgnored private var searchDebounce: Task<Void, Never>?
+    /// The latest Spotlight batch being turned into rows; an older one finishing late must not replace it.
+    @ObservationIgnored private var applyTask: Task<Void, Never>?
     @ObservationIgnored private var searchItemCache: [String: FileItem] = [:]
 
     private var trimmedFilter: String { filterText.trimmingCharacters(in: .whitespaces) }
@@ -656,6 +658,7 @@ public final class NavigationState {
         searchGeneration += 1
         spotlight?.stop(); spotlight = nil
         walkTask?.cancel(); walkTask = nil
+        applyTask?.cancel(); applyTask = nil
         searchDebounce?.cancel()
         searchResults = []
         searchItemCache = [:]
@@ -764,7 +767,8 @@ public final class NavigationState {
     private func applySpotlight(_ paths: [String], generation: Int) {
         let known = searchItemCache
         let hidden = showHiddenFiles
-        Task { [weak self] in
+        applyTask?.cancel()
+        applyTask = Task { [weak self] in
             let built = await Task.detached(priority: .userInitiated) {
                 var fresh: [String: FileItem] = [:]
                 var rows: [FileItem] = []
@@ -780,6 +784,8 @@ public final class NavigationState {
             }.value
             guard let self, generation == self.searchGeneration else { return }
             self.searchItemCache.merge(built.1) { _, new in new }
+            // A newer batch is on its way (or done): keep the rows built here for it, but do not show them.
+            guard !Task.isCancelled else { return }
             self.searchResults = built.0
             self.refreshSortedItems()
         }
