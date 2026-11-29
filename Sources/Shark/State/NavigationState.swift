@@ -829,9 +829,11 @@ public final class NavigationState {
         return result
     }
 
-    private func askCollision(_ prompt: CollisionPrompt) async -> (choice: CollisionChoice, applyToAll: Bool) {
-        // A second prompt cannot start before the first is answered: the transfer awaits each one.
-        await withCheckedContinuation { continuation in
+    func askCollision(_ prompt: CollisionPrompt) async -> (choice: CollisionChoice, applyToAll: Bool) {
+        // One transfer awaits each prompt, but a second transfer (paste, drop, extract) can start
+        // while a sheet is up. Stop the displaced one instead of leaving it waiting forever.
+        collisionAnswer?.resume(returning: (.stop, false))
+        return await withCheckedContinuation { continuation in
             collisionAnswer = continuation
             pendingCollision = prompt
         }

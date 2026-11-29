@@ -10,6 +10,22 @@ final class NavigationStateTests: XCTestCase {
         state = NavigationState(initialURL: homeURL)
     }
 
+    func testASecondCollisionPromptStopsTheFirstInsteadOfHangingIt() async {
+        func prompt(_ name: String) -> CollisionPrompt {
+            let url = homeURL.appendingPathComponent(name)
+            return CollisionPrompt(incoming: .describing(url), existing: .describing(url), purpose: .move, canMerge: false, mayRepeat: false)
+        }
+        let first = Task { await state.askCollision(prompt("one")) }
+        while state.pendingCollision == nil { await Task.yield() }
+        let second = Task { await state.askCollision(prompt("two")) }
+        let firstAnswer = await first.value
+        XCTAssertEqual(firstAnswer.choice, .stop)
+        while state.pendingCollision?.incoming.name != "two" { await Task.yield() }
+        state.answerCollision(.skip)
+        let secondAnswer = await second.value
+        XCTAssertEqual(secondAnswer.choice, .skip)
+    }
+
     func testInitialState() {
         XCTAssertEqual(state.currentURL.path, homeURL.standardizedFileURL.path)
         XCTAssertFalse(state.canGoBack)
