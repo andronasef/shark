@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Finder Tags**: add, remove and see your real Finder tags as colored dots, and click a tag in the sidebar to find everything with it.
 - **Recents & Sidebar Places**: open files from the last 30 days in one click, and choose which places the sidebar shows.
 - **Spring-Loaded Folders**: hold a dragged file over a folder, tab or path segment and it opens by itself, so you can reach deep folders in one drag.
+- **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled without leaving half-copied files.
 - **Connect to Server**: press ⇧⌘K to open an smb://, afp:// or nfs:// address, with your recent servers remembered.
 
 ### Added
@@ -30,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - iCloud status badges, Download Now / Remove Download and download-before-open were already in the code; they are now documented. They could not be checked live on the development Mac, which has no iCloud Drive.
 
 - Make Alias (a real macOS alias, "name alias") and, with Option held, Make Symbolic Link in the item and background context menus; one Undo step removes the links. The Option swap was checked only by unit test, not driven live.
+- Copies run through the system copy engine with progress, Pause/Resume and Cancel in the status bar and a click-through list. Cancel removes the partial output and keeps the source, earlier items and any Replace victim restored. Verified live copying 12 GB to a second volume (progress, pause held the byte count, cancel left nothing behind); moves across volumes still use the plain move and have no progress.
 
 ### Changed
 - AirDrop and Network in the sidebar are actions (system AirDrop window, Connect to Server), not folders.

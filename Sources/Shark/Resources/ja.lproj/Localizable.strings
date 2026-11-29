@@ -807,3 +807,14 @@
 "Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "「最近使った項目」は過去30日間に開いたファイルを新しい順に表示します。「ネットワーク」は「サーバへ接続」を開きます。";
 "Make Alias" = "エイリアスを作成";
 "Make Symbolic Link" = "シンボリックリンクを作成";
+"Copying “%@”" = "「%@」をコピー中";
+"Copying %d items" = "%d項目をコピー中";
+"%@ of %@" = "%@ / %@";
+"%@/s" = "%@/秒";
+"%@ left" = "残り%@";
+"Pause" = "一時停止";
+"Resume" = "再開";
+"Paused" = "一時停止中";
+"Copy in progress: %@" = "コピー中: %@";
+"Click the copy progress in the status bar" = "ステータスバーのコピー進行状況をクリック";
+"Open the list of running copies, where each one can be paused, resumed or cancelled." = "実行中のコピーの一覧を開き、それぞれ一時停止、再開、キャンセルできます。";

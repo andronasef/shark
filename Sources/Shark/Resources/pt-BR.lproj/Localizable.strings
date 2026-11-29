@@ -807,3 +807,14 @@
 "Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "Recentes lista os arquivos abertos nos últimos 30 dias, os mais novos primeiro. Rede abre Conectar ao servidor.";
 "Make Alias" = "Criar alias";
 "Make Symbolic Link" = "Criar link simbólico";
+"Copying “%@”" = "Copiando “%@”";
+"Copying %d items" = "Copiando %d itens";
+"%@ of %@" = "%@ de %@";
+"%@/s" = "%@/s";
+"%@ left" = "%@ restantes";
+"Pause" = "Pausar";
+"Resume" = "Retomar";
+"Paused" = "Em pausa";
+"Copy in progress: %@" = "Cópia em andamento: %@";
+"Click the copy progress in the status bar" = "Clique no progresso da cópia na barra de status";
+"Open the list of running copies, where each one can be paused, resumed or cancelled." = "Abre a lista de cópias em andamento; cada uma pode ser pausada, retomada ou cancelada.";

@@ -169,6 +169,9 @@ public final class NavigationState {
     /// Stops the running operation shown in the status bar; nil when it can't be cancelled.
     public private(set) var cancelActiveOperation: (() -> Void)? = nil
 
+    /// Copies in progress; moves are instant on one volume and have no list entry.
+    public private(set) var transfers: [TransferOperation] = []
+
     private let fileSystemService: FileSystemService
     private var lastRecordedVisit: URL?
     @ObservationIgnored private var sortedItems: [FileItem] = []
@@ -717,9 +720,16 @@ public final class NavigationState {
     /// Paste and drop share this: conflicts are put to the user, and whatever got done is one undo step.
     @discardableResult
     private func transfer(_ urls: [URL], to directory: URL, mode: TransferMode, failureTitle: String) async -> TransferResult {
-        let result = await FileOperationsService.shared.transfer(items: urls, to: directory, mode: mode) { [weak self] prompt in
-            await self?.askCollision(prompt) ?? (.stop, false)
+        var operation: TransferOperation?
+        if mode == .copy {
+            let title = urls.count == 1 ? L10n.format("Copying “%@”", L10n.literal(urls[0].lastPathComponent)) : L10n.format("Copying %d items", urls.count)
+            operation = TransferOperation(control: TransferControl(title: title))
+            transfers.append(operation!)
         }
+        defer { if let operation { operation.finish(); transfers.removeAll { $0.id == operation.id } } }
+        let result = await FileOperationsService.shared.transfer(items: urls, to: directory, mode: mode, resolve: { [weak self] prompt in
+            await self?.askCollision(prompt) ?? (.stop, false)
+        }, control: operation?.control)
         if let action = result.undoAction(for: mode) { FileUndoService.shared.record(action) }
         if let error = result.error {
             operationError = L10n.format("%@ failed: %@", L10n.text(failureTitle), error.localizedDescription)

@@ -63,6 +63,7 @@ private struct TransferRun {
     let mode: TransferMode
     let mayRepeat: Bool
     let resolve: CollisionHandler
+    let control: TransferControl?
     var folderSticky: CollisionChoice?
     var fileSticky: CollisionChoice?
     var actions: [FileUndoAction] = []
@@ -76,10 +77,11 @@ extension FileOperationsService {
     /// handled one at a time: nothing is ever deleted (Replace sends the old item to the Trash),
     /// and a Stop or a failure keeps what was already done, recorded in the result for undo.
     public func transfer(items: [URL], to destinationDir: URL, mode: TransferMode,
-                         resolve: @escaping CollisionHandler) async -> TransferResult {
+                         resolve: @escaping CollisionHandler, control: TransferControl? = nil) async -> TransferResult {
         let dir = destinationDir.standardizedFileURL
         let sources = items.map(\.standardizedFileURL)
         var result = TransferResult()
+        if mode == .copy, let control { control.addTotal(FileCopier.totalSize(of: sources)) }
         guard hasNameClash(sources, in: dir) else {
             do {
                 switch mode {
@@ -87,18 +89,20 @@ extension FileOperationsService {
                     let pairs = try move(items: sources, to: dir)
                     if !pairs.isEmpty { result.actions = [.move(pairs: pairs)] }
                 case .copy:
-                    result.actions = [.create(urls: try copy(items: sources, to: dir), name: L10n.text("Copy"))]
+                    result.actions = [.create(urls: try await copy(items: sources, to: dir, control: control), name: L10n.text("Copy"))]
                 }
             } catch {
                 if let partial = error as? PartialMoveError { result.actions = [.move(pairs: partial.remainingMoves)] }
-                result.error = error
+                if error is CancellationError { result.stopped = true } else { result.error = error }
             }
             return result
         }
 
-        var run = TransferRun(mode: mode, mayRepeat: sources.count > 1, resolve: resolve)
+        var run = TransferRun(mode: mode, mayRepeat: sources.count > 1, resolve: resolve, control: control)
         do {
             for item in sources where !run.stopped { try await place(item, into: dir, run: &run) }
+        } catch is CancellationError {
+            run.stopped = true
         } catch {
             result.error = error
         }
@@ -146,11 +150,11 @@ extension FileOperationsService {
         let destination = dir.appendingPathComponent(name)
         if item.deletingLastPathComponent().path == dir.path {
             // Already here: a move does nothing, a copy is a duplicate.
-            if run.mode == .copy { try perform(item, to: availableCopyName(for: name, in: dir), run: &run) }
+            if run.mode == .copy { try await perform(item, to: availableCopyName(for: name, in: dir), run: &run) }
             return
         }
         if Self.isSelfOrDescendant(dir, of: item) { throw FileOperationError.intoItself(name) }
-        guard exists(destination) else { return try perform(item, to: destination, run: &run) }
+        guard exists(destination) else { return try await perform(item, to: destination, run: &run) }
 
         let canMerge = isMergeableFolder(item) && isMergeableFolder(destination)
         var choice = canMerge ? run.folderSticky : run.fileSticky
@@ -170,7 +174,7 @@ extension FileOperationsService {
         case .skip:
             break
         case .keepBoth:
-            try perform(item, to: keepBothName(for: name, in: dir), run: &run)
+            try await perform(item, to: keepBothName(for: name, in: dir), run: &run)
         case .replace:
             // Replacing an item that holds the source would trash the very thing being moved.
             if Self.isSelfOrDescendant(item.deletingLastPathComponent(), of: destination) {
@@ -184,7 +188,7 @@ extension FileOperationsService {
                 TrashRecordStore.shared.add([(destination, inTrash)])
             }
             do {
-                try perform(item, to: destination, run: &run)
+                try await perform(item, to: destination, run: &run)
             } catch {
                 // Put the old item back so a failed Replace loses nothing.
                 if let inTrash = trashed as URL? { try? fileManager.moveItem(at: inTrash, to: destination) }
@@ -208,13 +212,13 @@ extension FileOperationsService {
         }
     }
 
-    private func perform(_ item: URL, to target: URL, run: inout TransferRun) throws {
+    private func perform(_ item: URL, to target: URL, run: inout TransferRun) async throws {
         switch run.mode {
         case .move:
             try fileManager.moveItem(at: item, to: target)
             run.actions.append(.move(pairs: [(item, target)]))
         case .copy:
-            try fileManager.copyItem(at: item, to: target)
+            try await FileCopier.copy(item, to: target, control: run.control)
             run.actions.append(.create(urls: [target], name: L10n.text("Copy")))
         }
     }

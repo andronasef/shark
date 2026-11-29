@@ -807,3 +807,14 @@
 "Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "تعرض «الأخيرة» الملفات التي فتحتها خلال آخر 30 يومًا، الأحدث أولًا. تفتح «الشبكة» نافذة الاتصال بخادم.";
 "Make Alias" = "إنشاء اسم مستعار";
 "Make Symbolic Link" = "إنشاء رابط رمزي";
+"Copying “%@”" = "نسخ «%@»";
+"Copying %d items" = "نسخ %d عناصر";
+"%@ of %@" = "%@ من %@";
+"%@/s" = "%@/ث";
+"%@ left" = "%@ متبقية";
+"Pause" = "إيقاف مؤقت";
+"Resume" = "استئناف";
+"Paused" = "متوقف مؤقتًا";
+"Copy in progress: %@" = "النسخ جارٍ: %@";
+"Click the copy progress in the status bar" = "انقر على تقدّم النسخ في شريط الحالة";
+"Open the list of running copies, where each one can be paused, resumed or cancelled." = "افتح قائمة عمليات النسخ الجارية، ويمكن إيقاف كل واحدة مؤقتًا أو استئنافها أو إلغاؤها.";

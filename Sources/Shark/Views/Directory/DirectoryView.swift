@@ -500,6 +500,8 @@ public struct DirectoryView: View {
             .font(.system(size: 11))
             .foregroundColor(.secondary)
 
+            TransferStatusView(transfers: navigationState.transfers)
+
             if let title = navigationState.activeOperationTitle {
                 HStack(spacing: 6) {
                     ProgressView()

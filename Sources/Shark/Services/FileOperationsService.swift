@@ -175,16 +175,16 @@ public actor FileOperationsService {
     /// Copies items into `destinationDir`, naming collisions "name copy N". Returns the created URLs.
     /// A failure part-way removes the copies this call made, including a half-written one.
     @discardableResult
-    public func copy(items: [URL], to destinationDir: URL) throws -> [URL] {
-        try copy(items.map { ($0, destinationDir) })
+    public func copy(items: [URL], to destinationDir: URL, control: TransferControl? = nil) async throws -> [URL] {
+        try await copy(items.map { ($0, destinationDir) }, control: control)
     }
 
     @discardableResult
-    public func duplicate(items: [URL]) throws -> [URL] {
-        try copy(items.map { ($0, $0.deletingLastPathComponent()) })
+    public func duplicate(items: [URL]) async throws -> [URL] {
+        try await copy(items.map { ($0, $0.deletingLastPathComponent()) }, control: nil)
     }
 
-    private func copy(_ requests: [(item: URL, directory: URL)]) throws -> [URL] {
+    private func copy(_ requests: [(item: URL, directory: URL)], control: TransferControl?) async throws -> [URL] {
         for request in requests where Self.isSelfOrDescendant(request.directory, of: request.item) {
             throw FileOperationError.intoItself(request.item.lastPathComponent)
         }
@@ -192,11 +192,12 @@ public actor FileOperationsService {
         for request in requests {
             let target = availableCopyName(for: request.item.lastPathComponent, in: request.directory)
             do {
-                try fileManager.copyItem(at: request.item, to: target)
+                try await FileCopier.copy(request.item, to: target, control: control)
             } catch {
                 // Everything removed here was created by this call, so deleting it loses no user data.
                 // A target that appeared after the name check belongs to someone else: leave it.
-                let partial = (error as? CocoaError)?.code == .fileWriteFileExists ? [] : [target]
+                let taken = (error as? CocoaError)?.code == .fileWriteFileExists || (error as? POSIXError)?.code == .EEXIST
+                let partial = taken ? [] : [target]
                 for url in created + partial { try? fileManager.removeItem(at: url) }
                 throw error
             }

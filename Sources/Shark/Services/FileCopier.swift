@@ -1,0 +1,134 @@
+import Foundation
+
+/// Shared state of one running copy: byte counts for progress, plus Pause and Cancel.
+/// Written from the copy thread and read from the UI, so everything goes through one lock.
+public final class TransferControl: @unchecked Sendable {
+    private let condition = NSCondition()
+    private var total: Int64 = 0
+    private var done: Int64 = 0
+    private var paused = false
+    private var cancelled = false
+    private var current = ""
+    public let startedAt = Date()
+    public let title: String
+
+    public init(title: String) { self.title = title }
+
+    public struct Snapshot: Sendable {
+        public let total: Int64, done: Int64
+        public let isPaused: Bool
+        public let current: String
+        public let elapsed: TimeInterval
+        public var fraction: Double { total > 0 ? min(1, Double(done) / Double(total)) : 0 }
+        /// Average over the whole run, pauses included in `elapsed`, so it errs slow rather than fast.
+        public var bytesPerSecond: Double { elapsed > 0.5 ? Double(done) / elapsed : 0 }
+        public var secondsRemaining: Double? { bytesPerSecond > 0 ? Double(total - done) / bytesPerSecond : nil }
+    }
+
+    public var snapshot: Snapshot {
+        condition.lock(); defer { condition.unlock() }
+        return Snapshot(total: total, done: done, isPaused: paused, current: current, elapsed: Date().timeIntervalSince(startedAt))
+    }
+
+    public var isCancelled: Bool { condition.lock(); defer { condition.unlock() }; return cancelled }
+    public func addTotal(_ bytes: Int64) { condition.lock(); total += bytes; condition.unlock() }
+    public func addDone(_ bytes: Int64) { condition.lock(); done += bytes; condition.unlock() }
+    public func setCurrent(_ name: String) { condition.lock(); current = name; condition.unlock() }
+    public func setPaused(_ value: Bool) { condition.lock(); paused = value; condition.broadcast(); condition.unlock() }
+    public func cancel() { condition.lock(); cancelled = true; condition.broadcast(); condition.unlock() }
+
+    /// Blocks the copy thread while paused. Returns false once cancelled.
+    func checkpoint() -> Bool {
+        condition.lock(); defer { condition.unlock() }
+        while paused && !cancelled { condition.wait() }
+        return !cancelled
+    }
+}
+
+/// Copies with the system's own `copyfile`, so metadata, clones and links behave as in Finder,
+/// and its progress callback gives byte counts plus a place to pause or cancel.
+enum FileCopier {
+    private final class Context {
+        let control: TransferControl?
+        var lastCopied: off_t = 0
+        var reported: Int64 = 0
+        init(_ control: TransferControl?) { self.control = control }
+    }
+
+    // copyfile.h values, spelled out because the flag macros are not all imported into Swift.
+    private static let flagAll: UInt32 = 0xF          // ACL | STAT | XATTR | DATA
+    private static let flagRecursive: UInt32 = 1 << 15
+    private static let flagNoFollow: UInt32 = (1 << 18) | (1 << 19)
+    private static let flagExclusive: UInt32 = 1 << 17
+    private static let flagClone: UInt32 = 1 << 24
+    private static let stateStatusCB: UInt32 = 6
+    private static let stateStatusCtx: UInt32 = 7
+    private static let stateCopied: UInt32 = 8
+
+    private static let callback: copyfile_callback_t = { what, stage, state, _, _, ctx in
+        guard let ctx else { return 0 }
+        let context = Unmanaged<Context>.fromOpaque(ctx).takeUnretainedValue()
+        guard let control = context.control else { return 0 }
+        if what == 4 /* COPY_DATA */, stage == 4 /* PROGRESS */ {
+            var copied: off_t = 0
+            copyfile_state_get(state, stateCopied, &copied)
+            let delta = copied >= context.lastCopied ? copied - context.lastCopied : copied
+            context.lastCopied = copied
+            context.reported += Int64(delta)
+            control.addDone(Int64(delta))
+        } else if what == 1 /* RECURSE_FILE */, stage == 1 /* START */ {
+            context.lastCopied = 0
+        }
+        return control.checkpoint() ? 0 : 2 /* QUIT */
+    }
+
+    /// Bytes under `url`, for the progress denominator.
+    static func totalSize(of urls: [URL]) -> Int64 {
+        var sum: Int64 = 0
+        for url in urls {
+            let keys: Set<URLResourceKey> = [.fileSizeKey, .isRegularFileKey]
+            if let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: Array(keys)) {
+                for case let file as URL in e {
+                    sum += Int64((try? file.resourceValues(forKeys: keys).fileSize) ?? 0)
+                }
+            }
+            sum += Int64((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+        }
+        return sum
+    }
+
+    /// Copies off the calling actor. On cancel or failure the half-written `target` is removed
+    /// (callers only pass a name that did not exist) and the error is thrown.
+    static func copy(_ source: URL, to target: URL, control: TransferControl?) async throws {
+        try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+            DispatchQueue.global(qos: .userInitiated).async {
+                done.resume(with: Result { try copySync(source, to: target, control: control) })
+            }
+        }
+    }
+
+    private static func copySync(_ source: URL, to target: URL, control: TransferControl?) throws {
+        if control?.checkpoint() == false { throw CancellationError() }
+        var info = stat()
+        if lstat(target.path, &info) == 0 { throw POSIXError(.EEXIST) }
+        control?.setCurrent(source.lastPathComponent)
+        let context = Context(control)
+        let state = copyfile_state_alloc()
+        defer { copyfile_state_free(state) }
+        copyfile_state_set(state, stateStatusCB, unsafeBitCast(callback, to: UnsafeRawPointer.self))
+        copyfile_state_set(state, stateStatusCtx, Unmanaged.passUnretained(context).toOpaque())
+        let result = copyfile(source.path, target.path, state, flagAll | flagRecursive | flagNoFollow | flagExclusive | flagClone)
+        if result != 0 {
+            let code = errno
+            // Only remove what this call made: with EEXIST the target belongs to someone else.
+            if code != EEXIST { try? FileManager.default.removeItem(at: target) }
+            if control?.isCancelled == true || code == ECANCELED { throw CancellationError() }
+            throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+        }
+        // A clone copies instantly and reports no progress: count what was not reported.
+        if let control {
+            let size = totalSize(of: [source])
+            if size > context.reported { control.addDone(size - context.reported) }
+        }
+    }
+}

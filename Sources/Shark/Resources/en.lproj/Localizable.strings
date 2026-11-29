@@ -807,3 +807,14 @@
 "Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server.";
 "Make Alias" = "Make Alias";
 "Make Symbolic Link" = "Make Symbolic Link";
+"Copying “%@”" = "Copying “%@”";
+"Copying %d items" = "Copying %d items";
+"%@ of %@" = "%@ of %@";
+"%@/s" = "%@/s";
+"%@ left" = "%@ left";
+"Pause" = "Pause";
+"Resume" = "Resume";
+"Paused" = "Paused";
+"Copy in progress: %@" = "Copy in progress: %@";
+"Click the copy progress in the status bar" = "Click the copy progress in the status bar";
+"Open the list of running copies, where each one can be paused, resumed or cancelled." = "Open the list of running copies, where each one can be paused, resumed or cancelled.";

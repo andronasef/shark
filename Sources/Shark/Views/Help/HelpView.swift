@@ -99,6 +99,7 @@ enum MouseHelp {
             title: L10n.text("Anywhere in the window"),
             summary: L10n.text("Works wherever the pointer is."),
             bindings: [
+                HelpBinding(gesture: L10n.text("Click the copy progress in the status bar"), action: L10n.text("Open the list of running copies, where each one can be paused, resumed or cancelled.")),
                 HelpBinding(gesture: L10n.text("Mouse side button (back)"), action: L10n.text("Go back in folder history.")),
                 HelpBinding(gesture: L10n.text("Mouse side button (forward)"), action: L10n.text("Go forward in folder history.")),
                 HelpBinding(gesture: L10n.text("⌃ + side button"), action: L10n.text("Previous or next tab.")),
