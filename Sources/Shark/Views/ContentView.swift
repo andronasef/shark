@@ -568,6 +568,35 @@ private struct GroupPopoverView: View {
 
             Divider()
 
+            Text(L10n.text("Group By"))
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(.secondary)
+                .padding(.horizontal, 10)
+                .padding(.top, 4)
+
+            ForEach(GroupField.allCases) { field in
+                Button(action: {
+                    navigationState.groupField = field
+                    isPresented = false
+                }) {
+                    HStack {
+                        Text(L10n.text(field.rawValue)).font(.system(size: 12))
+                        Spacer()
+                        if navigationState.groupField == field {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundColor(.accentColor)
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+
+            Divider()
+
             Button(action: {
                 navigationState.sortAscending.toggle()
                 isPresented = false

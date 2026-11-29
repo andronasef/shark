@@ -12,6 +12,59 @@ public enum SortField: String, CaseIterable, Identifiable, Sendable {
     public var id: String { rawValue }
 }
 
+public enum GroupField: String, CaseIterable, Identifiable, Sendable {
+    case none = "None"
+    case kind = "Kind"
+    case dateModified = "Date Modified"
+
+    public var id: String { rawValue }
+}
+
+/// A run of consecutive items that share one group title.
+public struct ItemGroup: Identifiable, Equatable, Sendable {
+    public let title: String
+    public let items: [FileItem]
+    public var id: String { title }
+}
+
+enum Grouping {
+    /// Group order: fixed for dates (newest first), alphabetical for kinds. Sorting inside a group is unchanged.
+    static func rankAndTitle(_ item: FileItem, by field: GroupField, now: Date = Date(), calendar: Calendar = .current) -> (Int, String) {
+        switch field {
+        case .none: return (0, "")
+        case .kind:
+            return (0, item.isDirectory ? "Folder" : item.kindDescription)
+        case .dateModified:
+            let start = calendar.startOfDay(for: now)
+            let day = calendar.startOfDay(for: item.dateModified)
+            let days = calendar.dateComponents([.day], from: day, to: start).day ?? 0
+            switch days {
+            case ..<1: return (0, "Today")
+            case 1: return (1, "Yesterday")
+            case 2...7: return (2, "Previous 7 Days")
+            case 8...30: return (3, "Previous 30 Days")
+            default: return (4, "Earlier")
+            }
+        }
+    }
+
+    /// Stable: items keep their incoming (sorted) order inside each group.
+    static func group(_ items: [FileItem], by field: GroupField, now: Date = Date()) -> [ItemGroup] {
+        guard field != .none else { return [] }
+        var buckets: [String: (rank: Int, items: [FileItem])] = [:]
+        for item in items {
+            let (rank, title) = rankAndTitle(item, by: field, now: now)
+            buckets[title, default: (rank, [])].items.append(item)
+        }
+        return buckets
+            .sorted { a, b in
+                a.value.rank != b.value.rank ? a.value.rank < b.value.rank
+                    : a.key.localizedStandardCompare(b.key) == .orderedAscending
+            }
+            .map { ItemGroup(title: $0.key, items: $0.value.items) }
+    }
+}
+
 public enum ViewMode: String, CaseIterable, Identifiable, Sendable {
     case grid = "Icons"
     case details = "List"
@@ -151,6 +204,11 @@ public final class NavigationState {
         didSet { if oldValue != sortAscending && !updatingSort { refreshSortedItems() } }
     }
     public var gridColumnCount: Int = 1
+    public var groupField: GroupField = .none {
+        didSet { if oldValue != groupField { refreshVisibleItems() } }
+    }
+    /// Non-empty only while grouping is on; `filteredAndSortedItems` is already in this visible order.
+    public private(set) var itemGroups: [ItemGroup] = []
 
     // Explorer Ergonomics additions
     public var renamingItemURL: URL? = nil
@@ -463,8 +521,10 @@ public final class NavigationState {
 
     private func refreshVisibleItems() {
         invalidateSelectionSummary()
-        let result = filterText.isEmpty || isShowingSearchResults
+        let visible = filterText.isEmpty || isShowingSearchResults
             ? sortedItems : sortedItems.filter { $0.name.localizedStandardContains(filterText) }
+        itemGroups = Grouping.group(visible, by: groupField)
+        let result = itemGroups.isEmpty ? visible : itemGroups.flatMap(\.items)
         filteredAndSortedItems = result
         var indices: [URL: Int] = [:]
         indices.reserveCapacity(result.count)

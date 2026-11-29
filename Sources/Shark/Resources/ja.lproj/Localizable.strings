@@ -834,3 +834,9 @@
 "“%@” could not be written." = "「%@」を書き込めませんでした。";
 "AirDrop…" = "AirDrop…";
 "Print…" = "プリント…";
+"" = "";
+"Group By" = "グループ";
+"Today" = "今日";
+"Yesterday" = "昨日";
+"Previous 7 Days" = "過去7日間";
+"Previous 30 Days" = "過去30日間";

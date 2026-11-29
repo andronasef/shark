@@ -52,6 +52,102 @@ public struct IconsGridView: View {
         self.contextMenuBuilder = { item in AnyView(DeferredMenu { contextMenu(item) }) }
     }
 
+    @ViewBuilder
+    private func gridContent(cellMinWidth: CGFloat, cellMaxWidth: CGFloat, iconSize currentIconSize: CGFloat) -> some View {
+        let columns = [GridItem(.adaptive(minimum: cellMinWidth, maximum: cellMaxWidth), spacing: 20)]
+        if navigationState.itemGroups.isEmpty {
+            LazyVGrid(columns: columns, spacing: 24) {
+                ForEach(navigationState.filteredAndSortedItems) { item in cell(item, iconSize: currentIconSize) }
+            }
+        } else {
+            LazyVStack(alignment: .leading, spacing: 20) {
+                ForEach(navigationState.itemGroups) { group in
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(L10n.text(group.title))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .accessibilityAddTraits(.isHeader)
+                        LazyVGrid(columns: columns, spacing: 24) {
+                            ForEach(group.items) { item in cell(item, iconSize: currentIconSize) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func cell(_ item: FileItem, iconSize currentIconSize: CGFloat) -> some View {
+        let isSelected = navigationState.selectedItemIDs.contains(item.id)
+        IconGridItemView(
+            item: item,
+            iconSize: currentIconSize,
+            isSelected: isSelected,
+            isRenaming: navigationState.renamingItemURL == item.url,
+            onCommitRename: { newName in
+                Task { await navigationState.commitRename(url: item.url, newName: newName) }
+            },
+            onCancelRename: {
+                navigationState.cancelRenaming()
+            },
+            onSubfolderNavigate: { targetURL, inNewTab in
+                if inNewTab, let workspace {
+                    workspace.open(targetURL, from: navigationState, newTab: true)
+                } else {
+                    navigationState.navigateTo(targetURL)
+                }
+            }
+        )
+        .equatable()
+        .id(item.url)
+    .background {
+        // Frames are only needed during a marquee drag; reporting them on every
+        // scroll frame merged a URL-keyed dictionary across all visible cells.
+        if marqueeState.isDragging {
+            GeometryReader { itemGeo in
+                Color.clear
+                    .preference(
+                        key: ItemFramePreferenceKey.self,
+                        value: [item.url: itemGeo.frame(in: .named("IconGridCoordinateSpace"))]
+                    )
+            }
+        }
+    }
+    .contentShape(Rectangle())
+    .fileDragSource(item: item, navigationState: navigationState)
+    .dropDestination(for: URL.self) { droppedURLs, _ in
+        guard item.isNavigableDirectory else { return false }
+        let modifiers = NSEvent.modifierFlags
+        Task { await navigationState.drop(droppedURLs, into: item.url, modifiers: modifiers) }
+        return true
+    } isTargeted: { targeted in
+        guard item.isNavigableDirectory else { return }
+        SpringLoader.shared.target(targeted, id: item.url) { navigationState.navigateTo(item.url) }
+    }
+    .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
+    .onTapGesture {
+        handleItemTap(item)
+    }
+    .onRightClickSelect {
+        if !navigationState.selectedItemIDs.contains(item.id) {
+            navigationState.selectedItemIDs = [item.id]
+        }
+    }
+    .onMiddleClick {
+        if item.isNavigableDirectory {
+            workspace?.open(item.url, from: navigationState, newTab: true)
+        }
+    }
+    .contextMenu {
+        contextMenuBuilder(item)
+    }
+    .fileHoverPreview(item, isRenaming: navigationState.renamingItemURL == item.url)
+    .fileItemAccessibility(item, isSelected: isSelected, isRenaming: navigationState.renamingItemURL == item.url) {
+        onActivate(item)
+    }
+    .zIndex(navigationState.renamingItemURL == item.url ? 1 : 0)
+    }
+
     public var body: some View {
         GeometryReader { containerGeo in
             ScrollViewReader { scrollProxy in
@@ -60,81 +156,7 @@ public struct IconsGridView: View {
                     let cellMinWidth = max(currentIconSize + 28, 96)
                     let cellMaxWidth = cellMinWidth + 32
 
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: cellMinWidth, maximum: cellMaxWidth), spacing: 20)],
-                        spacing: 24
-                    ) {
-                        ForEach(navigationState.filteredAndSortedItems) { item in
-                            let isSelected = navigationState.selectedItemIDs.contains(item.id)
-                            IconGridItemView(
-                                item: item,
-                                iconSize: currentIconSize,
-                                isSelected: isSelected,
-                                isRenaming: navigationState.renamingItemURL == item.url,
-                                onCommitRename: { newName in
-                                    Task { await navigationState.commitRename(url: item.url, newName: newName) }
-                                },
-                                onCancelRename: {
-                                    navigationState.cancelRenaming()
-                                },
-                                onSubfolderNavigate: { targetURL, inNewTab in
-                                    if inNewTab, let workspace {
-                                        workspace.open(targetURL, from: navigationState, newTab: true)
-                                    } else {
-                                        navigationState.navigateTo(targetURL)
-                                    }
-                                }
-                            )
-                            .equatable()
-                            .id(item.url)
-                        .background {
-                            // Frames are only needed during a marquee drag; reporting them on every
-                            // scroll frame merged a URL-keyed dictionary across all visible cells.
-                            if marqueeState.isDragging {
-                                GeometryReader { itemGeo in
-                                    Color.clear
-                                        .preference(
-                                            key: ItemFramePreferenceKey.self,
-                                            value: [item.url: itemGeo.frame(in: .named("IconGridCoordinateSpace"))]
-                                        )
-                                }
-                            }
-                        }
-                        .contentShape(Rectangle())
-                        .fileDragSource(item: item, navigationState: navigationState)
-                        .dropDestination(for: URL.self) { droppedURLs, _ in
-                            guard item.isNavigableDirectory else { return false }
-                            let modifiers = NSEvent.modifierFlags
-                            Task { await navigationState.drop(droppedURLs, into: item.url, modifiers: modifiers) }
-                            return true
-                        } isTargeted: { targeted in
-                            guard item.isNavigableDirectory else { return }
-                            SpringLoader.shared.target(targeted, id: item.url) { navigationState.navigateTo(item.url) }
-                        }
-                        .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
-                        .onTapGesture {
-                            handleItemTap(item)
-                        }
-                        .onRightClickSelect {
-                            if !navigationState.selectedItemIDs.contains(item.id) {
-                                navigationState.selectedItemIDs = [item.id]
-                            }
-                        }
-                        .onMiddleClick {
-                            if item.isNavigableDirectory {
-                                workspace?.open(item.url, from: navigationState, newTab: true)
-                            }
-                        }
-                        .contextMenu {
-                            contextMenuBuilder(item)
-                        }
-                        .fileHoverPreview(item, isRenaming: navigationState.renamingItemURL == item.url)
-                        .fileItemAccessibility(item, isSelected: isSelected, isRenaming: navigationState.renamingItemURL == item.url) {
-                            onActivate(item)
-                        }
-                        .zIndex(navigationState.renamingItemURL == item.url ? 1 : 0)
-                    }
-                }
+                    gridContent(cellMinWidth: cellMinWidth, cellMaxWidth: cellMaxWidth, iconSize: currentIconSize)
                 .padding(20)
                 // One measured child: a ZStack around the lazy grid sized all items twice per scroll frame.
                 .frame(maxWidth: .infinity, minHeight: containerGeo.size.height, alignment: .topLeading)

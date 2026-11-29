@@ -145,12 +145,22 @@ public struct DetailsTableView: View {
             .customizationID("tags")
             .defaultVisibility(.hidden)
         } rows: {
-            ForEach(navigationState.filteredAndSortedItems) { item in
-                TableRow(item).contextMenu { contextMenuBuilder(item) }
+            if navigationState.itemGroups.isEmpty {
+                ForEach(navigationState.filteredAndSortedItems) { item in
+                    TableRow(item).contextMenu { contextMenuBuilder(item) }
+                }
+            } else {
+                ForEach(navigationState.itemGroups) { group in
+                    Section(L10n.text(group.title)) {
+                        ForEach(group.items) { item in
+                            TableRow(item).contextMenu { contextMenuBuilder(item) }
+                        }
+                    }
+                }
             }
         }
         .onTableMarginDoubleClick { navigationState.goUp() }
-        .overlay(TableScrollSynchronizer(targetURL: navigationState.scrollToURL, items: navigationState.filteredAndSortedItems))
+        .overlay(TableScrollSynchronizer(targetURL: navigationState.scrollToURL, items: navigationState.filteredAndSortedItems, groups: navigationState.itemGroups))
     }
 
     private var keyPathComparator: KeyPathComparator<FileItem> {
@@ -195,6 +205,7 @@ public struct DetailsTableView: View {
 private struct TableScrollSynchronizer: NSViewRepresentable {
     let targetURL: URL?
     let items: [FileItem]
+    let groups: [ItemGroup]
 
     func makeNSView(context: Context) -> TableScrollNSView {
         TableScrollNSView()
@@ -202,7 +213,19 @@ private struct TableScrollSynchronizer: NSViewRepresentable {
 
     func updateNSView(_ nsView: TableScrollNSView, context: Context) {
         guard let targetURL,
-              let row = items.firstIndex(where: { $0.url == targetURL }) else { return }
+              let index = items.firstIndex(where: { $0.url == targetURL }) else { return }
+        // Each group adds one header row above its items in the table.
+        var row = index
+        if !groups.isEmpty {
+            var remaining = index
+            row = 0
+            for group in groups {
+                row += 1
+                if remaining < group.items.count { row += remaining; break }
+                remaining -= group.items.count
+                row += group.items.count
+            }
+        }
         nsView.scrollToRow(row)
     }
 }

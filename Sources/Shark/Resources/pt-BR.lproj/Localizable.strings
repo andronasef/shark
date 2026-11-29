@@ -834,3 +834,9 @@
 "“%@” could not be written." = "Não foi possível gravar “%@”.";
 "AirDrop…" = "AirDrop…";
 "Print…" = "Imprimir…";
+"" = "";
+"Group By" = "Agrupar por";
+"Today" = "Hoje";
+"Yesterday" = "Ontem";
+"Previous 7 Days" = "Últimos 7 dias";
+"Previous 30 Days" = "Últimos 30 dias";
