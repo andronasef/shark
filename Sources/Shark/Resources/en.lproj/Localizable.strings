@@ -854,6 +854,7 @@
 "Right-click a Smart Folder" = "Right-click a Smart Folder";
 "Rename it or remove it. Removing deletes only the saved search, never any files." = "Rename it or remove it. Removing deletes only the saved search, never any files.";
 "Spotlight found nothing. Showing Desktop, Documents and Downloads only." = "Spotlight found nothing. Showing Desktop, Documents and Downloads only.";
+"Spotlight found nothing. Showing name matches." = "Spotlight found nothing. Showing name matches.";
 "Select an item to see its information." = "Select an item to see its information.";
 "iCloud did not finish the download. Check your connection and try again." = "iCloud did not finish the download. Check your connection and try again.";
 "Another operation is still running. Wait for it or stop it, then try again." = "Another operation is still running. Wait for it or stop it, then try again.";

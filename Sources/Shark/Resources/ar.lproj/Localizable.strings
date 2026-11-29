@@ -854,6 +854,7 @@
 "Right-click a Smart Folder" = "انقر بزر الماوس الأيمن على مجلد ذكي";
 "Rename it or remove it. Removing deletes only the saved search, never any files." = "أعد تسميته أو أزِله. الإزالة تحذف البحث المحفوظ فقط، وليس أي ملفات.";
 "Spotlight found nothing. Showing Desktop, Documents and Downloads only." = "لم يجد Spotlight شيئًا. يتم عرض سطح المكتب والمستندات والتنزيلات فقط.";
+"Spotlight found nothing. Showing name matches." = "لم يجد Spotlight شيئًا. يتم عرض الملفات المطابقة بالاسم.";
 "Select an item to see its information." = "حدّد عنصرًا لعرض معلوماته.";
 "iCloud did not finish the download. Check your connection and try again." = "لم ينهِ iCloud التنزيل. تحقق من اتصالك وحاول مرة أخرى.";
 "Another operation is still running. Wait for it or stop it, then try again." = "لا تزال هناك عملية أخرى قيد التشغيل. انتظر انتهاءها أو أوقفها ثم حاول مرة أخرى.";

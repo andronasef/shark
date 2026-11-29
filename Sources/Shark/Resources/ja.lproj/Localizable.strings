@@ -854,6 +854,7 @@
 "Right-click a Smart Folder" = "スマートフォルダを右クリック";
 "Rename it or remove it. Removing deletes only the saved search, never any files." = "名前を変更または削除します。削除されるのは保存した検索だけで、ファイルは削除されません。";
 "Spotlight found nothing. Showing Desktop, Documents and Downloads only." = "Spotlight では見つかりませんでした。デスクトップ、書類、ダウンロードのみ表示しています。";
+"Spotlight found nothing. Showing name matches." = "Spotlight では見つかりませんでした。名前の一致を表示しています。";
 "Select an item to see its information." = "項目を選択すると情報が表示されます。";
 "iCloud did not finish the download. Check your connection and try again." = "iCloud がダウンロードを完了しませんでした。接続を確認してもう一度お試しください。";
 "Another operation is still running. Wait for it or stop it, then try again." = "別の操作がまだ実行中です。完了を待つか停止してから、もう一度お試しください。";

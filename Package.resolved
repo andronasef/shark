@@ -1,5 +1,5 @@
 {
-  "originHash" : "3659e8eb8bb301a3e0a304e8812ee1dab3359fbcebe3a29024d4b0479ecdb3ee",
+  "originHash" : "0c7a7329fb4f692fba6dd031da3181b2a9c08f43df42379af4bf61a9b02102f2",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -116,6 +116,15 @@
       "state" : {
         "revision" : "3851d94a41890dea16dc3db34caf60e585cb4163",
         "version" : "2.30910.1"
+      }
+    },
+    {
+      "identity" : "oil-find",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/oil-oil/oil-find.git",
+      "state" : {
+        "revision" : "11fa1d1c542bf95a2b361f573daa1a611356ec3e",
+        "version" : "1.8.3"
       }
     },
     {

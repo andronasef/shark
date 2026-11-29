@@ -854,6 +854,7 @@
 "Right-click a Smart Folder" = "右键点按智能文件夹";
 "Rename it or remove it. Removing deletes only the saved search, never any files." = "重命名或移除。移除只会删除已保存的搜索，不会删除任何文件。";
 "Spotlight found nothing. Showing Desktop, Documents and Downloads only." = "Spotlight 未找到任何内容。仅显示桌面、文稿和下载。";
+"Spotlight found nothing. Showing name matches." = "Spotlight 未找到任何内容。显示名称匹配项。";
 "Select an item to see its information." = "选择一个项目以查看其信息。";
 "iCloud did not finish the download. Check your connection and try again." = "iCloud 未能完成下载。请检查网络连接后重试。";
 "Another operation is still running. Wait for it or stop it, then try again." = "另一项操作仍在进行。请等待其完成或将其停止，然后重试。";

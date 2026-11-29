@@ -16,7 +16,9 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/migueldeicaza/SwiftTerm.git", "1.0.7"..<"1.19.0"),
         .package(url: "https://github.com/krzysztofzablocki/Inject.git", from: "1.2.4"),
-        .package(url: "https://github.com/firebase/firebase-ios-sdk.git", from: "11.0.0")
+        .package(url: "https://github.com/firebase/firebase-ios-sdk.git", from: "11.0.0"),
+        // File-name index (Oil Find, MIT, Lin Zhihuang): https://github.com/oil-oil/oil-find
+        .package(url: "https://github.com/oil-oil/oil-find.git", from: "1.8.3")
     ],
     targets: [
         .executableTarget(
@@ -25,7 +27,8 @@ let package = Package(
                 .product(name: "SwiftTerm", package: "SwiftTerm"),
                 .product(name: "Inject", package: "Inject"),
                 .product(name: "FirebaseAnalytics", package: "firebase-ios-sdk"),
-                .product(name: "FirebaseCrashlytics", package: "firebase-ios-sdk")
+                .product(name: "FirebaseCrashlytics", package: "firebase-ios-sdk"),
+                .product(name: "OilFindCore", package: "oil-find")
             ],
             path: "Sources/Shark",
             resources: [.process("Resources")]

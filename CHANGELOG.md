@@ -7,13 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### User Changelog
-- **Search Beyond This Folder**: search subfolders or your whole Mac (⌥⌘F) by name or file contents, with results appearing as they are found.
+- **Search Beyond This Folder**: search subfolders or your whole Mac (⌥⌘F) by name or contents; name searches answer instantly from Shark's own file index.
 - **Finder Tags**: add, remove and see your real Finder tags as colored dots, and click a tag in the sidebar to find everything with it.
 - **Recents & Sidebar Places**: open files from the last 30 days in one click, and choose which places the sidebar shows.
 - **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled without leaving half-copied files.
 - **Group By**: group a folder by kind or date with clear headers, in both list and icon views.
 
 ### Added
+- Instant name search: with Full Disk Access, Shark keeps its own index of every file name on the startup disk (built on [Oil Find](https://github.com/oil-oil/oil-find)'s `OilFindCore`, MIT, © Lin Zhihuang, added as a Swift package dependency). Name Only searches in Subfolders and This Mac answer from it, and a Spotlight search that finds nothing falls back to name matches. Package contents are skipped; hidden files follow Show Hidden Files. The index lives in Application Support and FSEvents keep it current between launches. Without Full Disk Access the index never scans, so launch raises no extra privacy prompts and search stays on Spotlight. Oil Find is credited in the About panel and README.
 - Smart Folders: View › Save Search as Smart Folder… stores the current deep search (query, scope, Name Only, root folder) in a sidebar section. Opening one re-runs it live; right-click to Rename or Remove, which only touches the saved definition. A missing root folder shows a clear error.
 - Group By (None, Kind, Date Modified) in the toolbar Sort/Group popover, in list and icon views. Groups get stable headers; sorting still applies inside each group, and selection, arrow keys and range selection follow the visible order. Date groups: Today, Yesterday, Previous 7 Days, Previous 30 Days, Earlier. The choice is per tab and not remembered after relaunch.
 - File and context menus gain AirDrop… (system sharing sheet, enabled only for file selections AirDrop accepts) and Print… (⌘P; PDFs, images and plain-text/source files, one print panel each; other files beep and nothing prints). ⌘P in a text field or terminal still prints that view.

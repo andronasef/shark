@@ -854,6 +854,7 @@
 "Right-click a Smart Folder" = "Clicar com o botão direito em uma Pasta Inteligente";
 "Rename it or remove it. Removing deletes only the saved search, never any files." = "Renomeie ou remova. Remover apaga apenas a busca salva, nunca arquivos.";
 "Spotlight found nothing. Showing Desktop, Documents and Downloads only." = "O Spotlight não encontrou nada. Mostrando apenas Mesa, Documentos e Downloads.";
+"Spotlight found nothing. Showing name matches." = "O Spotlight não encontrou nada. Mostrando correspondências por nome.";
 "Select an item to see its information." = "Selecione um item para ver as informações dele.";
 "iCloud did not finish the download. Check your connection and try again." = "O iCloud não concluiu o download. Verifique sua conexão e tente novamente.";
 "Another operation is still running. Wait for it or stop it, then try again." = "Outra operação ainda está em andamento. Aguarde ou interrompa-a e tente novamente.";

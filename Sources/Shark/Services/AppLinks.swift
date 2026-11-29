@@ -46,6 +46,9 @@ public enum AppLinks {
         append("GitHub", url: repository)
         append("  •  ")
         append("Feedback", url: feedback)
+        append("\n\nFile name search powered by ")
+        append("Oil Find", url: URL(string: "https://github.com/oil-oil/oil-find"))
+        append(" (MIT License, © Lin Zhihuang)")
 
         let options: [NSApplication.AboutPanelOptionKey: Any] = [
             .credits: credits

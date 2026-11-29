@@ -110,7 +110,7 @@ swift test
 bash scripts/run.sh
 ```
 
-The run script builds and opens `Shark.app`. Swift Package Manager fetches [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) for the terminal and [Inject](https://github.com/krzysztofzablocki/Inject) for development hot reload.
+The run script builds and opens `Shark.app`. Swift Package Manager fetches [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) for the terminal and [Inject](https://github.com/krzysztofzablocki/Inject) for development hot reload, and [Oil Find](https://github.com/oil-oil/oil-find) (MIT, © Lin Zhihuang), whose `OilFindCore` engine powers Shark’s instant file-name index.
 
 For a local universal package:
 

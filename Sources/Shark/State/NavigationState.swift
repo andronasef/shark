@@ -770,6 +770,12 @@ public final class NavigationState {
             return
         }
         let scope = searchScope
+        let root = scope == .subfolders ? currentURL : nil
+        // Names come from Shark's own index, instantly and whether or not Spotlight is on.
+        if searchNameOnly, NameIndex.shared.isReady, NameIndex.covers(root ?? URL(fileURLWithPath: "/")) {
+            searchFromNameIndex(text, under: root, generation: generation)
+            return
+        }
         if scope == .subfolders, !SpotlightIndex.isIndexed(currentURL) {
             let root = currentURL
             let hidden = showHiddenFiles
@@ -791,11 +797,29 @@ public final class NavigationState {
         let live = SpotlightSearch()
         spotlight = live
         live.onResults = { [weak self] paths in self?.applySpotlight(paths, generation: generation) }
-        live.onFinish = { [weak self] _ in
+        live.onFinish = { [weak self] count in
             guard let self, generation == self.searchGeneration else { return }
+            // Spotlight found nothing (it may be off): fall back to matching names from the index.
+            if count == 0, NameIndex.shared.isReady, NameIndex.covers(root ?? URL(fileURLWithPath: "/")) {
+                self.spotlight?.stop(); self.spotlight = nil
+                self.searchGeneration += 1
+                self.searchStatus = L10n.text("Spotlight found nothing. Showing name matches.")
+                self.searchFromNameIndex(text, under: root, generation: self.searchGeneration)
+                return
+            }
             self.isSearching = false
         }
-        live.start(predicate: SearchPredicates.spotlight(for: text, nameOnly: searchNameOnly), scopeURL: scope == .subfolders ? currentURL : nil)
+        live.start(predicate: SearchPredicates.spotlight(for: text, nameOnly: searchNameOnly), scopeURL: root)
+    }
+
+    private func searchFromNameIndex(_ text: String, under root: URL?, generation: Int) {
+        let hidden = showHiddenFiles
+        walkTask = Task { [weak self] in
+            let paths = await NameIndex.shared.search(text, under: root, showHidden: hidden) ?? []
+            guard !Task.isCancelled, let self, generation == self.searchGeneration else { return }
+            self.applySpotlight(paths, generation: generation)
+            self.isSearching = false
+        }
     }
 
     /// The Spotlight query and file-by-file fallback behind a virtual place (a tag or Recents).
