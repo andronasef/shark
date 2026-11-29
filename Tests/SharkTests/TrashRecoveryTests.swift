@@ -95,6 +95,31 @@ final class TrashRecoveryTests: XCTestCase {
         XCTAssertEqual(leftovers, ["a.txt"])
     }
 
+    func testStoppedPutBackOfARenamedItemLeavesItUntouchedInTheTrash() async throws {
+        let store = TrashRecordStore(fileURL: nil)
+        let trashed = try make("Trash/a 2.txt", "second")
+        _ = try make("docs/a.txt", "current")
+        store.add([(root.appendingPathComponent("docs/a.txt"), trashed)])
+        let result = await FileOperationsService.shared.putBack(items: [trashed], store: store, resolve: stop)
+        XCTAssertEqual(try String(contentsOf: trashed), "second")
+        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("docs/a.txt")), "current")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("docs").path), ["a.txt"], "no staging folder is left in the destination")
+        XCTAssertNotNil(store.original(forTrashed: trashed))
+        XCTAssertTrue(result.restored.isEmpty)
+    }
+
+    func testPutBackOfARenamedItemIsRecordedAsAMoveOutOfTheTrash() async throws {
+        let store = TrashRecordStore(fileURL: nil)
+        let trashed = try make("Trash/a 2.txt", "second")
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("docs"), withIntermediateDirectories: true)
+        store.add([(root.appendingPathComponent("docs/a.txt"), trashed)])
+        let result = await FileOperationsService.shared.putBack(items: [trashed], store: store, resolve: stop)
+        XCTAssertEqual(result.transfer.actions.count, 1)
+        guard case .move(let pairs) = result.transfer.actions[0] else { return XCTFail("expected one move") }
+        XCTAssertEqual(pairs[0].source.path, trashed.path)
+        XCTAssertEqual(pairs[0].destination.lastPathComponent, "a.txt")
+    }
+
     func testSharkTrashCreatesARecordThatPutBackUses() async throws {
         let store = TrashRecordStore.shared
         let file = try make("docs/real.txt", "keep")

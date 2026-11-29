@@ -76,13 +76,15 @@ extension FileOperationsService {
     /// With no name clash this is the all-or-nothing `move` / `copy`. With clashes the items are
     /// handled one at a time: nothing is ever deleted (Replace sends the old item to the Trash),
     /// and a Stop or a failure keeps what was already done, recorded in the result for undo.
-    public func transfer(items: [URL], to destinationDir: URL, mode: TransferMode,
+    /// `name` gives a single item a different name at its destination (Put Back uses the original
+    /// name of an item the Trash renamed); the clash flow runs for it even when nothing is in the way.
+    public func transfer(items: [URL], to destinationDir: URL, mode: TransferMode, name: String? = nil,
                          resolve: @escaping CollisionHandler, control: TransferControl? = nil) async -> TransferResult {
         let dir = destinationDir.standardizedFileURL
         let sources = items.map(\.standardizedFileURL)
         var result = TransferResult()
         if mode == .copy, let control { control.addTotal(FileCopier.totalSize(of: sources)) }
-        guard hasNameClash(sources, in: dir) else {
+        guard name != nil || hasNameClash(sources, in: dir) else {
             do {
                 switch mode {
                 case .move:
@@ -100,7 +102,7 @@ extension FileOperationsService {
 
         var run = TransferRun(mode: mode, mayRepeat: sources.count > 1, resolve: resolve, control: control)
         do {
-            for item in sources where !run.stopped { try await place(item, into: dir, run: &run) }
+            for item in sources where !run.stopped { try await place(item, named: name, into: dir, run: &run) }
         } catch is CancellationError {
             run.stopped = true
         } catch {
@@ -145,8 +147,8 @@ extension FileOperationsService {
         return values?.isSymbolicLink != true && values?.isDirectory == true && values?.isPackage != true
     }
 
-    private func place(_ item: URL, into dir: URL, run: inout TransferRun) async throws {
-        let name = item.lastPathComponent
+    private func place(_ item: URL, named newName: String? = nil, into dir: URL, run: inout TransferRun) async throws {
+        let name = newName ?? item.lastPathComponent
         let destination = dir.appendingPathComponent(name)
         if item.deletingLastPathComponent().path == dir.path {
             // Already here: a move does nothing, a copy is a duplicate.

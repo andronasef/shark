@@ -112,42 +112,19 @@ extension FileOperationsService {
                 result.skipped.append((trashed, L10n.format("The folder “%@” no longer exists.", L10n.literal(parent.lastPathComponent))))
                 continue
             }
-            do {
-                let moved = try await place(trashed, as: original.lastPathComponent, into: parent, resolve: resolve)
-                result.transfer.actions += moved.transfer.actions
-                if let error = moved.transfer.error { result.transfer.error = error }
-                if moved.transfer.stopped { result.transfer.stopped = true }
-                if moved.placed { result.restored.append(original); store.remove(trashed: [trashed]) }
-                if moved.transfer.stopped || moved.transfer.error != nil { break }
-            } catch {
-                result.skipped.append((trashed, error.localizedDescription))
+            // The Trash may have renamed the item ("report 2"); it goes straight back under its original name.
+            let moved = await transfer(items: [trashed], to: parent, mode: .move, name: original.lastPathComponent, resolve: resolve)
+            result.transfer.actions += moved.actions
+            if let error = moved.error { result.transfer.error = error }
+            if moved.stopped { result.transfer.stopped = true }
+            // Skipped or stopped items are still in the Trash and keep their record.
+            if (try? fileManager.attributesOfItem(atPath: trashed.path)) == nil {
+                result.restored.append(original)
+                store.remove(trashed: [trashed])
             }
+            if moved.stopped || moved.error != nil { break }
         }
         return result
-    }
-
-    /// The Trash may have renamed the item ("report 2") to avoid a clash there. In that case it is
-    /// first moved into a private folder next to its destination under its original name.
-    private func place(_ trashed: URL, as name: String, into parent: URL,
-                       resolve: @escaping CollisionHandler) async throws -> (transfer: TransferResult, placed: Bool) {
-        if trashed.lastPathComponent == name {
-            let result = await transfer(items: [trashed], to: parent, mode: .move, resolve: resolve)
-            return (result, result.actions.isEmpty == false)
-        }
-        let staging = parent.appendingPathComponent(".shark-putback-\(UUID().uuidString)", isDirectory: true)
-        try fileManager.createDirectory(at: staging, withIntermediateDirectories: false)
-        defer { try? fileManager.removeItem(at: staging) }
-        let staged = staging.appendingPathComponent(name)
-        try fileManager.moveItem(at: trashed, to: staged)
-        var result = await transfer(items: [staged], to: parent, mode: .move, resolve: resolve)
-        if fileManager.fileExists(atPath: staged.path) {
-            // Skipped or stopped: the item goes back to the Trash under the name it had there.
-            try? fileManager.moveItem(at: staged, to: trashed)
-            return (result, false)
-        }
-        // The staging folder is removed, so a step that moved out of it can't be undone by path.
-        result.actions = []
-        return (result, true)
     }
 }
 
