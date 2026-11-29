@@ -163,6 +163,7 @@ struct FinderSearchField: View {
                 .onExitCommand { text = ""; scope = .folder; onExit() }
                 .focused($focused)
                 .onChange(of: focusRequest) { focused = true }
+                .onChange(of: scope) { focused = true }
                 .background(ToolbarFieldFocuser(request: focusRequest, onAppear: false))
             if !text.isEmpty {
                 Button { text = "" } label: {
