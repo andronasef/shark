@@ -556,7 +556,7 @@ public final class NavigationState {
             live.onResults = { [weak self] paths in self?.applySpotlight(paths, generation: generation) }
             live.onFinish = { [weak self] in
                 guard let self, generation == self.searchGeneration else { return }
-                self.isSearching = false
+                if self.searchResults.isEmpty { self.walkForTag(tag, generation: generation) } else { self.isSearching = false }
             }
             live.start(predicate: SearchPredicates.tag(tag.name), scopeURL: nil)
             return
@@ -588,6 +588,20 @@ public final class NavigationState {
             self.isSearching = false
         }
         live.start(predicate: SearchPredicates.spotlight(for: text, nameOnly: searchNameOnly), scopeURL: scope == .subfolders ? currentURL : nil)
+    }
+
+    /// Spotlight can be off or have nothing indexed; read the tags of the home folder directly instead.
+    private func walkForTag(_ tag: FileTag, generation: Int) {
+        let name = tag.name
+        let hidden = showHiddenFiles
+        walkTask = Task { [weak self] in
+            await FolderWalk.run(root: FileManager.default.homeDirectoryForCurrentUser, text: "", showHidden: hidden,
+                                 accept: { TagStore.read($0).contains { $0.name == name } },
+                                 onMatches: { urls in Task { @MainActor in self?.addWalkMatches(urls, generation: generation) } },
+                                 onProgress: { _ in })
+            guard let self, generation == self.searchGeneration else { return }
+            self.isSearching = false
+        }
     }
 
     private func addWalkMatches(_ urls: [URL], generation: Int) {

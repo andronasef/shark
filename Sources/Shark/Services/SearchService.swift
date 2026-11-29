@@ -95,15 +95,16 @@ final class SpotlightSearch {
 /// has looked at, since the total is unknown until the walk is over.
 public enum FolderWalk {
     public static func run(root: URL, text: String, showHidden: Bool,
+                           accept: (@Sendable (URL) -> Bool)? = nil,
                            onMatches: @escaping @Sendable ([URL]) -> Void,
                            onProgress: @escaping @Sendable (Int) -> Void) async {
         let task = Task.detached(priority: .userInitiated) {
-            walk(root: root, text: text, showHidden: showHidden, onMatches: onMatches, onProgress: onProgress)
+            walk(root: root, text: text, showHidden: showHidden, accept: accept, onMatches: onMatches, onProgress: onProgress)
         }
         await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
     }
 
-    private static func walk(root: URL, text: String, showHidden: Bool,
+    private static func walk(root: URL, text: String, showHidden: Bool, accept: (@Sendable (URL) -> Bool)?,
                              onMatches: @Sendable ([URL]) -> Void, onProgress: @Sendable (Int) -> Void) {
         let options: FileManager.DirectoryEnumerationOptions = showHidden ? [] : [.skipsHiddenFiles]
         guard let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil, options: options) else { return }
@@ -116,7 +117,8 @@ public enum FolderWalk {
                 if !batch.isEmpty { onMatches(batch); batch = [] }
                 onProgress(visited)
             }
-            if SearchPredicates.matches(name: url.lastPathComponent, text: text) { batch.append(url) }
+            if let accept { if accept(url) { batch.append(url) } }
+            else if SearchPredicates.matches(name: url.lastPathComponent, text: text) { batch.append(url) }
         }
         if !batch.isEmpty { onMatches(batch) }
         onProgress(visited)
