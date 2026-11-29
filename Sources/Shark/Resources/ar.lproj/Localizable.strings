@@ -832,3 +832,5 @@
 "Markup in Preview" = "ترميز في المعاينة";
 "“%@” could not be read as an image." = "تعذّرت قراءة “%@” كصورة.";
 "“%@” could not be written." = "تعذّرت كتابة “%@”.";
+"AirDrop…" = "إرسال عبر AirDrop…";
+"Print…" = "طباعة…";

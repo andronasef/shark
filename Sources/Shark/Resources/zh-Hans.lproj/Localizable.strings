@@ -832,3 +832,5 @@
 "Markup in Preview" = "在预览中标记";
 "“%@” could not be read as an image." = "无法将“%@”作为图像读取。";
 "“%@” could not be written." = "无法写入“%@”。";
+"AirDrop…" = "隔空投送…";
+"Print…" = "打印…";

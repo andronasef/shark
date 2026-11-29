@@ -16,7 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Image & PDF Quick Actions**: right-click images to rotate or convert them, or turn images and PDFs into one PDF, without touching the originals.
 - **Richer Get Info**: edit a file's comment, lock it, pick which app opens it, and see a summary when several files are selected.
 
+- **AirDrop, Print & Services**: send files with AirDrop, print PDFs, images and text with ⌘P, and use macOS Services on selected files.
+
 ### Added
+- File and context menus gain AirDrop… (system sharing sheet, enabled only for file selections AirDrop accepts) and Print… (⌘P; PDFs, images and plain-text/source files, one print panel each; other files beep and nothing prints). ⌘P in a text field or terminal still prints that view.
+- The app registers file URLs as a Services send type, so Services in the app menu receives the selected files when no text is being edited.
 - The toolbar search has a scope menu: This Folder (instant filter, unchanged), Subfolders and This Mac, plus a Name Only switch. ⌥⌘F focuses search with This Mac selected.
 - Subfolders and This Mac use Spotlight live, uncapped and ranked by best match; clicking a column header switches to ordinary sorting. The status bar shows Searching… while results stream in, and stale queries are dropped.
 - Subfolders on a network or non-indexed volume walks the folder by name, can be stopped by clearing the search, and shows how many items it has checked; contents are not searched there.

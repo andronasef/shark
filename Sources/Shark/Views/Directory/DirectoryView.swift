@@ -668,6 +668,8 @@ public struct DirectoryView: View {
         linkMenuItem(urls)
         Button(L10n.text("Compress"), systemImage: "archivebox") { performContextOperation(.compress, urls: urls) }
         quickActionsMenu(urls)
+        if SystemFileActions.canAirDrop(urls) { Button(L10n.text("AirDrop…"), systemImage: "airplayaudio") { SystemFileActions.airDrop(urls) } }
+        if SystemFileActions.canPrint(urls) { Button(L10n.text("Print…"), systemImage: "printer") { SystemFileActions.print(urls) } }
         if urls.allSatisfy(ArchiveExtractor.isArchive) {
             Button(L10n.text("Extract"), systemImage: "tray.and.arrow.up") { Task { await navigationState.extract(urls) } }
         }
@@ -873,6 +875,8 @@ public struct DirectoryView: View {
             linkMenuItem(urls)
             Button(L10n.text("Compress"), systemImage: "archivebox") { performContextOperation(.compress, urls: urls) }
             quickActionsMenu(urls)
+            if SystemFileActions.canAirDrop(urls) { Button(L10n.text("AirDrop…"), systemImage: "airplayaudio") { SystemFileActions.airDrop(urls) } }
+            if SystemFileActions.canPrint(urls) { Button(L10n.text("Print…"), systemImage: "printer") { SystemFileActions.print(urls) } }
             if urls.allSatisfy(ArchiveExtractor.isArchive) {
                 Button(L10n.text("Extract"), systemImage: "tray.and.arrow.up") { Task { await navigationState.extract(urls) } }
             }

@@ -832,3 +832,5 @@
 "Markup in Preview" = "プレビューでマークアップ";
 "“%@” could not be read as an image." = "「%@」をイメージとして読み込めませんでした。";
 "“%@” could not be written." = "「%@」を書き込めませんでした。";
+"AirDrop…" = "AirDrop…";
+"Print…" = "プリント…";

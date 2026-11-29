@@ -1,0 +1,122 @@
+import AppKit
+import PDFKit
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// AirDrop, Print and the system Services menu for the selected files.
+@MainActor
+enum SystemFileActions {
+    // MARK: AirDrop
+
+    static func canAirDrop(_ urls: [URL]) -> Bool {
+        !urls.isEmpty && NSSharingService(named: .sendViaAirDrop)?.canPerform(withItems: urls) == true
+    }
+
+    /// Opens the normal macOS AirDrop receiver chooser for the files.
+    static func airDrop(_ urls: [URL]) {
+        guard canAirDrop(urls), let service = NSSharingService(named: .sendViaAirDrop) else { return }
+        service.perform(withItems: urls)
+    }
+
+    // MARK: Print
+
+    enum Printable { case pdf, image, text }
+
+    static func printable(_ url: URL) -> Printable? {
+        guard let type = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType else { return nil }
+        if type.conforms(to: .pdf) { return .pdf }
+        if type.conforms(to: .image), NSImage(contentsOf: url) != nil { return .image }
+        if type.conforms(to: .plainText) || type.conforms(to: .sourceCode) { return .text }
+        return nil
+    }
+
+    static func canPrint(_ urls: [URL]) -> Bool { !urls.isEmpty && urls.allSatisfy { printable($0) != nil } }
+
+    /// Prints each file through the system print panel, one after another. Returns the files that
+    /// could not be prepared.
+    @discardableResult
+    static func print(_ urls: [URL]) -> [URL] {
+        var failed: [URL] = []
+        for url in urls {
+            guard let operation = printOperation(for: url) else { failed.append(url); continue }
+            operation.jobTitle = url.lastPathComponent
+            operation.run()
+        }
+        return failed
+    }
+
+    private static func printOperation(for url: URL) -> NSPrintOperation? {
+        switch printable(url) {
+        case .pdf:
+            return PDFDocument(url: url)?.printOperation(for: .shared, scalingMode: .pageScaleToFit, autoRotate: true)
+        case .image:
+            guard let image = NSImage(contentsOf: url) else { return nil }
+            let view = NSImageView(frame: NSRect(origin: .zero, size: image.size))
+            view.image = image
+            return NSPrintOperation(view: view)
+        case .text:
+            guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+            let view = NSTextView(frame: NSRect(x: 0, y: 0, width: 468, height: 648))
+            view.string = text
+            view.font = .monospacedSystemFont(ofSize: 10, weight: .regular)
+            return NSPrintOperation(view: view)
+        case nil:
+            return nil
+        }
+    }
+
+    /// ⌘P: prints the selected files, unless a text field or editor has focus, where it prints that.
+    static func printSelection(_ urls: [URL]) {
+        if NSApp.keyWindow?.firstResponder is NSText {
+            NSApp.sendAction(#selector(NSView.printView(_:)), to: nil, from: nil)
+        } else if canPrint(urls) {
+            print(urls)
+        } else {
+            NSSound.beep()
+        }
+    }
+}
+
+/// Lets the system Services menu act on the selected files: macOS asks the responder chain which
+/// object can supply file URLs, and this one answers with the selection when no text is being edited.
+final class FileServicesResponder: NSResponder, @preconcurrency NSServicesMenuRequestor {
+    var selection: () -> [URL] = { [] }
+
+    override func validRequestor(forSendType sendType: NSPasteboard.PasteboardType?, returnType: NSPasteboard.PasteboardType?) -> Any? {
+        let editingText = NSApp.keyWindow?.firstResponder is NSText
+        if sendType == .fileURL, returnType == nil, !editingText, !selection().isEmpty { return self }
+        return super.validRequestor(forSendType: sendType, returnType: returnType)
+    }
+
+    func writeSelection(to pboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool {
+        let urls = selection()
+        guard !urls.isEmpty else { return false }
+        pboard.clearContents()
+        return pboard.writeObjects(urls as [NSURL])
+    }
+}
+
+/// Puts a `FileServicesResponder` into its window's responder chain.
+struct FileServicesInstaller: NSViewRepresentable {
+    let selection: () -> [URL]
+
+    func makeNSView(context: Context) -> NSView {
+        NSApp.registerServicesMenuSendTypes([.fileURL], returnTypes: [])
+        return InstallerView()
+    }
+
+    func updateNSView(_ view: NSView, context: Context) { (view as? InstallerView)?.selection = selection }
+
+    final class InstallerView: NSView {
+        var selection: () -> [URL] = { [] }
+        private let responder = FileServicesResponder()
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window, responder.nextResponder == nil else { return }
+            responder.selection = { [weak self] in self?.selection() ?? [] }
+            responder.nextResponder = window.nextResponder
+            window.nextResponder = responder
+        }
+    }
+}

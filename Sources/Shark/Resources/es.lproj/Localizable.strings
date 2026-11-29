@@ -832,3 +832,5 @@
 "Markup in Preview" = "Marcar en Vista Previa";
 "“%@” could not be read as an image." = "No se pudo leer “%@” como imagen.";
 "“%@” could not be written." = "No se pudo escribir “%@”.";
+"AirDrop…" = "AirDrop…";
+"Print…" = "Imprimir…";

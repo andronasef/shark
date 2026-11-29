@@ -345,6 +345,8 @@ struct ExplorerCommands: Commands {
                 NSSharingServicePicker(items: urls).show(relativeTo: CGRect(x: view.bounds.midX, y: view.bounds.maxY - 40, width: 1, height: 1), of: view, preferredEdge: .minY)
             }
             .disabled(nav.selectedItemIDs.isEmpty)
+            Button(L10n.text("AirDrop…")) { SystemFileActions.airDrop(nav.selectedItems.map(\.url)) }
+                .disabled(!SystemFileActions.canAirDrop(nav.selectedItems.map(\.url)))
             Button(L10n.text("Customize Toolbar…")) {
                 (NSApp.keyWindow ?? NSApp.mainWindow)?.toolbar?.runCustomizationPalette(nil)
             }
@@ -579,6 +581,11 @@ struct TabCommands: Commands {
     let workspace: WorkspaceState
 
     var body: some Commands {
+        CommandGroup(replacing: .printItem) {
+            Button(L10n.text("Print…")) { SystemFileActions.printSelection(workspace.activeNavigationState.selectedItems.map(\.url)) }
+                .keyboardShortcut("p")
+        }
+
         CommandGroup(replacing: .saveItem) {
             Button("Close Tab") {
                 if workspace.activeTab.isLocked { NSSound.beep(); return }
