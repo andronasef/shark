@@ -8,6 +8,10 @@ struct GetInfoExtras: View {
     let navigationState: NavigationState?
 
     @State private var comment = ""
+    /// What is saved on disk, and for which item, so an edit can be flushed to the right file.
+    @State private var savedComment = ""
+    @State private var commentURL: URL?
+    @FocusState private var commentFocused: Bool
     @State private var locked = false
     @State private var apps: [URL] = []
     @State private var defaultApp: URL?
@@ -25,6 +29,7 @@ struct GetInfoExtras: View {
             }
         }
         .task(id: urls) { reload() }
+        .onDisappear { commitComment() }
     }
 
     @ViewBuilder private func singleRows(_ url: URL) -> some View {
@@ -34,7 +39,9 @@ struct GetInfoExtras: View {
             .font(.system(size: 11))
             .lineLimit(1...4)
             .accessibilityLabel(L10n.text("Comments"))
-            .onSubmit { run { try FileInfoService.setComment(comment, on: url) } }
+            .focused($commentFocused)
+            .onChange(of: commentFocused) { _, focused in if !focused { commitComment() } }
+            .onSubmit { commitComment() }
         Toggle(L10n.text("Locked"), isOn: Binding(get: { locked }, set: { value in
             run { try FileInfoService.setLocked(value, on: url) }
             locked = FileInfoService.isLocked(url)
@@ -64,14 +71,29 @@ struct GetInfoExtras: View {
         }
     }
 
+    /// Saves an edited comment to the item it was loaded from. Runs on Return, focus loss, a new
+    /// selection and when the panel closes, so typing is never silently dropped.
+    private func commitComment() {
+        guard let url = commentURL, comment != savedComment else { return }
+        do {
+            try FileInfoService.setComment(comment, on: url)
+            savedComment = comment
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
     private func reload() {
         message = nil
         chosen = nil
+        commitComment()   // the previous selection's edit, before `comment` is replaced
         let info = FileInfoService.apps(toOpen: urls)
         apps = info.apps
         defaultApp = info.defaultApp
+        commentURL = single
         if let url = single {
             comment = FileInfoService.comment(of: url) ?? ""
+            savedComment = comment
             locked = FileInfoService.isLocked(url)
         }
     }
