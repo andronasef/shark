@@ -642,22 +642,24 @@ public final class NavigationState {
         alert.window.initialFirstResponder = field
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         let names = field.stringValue.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        let unique = names.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        let unique = names.reduce(into: [String]()) { list, name in if !list.contains(where: { FileTag.sameName($0, name) }) { list.append(name) } }
         // Several items keep their other tags; one item is set to exactly what was typed.
         if targets.count == 1 {
             await setTags(unique, on: targets)
         } else {
-            let removed = common.subtracting(unique)
+            let removed = common.filter { name in !unique.contains { FileTag.sameName($0, name) } }
             await retag(targets) { urls in
-                try urls.map { url in
+                var changed: [(url: URL, previous: [FileTag])] = []
+                for url in urls {
                     let before = TagStore.read(url)
                     var updated = before.filter { !removed.contains($0.name) }
-                    for name in unique where !updated.contains(where: { $0.name == name }) {
-                        updated.append(FileTag(name: name, color: FileTag.standard.first { $0.name == name }?.color ?? 0))
+                    for name in unique where !updated.contains(where: { FileTag.sameName($0.name, name) }) {
+                        updated.append(FileTag.resolve(name))
                     }
-                    try TagStore.write(updated, to: url)
-                    return (url: url, previous: before)
+                    do { try TagStore.write(updated, to: url) } catch { throw PartialTagWrite(changed: changed, underlying: error) }
+                    changed.append((url: url, previous: before))
                 }
+                return changed
             }
         }
     }
@@ -665,14 +667,17 @@ public final class NavigationState {
     private func retag(_ targets: [FileItem], _ change: @escaping @Sendable ([URL]) throws -> [(url: URL, previous: [FileTag])]) async {
         let urls = targets.map(\.url)
         guard !urls.isEmpty else { return }
+        var changed: [(url: URL, previous: [FileTag])] = []
         do {
-            let changed = try await Task.detached { try change(urls) }.value
-            let after = changed.map { (url: $0.url, before: $0.previous, after: TagStore.read($0.url)) }
-            let real = after.filter { $0.before != $0.after }
-            if !real.isEmpty { FileUndoService.shared.record(.retag(changes: real)) }
+            changed = try await Task.detached { try change(urls) }.value
         } catch {
+            // Items written before the failure stay retagged, so they must stay undoable.
+            if let partial = error as? PartialTagWrite { changed = partial.changed }
             operationError = L10n.format("%@ failed: %@", L10n.text("Tags"), error.localizedDescription)
         }
+        let after = changed.map { (url: $0.url, before: $0.previous, after: TagStore.read($0.url)) }
+        let real = after.filter { $0.before != $0.after }
+        if !real.isEmpty { FileUndoService.shared.record(.retag(changes: real)) }
         await reloadCurrentDirectory()
         if isShowingSearchResults { restartSearch() }
     }

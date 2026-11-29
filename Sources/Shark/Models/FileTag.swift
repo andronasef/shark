@@ -18,6 +18,14 @@ public struct FileTag: Hashable, Sendable {
         FileTag(name: "Gray", color: 1),
     ]
 
+    /// Finder matches tag names without regard to case: "red" is Red, not a new tag.
+    public static func sameName(_ a: String, _ b: String) -> Bool { a.caseInsensitiveCompare(b) == .orderedSame }
+
+    /// The tag a typed `name` means: one already on the item, else a standard one, else a plain new tag.
+    public static func resolve(_ name: String, among existing: [FileTag] = []) -> FileTag {
+        existing.first { sameName($0.name, name) } ?? standard.first { sameName($0.name, name) } ?? FileTag(name: name)
+    }
+
     public var swiftUIColor: Color {
         switch color {
         case 1: return .gray
@@ -35,6 +43,13 @@ public struct FileTag: Hashable, Sendable {
     public var displayName: String {
         Self.standard.contains { $0.name == name } ? L10n.text(name) : name
     }
+}
+
+/// A tag write that failed part way. `changed` is what was already written, so it can still be undone.
+public struct PartialTagWrite: Error, LocalizedError {
+    public let changed: [(url: URL, previous: [FileTag])]
+    public let underlying: any Error
+    public var errorDescription: String? { underlying.localizedDescription }
 }
 
 /// Reads and writes the same extended attribute Finder and Spotlight use for tags
@@ -87,25 +102,25 @@ public enum TagStore {
     @discardableResult
     public static func toggle(_ tag: FileTag, on urls: [URL]) throws -> [(url: URL, previous: [FileTag])] {
         let current = urls.map { ($0, read($0)) }
-        let allHave = current.allSatisfy { $0.1.contains { $0.name == tag.name } }
-        var changed: [(URL, [FileTag])] = []
+        let allHave = current.allSatisfy { $0.1.contains { FileTag.sameName($0.name, tag.name) } }
+        var changed: [(url: URL, previous: [FileTag])] = []
         for (url, tags) in current {
-            var updated = tags.filter { $0.name != tag.name }
+            var updated = tags.filter { !FileTag.sameName($0.name, tag.name) }
             if !allHave { updated.append(tag) }
-            try write(updated, to: url)
-            changed.append((url, tags))
+            do { try write(updated, to: url) } catch { throw PartialTagWrite(changed: changed, underlying: error) }
+            changed.append((url: url, previous: tags))
         }
         return changed
     }
 
     /// Sets exactly `names` as the tags of every item, keeping the color an item already had for a name.
     public static func set(names: [String], on urls: [URL]) throws -> [(url: URL, previous: [FileTag])] {
-        var changed: [(URL, [FileTag])] = []
+        var changed: [(url: URL, previous: [FileTag])] = []
         for url in urls {
             let tags = read(url)
-            let updated = names.map { name in tags.first { $0.name == name } ?? FileTag(name: name, color: FileTag.standard.first { $0.name == name }?.color ?? 0) }
-            try write(updated, to: url)
-            changed.append((url, tags))
+            let updated = names.map { FileTag.resolve($0, among: tags) }
+            do { try write(updated, to: url) } catch { throw PartialTagWrite(changed: changed, underlying: error) }
+            changed.append((url: url, previous: tags))
         }
         return changed
     }

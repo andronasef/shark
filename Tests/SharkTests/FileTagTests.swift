@@ -46,6 +46,27 @@ final class FileTagTests: XCTestCase {
         XCTAssertEqual(TagStore.read(url).map(\.name), ["Blue", "New"])
     }
 
+    func testTagNamesMatchWithoutRegardToCase() throws {
+        let url = try tempFile()
+        try TagStore.write([FileTag(name: "Red", color: 6)], to: url)
+        try TagStore.toggle(FileTag(name: "red", color: 0), on: [url])
+        XCTAssertTrue(TagStore.read(url).isEmpty, "red is Red, so toggling removes it")
+        _ = try TagStore.set(names: ["green", "Taxes"], on: [url])
+        XCTAssertEqual(TagStore.read(url), [FileTag(name: "Green", color: 2), FileTag(name: "Taxes", color: 0)])
+    }
+
+    func testFailedWriteReportsWhatWasAlreadyChanged() throws {
+        let good = try tempFile()
+        let missing = good.deletingLastPathComponent().appendingPathComponent("gone-\(UUID().uuidString)")
+        do {
+            _ = try TagStore.toggle(FileTag.standard[0], on: [good, missing])
+            XCTFail("the missing file cannot be tagged")
+        } catch let partial as PartialTagWrite {
+            XCTAssertEqual(partial.changed.map(\.url), [good])
+            XCTAssertEqual(TagStore.read(good).map(\.name), ["Red"], "the first item stays retagged")
+        }
+    }
+
     func testSortKey() {
         let item = FileItem(url: URL(fileURLWithPath: "/x"), name: "x", isDirectory: false, tags: [FileTag(name: "A", color: 0), FileTag(name: "B", color: 0)])
         XCTAssertEqual(item.tagsSortKey, "A,B")
