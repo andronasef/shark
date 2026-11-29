@@ -67,9 +67,15 @@ enum SystemFileActions {
         }
     }
 
+    /// A text field, editor or the terminal has focus, so ⌘P and Services belong to it, not the files.
+    static var textHasFocus: Bool {
+        let responder = NSApp.keyWindow?.firstResponder
+        return responder is NSText || responder is SharkTerminalView
+    }
+
     /// ⌘P: prints the selected files, unless a text field or editor has focus, where it prints that.
     static func printSelection(_ urls: [URL]) {
-        if NSApp.keyWindow?.firstResponder is NSText {
+        if textHasFocus {
             NSApp.sendAction(#selector(NSView.printView(_:)), to: nil, from: nil)
         } else if canPrint(urls) {
             print(urls)
@@ -85,7 +91,7 @@ final class FileServicesResponder: NSResponder, @preconcurrency NSServicesMenuRe
     var selection: () -> [URL] = { [] }
 
     override func validRequestor(forSendType sendType: NSPasteboard.PasteboardType?, returnType: NSPasteboard.PasteboardType?) -> Any? {
-        let editingText = NSApp.keyWindow?.firstResponder is NSText
+        let editingText = SystemFileActions.textHasFocus
         if sendType == .fileURL, returnType == nil, !editingText, !selection().isEmpty { return self }
         return super.validRequestor(forSendType: sendType, returnType: returnType)
     }

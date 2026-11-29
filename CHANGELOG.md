@@ -43,6 +43,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - AirDrop and Network in the sidebar are actions (system AirDrop window, Connect to Server), not folders.
 
 ### Fixed
+- ⌘P and Services with the terminal focused act on the terminal, not on the selected files.
 - Group By no longer reorders items in Columns and Gallery, which show no group headers; grouping applies in Icons and List.
 - A Subfolders search on a disk where Spotlight is off or finds nothing now matches names by walking the folder, instead of showing no results.
 - Extracting an archive keeps the download's Gatekeeper quarantine flag on the extracted files, as Archive Utility does, so a downloaded app is still checked on first launch.
