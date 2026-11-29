@@ -49,3 +49,20 @@ final class TagLibraryTests: XCTestCase {
         XCTAssertEqual(TagStore.read(file), [FileTag(name: "Urgent", color: 7)])
     }
 }
+
+@MainActor
+final class TagCustomColorTests: XCTestCase {
+    func testCustomColorFollowsRenameAndDropsOnDelete() {
+        let defaults = UserDefaults(suiteName: "TagCustomColorTests")!
+        defaults.removePersistentDomain(forName: "TagCustomColorTests")
+        let library = TagLibrary(defaults: defaults)
+        library.setCustomColor(.systemPink, for: "Red")
+        XCTAssertNotNil(library.customColor(for: "red"))
+        XCTAssertNotNil(TagLibrary(defaults: defaults).customColor(for: "Red"), "saved across launches")
+        library.replace("Red", with: FileTag(name: "Hot", color: 6))
+        XCTAssertNil(library.customColor(for: "Red"))
+        XCTAssertNotNil(library.customColor(for: "Hot"))
+        library.replace("Hot", with: nil)
+        XCTAssertNil(library.customColor(for: "Hot"))
+    }
+}

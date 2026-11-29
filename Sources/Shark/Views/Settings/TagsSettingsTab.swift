@@ -12,17 +12,37 @@ struct TagEditMenu: View {
     }
 }
 
-/// One item per color, the current one checked.
+/// One item per color, the current one checked, then Custom…. Menus draw symbols in one tint, so
+/// the swatches are drawn images.
 struct TagColorItems: View {
     let tag: FileTag
 
     var body: some View {
+        let custom = TagLibrary.shared.customColor(for: tag.name)
         ForEach(TagColor.all, id: \.index) { color in
-            Button { Task { await TagActions.recolor(tag, to: color.index) } } label: {
-                Label(L10n.text(color.name), systemImage: color.index == tag.color ? "checkmark.circle.fill" : "circle.fill")
-                    .foregroundStyle(FileTag(name: "", color: color.index).swiftUIColor)
+            Toggle(isOn: Binding(get: { custom == nil && color.index == tag.color },
+                                 set: { _ in Task { await TagActions.recolor(tag, to: color.index) } })) {
+                Label { Text(L10n.text(color.name)) } icon: {
+                    Image(nsImage: Self.swatch(FileTag(name: "", color: color.index).standardColor))
+                }
             }
         }
+        Divider()
+        Toggle(isOn: Binding(get: { custom != nil }, set: { _ in TagColorPanel.show(for: tag) })) {
+            Label { Text(L10n.text("Custom…")) } icon: { Image(nsImage: Self.swatch(custom ?? .clear)) }
+        }
+    }
+
+    static func swatch(_ color: Color) -> NSImage {
+        let image = NSImage(size: NSSize(width: 12, height: 12), flipped: false) { rect in
+            NSColor(color).setFill()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 0.5, dy: 0.5)).fill()
+            NSColor.tertiaryLabelColor.setStroke()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 0.5, dy: 0.5)).stroke()
+            return true
+        }
+        image.isTemplate = false
+        return image
     }
 }
 
@@ -65,7 +85,8 @@ struct TagsSettingsTab: View {
                 Button(L10n.text("New Tag…"), systemImage: "plus") { TagActions.newTag() }
                 Spacer()
             }
-            Text(L10n.text("Renaming, recoloring or deleting a tag also changes it on every file that has it. Edit › Undo reverses it."))
+            Text(L10n.text("Renaming, recoloring or deleting a tag also changes it on every file that has it. Edit › Undo reverses it.")
+                 + " " + L10n.text("Custom colors show in Shark only; Finder keeps the tag's standard color."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

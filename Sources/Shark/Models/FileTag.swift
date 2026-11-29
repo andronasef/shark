@@ -26,7 +26,13 @@ public struct FileTag: Hashable, Sendable, Codable {
         existing.first { sameName($0.name, name) } ?? standard.first { sameName($0.name, name) } ?? FileTag(name: name)
     }
 
+    /// A custom color from Settings › Tags when there is one, else Finder's color for the index.
+    @MainActor
     public var swiftUIColor: Color {
+        TagLibrary.shared.customColor(for: name) ?? standardColor
+    }
+
+    public var standardColor: Color {
         switch color {
         case 1: return .gray
         case 2: return .green

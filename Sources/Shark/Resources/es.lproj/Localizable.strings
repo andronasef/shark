@@ -907,3 +907,5 @@
 "Manage Tags…" = "Gestionar etiquetas…";
 "Right-click a tag" = "Clic derecho en una etiqueta";
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "Renómbrala, cambia su color o elimínala; los archivos que la tienen también cambian. Clic derecho en el encabezado Etiquetas para Nueva etiqueta… y Gestionar etiquetas….";
+"Custom…" = "Personalizado…";
+"Custom colors show in Shark only; Finder keeps the tag's standard color." = "Los colores personalizados solo se ven en Shark; Finder mantiene el color estándar de la etiqueta.";

@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import SwiftUI
 
 /// Shark's own list of tags, shown in the sidebar, the Tags menu and Settings › Tags. Finder keeps its
 /// list in a private file the App Store build cannot read, so this starts with Finder's seven colors
@@ -11,12 +12,32 @@ final class TagLibrary {
     static let changed = Notification.Name("SharkTagLibraryChanged")
 
     private(set) var tags: [FileTag]
+    /// Colors Finder has no index for, by lowercased tag name, as sRGB [red, green, blue]. Shown in Shark
+    /// only: files keep the tag's standard color, the only kind Finder stores.
+    private(set) var customColors: [String: [Double]]
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let key = "tags.library.v1"
+    @ObservationIgnored private let customKey = "tags.customColors.v1"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         tags = defaults.data(forKey: key).flatMap { try? JSONDecoder().decode([FileTag].self, from: $0) } ?? FileTag.standard
+        customColors = defaults.data(forKey: customKey).flatMap { try? JSONDecoder().decode([String: [Double]].self, from: $0) } ?? [:]
+    }
+
+    func customColor(for name: String) -> Color? {
+        guard let rgb = customColors[name.lowercased()], rgb.count == 3 else { return nil }
+        return Color(.sRGB, red: rgb[0], green: rgb[1], blue: rgb[2])
+    }
+
+    /// nil goes back to the tag's standard color.
+    func setCustomColor(_ color: NSColor?, for name: String) {
+        if let rgb = color?.usingColorSpace(.sRGB) {
+            customColors[name.lowercased()] = [rgb.redComponent, rgb.greenComponent, rgb.blueComponent].map(Double.init)
+        } else {
+            customColors.removeValue(forKey: name.lowercased())
+        }
+        saveCustomColors()
     }
 
     func contains(_ name: String) -> Bool { tags.contains { FileTag.sameName($0.name, name) } }
@@ -41,6 +62,11 @@ final class TagLibrary {
         guard let index = tags.firstIndex(where: { FileTag.sameName($0.name, name) }) else { return }
         if let tag { tags[index] = tag } else { tags.remove(at: index) }
         save()
+        // A renamed tag keeps its custom color; a deleted one drops it.
+        if let custom = customColors.removeValue(forKey: name.lowercased()) {
+            if let tag { customColors[tag.name.lowercased()] = custom }
+            saveCustomColors()
+        }
     }
 
     func move(from source: IndexSet, to destination: Int) {
@@ -50,6 +76,10 @@ final class TagLibrary {
 
     private func save() {
         if let data = try? JSONEncoder().encode(tags) { defaults.set(data, forKey: key) }
+    }
+
+    private func saveCustomColors() {
+        if let data = try? JSONEncoder().encode(customColors) { defaults.set(data, forKey: customKey) }
     }
 }
 
@@ -80,7 +110,9 @@ enum TagActions {
         await change(tag, to: FileTag(name: name, color: tag.color))
     }
 
+    /// A standard color also clears a custom one.
     static func recolor(_ tag: FileTag, to color: Int) async {
+        TagLibrary.shared.setCustomColor(nil, for: tag.name)
         guard color != tag.color else { return }
         await change(tag, to: FileTag(name: tag.name, color: color))
     }
@@ -142,5 +174,30 @@ enum TagActions {
         alert.messageText = L10n.format("A tag named “%@” already exists.", name)
         alert.runModal()
         return nil
+    }
+}
+
+/// The color panel behind a tag's Custom… item. Each change is shown at once, in Shark only.
+@MainActor
+final class TagColorPanel: NSObject {
+    private static var current: TagColorPanel?
+    private let name: String
+
+    private init(name: String) { self.name = name }
+
+    static func show(for tag: FileTag) {
+        let target = TagColorPanel(name: tag.name)
+        current = target
+        let panel = NSColorPanel.shared
+        panel.setTarget(nil)
+        panel.color = NSColor(tag.swiftUIColor)
+        panel.showsAlpha = false
+        panel.setTarget(target)
+        panel.setAction(#selector(changed(_:)))
+        panel.orderFront(nil)
+    }
+
+    @objc private func changed(_ sender: NSColorPanel) {
+        TagLibrary.shared.setCustomColor(sender.color, for: name)
     }
 }

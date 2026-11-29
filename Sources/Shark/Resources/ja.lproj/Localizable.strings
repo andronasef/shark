@@ -907,3 +907,5 @@
 "Manage Tags…" = "タグを管理…";
 "Right-click a tag" = "タグを右クリック";
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "名前の変更、色の変更、削除ができます。そのタグが付いたファイルも変わります。「タグ」見出しを右クリックすると「新規タグ…」と「タグを管理…」が使えます。";
+"Custom…" = "カスタム…";
+"Custom colors show in Shark only; Finder keeps the tag's standard color." = "カスタムカラーはSharkでのみ表示されます。Finderではタグの標準カラーのままです。";

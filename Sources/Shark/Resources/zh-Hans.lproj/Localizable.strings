@@ -907,3 +907,5 @@
 "Manage Tags…" = "管理标签…";
 "Right-click a tag" = "右键点按标签";
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "重新命名、更改颜色或删除它；带有该标签的文件也会随之更改。右键点按“标签”标题可使用“新建标签…”和“管理标签…”。";
+"Custom…" = "自定…";
+"Custom colors show in Shark only; Finder keeps the tag's standard color." = "自定颜色仅在 Shark 中显示；访达仍使用标签的标准颜色。";

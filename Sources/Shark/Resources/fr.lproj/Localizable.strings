@@ -907,3 +907,5 @@
 "Manage Tags…" = "Gérer les tags…";
 "Right-click a tag" = "Clic droit sur un tag";
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "Renommez-le, changez sa couleur ou supprimez-le ; les fichiers qui l’ont changent aussi. Clic droit sur l’en-tête Balises pour Nouveau tag… et Gérer les tags….";
+"Custom…" = "Personnalisée…";
+"Custom colors show in Shark only; Finder keeps the tag's standard color." = "Les couleurs personnalisées ne s’affichent que dans Shark ; le Finder garde la couleur standard du tag.";

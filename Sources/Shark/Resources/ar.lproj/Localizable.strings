@@ -907,3 +907,5 @@
 "Manage Tags…" = "إدارة العلامات…";
 "Right-click a tag" = "انقر بزر الماوس الأيمن على علامة";
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "أعد تسميتها أو غيّر لونها أو احذفها؛ وتتغير الملفات التي تحملها أيضًا. انقر بزر الماوس الأيمن على عنوان العلامات لاختيار علامة جديدة… أو إدارة العلامات….";
+"Custom…" = "مخصص…";
+"Custom colors show in Shark only; Finder keeps the tag's standard color." = "الألوان المخصصة تظهر في Shark فقط؛ ويحتفظ Finder باللون القياسي للعلامة.";
