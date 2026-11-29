@@ -43,8 +43,7 @@ public struct PlacesSidebarView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                // Standalone top items (Recents, Shared)
-                if !isTree {
+                // Standalone top items (Recents, Shared), in both sidebar styles
                 VStack(spacing: 0) {
                     if PlaceSetting.recents.isShown {
                         sidebarRow(
@@ -61,7 +60,6 @@ public struct PlacesSidebarView: View {
                         url: URL(fileURLWithPath: "/Users/Shared"),
                         isTop: true
                     )
-                }
                 }
 
                 // Favorites section
@@ -512,7 +510,7 @@ public struct PlacesSidebarView: View {
     }
 
     private func moveSidebarFocus(by offset: Int) {
-        var order = isTree ? [] : (PlaceSetting.recents.isShown ? ["Top:" + FileManager.default.homeDirectoryForCurrentUser.path] : []) + ["Top:/Users/Shared"]
+        var order = (PlaceSetting.recents.isShown ? ["Top:" + FileManager.default.homeDirectoryForCurrentUser.path] : []) + ["Top:/Users/Shared"]
         func expanded(_ section: String) -> Bool {
             UserDefaults.standard.object(forKey: "sidebar.section.\(section).expanded") as? Bool ?? true
         }
