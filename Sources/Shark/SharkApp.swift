@@ -68,6 +68,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         // Initialize Firebase Analytics & Crashlytics
         TelemetryService.shared.initialize()
         UpdateChecker.checkAutomatically()
+        // Forget Put Back records for items that left the Trash while Shark was closed.
+        Task.detached(priority: .utility) { TrashRecordStore.shared.prune(trashFolder: TrashLocation.userTrash) }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

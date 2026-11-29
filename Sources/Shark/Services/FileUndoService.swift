@@ -118,6 +118,7 @@ public final class FileUndoService {
             return action
         case .trash(let restorations):
             try moveBack(restorations.map { ($0.inTrash, $0.original) })
+            TrashRecordStore.shared.remove(trashed: restorations.map(\.inTrash))
             return action
         case .create(let urls, let name):
             let present = urls.filter { FileManager.default.fileExists(atPath: $0.path) }
@@ -125,6 +126,7 @@ public final class FileUndoService {
             return .restoreCreated(restorations: restorations, name: name)
         case .restoreCreated(let restorations, let name):
             try moveBack(restorations.map { ($0.original, $0.inTrash) })
+            TrashRecordStore.shared.add(restorations)
             return .create(urls: restorations.map(\.original), name: name)
         case .retag(let changes):
             for change in changes { try TagStore.write(change.before, to: change.url) }
@@ -151,9 +153,11 @@ public final class FileUndoService {
             return action
         case .trash(let restorations):
             try moveBack(restorations.map { ($0.original, $0.inTrash) })
+            TrashRecordStore.shared.add(restorations)
             return action
         case .restoreCreated(let restorations, let name):
             try moveBack(restorations.map { ($0.inTrash, $0.original) })
+            TrashRecordStore.shared.remove(trashed: restorations.map(\.inTrash))
             return .create(urls: restorations.map(\.original), name: name)
         case .create:
             return try await reverse(action)

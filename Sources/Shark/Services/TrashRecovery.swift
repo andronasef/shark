@@ -9,6 +9,13 @@ public final class TrashRecordStore: @unchecked Sendable {
         var original: String
         var inTrash: String
         var date: Date
+        /// The item's inode when it was trashed. A different file that later takes the same Trash name has another inode.
+        var inode: UInt64?
+    }
+
+    private static func inode(ofPath path: String) -> UInt64? {
+        var info = stat()
+        return lstat(path, &info) == 0 ? UInt64(info.st_ino) : nil
     }
 
     static let limit = 2000
@@ -35,7 +42,7 @@ public final class TrashRecordStore: @unchecked Sendable {
         for pair in pairs {
             let trashed = pair.inTrash.standardizedFileURL.path
             records.removeAll { $0.inTrash == trashed }
-            records.append(Record(original: pair.original.standardizedFileURL.path, inTrash: trashed, date: now))
+            records.append(Record(original: pair.original.standardizedFileURL.path, inTrash: trashed, date: now, inode: Self.inode(ofPath: trashed)))
         }
         if records.count > Self.limit { records.removeFirst(records.count - Self.limit) }
         save()
@@ -45,8 +52,13 @@ public final class TrashRecordStore: @unchecked Sendable {
     public func original(forTrashed url: URL) -> URL? {
         lock.lock(); defer { lock.unlock() }
         let path = url.standardizedFileURL.path
-        guard let record = records.last(where: { $0.inTrash == path }),
-              FileManager.default.fileExists(atPath: path) else { return nil }
+        guard let record = records.last(where: { $0.inTrash == path }), let current = Self.inode(ofPath: path) else { return nil }
+        if let saved = record.inode, saved != current {
+            // The Trash name now belongs to another item (the original was emptied or restored meanwhile).
+            records.removeAll { $0.inTrash == path }
+            save()
+            return nil
+        }
         return URL(fileURLWithPath: record.original)
     }
 

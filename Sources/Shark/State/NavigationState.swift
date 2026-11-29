@@ -1083,6 +1083,7 @@ public final class NavigationState {
         switch await TrashEmptier.emptyViaFinder() {
         case .done:
             FileUndoService.shared.clear()  // what was in the Trash can no longer be restored
+            TrashRecordStore.shared.prune(trashFolder: TrashLocation.userTrash)
         case .notAllowed:
             let denied = NSAlert()
             denied.messageText = L10n.text("Shark isn’t allowed to control Finder")

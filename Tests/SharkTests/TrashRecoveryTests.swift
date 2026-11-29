@@ -39,6 +39,18 @@ final class TrashRecoveryTests: XCTestCase {
         XCTAssertEqual(store.count, 1)
     }
 
+    func testRecordIsIgnoredWhenAnotherFileTookTheTrashName() throws {
+        let store = TrashRecordStore(fileURL: nil)
+        let trashed = try make("Trash/a.txt", "mine")
+        store.add([(root.appendingPathComponent("docs/a.txt"), trashed)])
+        XCTAssertNotNil(store.original(forTrashed: trashed))
+        // Shark's item leaves the Trash (kept alive under another name) and a different file lands on the old name.
+        try FileManager.default.moveItem(at: trashed, to: root.appendingPathComponent("Trash/elsewhere.txt"))
+        try "someone else's".write(to: trashed, atomically: true, encoding: .utf8)
+        XCTAssertNil(store.original(forTrashed: trashed))
+        XCTAssertEqual(store.count, 0, "the stale record is dropped")
+    }
+
     func testPutBackRestoresToTheOriginalPlace() async throws {
         let store = TrashRecordStore(fileURL: nil)
         let trashed = try make("Trash/a.txt", "data")
