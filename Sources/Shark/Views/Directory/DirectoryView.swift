@@ -279,7 +279,10 @@ public struct DirectoryView: View {
     // MARK: - Main Content Area
     @ViewBuilder
     private var contentArea: some View {
-        if navigationState.isLoading && navigationState.items.isEmpty {
+        // Recents, tags and searches list results, not the folder they came from: its load state and
+        // errors are not theirs to show.
+        let showsResults = navigationState.isShowingSearchResults
+        if !showsResults && navigationState.isLoading && navigationState.items.isEmpty {
             VStack(spacing: 12) {
                 ProgressView()
                 Text("Loading directory...")
@@ -287,9 +290,9 @@ public struct DirectoryView: View {
                     .font(.callout)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if navigationState.errorMessage != nil && navigationState.isPermissionError && navigationState.isTrashFolder {
+        } else if !showsResults && navigationState.errorMessage != nil && navigationState.isPermissionError && navigationState.isTrashFolder {
             trashAccessView
-        } else if let error = navigationState.errorMessage {
+        } else if !showsResults, let error = navigationState.errorMessage {
             VStack(spacing: 12) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 36))
@@ -328,6 +331,19 @@ public struct DirectoryView: View {
                         Task { await navigationState.reloadCurrentDirectory() }
                     }
                     .buttonStyle(.borderedProminent)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if showsResults && navigationState.filteredAndSortedItems.isEmpty {
+            VStack(spacing: 12) {
+                if navigationState.isSearching {
+                    ProgressView()
+                    Text(L10n.text("Searching…")).foregroundColor(.secondary).font(.callout)
+                } else {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 44, weight: .light))
+                        .foregroundColor(.secondary.opacity(0.6))
+                    Text(L10n.text("No Matching Items")).font(.system(size: 15, weight: .semibold))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

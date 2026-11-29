@@ -324,3 +324,35 @@ public struct InspectorPanelView: View {
         }
     }
 }
+
+/// Shown for Recents, a tag or a Smart Folder while nothing is selected: they are not folders to describe.
+struct InspectorPlaceholderView: View {
+    let title: String
+    @Binding var isPresented: Bool
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Label(L10n.text("Information"), systemImage: "info.circle")
+                    .font(.system(size: 12, weight: .semibold))
+                Spacer()
+                Button { isPresented = false } label: {
+                    Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help(L10n.text("Close Inspector (F11)"))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color(nsColor: .controlBackgroundColor))
+            Divider()
+            Text(title).font(.system(size: 13, weight: .semibold)).padding(.top, 24)
+            Text(L10n.text("Select an item to see its information."))
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+            Spacer()
+        }
+        .frame(width: 280)
+        .background(Color(nsColor: .windowBackgroundColor))
+    }
+}

@@ -78,7 +78,7 @@ public struct ContentView: View {
                         if activeState.isBottomPathBarVisible || activeState.isEditingPath {
                             BottomPathBarView(navigationState: activeState, workspace: workspaceState, inToolbar: true)
                         } else {
-                            Text(activeState.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : activeState.currentURL.lastPathComponent)
+                            Text(activeState.locationTitle ?? (activeState.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : activeState.currentURL.lastPathComponent))
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.95) : Color.primary)
                                 .lineLimit(1)
@@ -254,14 +254,15 @@ public struct ContentView: View {
         workspaceState.activeNavigationState
     }
 
-    private var inspectorTargetURL: URL {
+    /// Nil in Recents, a tag or a Smart Folder with nothing selected: there is no folder to describe.
+    private var inspectorTargetURL: URL? {
         if let anchor = activeState.selectionAnchorID, activeState.selectedItemIDs.contains(anchor) {
             return anchor
         }
         if let firstSelected = activeState.selectedItems.first {
             return firstSelected.url
         }
-        return activeState.currentURL
+        return activeState.locationTitle == nil ? activeState.currentURL : nil
     }
 
     private var terminalVisibleBinding: Binding<Bool> {
@@ -291,11 +292,15 @@ public struct ContentView: View {
 
                     if isInspectorVisible {
                         Divider()
-                        InspectorPanelView(
-                            targetURL: inspectorTargetURL,
-                            isPresented: $isInspectorVisible,
-                            navigationState: activeState
-                        )
+                        if let target = inspectorTargetURL {
+                            InspectorPanelView(
+                                targetURL: target,
+                                isPresented: $isInspectorVisible,
+                                navigationState: activeState
+                            )
+                        } else {
+                            InspectorPlaceholderView(title: activeState.locationTitle ?? "", isPresented: $isInspectorVisible)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

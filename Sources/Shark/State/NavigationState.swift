@@ -183,6 +183,22 @@ public final class NavigationState {
         restartSearch()
     }
 
+    /// What the listing is, when it is not the folder in `currentURL`: Recents, a tag or a Smart Folder.
+    /// Path bars, the tab, the toolbar and the inspector show this instead of the folder the view came from.
+    public var locationTitle: String? {
+        if showsRecents { return L10n.text("Recents") }
+        if let activeTag { return activeTag.displayName }
+        if let id = activeSmartFolderID, isShowingSearchResults {
+            return SmartFolderStore.shared.items.first { $0.id == id }?.name
+        }
+        return nil
+    }
+
+    public var locationSymbol: String {
+        if showsRecents { return "clock" }
+        return activeTag != nil ? "tag" : "magnifyingglass"
+    }
+
     /// The Recents place: files used in the last 30 days, newest first. Virtual, like a tag search.
     public private(set) var showsRecents = false
 
@@ -336,6 +352,7 @@ public final class NavigationState {
 
     /// Selects `url` in the current listing, or as soon as its folder finishes loading.
     func reveal(_ url: URL) {
+        endSearch()
         pendingReveal = url.standardizedFileURL
         applyPendingReveal()
     }

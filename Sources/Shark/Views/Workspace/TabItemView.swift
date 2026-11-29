@@ -116,8 +116,15 @@ public struct TabItemView: View {
                 unpinnedTabBody
             }
         }
-        .task(id: "\(tab.isPinned)|\(tab.activeNavigationState.currentURL.path)") {
-            pinnedIcon = tab.isPinned ? NSWorkspace.shared.icon(forFile: tab.activeNavigationState.currentURL.path) : nil
+        .task(id: "\(tab.isPinned)|\(tab.activeNavigationState.currentURL.path)|\(tab.activeNavigationState.locationTitle ?? "")") {
+            let nav = tab.activeNavigationState
+            if !tab.isPinned {
+                pinnedIcon = nil
+            } else if let title = nav.locationTitle {
+                pinnedIcon = NSImage(systemSymbolName: nav.locationSymbol, accessibilityDescription: title)
+            } else {
+                pinnedIcon = NSWorkspace.shared.icon(forFile: nav.currentURL.path)
+            }
         }
         .frame(height: 28)
         .contentShape(Rectangle())

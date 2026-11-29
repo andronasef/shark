@@ -53,12 +53,18 @@ public final class WorkspaceTab: Identifiable {
         }
     }
 
+    /// The pane's place: a virtual one (Recents, a tag, a Smart Folder) or its folder.
+    private func name(of pane: NavigationState) -> String {
+        pane.locationTitle ?? (pane.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : pane.currentURL.lastPathComponent)
+    }
+
+    private func place(of pane: NavigationState) -> String {
+        pane.locationTitle ?? pane.currentURL.path
+    }
+
     public var title: String {
-        let pName = primaryPane.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : primaryPane.currentURL.lastPathComponent
-        if isSplit {
-            let sName = secondaryPane.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : secondaryPane.currentURL.lastPathComponent
-            return "\(pName) | \(sName)"
-        }
+        let pName = name(of: primaryPane)
+        if isSplit { return "\(pName) | \(name(of: secondaryPane))" }
         return pName
     }
 
@@ -66,11 +72,11 @@ public final class WorkspaceTab: Identifiable {
         var lines: [String]
         if isSplit {
             lines = [
-                "Left: \(primaryPane.currentURL.path)",
-                "Right: \(secondaryPane.currentURL.path)"
+                "Left: \(place(of: primaryPane))",
+                "Right: \(place(of: secondaryPane))"
             ]
         } else {
-            lines = [activeNavigationState.currentURL.path]
+            lines = [place(of: activeNavigationState)]
         }
         if isPinned {
             lines.insert(title, at: 0)

@@ -44,6 +44,24 @@ final class SearchTests: XCTestCase {
         XCTAssertFalse(nav.isShowingSearchResults)
     }
 
+    @MainActor
+    func testVirtualPlacesNameTheTabAndPathBarInsteadOfThePreviousFolder() {
+        let tab = WorkspaceTab(initialURL: URL(fileURLWithPath: "/tmp"))
+        let nav = tab.primaryPane
+        XCTAssertNil(nav.locationTitle)
+        XCTAssertEqual(tab.title, "tmp")
+        nav.showRecents()
+        XCTAssertEqual(nav.locationTitle, "Recents")
+        XCTAssertEqual(tab.title, "Recents")
+        XCTAssertEqual(tab.tooltipText, "Recents")
+        nav.showTag(FileTag.standard[0])
+        XCTAssertEqual(nav.locationTitle, FileTag.standard[0].displayName)
+        XCTAssertEqual(tab.title, FileTag.standard[0].displayName)
+        nav.endSearch()
+        XCTAssertNil(nav.locationTitle)
+        XCTAssertEqual(tab.title, "tmp")
+    }
+
     func testCancelledWalkStopsEarly() async throws {
         let root = try makeTree()
         defer { try? FileManager.default.removeItem(at: root) }

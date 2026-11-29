@@ -37,7 +37,21 @@ public struct BottomPathBarView: View {
 
     @ViewBuilder
     private var pathContent: some View {
-        if navigationState.isEditingPath {
+        if let title = navigationState.locationTitle {
+            // Recents, a tag or a Smart Folder is not a path: show its name and nothing to edit.
+            HStack(spacing: 5) {
+                Image(systemName: navigationState.locationSymbol)
+                    .font(.system(size: 11))
+                    .foregroundStyle(inToolbar ? (colorScheme == .dark ? Color.white.opacity(0.8) : Color.secondary) : Color.accentColor)
+                Text(title)
+                    .font(.system(size: inToolbar ? 12 : 11, weight: .semibold))
+                    .foregroundStyle(colorScheme == .dark ? Color.white : Color.primary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 10)
+        } else if navigationState.isEditingPath {
             HStack(spacing: 6) {
                 Image(systemName: "folder")
                     .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.8) : Color.secondary)
