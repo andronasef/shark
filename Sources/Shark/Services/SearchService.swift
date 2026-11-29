@@ -64,10 +64,10 @@ final class SpotlightSearch {
     var onResults: (([String]) -> Void)?
     var onFinish: ((Int) -> Void)?
 
-    func start(predicate: NSPredicate, scopeURL: URL?, sortKey: String = NSMetadataQueryResultContentRelevanceAttribute) {
+    func start(predicate: NSPredicate, scopeURL: URL?, sortKey: String = NSMetadataQueryResultContentRelevanceAttribute, ascending: Bool = false) {
         query.predicate = predicate
         query.searchScopes = scopeURL.map { [$0] } ?? [NSMetadataQueryIndexedLocalComputerScope]
-        query.sortDescriptors = [NSSortDescriptor(key: sortKey, ascending: false)]
+        query.sortDescriptors = [NSSortDescriptor(key: sortKey, ascending: ascending)]
         query.notificationBatchingInterval = 0.3
         let center = NotificationCenter.default
         for name in [NSNotification.Name.NSMetadataQueryDidUpdate, .NSMetadataQueryGatheringProgress] {

@@ -161,7 +161,9 @@ public final class NavigationState {
     /// Short honest status next to the count: progress of a folder walk, or what a search cannot do.
     public private(set) var searchStatus: String?
     /// Results arrive ranked; the first ordinary sort the user picks replaces that order.
-    @ObservationIgnored private var bestMatchOrder = true
+    @ObservationIgnored private(set) var bestMatchOrder = true
+    /// True from the first search until it ends, so typing more does not undo a sort the user chose.
+    @ObservationIgnored private var searchWasActive = false
     @ObservationIgnored private var searchGeneration = 0
     @ObservationIgnored private var spotlight: SpotlightSearch?
     @ObservationIgnored private var walkTask: Task<Void, Never>?
@@ -216,10 +218,10 @@ public final class NavigationState {
     public var iconSize: CGFloat = 80.0
 
     public var sortField: SortField = .name {
-        didSet { if oldValue != sortField && !updatingSort { refreshSortedItems() } }
+        didSet { if oldValue != sortField && !updatingSort { bestMatchOrder = false; refreshSortedItems() } }
     }
     public var sortAscending: Bool = true {
-        didSet { if oldValue != sortAscending && !updatingSort { refreshSortedItems() } }
+        didSet { if oldValue != sortAscending && !updatingSort { bestMatchOrder = false; refreshSortedItems() } }
     }
     public var gridColumnCount: Int = 1
     public var groupField: GroupField = .none {
@@ -668,10 +670,11 @@ public final class NavigationState {
         let text = trimmedFilter
         guard activeTag != nil || showsRecents || (searchScope != .folder && !text.isEmpty) else {
             isSearching = false
+            searchWasActive = false
             refreshSortedItems()
             return
         }
-        bestMatchOrder = true
+        if !searchWasActive { bestMatchOrder = true; searchWasActive = true }
         isSearching = true
         refreshSortedItems()
         let generation = searchGeneration
@@ -698,7 +701,7 @@ public final class NavigationState {
                 self.searchGeneration += 1
                 self.scanWorkingFolders(accept: virtual.accept, generation: self.searchGeneration)
             }
-            live.start(predicate: virtual.predicate, scopeURL: nil, sortKey: virtual.sortKey)
+            live.start(predicate: virtual.predicate, scopeURL: nil, sortKey: virtual.sortKey, ascending: virtual.ascending)
             return
         }
         let scope = searchScope
@@ -731,14 +734,15 @@ public final class NavigationState {
     }
 
     /// The Spotlight query and file-by-file fallback behind a virtual place (a tag or Recents).
-    private var virtualQuery: (predicate: NSPredicate, sortKey: String, accept: @Sendable (URL, URLResourceValues) -> Bool)? {
+    private var virtualQuery: (predicate: NSPredicate, sortKey: String, ascending: Bool, accept: @Sendable (URL, URLResourceValues) -> Bool)? {
         if let name = activeTag?.name {
-            return (SearchPredicates.tag(name), NSMetadataQueryResultContentRelevanceAttribute,
+            // A tag has no relevance, so its files come by name.
+            return (SearchPredicates.tag(name), NSMetadataItemFSNameKey, true,
                     { url, _ in TagStore.read(url).contains { $0.name == name } })
         }
         guard showsRecents else { return nil }
         let since = Date().addingTimeInterval(-30 * 86_400)
-        return (SearchPredicates.recents(since: since), NSMetadataItemLastUsedDateKey, { _, values in
+        return (SearchPredicates.recents(since: since), NSMetadataItemLastUsedDateKey, false, { _, values in
             values.isDirectory != true && (values.contentAccessDate ?? .distantPast) >= since
         })
     }

@@ -78,6 +78,20 @@ final class SearchTests: XCTestCase {
         XCTAssertEqual(nav.currentURL.path, "/usr")
     }
 
+    @MainActor
+    func testChosenSortSurvivesInsideASearchAndResetsForTheNextOne() {
+        let nav = NavigationState(initialURL: URL(fileURLWithPath: "/tmp"), readDirectory: { _, _ in [] })
+        nav.showRecents()
+        XCTAssertTrue(nav.bestMatchOrder)
+        nav.sortField = .size
+        XCTAssertFalse(nav.bestMatchOrder)
+        nav.showTag(FileTag.standard[0])
+        XCTAssertFalse(nav.bestMatchOrder)
+        nav.endSearch()
+        nav.showRecents()
+        XCTAssertTrue(nav.bestMatchOrder)
+    }
+
     func testCancelledWalkStopsEarly() async throws {
         let root = try makeTree()
         defer { try? FileManager.default.removeItem(at: root) }
