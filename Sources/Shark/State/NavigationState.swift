@@ -895,7 +895,13 @@ public final class NavigationState {
         let isFolder = (values?.isDirectory ?? false) && !(values?.isPackage ?? false)
         if let change = ExtensionChange.check(oldName: url.lastPathComponent, newName: newName, isFolder: isFolder) {
             switch askExtensionChange(change) {
-            case .keep: newName = change.keepingName
+            case .keep:
+                newName = change.keepingName
+                // Typing the stem alone ("report" for "report.txt") and keeping the extension changes nothing.
+                if newName == url.lastPathComponent {
+                    renamingItemURL = nil
+                    return
+                }
             case .use: break
             case .cancel:
                 renamingItemURL = nil
@@ -904,7 +910,7 @@ public final class NavigationState {
         }
         do {
             let newURL = try await FileOperationsService.shared.rename(item: url, to: newName)
-            FileUndoService.shared.record(.rename(original: url, current: newURL))
+            if newURL != url { FileUndoService.shared.record(.rename(original: url, current: newURL)) }
             renamingItemURL = nil
             await reloadCurrentDirectory()
             selectedItemIDs = [newURL]
