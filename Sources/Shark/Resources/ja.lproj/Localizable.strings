@@ -826,3 +826,9 @@
 "Always open these with %@?" = "今後はこれらを常に%@で開きますか？";
 "This changes the default app for every file of this kind: %@." = "この種類のすべてのファイルの既定のアプリが変わります: %@。";
 "The file type is unknown." = "ファイルの種類が不明です。";
+"Quick Actions" = "クイックアクション";
+"Convert Image" = "イメージを変換";
+"Create PDF" = "PDFを作成";
+"Markup in Preview" = "プレビューでマークアップ";
+"“%@” could not be read as an image." = "「%@」をイメージとして読み込めませんでした。";
+"“%@” could not be written." = "「%@」を書き込めませんでした。";

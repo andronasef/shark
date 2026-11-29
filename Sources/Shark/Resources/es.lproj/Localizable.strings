@@ -826,3 +826,9 @@
 "Always open these with %@?" = "¿Abrir siempre estos con %@?";
 "This changes the default app for every file of this kind: %@." = "Esto cambia la app predeterminada de todos los archivos de este tipo: %@.";
 "The file type is unknown." = "El tipo de archivo es desconocido.";
+"Quick Actions" = "Acciones rápidas";
+"Convert Image" = "Convertir imagen";
+"Create PDF" = "Crear PDF";
+"Markup in Preview" = "Marcar en Vista Previa";
+"“%@” could not be read as an image." = "No se pudo leer “%@” como imagen.";
+"“%@” could not be written." = "No se pudo escribir “%@”.";

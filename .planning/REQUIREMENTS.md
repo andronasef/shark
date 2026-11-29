@@ -87,9 +87,9 @@ Every requirement below is authorized current scope, including Group 3. Details 
 
 ### Quick Actions (QUICK)
 
-- [ ] **QUICK-01**: Applicable image selections offer working Rotate and Convert Image actions through public native facilities, preserving originals for derived output with safe collision handling.
-- [ ] **QUICK-02**: Users can create a PDF from applicable selected files through native facilities with predictable ordering and safe output naming.
-- [ ] **QUICK-03**: Markup is a working native action or explicitly labeled Preview handoff, with appropriate availability and accurate Help/catalog claims.
+- [x] **QUICK-01**: Applicable image selections offer working Rotate and Convert Image actions through public native facilities, preserving originals for derived output with safe collision handling.
+- [x] **QUICK-02**: Users can create a PDF from applicable selected files through native facilities with predictable ordering and safe output naming.
+- [x] **QUICK-03**: Markup is a working native action or explicitly labeled Preview handoff, with appropriate availability and accurate Help/catalog claims.
 
 ### Grouping (GROUP)
 
@@ -172,9 +172,9 @@ No capability from the three authorized groups is deferred. Git badges and an in
 | INFO-02 | Phase 21 | Done |
 | SERVER-01 | Phase 20 | Complete |
 | SERVER-02 | Phase 20 | Complete |
-| QUICK-01 | Phase 21 | Pending |
-| QUICK-02 | Phase 21 | Pending |
-| QUICK-03 | Phase 21 | Pending |
+| QUICK-01 | Phase 21 | Done |
+| QUICK-02 | Phase 21 | Done |
+| QUICK-03 | Phase 21 | Done |
 | GROUP-01 | Phase 22 | Pending |
 | GROUP-02 | Phase 22 | Pending |
 | SMART-01 | Phase 22 | Pending |

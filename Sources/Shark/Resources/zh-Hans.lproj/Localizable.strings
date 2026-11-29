@@ -826,3 +826,9 @@
 "Always open these with %@?" = "始终使用 %@ 打开这些文件？";
 "This changes the default app for every file of this kind: %@." = "这会更改此类文件的默认应用：%@。";
 "The file type is unknown." = "文件类型未知。";
+"Quick Actions" = "快速操作";
+"Convert Image" = "转换图像";
+"Create PDF" = "创建 PDF";
+"Markup in Preview" = "在预览中标记";
+"“%@” could not be read as an image." = "无法将“%@”作为图像读取。";
+"“%@” could not be written." = "无法写入“%@”。";

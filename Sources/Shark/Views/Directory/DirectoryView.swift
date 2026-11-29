@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import UniformTypeIdentifiers
 import SwiftTerm
 
 public struct DirectoryView: View {
@@ -666,6 +667,7 @@ public struct DirectoryView: View {
         Button(L10n.text("Duplicate"), systemImage: "plus.square.on.square") { performContextOperation(.duplicate, urls: urls) }
         linkMenuItem(urls)
         Button(L10n.text("Compress"), systemImage: "archivebox") { performContextOperation(.compress, urls: urls) }
+        quickActionsMenu(urls)
         if urls.allSatisfy(ArchiveExtractor.isArchive) {
             Button(L10n.text("Extract"), systemImage: "tray.and.arrow.up") { Task { await navigationState.extract(urls) } }
         }
@@ -779,6 +781,45 @@ public struct DirectoryView: View {
         }
     }
 
+    /// Rotate, Convert Image, Create PDF and Markup; each shows only for selections it can handle.
+    @ViewBuilder
+    private func quickActionsMenu(_ urls: [URL]) -> some View {
+        let images = QuickActions.canMakeImages(urls)
+        let pdf = QuickActions.canMakePDF(urls)
+        if images || pdf {
+            Menu(L10n.text("Quick Actions"), systemImage: "bolt") {
+                if images {
+                    Button(L10n.text("Rotate Left"), systemImage: "rotate.left") { runQuick(L10n.text("Rotate Left")) { try QuickActions.rotate(urls, clockwise: false) } }
+                    Button(L10n.text("Rotate Right"), systemImage: "rotate.right") { runQuick(L10n.text("Rotate Right")) { try QuickActions.rotate(urls, clockwise: true) } }
+                    Menu(L10n.text("Convert Image"), systemImage: "photo") {
+                        ForEach([(UTType.png, "PNG"), (.jpeg, "JPEG"), (.heic, "HEIC"), (.tiff, "TIFF")], id: \.1) { type, label in
+                            Button(label) { runQuick(L10n.text("Convert Image")) { try QuickActions.convert(urls, to: type) } }
+                        }
+                    }
+                }
+                if pdf {
+                    Button(L10n.text("Create PDF"), systemImage: "doc.richtext") { runQuick(L10n.text("Create PDF")) { [try QuickActions.createPDF(from: urls)] } }
+                    if let preview = QuickActions.previewURL() {
+                        Button(L10n.text("Markup in Preview"), systemImage: "pencil.tip.crop.circle") {
+                            NSWorkspace.shared.open(urls, withApplicationAt: preview, configuration: NSWorkspace.OpenConfiguration())
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func runQuick(_ name: String, _ work: @escaping @Sendable () throws -> [URL]) {
+        Task {
+            do {
+                let created = try await Task.detached { try work() }.value
+                FileUndoService.shared.record(.create(urls: created, name: name))
+                navigationState.selectedItemIDs = Set(created)
+            } catch { navigationState.operationError = error.localizedDescription }
+            await navigationState.reloadCurrentDirectory()
+        }
+    }
+
     private enum ContextOperation { case duplicate, compress, trash, alias, symlink }
     private func performContextOperation(_ operation: ContextOperation, urls: [URL]) {
         guard !urls.isEmpty else { return }
@@ -831,6 +872,7 @@ public struct DirectoryView: View {
             Button(L10n.text("Duplicate"), systemImage: "plus.square.on.square") { performContextOperation(.duplicate, urls: urls) }
             linkMenuItem(urls)
             Button(L10n.text("Compress"), systemImage: "archivebox") { performContextOperation(.compress, urls: urls) }
+            quickActionsMenu(urls)
             if urls.allSatisfy(ArchiveExtractor.isArchive) {
                 Button(L10n.text("Extract"), systemImage: "tray.and.arrow.up") { Task { await navigationState.extract(urls) } }
             }
