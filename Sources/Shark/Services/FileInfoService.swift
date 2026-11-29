@@ -37,17 +37,19 @@ enum FileInfoService {
         try url.setResourceValues(values)
     }
 
-    /// Apps that can open every one of `urls`, the system default first.
+    /// Apps that can open every one of `urls`, the system default first. Like the Open With menu,
+    /// this is for files only: folders and packages get none, so Change All can't retarget every folder.
+    @MainActor
     static func apps(toOpen urls: [URL]) -> (defaultApp: URL?, apps: [URL]) {
-        guard let first = urls.first else { return (nil, []) }
-        var common = NSWorkspace.shared.urlsForApplications(toOpen: first)
-        for url in urls.dropFirst() {
-            let other = Set(NSWorkspace.shared.urlsForApplications(toOpen: url))
-            common = common.filter(other.contains)
-        }
-        let defaults = Set(urls.compactMap { NSWorkspace.shared.urlForApplication(toOpen: $0) })
+        var common = OpenWithService.applications(for: urls.map(FileItem.describing))
+        guard !common.isEmpty else { return (nil, []) }
+        let types = Set(urls.map(OpenWithService.contentTypeKey(for:))).compactMap { UTType($0) }
+        let defaults = Set(types.compactMap { NSWorkspace.shared.urlForApplication(toOpen: $0) })
         let defaultApp = defaults.count == 1 ? defaults.first : nil
-        if let defaultApp, let index = common.firstIndex(of: defaultApp) { common.move(fromOffsets: IndexSet(integer: index), toOffset: 0) }
+        if let defaultApp, let index = common.firstIndex(of: defaultApp) {
+            common.remove(at: index)
+            common.insert(defaultApp, at: 0)
+        }
         return (defaultApp, common)
     }
 

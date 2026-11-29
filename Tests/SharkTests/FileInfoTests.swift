@@ -37,6 +37,27 @@ final class FileInfoTests: XCTestCase {
         XCTAssertEqual(summary, "2 Text, 1 PDF")
     }
 
+    @MainActor
+    func testFoldersAndPackagesGetNoOpenWithOrChangeAll() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("info-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = try makeFile()
+        defer { try? FileManager.default.removeItem(at: file) }
+        XCTAssertTrue(FileInfoService.apps(toOpen: [folder]).apps.isEmpty)
+        XCTAssertTrue(FileInfoService.apps(toOpen: [file, folder]).apps.isEmpty)
+    }
+
+    @MainActor
+    func testDefaultAppComesFirstWhenThereIsOne() throws {
+        let file = try makeFile()
+        defer { try? FileManager.default.removeItem(at: file) }
+        let info = FileInfoService.apps(toOpen: [file])
+        if let defaultApp = info.defaultApp { XCTAssertEqual(info.apps.first, defaultApp) }
+        XCTAssertFalse(info.apps.isEmpty)
+    }
+
+    @MainActor
     func testTextFilesShareAnOpenWithApp() throws {
         let a = try makeFile(), b = try makeFile()
         defer { try? FileManager.default.removeItem(at: a); try? FileManager.default.removeItem(at: b) }
