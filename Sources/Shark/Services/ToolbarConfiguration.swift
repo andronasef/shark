@@ -31,6 +31,11 @@ enum ToolbarConfiguration {
         if item.paletteLabel != label { item.paletteLabel = label }
     }
 
+    /// Search shares narrow windows with the path: full 220 pt from about 1220 pt of detail width, 130 pt at the least.
+    static func searchWidth(availableWidth: CGFloat) -> CGFloat {
+        min(220, max(130, (availableWidth * 0.18).rounded()))
+    }
+
     static func locationWidth(availableWidth: CGFloat, otherItemWidths: [CGFloat]) -> CGFloat {
         // Navigation is inseparable from Location (83 pt plus its internal gap). Reserve
         // native group spacing and end margins using the actual installed item count.

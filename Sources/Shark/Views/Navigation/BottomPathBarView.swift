@@ -101,6 +101,7 @@ public struct BottomPathBarView: View {
     }
 
     private var breadcrumbs: some View {
+        // Trailing anchor: when the path is cut short, the current folder stays visible, not the disk name.
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 4) {
                 ForEach(segments, id: \.url) { seg in
@@ -180,6 +181,7 @@ public struct BottomPathBarView: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
         }
+        .defaultScrollAnchor(.trailing)
     }
 
     private struct PathSeg {

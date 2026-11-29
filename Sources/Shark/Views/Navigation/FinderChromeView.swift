@@ -130,6 +130,7 @@ struct FinderSearchField: View {
     @Binding var scope: SearchScope
     @Binding var nameOnly: Bool
     var focusRequest = 0
+    var width: CGFloat = 220
     /// Escape: also leaves a tag or Recents view, which clearing the text does not.
     var onExit: () -> Void = {}
     @FocusState private var focused: Bool
@@ -175,8 +176,8 @@ struct FinderSearchField: View {
             }
         }
         .padding(.horizontal, 10)
-        // A fixed width keeps the field readable instead of shrinking to its placeholder.
-        .frame(width: 220, height: 28)
+        // The window sets the width, so the field never shrinks to its placeholder nor crowds the path.
+        .frame(width: width, height: 28)
         .finderGlass(interactive: false)
     }
 }

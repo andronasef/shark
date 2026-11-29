@@ -25,4 +25,10 @@ struct ToolbarConfigurationTests {
         ToolbarConfiguration.applyLabel(to: item)
         #expect(item.label == before)
     }
+
+    @Test func searchWidthShrinksWithTheWindowWithinItsBounds() {
+        #expect(ToolbarConfiguration.searchWidth(availableWidth: 1600) == 220)
+        #expect(ToolbarConfiguration.searchWidth(availableWidth: 900) == 162)
+        #expect(ToolbarConfiguration.searchWidth(availableWidth: 400) == 130)
+    }
 }

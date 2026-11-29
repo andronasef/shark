@@ -228,6 +228,7 @@ public struct ContentView: View {
             FinderToolbarCaption("Search") {
                 FinderSearchField(text: Bindable(activeState).filterText, scope: Bindable(activeState).searchScope,
                                   nameOnly: Bindable(activeState).searchNameOnly, focusRequest: workspaceState.searchFocusRequest,
+                                  width: ToolbarConfiguration.searchWidth(availableWidth: detailWidth),
                                   onExit: { activeState.endSearch() })
             }
         }

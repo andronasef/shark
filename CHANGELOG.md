@@ -40,11 +40,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Right-click › Quick Actions appears only when it applies: Rotate Left/Right and Convert Image (PNG, JPEG, HEIC, TIFF) for image selections; Create PDF for images and PDFs (pages in selection order, named after the first file); Markup in Preview opens the files in Preview, where you choose Markup (it is a handoff, not a Shark editor). Results are new files beside the originals ("name rotated", then "name rotated 2"), selected afterwards, and Undo removes them. The menu entry was checked live; the actions themselves are covered by unit tests only, because the automation cannot open a SwiftUI submenu.
 
 ### Changed
-- The toolbar search field is wider (220 pt) with a larger magnifier and text.
+- The toolbar search field is wider (up to 220 pt, narrowing to 130 pt in small windows) with a larger magnifier and text.
 - Toolbar search (and ⌘F) now looks in the current folder and all its subfolders by default; the magnifier menu offers only that and This Mac, and Escape returns to it. The old This Folder scope stays for existing Smart Folders. Recents and tag views still narrow their own list by name as you type. Search results skip hidden files and anything inside a dot folder unless Show Hidden Files is on.
 - AirDrop and Network in the sidebar are actions (system AirDrop window, Connect to Server), not folders.
 
 ### Fixed
+- In a narrow window the toolbar path keeps the current folder in view instead of cutting it off after the disk name.
 - Choosing a search scope from the search menu keeps the search field focused, so you can keep typing.
 - File › Open (⌘O) downloads an iCloud file that is not on this Mac before opening it, as double-click does.
 - ⌘P and Services with the terminal focused act on the terminal, not on the selected files.
