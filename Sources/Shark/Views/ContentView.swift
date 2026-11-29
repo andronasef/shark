@@ -411,11 +411,11 @@ public struct ContentView: View {
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: EngagementPromptService.shared.activePrompt)
         .sheet(isPresented: $showingBatchRenameSheet) {
-            let selectedItems = activeState.items.filter { activeState.selectedItemIDs.contains($0.id) }
+            let selectedItems = activeState.selectedItems
             BatchRenameSheet(
                 items: selectedItems,
                 onRenameComplete: {
-                    Task { await activeState.reloadCurrentDirectory() }
+                    Task { await activeState.refreshAfterMutation() }
                 }
             )
         }

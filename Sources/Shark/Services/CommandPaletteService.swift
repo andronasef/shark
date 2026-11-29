@@ -276,7 +276,7 @@ public final class CommandPaletteService {
             iconName: "checklist",
             category: .actions,
             shortcut: "⌘A",
-            action: { nav.selectedItemIDs = Set(nav.items.map(\.url)) }
+            action: { nav.selectAll() }
         ))
 
         items.append(CommandPaletteItem(

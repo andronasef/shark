@@ -136,11 +136,11 @@ public struct DirectoryView: View {
             )
         }
         .sheet(isPresented: $showingBatchRenameSheet, onDismiss: { contextRenameItems = nil }) {
-            let selectedItems = contextRenameItems ?? navigationState.items.filter { navigationState.selectedItemIDs.contains($0.id) }
+            let selectedItems = contextRenameItems ?? navigationState.selectedItems
             BatchRenameSheet(
                 items: selectedItems,
                 onRenameComplete: {
-                    Task { await navigationState.reloadCurrentDirectory() }
+                    Task { await navigationState.refreshAfterMutation() }
                 }
             )
         }

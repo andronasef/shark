@@ -133,7 +133,7 @@ public final class NavigationState {
     public var showHiddenFiles: Bool = false {
         didSet {
             guard oldValue != showHiddenFiles else { return }
-            Task { await reloadCurrentDirectory() }
+            Task { await refreshAfterMutation() }
         }
     }
 
@@ -472,6 +472,13 @@ public final class NavigationState {
             self.scheduledReload = nil
             await self.reloadCurrentDirectory()
         }
+    }
+
+    /// After a file operation: reload the folder, and run a tag, Recents or deep search again so removed
+    /// and renamed files leave the results.
+    func refreshAfterMutation() async {
+        await reloadCurrentDirectory()
+        if isShowingSearchResults { restartSearch() }
     }
 
     public func reloadCurrentDirectory() async {
@@ -839,7 +846,7 @@ public final class NavigationState {
                                     failureTitle: "Paste")
         // Keep the clipboard when the move was stopped or failed, so it can be retried.
         if mode == .cut, !result.stopped, result.error == nil { FileClipboardService.shared.clear() }
-        await reloadCurrentDirectory()
+        await refreshAfterMutation()
     }
 
     /// Drops `urls` into `directory`. Like Finder, a drop moves within a volume and copies across
@@ -851,7 +858,7 @@ public final class NavigationState {
         let copies = modifiers.contains(.option) || (crossesVolume && !modifiers.contains(.command))
         await transfer(urls, to: directory, mode: copies ? .copy : .move,
                        failureTitle: copies ? "Copy" : "Move")
-        await reloadCurrentDirectory()
+        await refreshAfterMutation()
     }
 
     /// Paste and drop share this: conflicts are put to the user, and whatever got done is one undo step.
@@ -898,11 +905,11 @@ public final class NavigationState {
         do {
             let created = try await FileOperationsService.shared.duplicate(items: urls)
             FileUndoService.shared.record(.create(urls: created, name: L10n.text("Duplicate")))
-            await reloadCurrentDirectory()
+            await refreshAfterMutation()
             selectedItemIDs = Set(created.map(\.standardizedFileURL))
         } catch {
             operationError = L10n.format("Duplicate failed: %@", error.localizedDescription)
-            await reloadCurrentDirectory()
+            await refreshAfterMutation()
         }
     }
 
@@ -913,7 +920,7 @@ public final class NavigationState {
         } catch {
             operationError = L10n.format("Undo failed: %@", error.localizedDescription)
         }
-        await reloadCurrentDirectory()
+        await refreshAfterMutation()
     }
 
     public func redo() async {
@@ -923,7 +930,7 @@ public final class NavigationState {
         } catch {
             operationError = L10n.format("Redo failed: %@", error.localizedDescription)
         }
-        await reloadCurrentDirectory()
+        await refreshAfterMutation()
     }
 
     public func startRenaming(url: URL) {
@@ -957,7 +964,7 @@ public final class NavigationState {
             let newURL = try await FileOperationsService.shared.rename(item: url, to: newName)
             if newURL != url { FileUndoService.shared.record(.rename(original: url, current: newURL)) }
             renamingItemURL = nil
-            await reloadCurrentDirectory()
+            await refreshAfterMutation()
             selectedItemIDs = [newURL]
             selectionAnchorID = newURL
         } catch {
@@ -1025,7 +1032,7 @@ public final class NavigationState {
                 break
             }
         }
-        await reloadCurrentDirectory()
+        await refreshAfterMutation()
         if !created.isEmpty { selectedItemIDs = Set(created.map(\.standardizedFileURL)) }
     }
 
@@ -1045,10 +1052,10 @@ public final class NavigationState {
         do {
             let archiveURL = try await task.value
             FileUndoService.shared.record(.create(urls: [archiveURL], name: L10n.text("Compress")))
-            await reloadCurrentDirectory()
+            await refreshAfterMutation()
             selectedItemIDs = [archiveURL]
         } catch is CancellationError {
-            await reloadCurrentDirectory()
+            await refreshAfterMutation()
         } catch {
             self.operationError = L10n.format("Compress failed: %@", error.localizedDescription)
         }
@@ -1067,7 +1074,7 @@ public final class NavigationState {
         do { try CloudService.removeDownload(urls) } catch {
             operationError = L10n.format("%@ failed: %@", L10n.text("Remove Download"), error.localizedDescription)
         }
-        await reloadCurrentDirectory()
+        await refreshAfterMutation()
     }
 
     /// Reloads while items are still arriving so the badges settle without a manual refresh.
@@ -1121,7 +1128,7 @@ public final class NavigationState {
             operationError = L10n.format("“%@” stayed in the Trash. %@", L10n.literal(first.url.lastPathComponent), first.reason)
         }
         selectedItemIDs.removeAll()
-        await reloadCurrentDirectory()
+        await refreshAfterMutation()
     }
 
     /// Confirms, then asks Finder to empty the Trash. Emptying cannot be undone.
@@ -1147,7 +1154,7 @@ public final class NavigationState {
         case .failed(let message):
             operationError = L10n.format("%@ failed: %@", L10n.text("Empty Trash"), message)
         }
-        await reloadCurrentDirectory()
+        await refreshAfterMutation()
     }
 
     public static func showTrashInFinder() {
@@ -1164,7 +1171,7 @@ public final class NavigationState {
         } catch {
             self.operationError = L10n.format("Move to Trash failed: %@", error.localizedDescription)
         }
-        await reloadCurrentDirectory()
+        await refreshAfterMutation()
     }
 
     // MARK: - Selection (Windows Explorer style)
