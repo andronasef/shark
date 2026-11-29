@@ -48,6 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - AirDrop and Network in the sidebar are actions (system AirDrop window, Connect to Server), not folders.
 
 ### Fixed
+- `scripts/run.sh` no longer hangs when codesign waits on a keychain prompt for the Developer ID key: it gives up after 20 s and signs with the Shark Dev certificate (or ad hoc).
 - The Trash opened to "Shark can't read the Trash yet" without Full Disk Access. Shark now asks Finder for the Trash items (Apple Events; macOS asks once for Automation access) and lists them; a 15,000-item Trash takes about 10 s. The Full Disk Access screen appears only when Finder can't be asked either.
 - In a narrow window the toolbar path keeps the current folder in view instead of cutting it off after the disk name.
 - Choosing a search scope from the search menu keeps the search field focused, so you can keep typing.

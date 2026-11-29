@@ -28,7 +28,18 @@ identities=$(security find-identity -v -p codesigning)
 if id=$(grep -o '"Developer ID Application: [^"]*"' <<<"$identities" | head -1 | tr -d '"') && [ -n "$id" ]; then :
 elif grep -q "Shark Dev" <<<"$identities"; then id="Shark Dev"
 else id=-; fi
-codesign --force --deep --timestamp=none --sign "$id" Shark.app
+# codesign waits on a keychain prompt when the key isn't unlocked for it; give up after 20s instead of hanging.
+sign() {
+    codesign --force --deep --timestamp=none --sign "$1" Shark.app & local pid=$!
+    ( sleep 20; kill "$pid" 2>/dev/null ) & local watcher=$!
+    wait "$pid"; local status=$?
+    kill "$watcher" 2>/dev/null
+    return $status
+}
+if ! sign "$id"; then
+    echo "Signing with \"$id\" did not finish (keychain prompt? choose Always Allow). Falling back." >&2
+    grep -q "Shark Dev" <<<"$identities" && sign "Shark Dev" || sign -
+fi
 pkill -x Shark 2>/dev/null || true
 sleep 0.5
 open Shark.app
