@@ -54,14 +54,15 @@ public enum SpotlightIndex {
 }
 
 /// A live Spotlight query. Results stream in through `onResults` (paths, best match first) and
-/// `onFinish` fires once the first full gather is done. Updates keep arriving until `stop()`.
+/// `onFinish` fires once the first full gather is done, with the number of paths it delivered.
+/// Updates keep arriving until `stop()`.
 @MainActor
 final class SpotlightSearch {
     private let query = NSMetadataQuery()
     private var observers: [NSObjectProtocol] = []
 
     var onResults: (([String]) -> Void)?
-    var onFinish: (() -> Void)?
+    var onFinish: ((Int) -> Void)?
 
     func start(predicate: NSPredicate, scopeURL: URL?, sortKey: String = NSMetadataQueryResultContentRelevanceAttribute) {
         query.predicate = predicate
@@ -75,16 +76,18 @@ final class SpotlightSearch {
             })
         }
         observers.append(center.addObserver(forName: .NSMetadataQueryDidFinishGathering, object: query, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.publish(); self?.onFinish?() }
+            MainActor.assumeIsolated { if let count = self?.publish() { self?.onFinish?(count) } }
         })
         query.start()
     }
 
-    private func publish() {
+    @discardableResult
+    private func publish() -> Int {
         query.disableUpdates()
         defer { query.enableUpdates() }
         let paths = (query.results as? [NSMetadataItem])?.compactMap { $0.value(forAttribute: NSMetadataItemPathKey) as? String } ?? []
         onResults?(paths)
+        return paths.count
     }
 
     func stop() {

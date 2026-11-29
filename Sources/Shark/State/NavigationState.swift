@@ -665,9 +665,16 @@ public final class NavigationState {
             let live = SpotlightSearch()
             spotlight = live
             live.onResults = { [weak self] paths in self?.applySpotlight(paths, generation: generation) }
-            live.onFinish = { [weak self] in
+            live.onFinish = { [weak self] count in
                 guard let self, generation == self.searchGeneration else { return }
-                if self.searchResults.isEmpty { self.walkHome(accept: virtual.accept, generation: generation) } else { self.isSearching = false }
+                // `searchResults` is filled asynchronously and still empty here, so ask Spotlight how many it found.
+                guard count == 0 else { self.isSearching = false; return }
+                // Spotlight has nothing (it is off, or the tag is unused): read the files instead, and stop the
+                // live query so a later update cannot replace what the walk finds. A new generation drops any
+                // Spotlight batch still being built.
+                self.spotlight?.stop(); self.spotlight = nil
+                self.searchGeneration += 1
+                self.walkHome(accept: virtual.accept, generation: self.searchGeneration)
             }
             live.start(predicate: virtual.predicate, scopeURL: nil, sortKey: virtual.sortKey)
             return
@@ -694,7 +701,7 @@ public final class NavigationState {
         let live = SpotlightSearch()
         spotlight = live
         live.onResults = { [weak self] paths in self?.applySpotlight(paths, generation: generation) }
-        live.onFinish = { [weak self] in
+        live.onFinish = { [weak self] _ in
             guard let self, generation == self.searchGeneration else { return }
             self.isSearching = false
         }
