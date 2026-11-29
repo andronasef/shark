@@ -147,7 +147,7 @@ struct FinderSearchField: View {
                     .disabled(scope == .folder)
             } label: {
                 Image(systemName: scope == .thisMac ? "magnifyingglass.circle.fill" : "magnifyingglass")
-                    .font(.system(size: 12))
+                    .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.75) : Color.secondary)
             }
             .menuStyle(.borderlessButton)
@@ -157,7 +157,7 @@ struct FinderSearchField: View {
             TextField(scope == .thisMac ? L10n.format("Search %@", scope.title) : L10n.text("Search"), text: $text)
                 .environment(\.layoutDirection, .leftToRight)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12))
+                .font(.system(size: 13))
                 .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.95) : Color.primary)
                 .accessibilityLabel(L10n.text("Search files in current folder"))
                 .onExitCommand { text = ""; scope = .standard; onExit() }
@@ -175,7 +175,8 @@ struct FinderSearchField: View {
             }
         }
         .padding(.horizontal, 10)
-        .frame(height: 28)
+        // A fixed width keeps the field readable instead of shrinking to its placeholder.
+        .frame(width: 220, height: 28)
         .finderGlass(interactive: false)
     }
 }
