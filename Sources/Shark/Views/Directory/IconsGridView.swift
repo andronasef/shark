@@ -39,8 +39,7 @@ public struct IconsGridView: View {
     @State private var marqueeState = MarqueeState()
 
     // Track click timestamp and target for double-click detection
-    @State private var lastClickedURL: URL? = nil
-    @State private var lastClickTime: TimeInterval = 0
+    @State private var clicks = DoubleClickTracker()
 
     public init(
         navigationState: NavigationState,
@@ -249,19 +248,11 @@ public struct IconsGridView: View {
     }
 
     private func handleItemTap(_ item: FileItem) {
-        let now = Date().timeIntervalSince1970
-        let isDoubleTap = (lastClickedURL == item.url) && (now - lastClickTime < 0.4)
-
-        if isDoubleTap {
+        if clicks.isDoubleClick(on: item.url) {
             // Immediate folder / file open on double-click
-            lastClickedURL = nil
-            lastClickTime = 0
             onActivate(item)
             return
         }
-
-        lastClickedURL = item.url
-        lastClickTime = now
 
         navigationState.click(
             item,
@@ -399,7 +390,7 @@ struct IconGridItemView: View {
         // sibling on top: reaching it ended the cell's hover, hid the arrow, restarted the hover,
         // and the arrow flickered.
         .onHover { isHovering = $0 }
-        .task(id: "\(item.url.absoluteString)|\(item.dateModified)|\(item.fileSize)|\(item.isDirectory)|\(requestSize)|\(displayScale)|\(isScrolling)") {
+        .task(id: item.thumbnailTaskID(requestSize: requestSize, scale: displayScale, isScrolling: isScrolling)) {
             if !item.isDirectory {
                 // A loaded preview stays; new cells keep their icon until scrolling stops.
                 guard !isScrolling else { return }

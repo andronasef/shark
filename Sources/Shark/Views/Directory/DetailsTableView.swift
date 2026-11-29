@@ -5,8 +5,7 @@ public struct DetailsTableView: View {
     @Bindable var navigationState: NavigationState
     @Environment(WorkspaceState.self) private var workspace: WorkspaceState?
     let onActivate: (FileItem) -> Void
-    @State private var lastClickedURL: URL? = nil
-    @State private var lastClickTime: TimeInterval = 0
+    @State private var clicks = DoubleClickTracker()
     let contextMenuBuilder: (FileItem) -> AnyView
 
     public init(
@@ -82,15 +81,10 @@ public struct DetailsTableView: View {
                     SpringLoader.shared.target(targeted, id: item.url) { navigationState.navigateTo(item.url) }
                 }
                 .onTapGesture {
-                    let now = Date().timeIntervalSince1970
-                    if lastClickedURL == item.url && (now - lastClickTime < 0.4) {
-                        lastClickedURL = nil
-                        lastClickTime = 0
+                    if clicks.isDoubleClick(on: item.url) {
                         onActivate(item)
                         return
                     }
-                    lastClickedURL = item.url
-                    lastClickTime = now
                     navigationState.click(
                         item,
                         command: NSEvent.clickModifiers.contains(.command),

@@ -22,7 +22,7 @@ struct FileThumbnailView: View {
         }
         .frame(width: size, height: size)
         .cloudBadge(item, size: size)
-        .task(id: "\(item.url.absoluteString)|\(item.dateModified)|\(item.fileSize)|\(item.isDirectory)|\(requestSize)|\(displayScale)|\(isScrolling)") {
+        .task(id: item.thumbnailTaskID(requestSize: requestSize, scale: displayScale, isScrolling: isScrolling)) {
             if thumbnailURL != item.url { thumbnail = nil }
             guard !item.isDirectory else { thumbnail = nil; return }
             // A loaded preview stays; new cells keep their icon until scrolling stops.
@@ -32,5 +32,23 @@ struct FileThumbnailView: View {
             thumbnail = image
             thumbnailURL = item.url
         }
+    }
+}
+
+extension FileItem {
+    /// Changes when the preview must be requested again: another file or version, size, scale or scroll state.
+    struct ThumbnailTaskID: Hashable {
+        let url: URL
+        let dateModified: Date
+        let fileSize: Int64
+        let isDirectory: Bool
+        let requestSize: CGFloat
+        let scale: CGFloat
+        let isScrolling: Bool
+    }
+
+    func thumbnailTaskID(requestSize: CGFloat, scale: CGFloat, isScrolling: Bool) -> ThumbnailTaskID {
+        ThumbnailTaskID(url: url, dateModified: dateModified, fileSize: fileSize, isDirectory: isDirectory,
+                        requestSize: requestSize, scale: scale, isScrolling: isScrolling)
     }
 }

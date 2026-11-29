@@ -15,8 +15,6 @@ public struct DirectoryView: View {
     @State private var showingBatchRenameSheet: Bool = false
     @State private var contextRenameItems: [FileItem]?
     @State private var previewItem: FileItem? = nil
-    @State private var lastClickedURL: URL? = nil
-    @State private var lastClickTime: TimeInterval = 0
 
     private var shiftHeld: Bool { NSEvent.clickModifiers.contains(.shift) }
     private var canNavigateByKeyboard: Bool { !navigationState.isEditingPath && navigationState.renamingItemURL == nil }
@@ -682,15 +680,7 @@ public struct DirectoryView: View {
             if isMultiple { contextRenameItems = targets; showingBatchRenameSheet = true }
             else { navigationState.startRenaming(url: item.url) }
         }
-        Button(L10n.text("Duplicate"), systemImage: "plus.square.on.square") { performContextOperation(.duplicate, urls: urls) }
-        linkMenuItem(urls)
-        Button(L10n.text("Compress"), systemImage: "archivebox") { performContextOperation(.compress, urls: urls) }
-        quickActionsMenu(urls)
-        if SystemFileActions.canAirDrop(urls) { Button(L10n.text("AirDrop…"), systemImage: "airplayaudio") { SystemFileActions.airDrop(urls) } }
-        if SystemFileActions.canPrint(urls) { Button(L10n.text("Print…"), systemImage: "printer") { SystemFileActions.print(urls) } }
-        if urls.allSatisfy(ArchiveExtractor.isArchive) {
-            Button(L10n.text("Extract"), systemImage: "tray.and.arrow.up") { Task { await navigationState.extract(urls) } }
-        }
+        fileActionItems(urls)
         Menu(L10n.text("Copy Path"), systemImage: "link") {
             Button(L10n.text("Full Path")) { copyContextText(urls.map(\.path).joined(separator: "\n")) }
             Button(L10n.text("Relative Path")) { copyContextText(targets.map(\.name).joined(separator: "\n")) }
@@ -791,6 +781,20 @@ public struct DirectoryView: View {
         if urls.isEmpty { Divider() }
     }
 
+    /// Duplicate through Extract: the same entries, in the same order, in the item menu and the pane menu.
+    @ViewBuilder
+    private func fileActionItems(_ urls: [URL]) -> some View {
+        Button(L10n.text("Duplicate"), systemImage: "plus.square.on.square") { performContextOperation(.duplicate, urls: urls) }
+        linkMenuItem(urls)
+        Button(L10n.text("Compress"), systemImage: "archivebox") { performContextOperation(.compress, urls: urls) }
+        quickActionsMenu(urls)
+        if SystemFileActions.canAirDrop(urls) { Button(L10n.text("AirDrop…"), systemImage: "airplayaudio") { SystemFileActions.airDrop(urls) } }
+        if SystemFileActions.canPrint(urls) { Button(L10n.text("Print…"), systemImage: "printer") { SystemFileActions.print(urls) } }
+        if urls.allSatisfy(ArchiveExtractor.isArchive) {
+            Button(L10n.text("Extract"), systemImage: "tray.and.arrow.up") { Task { await navigationState.extract(urls) } }
+        }
+    }
+
     /// Make Alias; holding Option while the menu opens swaps it for Make Symbolic Link.
     @ViewBuilder
     private func linkMenuItem(_ urls: [URL]) -> some View {
@@ -889,15 +893,7 @@ public struct DirectoryView: View {
                 if count == 1, let only = selected.first { navigationState.startRenaming(url: only.url) }
                 else { contextRenameItems = selected; showingBatchRenameSheet = true }
             }
-            Button(L10n.text("Duplicate"), systemImage: "plus.square.on.square") { performContextOperation(.duplicate, urls: urls) }
-            linkMenuItem(urls)
-            Button(L10n.text("Compress"), systemImage: "archivebox") { performContextOperation(.compress, urls: urls) }
-            quickActionsMenu(urls)
-            if SystemFileActions.canAirDrop(urls) { Button(L10n.text("AirDrop…"), systemImage: "airplayaudio") { SystemFileActions.airDrop(urls) } }
-            if SystemFileActions.canPrint(urls) { Button(L10n.text("Print…"), systemImage: "printer") { SystemFileActions.print(urls) } }
-            if urls.allSatisfy(ArchiveExtractor.isArchive) {
-                Button(L10n.text("Extract"), systemImage: "tray.and.arrow.up") { Task { await navigationState.extract(urls) } }
-            }
+            fileActionItems(urls)
             Divider()
             Button(count == 1 ? L10n.text("Move to Trash") : L10n.format("Move %d Items to Trash", count), systemImage: "trash", role: .destructive) {
                 performContextOperation(.trash, urls: urls)

@@ -101,3 +101,17 @@ struct IconGridItemViewTests {
         #expect(cell(file()) != cell(file(), selected: true))
     }
 }
+
+struct DoubleClickTrackerTests {
+    @Test func secondClickOnTheSameItemInsideTheIntervalIsADoubleClick() {
+        var clicks = DoubleClickTracker()
+        let a = URL(fileURLWithPath: "/a"), b = URL(fileURLWithPath: "/b")
+        let first = clicks.isDoubleClick(on: a, at: 10, interval: 0.5)
+        let second = clicks.isDoubleClick(on: a, at: 10.3, interval: 0.5)
+        // The double click is used up: a third click starts over.
+        let third = clicks.isDoubleClick(on: a, at: 10.4, interval: 0.5)
+        let otherItem = clicks.isDoubleClick(on: b, at: 10.5, interval: 0.5)
+        let tooLate = clicks.isDoubleClick(on: b, at: 11.5, interval: 0.5)
+        #expect([first, second, third, otherItem, tooLate] == [false, true, false, false, false])
+    }
+}
