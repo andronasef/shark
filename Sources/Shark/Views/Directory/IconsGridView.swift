@@ -52,24 +52,25 @@ public struct IconsGridView: View {
         self.contextMenuBuilder = { item in AnyView(DeferredMenu { contextMenu(item) }) }
     }
 
+    /// One lazy grid for the whole folder. Grouped folders add a full-width header per group, so SwiftUI
+    /// knows every item ID (`scrollTo` can reach any cell) and the marquee geometry can model the rows.
     @ViewBuilder
-    private func gridContent(cellMinWidth: CGFloat, cellMaxWidth: CGFloat, iconSize currentIconSize: CGFloat) -> some View {
-        let columns = [GridItem(.adaptive(minimum: cellMinWidth, maximum: cellMaxWidth), spacing: 20)]
-        if navigationState.itemGroups.isEmpty {
-            LazyVGrid(columns: columns, spacing: 24) {
+    private func gridContent(iconSize currentIconSize: CGFloat) -> some View {
+        let cellMinWidth = IconGridGeometry.columnMin(iconSize: currentIconSize)
+        let columns = [GridItem(.adaptive(minimum: cellMinWidth, maximum: cellMinWidth + 32), spacing: IconGridGeometry.columnSpacing)]
+        LazyVGrid(columns: columns, spacing: IconGridGeometry.rowSpacing) {
+            if navigationState.itemGroups.isEmpty {
                 ForEach(navigationState.filteredAndSortedItems) { item in cell(item, iconSize: currentIconSize) }
-            }
-        } else {
-            LazyVStack(alignment: .leading, spacing: 20) {
+            } else {
                 ForEach(navigationState.itemGroups) { group in
-                    VStack(alignment: .leading, spacing: 10) {
+                    Section {
+                        ForEach(group.items) { item in cell(item, iconSize: currentIconSize) }
+                    } header: {
                         Text(L10n.text(group.title))
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, minHeight: IconGridGeometry.headerHeight, maxHeight: IconGridGeometry.headerHeight, alignment: .leading)
                             .accessibilityAddTraits(.isHeader)
-                        LazyVGrid(columns: columns, spacing: 24) {
-                            ForEach(group.items) { item in cell(item, iconSize: currentIconSize) }
-                        }
                     }
                 }
             }
@@ -100,107 +101,63 @@ public struct IconsGridView: View {
         )
         .equatable()
         .id(item.url)
-    .background {
-        // Frames are only needed during a marquee drag; reporting them on every
-        // scroll frame merged a URL-keyed dictionary across all visible cells.
-        if marqueeState.isDragging {
-            GeometryReader { itemGeo in
-                Color.clear
-                    .preference(
-                        key: ItemFramePreferenceKey.self,
-                        value: [item.url: itemGeo.frame(in: .named("IconGridCoordinateSpace"))]
-                    )
+        .background {
+            // Frames are only needed during a marquee drag; reporting them on every
+            // scroll frame merged a URL-keyed dictionary across all visible cells.
+            if marqueeState.isDragging {
+                GeometryReader { itemGeo in
+                    Color.clear
+                        .preference(
+                            key: ItemFramePreferenceKey.self,
+                            value: [item.url: itemGeo.frame(in: .named("IconGridCoordinateSpace"))]
+                        )
+                }
             }
         }
-    }
-    .contentShape(Rectangle())
-    .fileDragSource(item: item, navigationState: navigationState)
-    .dropDestination(for: URL.self) { droppedURLs, _ in
-        guard item.isNavigableDirectory else { return false }
-        let modifiers = NSEvent.modifierFlags
-        Task { await navigationState.drop(droppedURLs, into: item.url, modifiers: modifiers) }
-        return true
-    } isTargeted: { targeted in
-        guard item.isNavigableDirectory else { return }
-        SpringLoader.shared.target(targeted, id: item.url) { navigationState.navigateTo(item.url) }
-    }
-    .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
-    .onTapGesture {
-        handleItemTap(item)
-    }
-    .onRightClickSelect {
-        if !navigationState.selectedItemIDs.contains(item.id) {
-            navigationState.selectedItemIDs = [item.id]
+        .contentShape(Rectangle())
+        .fileDragSource(item: item, navigationState: navigationState)
+        .dropDestination(for: URL.self) { droppedURLs, _ in
+            guard item.isNavigableDirectory else { return false }
+            let modifiers = NSEvent.modifierFlags
+            Task { await navigationState.drop(droppedURLs, into: item.url, modifiers: modifiers) }
+            return true
+        } isTargeted: { targeted in
+            guard item.isNavigableDirectory else { return }
+            SpringLoader.shared.target(targeted, id: item.url) { navigationState.navigateTo(item.url) }
         }
-    }
-    .onMiddleClick {
-        if item.isNavigableDirectory {
-            workspace?.open(item.url, from: navigationState, newTab: true)
+        .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
+        .onTapGesture {
+            handleItemTap(item)
         }
-    }
-    .contextMenu {
-        contextMenuBuilder(item)
-    }
-    .fileHoverPreview(item, isRenaming: navigationState.renamingItemURL == item.url)
-    .fileItemAccessibility(item, isSelected: isSelected, isRenaming: navigationState.renamingItemURL == item.url) {
-        onActivate(item)
-    }
-    .zIndex(navigationState.renamingItemURL == item.url ? 1 : 0)
+        .onRightClickSelect {
+            if !navigationState.selectedItemIDs.contains(item.id) {
+                navigationState.selectedItemIDs = [item.id]
+            }
+        }
+        .onMiddleClick {
+            if item.isNavigableDirectory {
+                workspace?.open(item.url, from: navigationState, newTab: true)
+            }
+        }
+        .contextMenu {
+            contextMenuBuilder(item)
+        }
+        .fileHoverPreview(item, isRenaming: navigationState.renamingItemURL == item.url)
+        .fileItemAccessibility(item, isSelected: isSelected, isRenaming: navigationState.renamingItemURL == item.url) {
+            onActivate(item)
+        }
+        .zIndex(navigationState.renamingItemURL == item.url ? 1 : 0)
     }
 
     public var body: some View {
         GeometryReader { containerGeo in
             ScrollViewReader { scrollProxy in
                 ScrollView {
-                    let currentIconSize = navigationState.iconSize
-                    let cellMinWidth = max(currentIconSize + 28, 96)
-                    let cellMaxWidth = cellMinWidth + 32
-
-                    gridContent(cellMinWidth: cellMinWidth, cellMaxWidth: cellMaxWidth, iconSize: currentIconSize)
-                .padding(20)
-                // One measured child: a ZStack around the lazy grid sized all items twice per scroll frame.
-                .frame(maxWidth: .infinity, minHeight: containerGeo.size.height, alignment: .topLeading)
-                .background {
-                    // Empty background for canvas drag and canvas click
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .simultaneousGesture(TapGesture(count: 2).onEnded {
-                            if MouseSetting.marginDoubleClickUp.isEnabled { navigationState.goUp() }
-                        })
-                        .onTapGesture {
-                            let isShiftOrCmd = !NSEvent.clickModifiers.isDisjoint(with: [.shift, .command])
-                            if !isShiftOrCmd {
-                                navigationState.selectedItemIDs.removeAll()
-                            }
-                            navigationState.cancelRenaming()
-                        }
-                        .gesture(
-                            DragGesture(minimumDistance: 4, coordinateSpace: .named("IconGridCoordinateSpace"))
-                                .onChanged { value in
-                                    if marqueeState.dragStartPoint == nil {
-                                        marqueeState.dragStartPoint = value.startLocation
-                                        marqueeState.isDragging = true
-                                        let isShiftOrCmd = !NSEvent.clickModifiers.isDisjoint(with: [.shift, .command])
-                                        marqueeState.initialSelection = isShiftOrCmd ? navigationState.selectedItemIDs : []
-                                    }
-                                    let start = marqueeState.dragStartPoint ?? value.startLocation
-                                    let current = value.location
-                                    let rect = CGRect(
-                                        x: min(start.x, current.x),
-                                        y: min(start.y, current.y),
-                                        width: abs(current.x - start.x),
-                                        height: abs(current.y - start.y)
-                                    )
-                                    marqueeState.rect = rect
-                                    updateMarqueeSelection(rect: rect, containerWidth: containerGeo.size.width)
-                                }
-                                .onEnded { _ in
-                                    marqueeState.dragStartPoint = nil
-                                    marqueeState.rect = nil
-                                    marqueeState.isDragging = false
-                                    marqueeState.initialSelection = []
-                                }
-                        )
+                    gridContent(iconSize: navigationState.iconSize)
+                        .padding(IconGridGeometry.gridPadding)
+                        // One measured child: a ZStack around the lazy grid sized all items twice per scroll frame.
+                        .frame(maxWidth: .infinity, minHeight: containerGeo.size.height, alignment: .topLeading)
+                        .background { canvasBackground(containerWidth: containerGeo.size.width) }
                 }
                 // Finder Rubberband Marquee Drag Selection Rectangle
                 .overlay(alignment: .topLeading) { MarqueeBoxView(marquee: marqueeState) }
@@ -223,12 +180,6 @@ public struct IconsGridView: View {
                 }
                 .background {
                     GridScrollSynchronizer(
-                        targetURL: navigationState.scrollToURL,
-                        items: navigationState.filteredAndSortedItems,
-                        iconSize: navigationState.iconSize,
-                        gridColumnCount: navigationState.gridColumnCount,
-                        containerWidth: containerGeo.size.width,
-                        containerHeight: containerGeo.size.height,
                         isDragging: marqueeState.isDragging,
                         onAutoScrollTick: { currentDocPoint in
                             handleAutoScrollMarquee(currentDocPoint: currentDocPoint, containerWidth: containerGeo.size.width)
@@ -242,16 +193,58 @@ public struct IconsGridView: View {
                     )
                 }
             }
-            }
         }
         .enableInjection()
     }
 
+    /// Empty background for canvas drag and canvas click.
+    private func canvasBackground(containerWidth: CGFloat) -> some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .simultaneousGesture(TapGesture(count: 2).onEnded {
+                if MouseSetting.marginDoubleClickUp.isEnabled { navigationState.goUp() }
+            })
+            .onTapGesture {
+                let isShiftOrCmd = !NSEvent.clickModifiers.isDisjoint(with: [.shift, .command])
+                if !isShiftOrCmd {
+                    navigationState.selectedItemIDs.removeAll()
+                }
+                navigationState.cancelRenaming()
+            }
+            .gesture(
+                DragGesture(minimumDistance: 4, coordinateSpace: .named("IconGridCoordinateSpace"))
+                    .onChanged { value in
+                        if marqueeState.dragStartPoint == nil {
+                            marqueeState.dragStartPoint = value.startLocation
+                            marqueeState.isDragging = true
+                            let isShiftOrCmd = !NSEvent.clickModifiers.isDisjoint(with: [.shift, .command])
+                            marqueeState.initialSelection = isShiftOrCmd ? navigationState.selectedItemIDs : []
+                        }
+                        let start = marqueeState.dragStartPoint ?? value.startLocation
+                        let current = value.location
+                        let rect = CGRect(
+                            x: min(start.x, current.x),
+                            y: min(start.y, current.y),
+                            width: abs(current.x - start.x),
+                            height: abs(current.y - start.y)
+                        )
+                        marqueeState.rect = rect
+                        updateMarqueeSelection(rect: rect, containerWidth: containerWidth)
+                    }
+                    .onEnded { _ in
+                        marqueeState.dragStartPoint = nil
+                        marqueeState.rect = nil
+                        marqueeState.isDragging = false
+                        marqueeState.initialSelection = []
+                    }
+            )
+    }
+
     private func updateGridColumnCount(width: CGFloat) {
-        let currentIconSize = navigationState.iconSize
-        let cellMinWidth = max(currentIconSize + 28, 96)
-        let availableWidth = max(0, width - 40)
-        let cols = max(1, Int((availableWidth + 20) / (cellMinWidth + 20)))
+        let cellMinWidth = IconGridGeometry.columnMin(iconSize: navigationState.iconSize)
+        let availableWidth = max(0, width - 2 * IconGridGeometry.gridPadding)
+        let spacing = IconGridGeometry.columnSpacing
+        let cols = max(1, Int((availableWidth + spacing) / (cellMinWidth + spacing)))
         navigationState.gridColumnCount = cols
     }
 
@@ -301,7 +294,8 @@ public struct IconsGridView: View {
             itemCount: items.count,
             columns: max(1, navigationState.gridColumnCount),
             iconSize: navigationState.iconSize,
-            containerWidth: containerWidth
+            containerWidth: containerWidth,
+            groups: navigationState.itemGroups.map { $0.items.count }
         ) where marqueeState.itemFrames[items[idx].url] == nil {
             activeDragSelection.insert(items[idx].id)
         }
@@ -431,34 +425,15 @@ extension IconGridItemView: @preconcurrency Equatable {
 }
 
 private struct GridScrollSynchronizer: NSViewRepresentable {
-    let targetURL: URL?
-    let items: [FileItem]
-    let iconSize: CGFloat
-    let gridColumnCount: Int
-    let containerWidth: CGFloat
-    let containerHeight: CGFloat
     let isDragging: Bool
     let onAutoScrollTick: (CGPoint) -> Void
     let onDragEnded: () -> Void
-
-    final class Coordinator {
-        var lastTargetURL: URL?
-    }
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator()
-    }
 
     func makeNSView(context: Context) -> GridScrollNSView {
         GridScrollNSView()
     }
 
     func updateNSView(_ nsView: GridScrollNSView, context: Context) {
-        nsView.items = items
-        nsView.iconSize = iconSize
-        nsView.gridColumnCount = gridColumnCount
-        nsView.containerWidth = containerWidth
-        nsView.containerHeight = containerHeight
         nsView.isDragging = isDragging
         nsView.onAutoScrollTick = onAutoScrollTick
         nsView.onDragEnded = onDragEnded
@@ -468,26 +443,16 @@ private struct GridScrollSynchronizer: NSViewRepresentable {
         } else {
             nsView.stopAutoScroll()
         }
-
-        if let targetURL, targetURL != context.coordinator.lastTargetURL {
-            context.coordinator.lastTargetURL = targetURL
-            nsView.scrollToTargetURL(targetURL)
-        } else if targetURL == nil {
-            context.coordinator.lastTargetURL = nil
-        }
     }
 
-    static func dismantleNSView(_ nsView: GridScrollNSView, coordinator: Coordinator) {
+    static func dismantleNSView(_ nsView: GridScrollNSView, coordinator: ()) {
         nsView.stopAutoScroll()
     }
 }
 
+/// Scrolls the grid while a marquee drag is held near its top or bottom edge. Scrolling to a selected
+/// item is `ScrollViewReader.scrollTo`, which can reach every cell of the single lazy grid.
 private final class GridScrollNSView: NSView {
-    var items: [FileItem] = []
-    var iconSize: CGFloat = 64
-    var gridColumnCount: Int = 4
-    var containerWidth: CGFloat = 800
-    var containerHeight: CGFloat = 600
     var isDragging: Bool = false
     var onAutoScrollTick: ((CGPoint) -> Void)?
     var onDragEnded: (() -> Void)?
@@ -564,39 +529,6 @@ private final class GridScrollNSView: NSView {
         let mouseInDoc = docView.convert(mouseLocationInWindow, from: nil)
         DispatchQueue.main.async { [weak self] in
             self?.onAutoScrollTick?(CGPoint(x: mouseInDoc.x, y: mouseInDoc.y))
-        }
-    }
-
-    func scrollToTargetURL(_ targetURL: URL) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self,
-                  let scrollView = self.findScrollView,
-                  let clipView = scrollView.contentView as? NSClipView,
-                  let docView = scrollView.documentView else { return }
-
-            guard let targetIndex = self.items.firstIndex(where: { $0.url == targetURL }) else { return }
-
-            let cols = max(1, self.gridColumnCount)
-            let targetRow = targetIndex / cols
-
-            let currentIconSize = self.iconSize
-            let itemHeight = currentIconSize + 58
-            let rowStride = itemHeight + 24
-            let rowTop = 20 + CGFloat(targetRow) * rowStride
-            let rowBottom = rowTop + itemHeight
-
-            let visibleRect = clipView.documentVisibleRect
-            let maxScroll = max(0, docView.frame.height - visibleRect.height)
-
-            if rowBottom > visibleRect.maxY {
-                let desiredY = min(maxScroll, rowBottom + 28 - visibleRect.height)
-                clipView.scroll(to: NSPoint(x: 0, y: desiredY))
-                scrollView.reflectScrolledClipView(clipView)
-            } else if rowTop < visibleRect.minY {
-                let desiredY = max(0, rowTop - 28)
-                clipView.scroll(to: NSPoint(x: 0, y: desiredY))
-                scrollView.reflectScrolledClipView(clipView)
-            }
         }
     }
 }

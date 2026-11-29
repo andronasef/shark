@@ -66,6 +66,37 @@ enum Grouping {
     }
 }
 
+/// Up and Down in the icon grid. A group starts on its own row, so a vertical move cannot be a plain
+/// "plus or minus columns" in the flattened item order.
+enum GridNavigation {
+    /// The item one row above or below `index`, keeping the column where the row has one and otherwise
+    /// taking the row's last item. Crossing a group boundary lands on the nearest row of the next or
+    /// previous group. Past the first row it stays put; past the last row it goes to the last item.
+    /// `groups` holds each group's item count in display order; empty means one flat grid.
+    static func verticalTarget(from index: Int, down: Bool, columns: Int, itemCount: Int, groups: [Int]) -> Int {
+        let columns = max(1, columns)
+        let sizes = groups.isEmpty ? [itemCount] : groups
+        var start = 0
+        for (g, count) in sizes.enumerated() {
+            guard index < start + count else { start += count; continue }
+            let local = index - start
+            let row = local / columns, col = local % columns
+            let rows = (count + columns - 1) / columns
+            if down {
+                if row + 1 < rows { return start + min((row + 1) * columns + col, count - 1) }
+                guard g + 1 < sizes.count else { return itemCount - 1 }
+                return start + count + min(col, sizes[g + 1] - 1)
+            }
+            if row > 0 { return start + (row - 1) * columns + col }
+            guard g > 0 else { return index }
+            let previousStart = start - sizes[g - 1]
+            let lastRowStart = ((sizes[g - 1] - 1) / columns) * columns
+            return previousStart + min(lastRowStart + col, sizes[g - 1] - 1)
+        }
+        return index
+    }
+}
+
 public enum ViewMode: String, CaseIterable, Identifiable, Sendable {
     case grid = "Icons"
     case details = "List"
@@ -1266,14 +1297,20 @@ public final class NavigationState {
     /// Moves the cursor `delta` items in display order; with no selection, selects the first item.
     /// Past the start it stays put, past the end it stops on the last item.
     private func moveSelection(by delta: Int, extendingSelection: Bool) {
+        moveSelection(extendingSelection: extendingSelection) { current, count in
+            let target = current + delta
+            return target < 0 ? current : min(target, count - 1)
+        }
+    }
+
+    private func moveSelection(extendingSelection: Bool, target: (_ current: Int, _ count: Int) -> Int) {
         let items = filteredAndSortedItems
         guard !items.isEmpty else { return }
         guard let current = leadIndex() else {
             selectOnly(items[0])
             return
         }
-        let target = current + delta
-        let lead = target < 0 ? current : min(target, items.count - 1)
+        let lead = target(current, items.count)
         if extendingSelection {
             extendSelection(to: lead)
         } else {
@@ -1292,11 +1329,23 @@ public final class NavigationState {
     }
 
     public func selectAboveItem(approximateColumns: Int? = nil, extendingSelection: Bool = false) {
-        moveSelection(by: -max(1, approximateColumns ?? rowLength), extendingSelection: extendingSelection)
+        moveVertically(down: false, approximateColumns: approximateColumns, extendingSelection: extendingSelection)
     }
 
     public func selectBelowItem(approximateColumns: Int? = nil, extendingSelection: Bool = false) {
-        moveSelection(by: max(1, approximateColumns ?? rowLength), extendingSelection: extendingSelection)
+        moveVertically(down: true, approximateColumns: approximateColumns, extendingSelection: extendingSelection)
+    }
+
+    private func moveVertically(down: Bool, approximateColumns: Int?, extendingSelection: Bool) {
+        guard approximateColumns == nil, viewMode == .grid, !itemGroups.isEmpty else {
+            let step = max(1, approximateColumns ?? rowLength)
+            moveSelection(by: down ? step : -step, extendingSelection: extendingSelection)
+            return
+        }
+        let groups = itemGroups.map { $0.items.count }
+        moveSelection(extendingSelection: extendingSelection) { current, count in
+            GridNavigation.verticalTarget(from: current, down: down, columns: gridColumnCount, itemCount: count, groups: groups)
+        }
     }
 
     public func selectFirstItem(extendingSelection: Bool = false) {

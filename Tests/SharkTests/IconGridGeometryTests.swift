@@ -39,6 +39,43 @@ struct IconGridGeometryTests {
         #expect(hits(CGRect(x: 177, y: 30, width: 18, height: 30), itemCount: 10, columns: 5, iconSize: 128, width: 900).isEmpty)
         #expect(hits(CGRect(x: 170, y: 30, width: 30, height: 30), itemCount: 10, columns: 5, iconSize: 128, width: 900) == [0, 1])
     }
+
+    // MARK: Grouped grid: every group starts on its own row, under a header
+
+    private let groups = [5, 3]
+
+    @Test func groupsStartBelowTheirHeaderOnANewRow() {
+        func frame(_ i: Int) -> CGRect {
+            IconGridGeometry.frame(ofIndex: i, columns: 4, iconSize: 64, containerWidth: 800, groups: groups)
+        }
+        // Header (18) and row spacing (24) sit above the first row; a row is 102 + 24 tall.
+        #expect(frame(0).minY == CGFloat(20 + 18 + 24))
+        #expect(frame(4).minY == frame(0).minY + CGFloat(126))
+        #expect(frame(4).minX == frame(0).minX)
+        // Group 2 starts after group 1's two rows and its own header, not at index 5 / 4 = row 1.
+        #expect(frame(5).minY == frame(4).minY + CGFloat(126 + 18 + 24))
+        #expect(frame(5).minX == frame(0).minX)
+        #expect(frame(7).minX == frame(2).minX)
+        #expect(frame(5).minY != IconGridGeometry.frame(ofIndex: 5, columns: 4, iconSize: 64, containerWidth: 800).minY)
+    }
+
+    @Test func eachCellOfAGroupedGridIsHitOnlyByItsOwnFrame() {
+        for i in 0..<8 {
+            let frame = IconGridGeometry.frame(ofIndex: i, columns: 4, iconSize: 64, containerWidth: 800, groups: groups)
+            let hit = IconGridGeometry.indices(
+                intersecting: frame.insetBy(dx: 5, dy: 5), itemCount: 8, columns: 4, iconSize: 64, containerWidth: 800, groups: groups)
+            #expect(hit == [i])
+        }
+    }
+
+    @Test func headersAndGapsSelectNothingAndSpansCrossGroups() {
+        let g2 = IconGridGeometry.frame(ofIndex: 5, columns: 4, iconSize: 64, containerWidth: 800, groups: groups)
+        let g1Row2 = IconGridGeometry.frame(ofIndex: 4, columns: 4, iconSize: 64, containerWidth: 800, groups: groups)
+        let header = CGRect(x: 0, y: g1Row2.maxY + 30, width: 800, height: 10)
+        #expect(IconGridGeometry.indices(intersecting: header, itemCount: 8, columns: 4, iconSize: 64, containerWidth: 800, groups: groups).isEmpty)
+        let span = CGRect(x: 0, y: g1Row2.minY + 5, width: 800, height: g2.maxY - g1Row2.minY - 10)
+        #expect(IconGridGeometry.indices(intersecting: span, itemCount: 8, columns: 4, iconSize: 64, containerWidth: 800, groups: groups) == [4, 5, 6, 7])
+    }
 }
 
 @MainActor
