@@ -30,6 +30,11 @@ public enum SearchPredicates {
         NSPredicate(format: "kMDItemUserTags == %@", name)
     }
 
+    /// Files used in the last 30 days. Spotlight keeps `kMDItemLastUsedDate` for anything opened in an app.
+    static func recents(since: Date = Date().addingTimeInterval(-30 * 86_400)) -> NSPredicate {
+        NSPredicate(format: "kMDItemLastUsedDate >= %@", since as NSDate)
+    }
+
     /// Same matching rule as the instant filter, for the folder walk.
     static func matches(name: String, text: String) -> Bool {
         name.localizedStandardContains(text)
@@ -58,10 +63,10 @@ final class SpotlightSearch {
     var onResults: (([String]) -> Void)?
     var onFinish: (() -> Void)?
 
-    func start(predicate: NSPredicate, scopeURL: URL?) {
+    func start(predicate: NSPredicate, scopeURL: URL?, sortKey: String = NSMetadataQueryResultContentRelevanceAttribute) {
         query.predicate = predicate
         query.searchScopes = scopeURL.map { [$0] } ?? [NSMetadataQueryIndexedLocalComputerScope]
-        query.sortDescriptors = [NSSortDescriptor(key: NSMetadataQueryResultContentRelevanceAttribute, ascending: false)]
+        query.sortDescriptors = [NSSortDescriptor(key: sortKey, ascending: false)]
         query.notificationBatchingInterval = 0.3
         let center = NotificationCenter.default
         for name in [NSNotification.Name.NSMetadataQueryDidUpdate, .NSMetadataQueryGatheringProgress] {

@@ -234,7 +234,8 @@ public struct PlacesSidebarView: View {
         let rowID = "\(section):\(url.path)"
         let available = favorite?.isAvailable ?? true
         let isAncestor = favorite != nil && SidebarFavoritesStore.contains(url, currentFolder: navigationState.currentURL)
-        let isSelected = name != "Recents" && iconName != "airdrop" && navigationState.currentURL.standardizedFileURL.path == url.standardizedFileURL.path
+        let isRecents = iconName == "clock"
+        let isSelected = isRecents ? navigationState.showsRecents : iconName != "airdrop" && !navigationState.showsRecents && navigationState.currentURL.standardizedFileURL.path == url.standardizedFileURL.path
 
         let activate = {
             sidebarFocus = rowID
@@ -247,6 +248,7 @@ public struct PlacesSidebarView: View {
                 NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app/Contents/Applications/AirDrop.app"))
                 return
             }
+            if iconName == "clock" { navigationState.showRecents(); return }
             let isCmd = NSEvent.modifierFlags.contains(.command)
             if let workspace {
                 workspace.open(url, from: navigationState, newTab: isCmd)

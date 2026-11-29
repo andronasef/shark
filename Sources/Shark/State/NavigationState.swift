@@ -117,7 +117,7 @@ public final class NavigationState {
 
     private var trimmedFilter: String { filterText.trimmingCharacters(in: .whitespaces) }
     /// True while the listing is search results rather than the folder's own items.
-    public var isShowingSearchResults: Bool { activeTag != nil || (searchScope != .folder && !trimmedFilter.isEmpty) }
+    public var isShowingSearchResults: Bool { activeTag != nil || showsRecents || (searchScope != .folder && !trimmedFilter.isEmpty) }
 
     /// A tag chosen in the sidebar: the listing is a live Spotlight search for files with that tag.
     public private(set) var activeTag: FileTag?
@@ -125,7 +125,19 @@ public final class NavigationState {
     public func showTag(_ tag: FileTag) {
         filterText = ""
         searchScope = .folder
+        showsRecents = false
         activeTag = tag
+        restartSearch()
+    }
+
+    /// The Recents place: files used in the last 30 days, newest first. Virtual, like a tag search.
+    public private(set) var showsRecents = false
+
+    public func showRecents() {
+        filterText = ""
+        searchScope = .folder
+        activeTag = nil
+        showsRecents = true
         restartSearch()
     }
 
@@ -246,7 +258,11 @@ public final class NavigationState {
 
     public func navigateTo(_ url: URL) {
         let standardized = url.standardizedFileURL
-        guard standardized != currentURL else { return }
+        guard standardized != currentURL else {
+            // Choosing the folder a tag or Recents view was opened from just closes that view.
+            if activeTag != nil || showsRecents { endSearch() }
+            return
+        }
 
         endSearch()
         backStack.append(currentURL)
@@ -272,7 +288,7 @@ public final class NavigationState {
 
     /// Closes the search and shows the folder it was started from.
     public func endSearch() {
-        if activeTag != nil { activeTag = nil; restartSearch() }
+        if activeTag != nil || showsRecents { activeTag = nil; showsRecents = false; restartSearch() }
         guard searchScope != .folder || !filterText.isEmpty else { return }
         searchScope = .folder
         filterText = ""
@@ -533,7 +549,7 @@ public final class NavigationState {
         searchItemCache = [:]
         searchStatus = nil
         let text = trimmedFilter
-        guard activeTag != nil || (searchScope != .folder && !text.isEmpty) else {
+        guard activeTag != nil || showsRecents || (searchScope != .folder && !text.isEmpty) else {
             isSearching = false
             refreshSortedItems()
             return
@@ -550,15 +566,15 @@ public final class NavigationState {
     }
 
     private func beginSearch(_ text: String, generation: Int) {
-        if let tag = activeTag {
+        if let virtual = virtualQuery {
             let live = SpotlightSearch()
             spotlight = live
             live.onResults = { [weak self] paths in self?.applySpotlight(paths, generation: generation) }
             live.onFinish = { [weak self] in
                 guard let self, generation == self.searchGeneration else { return }
-                if self.searchResults.isEmpty { self.walkForTag(tag, generation: generation) } else { self.isSearching = false }
+                if self.searchResults.isEmpty { self.walkHome(accept: virtual.accept, generation: generation) } else { self.isSearching = false }
             }
-            live.start(predicate: SearchPredicates.tag(tag.name), scopeURL: nil)
+            live.start(predicate: virtual.predicate, scopeURL: nil, sortKey: virtual.sortKey)
             return
         }
         let scope = searchScope
@@ -590,13 +606,27 @@ public final class NavigationState {
         live.start(predicate: SearchPredicates.spotlight(for: text, nameOnly: searchNameOnly), scopeURL: scope == .subfolders ? currentURL : nil)
     }
 
-    /// Spotlight can be off or have nothing indexed; read the tags of the home folder directly instead.
-    private func walkForTag(_ tag: FileTag, generation: Int) {
-        let name = tag.name
+    /// The Spotlight query and file-by-file fallback behind a virtual place (a tag or Recents).
+    private var virtualQuery: (predicate: NSPredicate, sortKey: String, accept: @Sendable (URL) -> Bool)? {
+        if let name = activeTag?.name {
+            return (SearchPredicates.tag(name), NSMetadataQueryResultContentRelevanceAttribute,
+                    { TagStore.read($0).contains { $0.name == name } })
+        }
+        guard showsRecents else { return nil }
+        let since = Date().addingTimeInterval(-30 * 86_400)
+        return (SearchPredicates.recents(since: since), NSMetadataItemLastUsedDateKey, { url in
+            guard let v = try? url.resourceValues(forKeys: [.isDirectoryKey, .contentAccessDateKey]),
+                  v.isDirectory != true, let used = v.contentAccessDate else { return false }
+            return used >= since
+        })
+    }
+
+    /// Spotlight can be off or have nothing indexed; read the home folder directly instead.
+    private func walkHome(accept: @escaping @Sendable (URL) -> Bool, generation: Int) {
         let hidden = showHiddenFiles
         walkTask = Task { [weak self] in
             await FolderWalk.run(root: FileManager.default.homeDirectoryForCurrentUser, text: "", showHidden: hidden,
-                                 accept: { TagStore.read($0).contains { $0.name == name } },
+                                 accept: accept,
                                  onMatches: { urls in Task { @MainActor in self?.addWalkMatches(urls, generation: generation) } },
                                  onProgress: { _ in })
             guard let self, generation == self.searchGeneration else { return }
@@ -607,6 +637,7 @@ public final class NavigationState {
     private func addWalkMatches(_ urls: [URL], generation: Int) {
         guard generation == searchGeneration else { return }
         searchResults += urls.map { FileSystemService.makeItem($0) }
+        if showsRecents { searchResults.sort { $0.dateModified > $1.dateModified } }
         refreshSortedItems()
     }
 

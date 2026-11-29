@@ -24,6 +24,26 @@ final class SearchTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(visited.value, 6)
     }
 
+    func testWalkUsesAcceptClosureInsteadOfName() async throws {
+        let root = try makeTree()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let found = LockedBox<[String]>([])
+        await FolderWalk.run(root: root, text: "", showHidden: false, accept: { $0.pathExtension == "md" },
+                             onMatches: { urls in found.update { $0 += urls.map(\.lastPathComponent) } }, onProgress: { _ in })
+        XCTAssertEqual(found.value, ["notes.md"])
+    }
+
+    @MainActor
+    func testRecentsIsASearchResultViewUntilEnded() {
+        let nav = NavigationState(initialURL: URL(fileURLWithPath: "/tmp"), readDirectory: { _, _ in [] })
+        nav.showRecents()
+        XCTAssertTrue(nav.showsRecents)
+        XCTAssertTrue(nav.isShowingSearchResults)
+        nav.endSearch()
+        XCTAssertFalse(nav.showsRecents)
+        XCTAssertFalse(nav.isShowingSearchResults)
+    }
+
     func testCancelledWalkStopsEarly() async throws {
         let root = try makeTree()
         defer { try? FileManager.default.removeItem(at: root) }
