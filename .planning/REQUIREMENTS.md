@@ -38,8 +38,8 @@ Every requirement below is authorized current scope, including Group 3. Details 
 
 ### iCloud (CLOUD)
 
-- [ ] **CLOUD-01**: Users see accurate cloud-only, downloading, uploading, error and shared-item badges where public APIs supply those states, without clutter for fully synchronized files.
-- [ ] **CLOUD-02**: Download Now / Remove Download apply to eligible items; opening a cloud-only item requests download first and reports available progress/errors without fabricated values.
+- [x] **CLOUD-01**: Users see accurate cloud-only, downloading, uploading, error and shared-item badges where public APIs supply those states, without clutter for fully synchronized files.
+- [x] **CLOUD-02**: Download Now / Remove Download apply to eligible items; opening a cloud-only item requests download first and reports available progress/errors without fabricated values.
 
 ### Scoped live search (SEARCH)
 
@@ -56,9 +56,9 @@ Every requirement below is authorized current scope, including Group 3. Details 
 
 ### Recents and places (PLACE)
 
-- [ ] **PLACE-01**: Recents lists files last used within 30 days through Spotlight, newest first, as a virtual location with ordinary actions instead of navigating Home.
-- [ ] **PLACE-02**: Recents, Applications, Desktop, Documents, Downloads, available iCloud Drive and Network are usable default places and can each be hidden in Settings; favorites, folder tree and mounted-volume eject continue to work.
-- [ ] **PLACE-03**: AirDrop is a sharing action rather than a fake browsable location, with no obsolete sidebar claims in Help or the public catalog.
+- [x] **PLACE-01**: Recents lists files last used within 30 days through Spotlight, newest first, as a virtual location with ordinary actions instead of navigating Home.
+- [x] **PLACE-02**: Recents, Applications, Desktop, Documents, Downloads, available iCloud Drive and Network are usable default places and can each be hidden in Settings; favorites, folder tree and mounted-volume eject continue to work.
+- [x] **PLACE-03**: AirDrop is a sharing action rather than a fake browsable location, with no obsolete sidebar claims in Help or the public catalog.
 
 ### Transfer controls (TRANSFER)
 
@@ -72,8 +72,8 @@ Every requirement below is authorized current scope, including Group 3. Details 
 
 ### Spring loading (SPRING)
 
-- [ ] **SPRING-01**: Drag-hover over a folder, tab or path segment opens it after the system spring-loading delay and Space opens it immediately.
-- [ ] **SPRING-02**: Leaving/ending a drag cancels pending navigation, system spring-loading preferences are respected, and existing drop/mouse navigation remains intact.
+- [x] **SPRING-01**: Drag-hover over a folder, tab or path segment opens it after the system spring-loading delay and Space opens it immediately.
+- [x] **SPRING-02**: Leaving/ending a drag cancels pending navigation, system spring-loading preferences are respected, and existing drop/mouse navigation remains intact.
 
 ### Get Info (INFO)
 
@@ -82,8 +82,8 @@ Every requirement below is authorized current scope, including Group 3. Details 
 
 ### Server connections (SERVER)
 
-- [ ] **SERVER-01**: Go > Connect to Server… opens a native address/recent-server window and delegates validated smb/afp/nfs addresses to macOS; mounted volumes appear through existing notifications.
-- [ ] **SERVER-02**: Recent servers persist without credentials, unsupported/invalid addresses get an explanation, and Shark implements no network protocol stack.
+- [x] **SERVER-01**: Go > Connect to Server… opens a native address/recent-server window and delegates validated smb/afp/nfs addresses to macOS; mounted volumes appear through existing notifications.
+- [x] **SERVER-02**: Recent servers persist without credentials, unsupported/invalid addresses get an explanation, and Shark implements no network protocol stack.
 
 ### Quick Actions (QUICK)
 
@@ -150,8 +150,8 @@ No capability from the three authorized groups is deferred. Git badges and an in
 | TRASH-02 | Phase 15 | Complete |
 | TRASH-03 | Phase 15 | Complete |
 | EXT-01 | Phase 16 | Complete |
-| CLOUD-01 | Phase 20 | Pending |
-| CLOUD-02 | Phase 20 | Pending |
+| CLOUD-01 | Phase 20 | Complete |
+| CLOUD-02 | Phase 20 | Complete |
 | SEARCH-01 | Phase 18 | Complete |
 | SEARCH-02 | Phase 18 | Complete |
 | SEARCH-03 | Phase 18 | Complete |
@@ -159,19 +159,19 @@ No capability from the three authorized groups is deferred. Git badges and an in
 | TAG-01 | Phase 19 | Complete |
 | TAG-02 | Phase 19 | Complete |
 | TAG-03 | Phase 19 | Complete |
-| PLACE-01 | Phase 20 | Pending |
-| PLACE-02 | Phase 20 | Pending |
-| PLACE-03 | Phase 20 | Pending |
+| PLACE-01 | Phase 20 | Complete |
+| PLACE-02 | Phase 20 | Complete |
+| PLACE-03 | Phase 20 | Complete |
 | TRANSFER-01 | Phase 21 | Pending |
 | TRANSFER-02 | Phase 21 | Pending |
 | LINK-01 | Phase 21 | Pending |
 | LINK-02 | Phase 21 | Pending |
-| SPRING-01 | Phase 20 | Pending |
-| SPRING-02 | Phase 20 | Pending |
+| SPRING-01 | Phase 20 | Complete |
+| SPRING-02 | Phase 20 | Complete |
 | INFO-01 | Phase 21 | Pending |
 | INFO-02 | Phase 21 | Pending |
-| SERVER-01 | Phase 20 | Pending |
-| SERVER-02 | Phase 20 | Pending |
+| SERVER-01 | Phase 20 | Complete |
+| SERVER-02 | Phase 20 | Complete |
 | QUICK-01 | Phase 21 | Pending |
 | QUICK-02 | Phase 21 | Pending |
 | QUICK-03 | Phase 21 | Pending |

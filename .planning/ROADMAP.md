@@ -29,7 +29,7 @@ Every phase includes its meaningful tests, native UI inspection, Help/catalog/ch
 
 ### Group 2 and 3 — consolidated into three phases (2026-11-29)
 
-- [ ] **Phase 20: Navigation, Places and Cloud** — iCloud (was 17), Recents and configurable places (20), spring-loaded navigation (23), Connect to Server (25), plus Phase 19's live recheck.
+- [x] **Phase 20: Navigation, Places and Cloud** — iCloud (was 17), Recents and configurable places (20), spring-loaded navigation (23), Connect to Server (25), plus Phase 19's live recheck.
 - [ ] **Phase 21: File Operations, Info and Quick Actions** — Transfer progress and controls (21), aliases and symlinks (22), Get Info and batch metadata (24), Quick Actions (26).
 - [ ] **Phase 22: Views, Search and System Integration** — Group By (27), Smart Folders (28), direct AirDrop (29), Print (30), Services (31).
 

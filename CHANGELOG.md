@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### User Changelog
 - **Search Beyond This Folder**: search subfolders or your whole Mac (⌥⌘F) by name or file contents, with results appearing as they are found.
 - **Finder Tags**: add, remove and see your real Finder tags as colored dots, and click a tag in the sidebar to find everything with it.
+- **Recents & Sidebar Places**: open files from the last 30 days in one click, and choose which places the sidebar shows.
+- **Spring-Loaded Folders**: hold a dragged file over a folder, tab or path segment and it opens by itself, so you can reach deep folders in one drag.
+- **Connect to Server**: press ⇧⌘K to open an smb://, afp:// or nfs:// address, with your recent servers remembered.
 
 ### Added
 - The toolbar search has a scope menu: This Folder (instant filter, unchanged), Subfolders and This Mac, plus a Name Only switch. ⌥⌘F focuses search with This Mac selected.
@@ -19,6 +22,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The Inspector has a Tags row with an edit button; it follows the whole selection.
 - Names show up to three tag dots (then +N) in list and column views and below the name in icon and gallery views, with an accessible “Tags: …” label.
 - The sidebar has a Tags section (the seven standard tags); choosing one runs a live Spotlight search for that tag. Details view has an optional sortable Tags column, hidden by default (right-click the header to show it); Sort By also offers Tags.
+
+### Added (places, servers, spring loading, iCloud)
+- Recents is a virtual 30-day list (Spotlight, with a home-folder scan fallback). Settings › General › Sidebar Places hides or shows Recents, Applications, Desktop, Documents, Downloads, iCloud Drive and Network.
+- Network row and Go › Connect to Server… (⇧⌘K): validates smb/afp/nfs addresses, hands them to macOS, remembers recent servers without credentials.
+- Spring loading follows the macOS preference and delay: dragging over folders, sidebar places, tree rows, path segments and tabs opens them; Space opens at once; leaving or releasing cancels. Path segments are now drop targets.
+- iCloud status badges, Download Now / Remove Download and download-before-open were already in the code; they are now documented. They could not be checked live on the development Mac, which has no iCloud Drive.
+
+### Changed
+- AirDrop and Network in the sidebar are actions (system AirDrop window, Connect to Server), not folders.
 
 ## [1.0.0-alpha.5] - 2026-11-16
 
