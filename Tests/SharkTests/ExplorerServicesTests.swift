@@ -136,4 +136,25 @@ final class ExplorerServicesTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: gammaURL.path))
         XCTAssertFalse(FileManager.default.fileExists(atPath: itemA.url.path))
     }
+
+    func testServicesResponderIsLinkedOnceAndUnlinkedWhenTheViewLeaves() {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 100, height: 100), styleMask: [.titled], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let installer = FileServicesInstaller.InstallerView()
+        func linked() -> Int {
+            var count = 0, next = window.nextResponder, steps = 0
+            while let current = next, steps < 20 { if current is FileServicesResponder { count += 1 }; next = current.nextResponder; steps += 1 }
+            XCTAssertLessThan(steps, 20, "the responder chain must not loop")
+            return count
+        }
+        let content = window.contentView!
+        content.addSubview(installer)
+        XCTAssertEqual(linked(), 1)
+        installer.viewDidMoveToWindow()   // the same window again must not link a second time
+        XCTAssertEqual(linked(), 1)
+        installer.removeFromSuperview()
+        XCTAssertEqual(linked(), 0)
+        content.addSubview(installer)
+        XCTAssertEqual(linked(), 1)
+    }
 }

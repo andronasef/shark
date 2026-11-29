@@ -111,9 +111,28 @@ struct FileServicesInstaller: NSViewRepresentable {
         var selection: () -> [URL] = { [] }
         private let responder = FileServicesResponder()
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
+        /// Walks the window's chain, so a responder is never linked twice (that would be a cycle).
+        private func isLinked(in window: NSWindow) -> Bool {
+            var next = window.nextResponder
+            while let current = next { if current === responder { return true }; next = current.nextResponder }
+            return false
+        }
+
+        override func viewWillMove(toWindow newWindow: NSWindow?) {
+            if let window, isLinked(in: window) {
+                var holder: NSResponder = window
+                while let next = holder.nextResponder {
+                    if next === responder { holder.nextResponder = responder.nextResponder; break }
+                    holder = next
+                }
+                responder.nextResponder = nil
+            }
+            super.viewWillMove(toWindow: newWindow)
+        }
+
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            guard let window, responder.nextResponder == nil else { return }
+            guard let window, !isLinked(in: window) else { return }
             responder.selection = { [weak self] in self?.selection() ?? [] }
             responder.nextResponder = window.nextResponder
             window.nextResponder = responder
