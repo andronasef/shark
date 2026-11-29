@@ -1,6 +1,13 @@
 import XCTest
 @testable import Shark
 
+private final class LockedBox<T>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: T
+    init(_ value: T) { stored = value }
+    var value: T { get { lock.withLock { stored } } set { lock.withLock { stored = newValue } } }
+}
+
 final class ArchiveExtractorTests: XCTestCase {
     var root: URL!
     let fm = FileManager.default
@@ -63,6 +70,19 @@ final class ArchiveExtractorTests: XCTestCase {
             let url = root.appendingPathComponent(relative)
             XCTAssertGreaterThan(getxattr(url.path, "com.apple.quarantine", nil, 0, 0, 0), 0, "\(relative) lost its quarantine flag")
         }
+    }
+
+    func testStagingDoesNotAppearBesideTheArchive() async throws {
+        let archive = try makeZip(named: "one.zip", files: ["note.txt": "from archive"])
+        try write("existing", "note.txt", in: root)
+        let root = self.root!
+        let seen = LockedBox<[String]>([])
+        let result = try await ArchiveExtractor.extract(archive) { _ in
+            seen.value = ((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []).filter { $0.hasPrefix(".") }
+            return (.keepBoth, false)
+        }
+        XCTAssertNil(result.error)
+        XCTAssertEqual(seen.value, [], "no hidden staging folder in the archive's folder while extracting")
     }
 
     func testSeveralTopLevelItemsGoIntoAFolderNamedAfterTheArchive() async throws {

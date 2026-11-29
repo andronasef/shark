@@ -70,8 +70,15 @@ public enum ArchiveExtractor {
         let name = archive.lastPathComponent
         if archiveUtilityExtensions.contains(archive.pathExtension.lowercased()) { throw ArchiveError.unsupported(name) }
 
-        let staging = directory.appendingPathComponent(".shark-extract-\(UUID().uuidString)", isDirectory: true)
-        try fileManager.createDirectory(at: staging, withIntermediateDirectories: false)
+        // The system's per-volume scratch folder: same volume as the archive (the final move is a rename),
+        // swept by the system if Shark dies, and nothing hidden appears beside the archive meanwhile.
+        let staging: URL
+        do {
+            staging = try fileManager.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: directory, create: true)
+        } catch {
+            staging = directory.appendingPathComponent(".shark-extract-\(UUID().uuidString)", isDirectory: true)
+            try fileManager.createDirectory(at: staging, withIntermediateDirectories: false)
+        }
         defer { try? fileManager.removeItem(at: staging) }
 
         let listing = staging.appendingPathComponent("listing.txt")
