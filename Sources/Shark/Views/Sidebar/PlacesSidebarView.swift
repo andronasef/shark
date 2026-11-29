@@ -68,8 +68,8 @@ public struct PlacesSidebarView: View {
                 SidebarSectionGroup("Favorites", focus: $sidebarFocus, onDropFolders: { urls in
                     favoritesStore.insert(urls, at: favoritesStore.items.count)
                 }) {
-                    favoriteInsertion(at: 0)
-                    ForEach(Array(visibleFavorites.enumerated()), id: \.element.id) { index, item in
+                    favoriteInsertion(at: fullIndex(of: visibleFavorites.first, after: false))
+                    ForEach(visibleFavorites) { item in
                         sidebarRow(
                             name: item.name,
                             iconName: item.iconName,
@@ -77,7 +77,7 @@ public struct PlacesSidebarView: View {
                             favorite: item
                         )
                         .favoriteDragSource(url: item.url) { favoritesStore.remove(item.id) }
-                        favoriteInsertion(at: index + 1)
+                        favoriteInsertion(at: fullIndex(of: item, after: true))
                     }
                     Button { addFavorite() } label: {
                         Label(L10n.text("Add Favorite…"), systemImage: "plus")
@@ -556,6 +556,14 @@ public struct PlacesSidebarView: View {
 
     private var treeExtraPlaces: [SidebarItem] {
         visibleLocations.filter { Self.isVirtualPlace($0) }
+    }
+
+    /// The position of `favorite` in the whole list, which also holds the favorites hidden in Settings.
+    private func fullIndex(of favorite: SidebarFavorite?, after: Bool) -> Int {
+        guard let favorite, let index = favoritesStore.items.firstIndex(where: { $0.id == favorite.id }) else {
+            return after ? favoritesStore.items.count : 0
+        }
+        return after ? index + 1 : index
     }
 
     private func favoriteInsertion(at index: Int) -> some View {
