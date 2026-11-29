@@ -7,6 +7,7 @@ public struct PlacesSidebarView: View {
     @Bindable var navigationState: NavigationState
     @Environment(WorkspaceState.self) private var workspace: WorkspaceState?
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var favoritesStore = SidebarFavoritesStore.shared
     @FocusState private var sidebarFocus: String?
@@ -15,6 +16,8 @@ public struct PlacesSidebarView: View {
     @State private var locations: [SidebarItem] = Self.standardLocations
     @AppStorage(SidebarStyle.storageKey) private var sidebarStyleValue = SidebarStyle.places.rawValue
     @State private var folderTree = FolderTreeModel()
+    /// Bumped when a place is shown or hidden in Settings, so the sidebar re-reads PlaceSetting.
+    @State private var placesRevision = 0
 
     private var isTree: Bool { SidebarStyle.preference(sidebarStyleValue) == .tree }
 
@@ -30,11 +33,13 @@ public struct PlacesSidebarView: View {
                 // Standalone top items (Recents, Shared)
                 if !isTree {
                 VStack(spacing: 0) {
-                    sidebarRow(
-                        name: L10n.text("Recents"),
-                        iconName: "clock",
-                        url: FileManager.default.homeDirectoryForCurrentUser
-                    )
+                    if PlaceSetting.recents.isShown {
+                        sidebarRow(
+                            name: L10n.text("Recents"),
+                            iconName: "clock",
+                            url: FileManager.default.homeDirectoryForCurrentUser
+                        )
+                    }
                     sidebarRow(
                         name: L10n.text("Shared"),
                         iconName: "folder.badge.person.crop",
@@ -48,7 +53,7 @@ public struct PlacesSidebarView: View {
                     favoritesStore.insert(urls, at: favoritesStore.items.count)
                 }) {
                     favoriteInsertion(at: 0)
-                    ForEach(Array(favoritesStore.items.enumerated()), id: \.element.id) { index, item in
+                    ForEach(Array(visibleFavorites.enumerated()), id: \.element.id) { index, item in
                         sidebarRow(
                             name: item.name,
                             iconName: item.iconName,
@@ -149,7 +154,7 @@ public struct PlacesSidebarView: View {
                 if !isTree {
                 // Locations section
                 SidebarSectionGroup("Locations", focus: $sidebarFocus) {
-                    ForEach(locations) { item in
+                    ForEach(visibleLocations) { item in
                         sidebarRow(
                             name: item.name,
                             iconName: item.iconName,
@@ -186,6 +191,7 @@ public struct PlacesSidebarView: View {
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in
             Task { await loadSidebarItems() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in placesRevision += 1 }
         .onKeyPress(.downArrow) { moveSidebarFocus(by: 1); return .handled }
         .onKeyPress(.upArrow) { moveSidebarFocus(by: -1); return .handled }
         .onChange(of: sidebarFocus) { _, focus in
@@ -235,7 +241,7 @@ public struct PlacesSidebarView: View {
         let available = favorite?.isAvailable ?? true
         let isAncestor = favorite != nil && SidebarFavoritesStore.contains(url, currentFolder: navigationState.currentURL)
         let isRecents = iconName == "clock"
-        let isSelected = isRecents ? navigationState.showsRecents : iconName != "airdrop" && !navigationState.showsRecents && navigationState.currentURL.standardizedFileURL.path == url.standardizedFileURL.path
+        let isSelected = isRecents ? navigationState.showsRecents : iconName != "airdrop" && iconName != "network" && !navigationState.showsRecents && navigationState.currentURL.standardizedFileURL.path == url.standardizedFileURL.path
 
         let activate = {
             sidebarFocus = rowID
@@ -249,6 +255,8 @@ public struct PlacesSidebarView: View {
                 return
             }
             if iconName == "clock" { navigationState.showRecents(); return }
+            // Network is not a folder either: it opens Connect to Server, where macOS does the browsing.
+            if iconName == "network" { openWindow(id: "connect-server"); return }
             let isCmd = NSEvent.modifierFlags.contains(.command)
             if let workspace {
                 workspace.open(url, from: navigationState, newTab: isCmd)
@@ -414,14 +422,31 @@ public struct PlacesSidebarView: View {
         .accessibilityLabel(L10n.format("Files tagged %@", tag.displayName))
     }
 
+    /// Favorites minus the default folders switched off in Settings.
+    private var visibleFavorites: [SidebarFavorite] {
+        _ = placesRevision
+        return favoritesStore.items.filter { PlaceSetting.forFavorite($0.url)?.isShown ?? true }
+    }
+
+    private var visibleLocations: [SidebarItem] {
+        _ = placesRevision
+        return locations.filter {
+            switch $0.iconName {
+            case "icloud": PlaceSetting.iCloudDrive.isShown
+            case "network": PlaceSetting.network.isShown
+            default: true
+            }
+        }
+    }
+
     private func moveSidebarFocus(by offset: Int) {
-        var order = isTree ? [] : ["Top:" + FileManager.default.homeDirectoryForCurrentUser.path, "Top:/Users/Shared"]
+        var order = isTree ? [] : (PlaceSetting.recents.isShown ? ["Top:" + FileManager.default.homeDirectoryForCurrentUser.path] : []) + ["Top:/Users/Shared"]
         func expanded(_ section: String) -> Bool {
             UserDefaults.standard.object(forKey: "sidebar.section.\(section).expanded") as? Bool ?? true
         }
         order.append("Favorites:header")
         if expanded("Favorites") {
-            order += favoritesStore.items.map { "Favorites:" + $0.url.path }
+            order += visibleFavorites.map { "Favorites:" + $0.url.path }
             order.append("Favorites:add")
         }
         if !TabGroupService.shared.groups.isEmpty {
@@ -434,7 +459,7 @@ public struct PlacesSidebarView: View {
             if expanded("Folders") { order += treeExtraPlaces.map { "Locations:" + $0.url.path } }
         } else {
             order.append("Locations:header")
-            if expanded("Locations") { order += locations.map { "Locations:" + $0.url.path } }
+            if expanded("Locations") { order += visibleLocations.map { "Locations:" + $0.url.path } }
         }
         order.append("Tags:header")
         if expanded("Tags") { order += FileTag.standard.map { "Tags:" + $0.name } }
@@ -445,16 +470,16 @@ public struct PlacesSidebarView: View {
     /// Home first, then iCloud, the startup disk, and mounted volumes (like Explorer's This PC).
     private var treeRoots: [FolderTreeRoot] {
         let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL
-        let places = locations.filter { !Self.isVirtualPlace($0) }
+        let places = visibleLocations.filter { !Self.isVirtualPlace($0) }
         let ordered = places.filter { $0.url.standardizedFileURL == home } + places.filter { $0.url.standardizedFileURL != home }
         return ordered.map { FolderTreeRoot(url: $0.url, name: $0.name, icon: $0.iconName) }
     }
 
     /// AirDrop and Trash are not folders in the tree. Matched by icon, since names are translated.
-    private static func isVirtualPlace(_ item: SidebarItem) -> Bool { item.iconName == "airdrop" || item.iconName == "trash" }
+    private static func isVirtualPlace(_ item: SidebarItem) -> Bool { ["airdrop", "network", "trash"].contains(item.iconName) }
 
     private var treeExtraPlaces: [SidebarItem] {
-        locations.filter { Self.isVirtualPlace($0) }
+        visibleLocations.filter { Self.isVirtualPlace($0) }
     }
 
     private func favoriteInsertion(at index: Int) -> some View {
@@ -493,6 +518,7 @@ public struct PlacesSidebarView: View {
         return iCloudItem + [
             SidebarItem(name: home.lastPathComponent, url: home, iconName: "house", section: .places),
             SidebarItem(name: "Macintosh HD", url: URL(fileURLWithPath: "/"), iconName: "internaldrive", section: .places),
+            SidebarItem(name: L10n.text("Network"), url: URL(fileURLWithPath: "/Network"), iconName: "network", section: .places),
             SidebarItem(name: L10n.text("AirDrop"), url: URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"), iconName: "airdrop", section: .places),
             SidebarItem(name: L10n.text("Trash"), url: home.appendingPathComponent(".Trash"), iconName: "trash", section: .places)
         ]

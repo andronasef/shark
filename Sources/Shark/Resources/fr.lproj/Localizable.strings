@@ -786,3 +786,14 @@
 "Tags: %@" = "Étiquettes : %@";
 "Files tagged %@" = "Fichiers étiquetés %@";
 "Separate tags with commas. Red, Orange, Yellow, Green, Blue, Purple and Gray are Finder's colored tags." = "Séparez les étiquettes par des virgules. Rouge, orange, jaune, vert, bleu, violet et gris sont les étiquettes de couleur du Finder.";
+"Network" = "Réseau";
+"Sidebar Places" = "Lieux de la barre latérale";
+"Connect to Server" = "Se connecter au serveur";
+"Server Address:" = "Adresse du serveur :";
+"Recent Servers:" = "Serveurs récents :";
+"Connect" = "Se connecter";
+"Enter a server address, such as smb://server/share." = "Saisissez une adresse de serveur, par exemple smb://server/share.";
+"Use an smb://, afp:// or nfs:// address." = "Utilisez une adresse smb://, afp:// ou nfs://.";
+"The address needs a server name." = "L’adresse doit contenir un nom de serveur.";
+"Connect to Server…" = "Se connecter au serveur…";
+"Remove" = "Supprimer";

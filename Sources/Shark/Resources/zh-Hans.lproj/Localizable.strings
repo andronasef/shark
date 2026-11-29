@@ -786,3 +786,14 @@
 "Tags: %@" = "标签:%@";
 "Files tagged %@" = "带有“%@”标签的文件";
 "Separate tags with commas. Red, Orange, Yellow, Green, Blue, Purple and Gray are Finder's colored tags." = "用逗号分隔标签。红色、橙色、黄色、绿色、蓝色、紫色和灰色是“访达”的彩色标签。";
+"Network" = "网络";
+"Sidebar Places" = "边栏位置";
+"Connect to Server" = "连接服务器";
+"Server Address:" = "服务器地址：";
+"Recent Servers:" = "最近使用的服务器：";
+"Connect" = "连接";
+"Enter a server address, such as smb://server/share." = "请输入服务器地址，例如 smb://server/share。";
+"Use an smb://, afp:// or nfs:// address." = "请使用 smb://、afp:// 或 nfs:// 地址。";
+"The address needs a server name." = "地址需要包含服务器名称。";
+"Connect to Server…" = "连接服务器…";
+"Remove" = "移除";

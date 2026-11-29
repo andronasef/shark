@@ -134,6 +134,14 @@ struct SharkApp: App {
                 .preferredColorScheme(preferredColorScheme)
         }
 
+        Window(L10n.text("Connect to Server"), id: "connect-server") {
+            ConnectToServerView()
+                .environment(\.locale, AppLocalization.locale)
+                .environment(\.layoutDirection, AppLocalization.layoutDirection)
+                .preferredColorScheme(preferredColorScheme)
+        }
+        .windowResizability(.contentSize)
+
         Settings {
             SettingsView()
                 .environment(\.locale, AppLocalization.locale)
@@ -260,6 +268,7 @@ func forwardToTextEditor(_ action: Selector) -> Bool {
 
 struct ExplorerCommands: Commands {
     let workspace: WorkspaceState
+    @Environment(\.openWindow) private var openWindow
 
     private var nav: NavigationState {
         workspace.activeNavigationState
@@ -469,6 +478,9 @@ struct ExplorerCommands: Commands {
                 nav.navigateTo(URL(fileURLWithPath: "/"))
             }
             .keyboardShortcut("c", modifiers: [.command, .shift])
+
+            Button("Connect to Server…") { openWindow(id: "connect-server") }
+                .keyboardShortcut("k", modifiers: [.command, .shift])
 
             Divider()
 

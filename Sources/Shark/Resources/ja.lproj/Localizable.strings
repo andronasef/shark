@@ -786,3 +786,14 @@
 "Tags: %@" = "タグ: %@";
 "Files tagged %@" = "「%@」タグ付きのファイル";
 "Separate tags with commas. Red, Orange, Yellow, Green, Blue, Purple and Gray are Finder's colored tags." = "タグはカンマで区切ります。赤、オレンジ、黄、緑、青、紫、グレイはFinderのカラータグです。";
+"Network" = "ネットワーク";
+"Sidebar Places" = "サイドバーの場所";
+"Connect to Server" = "サーバへ接続";
+"Server Address:" = "サーバアドレス:";
+"Recent Servers:" = "最近使ったサーバ:";
+"Connect" = "接続";
+"Enter a server address, such as smb://server/share." = "smb://server/share のようなサーバアドレスを入力してください。";
+"Use an smb://, afp:// or nfs:// address." = "smb://、afp://、nfs:// のいずれかのアドレスを使用してください。";
+"The address needs a server name." = "アドレスにはサーバ名が必要です。";
+"Connect to Server…" = "サーバへ接続…";
+"Remove" = "削除";

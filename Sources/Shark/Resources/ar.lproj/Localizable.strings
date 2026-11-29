@@ -786,3 +786,14 @@
 "Tags: %@" = "الوسوم: %@";
 "Files tagged %@" = "الملفات الموسومة %@";
 "Separate tags with commas. Red, Orange, Yellow, Green, Blue, Purple and Gray are Finder's colored tags." = "افصل الوسوم بفواصل. الأحمر والبرتقالي والأصفر والأخضر والأزرق والأرجواني والرمادي هي وسوم Finder الملونة.";
+"Network" = "الشبكة";
+"Sidebar Places" = "أماكن الشريط الجانبي";
+"Connect to Server" = "الاتصال بخادم";
+"Server Address:" = "عنوان الخادم:";
+"Recent Servers:" = "الخوادم الأخيرة:";
+"Connect" = "اتصال";
+"Enter a server address, such as smb://server/share." = "أدخل عنوان خادم، مثل smb://server/share.";
+"Use an smb://, afp:// or nfs:// address." = "استخدم عنوان smb:// أو afp:// أو nfs://.";
+"The address needs a server name." = "يحتاج العنوان إلى اسم خادم.";
+"Connect to Server…" = "الاتصال بخادم…";
+"Remove" = "إزالة";

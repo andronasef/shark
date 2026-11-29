@@ -91,6 +91,13 @@ public struct SettingsView: View {
                 Text(L10n.text("Folder Tree shows an expandable list of folders, like File Explorer, in place of Locations."))
                     .font(.caption).foregroundColor(.secondary)
             }
+            Section(L10n.text("Sidebar Places")) {
+                ForEach(PlaceSetting.allCases, id: \.self) { place in
+                    Toggle(place.title, isOn: Binding(
+                        get: { place.isShown },
+                        set: { UserDefaults.standard.set($0, forKey: place.key) }))
+                }
+            }
             Section {
                 Picker(L10n.text("Default View Mode:"), selection: $settings.defaultViewMode) {
                     ForEach(DefaultViewModeSetting.allCases) { mode in
