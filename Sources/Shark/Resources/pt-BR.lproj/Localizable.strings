@@ -805,3 +805,5 @@
 "Move them into that folder. Holding the drag there opens it after the spring-loading delay." = "Move para essa pasta. Manter o arrasto ali a abre após o atraso de abertura automática.";
 "Click Recents or Network" = "Clicar em Recentes ou Rede";
 "Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server." = "Recentes lista os arquivos abertos nos últimos 30 dias, os mais novos primeiro. Rede abre Conectar ao servidor.";
+"Make Alias" = "Criar alias";
+"Make Symbolic Link" = "Criar link simbólico";

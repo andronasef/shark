@@ -29,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Spring loading follows the macOS preference and delay: dragging over folders, sidebar places, tree rows, path segments and tabs opens them; Space opens at once; leaving or releasing cancels. Path segments are now drop targets.
 - iCloud status badges, Download Now / Remove Download and download-before-open were already in the code; they are now documented. They could not be checked live on the development Mac, which has no iCloud Drive.
 
+- Make Alias (a real macOS alias, "name alias") and, with Option held, Make Symbolic Link in the item and background context menus; one Undo step removes the links. The Option swap was checked only by unit test, not driven live.
+
 ### Changed
 - AirDrop and Network in the sidebar are actions (system AirDrop window, Connect to Server), not folders.
 

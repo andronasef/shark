@@ -205,6 +205,36 @@ public actor FileOperationsService {
         return created
     }
 
+    /// Creates "name alias" next to each item: a real macOS alias, or a symbolic link when `symbolic`.
+    /// A failure part-way removes the links this call made. Sources are never touched.
+    @discardableResult
+    public func makeLinks(items: [URL], symbolic: Bool) throws -> [URL] {
+        var created: [URL] = []
+        for item in items {
+            let ext = item.pathExtension
+            let base = item.deletingPathExtension().lastPathComponent
+            var counter = 1
+            var target: URL
+            repeat {
+                let suffix = counter == 1 ? " alias" : " alias \(counter)"
+                target = item.deletingLastPathComponent().appendingPathComponent(ext.isEmpty ? base + suffix : "\(base)\(suffix).\(ext)")
+                counter += 1
+            } while (try? target.checkResourceIsReachable()) == true || (try? fileManager.destinationOfSymbolicLink(atPath: target.path)) != nil
+            do {
+                if symbolic {
+                    try fileManager.createSymbolicLink(at: target, withDestinationURL: item)
+                } else {
+                    try URL.writeBookmarkData(try item.bookmarkData(options: .suitableForBookmarkFile), to: target)
+                }
+            } catch {
+                for url in created { try? fileManager.removeItem(at: url) }
+                throw error
+            }
+            created.append(target)
+        }
+        return created
+    }
+
     func availableCopyName(for filename: String, in directory: URL) -> URL {
         var target = directory.appendingPathComponent(filename)
         let ext = (filename as NSString).pathExtension
