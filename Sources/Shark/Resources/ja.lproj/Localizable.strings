@@ -510,7 +510,7 @@
 "Shark Preview" = "Shark プレビュー";
 "Shark Website" = "ウェブサイト";
 "Shark brings folder tabs, side-by-side browsing, quick previews, and a built-in terminal to a native Mac window." = "Shark は、フォルダー タブ、並べて参照、クイック プレビュー、内蔵ターミナルをネイティブの Mac ウィンドウにもたらします。";
-"Shark checks once a day and only shows an alert. You can always use Shark › Check for Updates…" = "Shark は 1 日に 1 回チェックし、アラートのみを表示します。いつでも Shark を使用できます › アップデートを確認…";
+"Shark checks once a day and asks before installing anything. You can always use Shark › Check for Updates…" = "Shark は 1 日に 1 回チェックし、インストールの前に必ず確認します。いつでも Shark › アップデートを確認… を使用できます。";
 "Shark does not have permission to browse this location. You can grant Full Disk Access in macOS System Settings." = "Shark には、この場所を参照する権限がありません。 macOS のシステム設定でフル ディスク アクセスを許可できます。";
 "Shark opens existing folders, not individual files or app packages. Check that the folder exists and that Shark has permission to access it." = "Shark は、個々のファイルやアプリ パッケージではなく、既存のフォルダーを開きます。フォルダーが存在すること、および Shark にそのフォルダーへのアクセス許可があることを確認してください。";
 "Shark opens folders by default." = "Shark はデフォルトでフォルダーを開きます。";

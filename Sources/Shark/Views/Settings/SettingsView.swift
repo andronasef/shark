@@ -122,7 +122,8 @@ public struct SettingsView: View {
 
             Section(L10n.text("Updates")) {
                 Toggle(L10n.text("Automatically check for updates"), isOn: $settings.automaticallyCheckForUpdates)
-                Text(L10n.text("Shark checks once a day and only shows an alert. You can always use Shark › Check for Updates…"))
+                    .onChange(of: settings.automaticallyCheckForUpdates) { _, enabled in UpdateChecker.setAutomaticChecks(enabled) }
+                Text(L10n.text("Shark checks once a day and asks before installing anything. You can always use Shark › Check for Updates…"))
                     .font(.caption)
                     .foregroundColor(.secondary)
             }

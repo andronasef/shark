@@ -510,7 +510,7 @@
 "Shark Preview" = "Shark Preview";
 "Shark Website" = "Shark Website";
 "Shark brings folder tabs, side-by-side browsing, quick previews, and a built-in terminal to a native Mac window." = "Shark brings folder tabs, side-by-side browsing, quick previews, and a built-in terminal to a native Mac window.";
-"Shark checks once a day and only shows an alert. You can always use Shark › Check for Updates…" = "Shark checks once a day and only shows an alert. You can always use Shark › Check for Updates…";
+"Shark checks once a day and asks before installing anything. You can always use Shark › Check for Updates…" = "Shark checks once a day and asks before installing anything. You can always use Shark › Check for Updates…";
 "Shark does not have permission to browse this location. You can grant Full Disk Access in macOS System Settings." = "Shark does not have permission to browse this location. You can grant Full Disk Access in macOS System Settings.";
 "Shark opens existing folders, not individual files or app packages. Check that the folder exists and that Shark has permission to access it." = "Shark opens existing folders, not individual files or app packages. Check that the folder exists and that Shark has permission to access it.";
 "Shark opens folders by default." = "Shark opens folders by default.";

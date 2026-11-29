@@ -21,6 +21,7 @@ The [release action](../.github/workflows/release.yml) builds a universal app fo
 | `NOTARY_APPLE_ID` | Your Apple Account email. |
 | `NOTARY_TEAM_ID` | Your Apple Developer team ID. |
 | `NOTARY_PASSWORD` | An [app-specific password](https://support.apple.com/102654) for notarization, not your account password. |
+| `SPARKLE_PRIVATE_KEY` | The Sparkle EdDSA private key that signs updates. It lives in the login keychain of the Mac that ran `generate_keys`; export it with `.build/artifacts/sparkle/Sparkle/bin/generate_keys -x sparkle-key.txt`, paste the file's one line, then delete the file. |
 
 Keep certificates, private keys, and passwords out of Git. The action imports the certificate into a temporary keychain and removes it at the end, including on failure. Both release jobs run on the `xcode-27` Apple Silicon image with its preinstalled Xcode 27.0 explicitly selected through `DEVELOPER_DIR`, matching the local Xcode 27.0 / Swift 6.4 toolchain without installing another Xcode. The package declares Swift 6.2 as its minimum toolchain; the app still targets macOS 14+.
 
@@ -44,6 +45,12 @@ To check a download, put the file and its `.sha256` in the same directory and ru
 ```sh
 shasum -a 256 -c Shark-1.0.0-alpha.dmg.sha256
 ```
+
+## Updates (Sparkle)
+
+Every install outside the Mac App Store, from the DMG or Homebrew, updates itself with [Sparkle](https://sparkle-project.org). The app reads its feed from `SUFeedURL` (`https://shark.andronasef.com/appcast.xml`) and trusts only updates signed with the key whose public half is `SUPublicEDKey` in `Resources/Info.plist`. Losing the private key means existing installs can never update again, so keep a backup of it outside the keychain.
+
+`scripts/package.sh` embeds `Sparkle.framework`, signs its helpers, signs the DMG with `sign_update` and writes `dist/appcast.xml`. The release action commits that file to `website/public/appcast.xml` on `main`, and Cloudflare Pages serves it. The Homebrew cask is marked `auto_updates true` so `brew upgrade` leaves Sparkle's updates alone. The App Store build is compiled without Sparkle (`--disable-default-traits`) and drops the two `SU` keys.
 
 ## Package locally
 

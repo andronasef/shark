@@ -58,6 +58,10 @@
 	<true/>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>SUFeedURL</key>
+	<string>https://shark.andronasef.com/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>gua5hJn4KwIxDsOPxKzyWvApMlWI+kHMLZ7Qni0zhKc=</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

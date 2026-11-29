@@ -1,5 +1,5 @@
 {
-  "originHash" : "0c7a7329fb4f692fba6dd031da3181b2a9c08f43df42379af4bf61a9b02102f2",
+  "originHash" : "339454edd505ec6dfe3def2507c3377aba8e0a3a62e5c86326710ec8eea87953",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -134,6 +134,15 @@
       "state" : {
         "revision" : "f4a19a3c313dc2616c70bb49d29a799fb16be837",
         "version" : "2.4.1"
+      }
+    },
+    {
+      "identity" : "sparkle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sparkle-project/Sparkle.git",
+      "state" : {
+        "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
+        "version" : "2.10.1"
       }
     },
     {

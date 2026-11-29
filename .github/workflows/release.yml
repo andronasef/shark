@@ -54,10 +54,11 @@ jobs:
           NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
           NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
           GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo 'Use a tag such as v1.0.0 or v1.0.0-alpha'; exit 1; }
-          for name in P12_BASE64 P12_PASSWORD SIGN_IDENTITY NOTARY_APPLE_ID NOTARY_TEAM_ID NOTARY_PASSWORD GOOGLE_SERVICE_INFO_PLIST_BASE64; do
+          for name in P12_BASE64 P12_PASSWORD SIGN_IDENTITY NOTARY_APPLE_ID NOTARY_TEAM_ID NOTARY_PASSWORD GOOGLE_SERVICE_INFO_PLIST_BASE64 SPARKLE_PRIVATE_KEY; do
             [[ -n "${!name}" ]] || { echo "Missing release secret: $name"; exit 1; }
           done
           [[ "$SIGN_IDENTITY" == 'Developer ID Application: '* ]] || { echo 'SIGN_IDENTITY must name a Developer ID Application certificate'; exit 1; }
@@ -114,8 +115,11 @@ jobs:
           NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
           NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
           NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
           REQUIRE_NOTARIZATION: "1"
-        run: scripts/package.sh "${RELEASE_TAG#v}"
+        run: |
+          scripts/package.sh "${RELEASE_TAG#v}"
+          test -s dist/appcast.xml
 
       - name: Publish GitHub release
         env:
@@ -135,6 +139,22 @@ jobs:
           gh release create "$RELEASE_TAG" \
             "dist/Shark-$version.dmg" "dist/Shark-$version.dmg.sha256" \
             --verify-tag --title "Shark $version" "${extra_args[@]}"
+
+      - name: Publish Sparkle appcast
+        run: |
+          # The website (Cloudflare Pages, built from main) serves the feed at shark.andronasef.com/appcast.xml.
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch --no-tags origin main
+          git worktree add "$RUNNER_TEMP/site" origin/main
+          cp dist/appcast.xml "$RUNNER_TEMP/site/website/public/appcast.xml"
+          cd "$RUNNER_TEMP/site"
+          git add website/public/appcast.xml
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(release): Sparkle appcast for $RELEASE_TAG"
+            git push origin HEAD:main
+          fi
 
       - name: Update Homebrew Cask Tap
         env:
@@ -158,6 +178,9 @@ jobs:
             content = content.replace('.zip', '.dmg')
             content = re.sub(r'version \".*?\"', f'version \"$version\"', content)
             content = re.sub(r'sha256 .*', f'sha256 \"$sha\"', content)
+            # Shark updates itself with Sparkle, so brew should not fight it.
+            if 'auto_updates' not in content:
+                content = re.sub(r'(\n\s*sha256 .*\n)', r'\1  auto_updates true\n', content, count=1)
             with open(path, 'w') as f:
                 f.write(content)
             "

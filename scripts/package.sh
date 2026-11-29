@@ -24,6 +24,8 @@ echo "Packaging Shark v$version..."
 
 # Keep release products separate from the development app and hot reload flags.
 build_args=(-c release --arch arm64 --arch x86_64 --scratch-path "${SHARK_BUILD_PATH:-.build/package}")
+# The Mac App Store updates the app itself: build without Sparkle there.
+[[ "${APP_SANDBOX:-0}" == 1 ]] && build_args+=(--disable-default-traits)
 swift build "${build_args[@]}"
 bin=$(swift build "${build_args[@]}" --show-bin-path)
 architectures=" $(lipo -archs "$bin/Shark") "
@@ -42,6 +44,14 @@ cp Resources/Info.plist "$app/Contents/"
 [ -f Resources/GoogleService-Info.plist ] && cp Resources/GoogleService-Info.plist "$app/Contents/Resources/"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" -c "Set :CFBundleVersion ${BUILD_NUMBER:-$version}" "$app/Contents/Info.plist"
 cp "$bin/Shark" "$app/Contents/MacOS/"
+if [[ "${APP_SANDBOX:-0}" == 1 ]]; then
+  /usr/libexec/PlistBuddy -c "Delete :SUFeedURL" -c "Delete :SUPublicEDKey" "$app/Contents/Info.plist"
+else
+  [[ -d "$bin/Sparkle.framework" ]] || { echo "Sparkle.framework missing from $bin" >&2; exit 1; }
+  mkdir -p "$app/Contents/Frameworks"
+  ditto "$bin/Sparkle.framework" "$app/Contents/Frameworks/Sparkle.framework"
+  install_name_tool -add_rpath @executable_path/../Frameworks "$app/Contents/MacOS/Shark"
+fi
 cp -R Assets/Icons "$app/Contents/Resources/Icons"
 # SwiftPM's resource bundle backs L10n (and Bundle.module, which traps if missing); the same
 # .lproj folders in the app's own Resources let SwiftUI string literals resolve.
@@ -108,6 +118,18 @@ elif curl -s --connect-timeout 2 http://timestamp.apple.com/ts01 >/dev/null 2>&1
   timestamp_args=(--timestamp)
 fi
 
+# Sparkle's helpers are signed inside out before the app (Sparkle's documented order).
+sparkle="$app/Contents/Frameworks/Sparkle.framework"
+if [[ -d "$sparkle" ]]; then
+  sign_args=(--force --sign "$identity")
+  [[ "$identity" != - ]] && sign_args+=(--options runtime ${timestamp_args[@]+"${timestamp_args[@]}"})
+  codesign "${sign_args[@]}" "$sparkle/Versions/B/XPCServices/Installer.xpc"
+  codesign "${sign_args[@]}" --preserve-metadata=entitlements "$sparkle/Versions/B/XPCServices/Downloader.xpc"
+  codesign "${sign_args[@]}" "$sparkle/Versions/B/Autoupdate"
+  codesign "${sign_args[@]}" "$sparkle/Versions/B/Updater.app"
+  codesign "${sign_args[@]}" "$sparkle"
+fi
+
 if [[ "$identity" == - ]]; then
   codesign --force ${entitlements_args[@]+"${entitlements_args[@]}"} --sign - "$app"
 else
@@ -147,6 +169,40 @@ mv "$app" dist/Shark.app
 mv "$staging/Shark.app.dSYM" dist/Shark.app.dSYM
 mv "$dmg" "dist/Shark-$version.dmg"
 (cd dist && shasum -a 256 "Shark-$version.dmg" > "Shark-$version.dmg.sha256")
+
+# Sparkle feed for the DMG, signed with SPARKLE_PRIVATE_KEY (CI) or the key in the login keychain.
+if [[ "${APP_SANDBOX:-0}" != 1 ]]; then
+  sign_update="${SHARK_BUILD_PATH:-.build/package}/artifacts/sparkle/Sparkle/bin/sign_update"
+  if [[ -n "${SPARKLE_PRIVATE_KEY:-}" ]]; then
+    signature=$(printf '%s' "$SPARKLE_PRIVATE_KEY" | "$sign_update" --ed-key-file - "dist/Shark-$version.dmg")
+  elif ! signature=$("$sign_update" "dist/Shark-$version.dmg" 2>/dev/null); then
+    signature=""
+    echo "No Sparkle signing key: dist/appcast.xml not written." >&2
+  fi
+  if [[ -n "$signature" ]]; then
+    notes=$(bash scripts/extract-release-notes.sh "$version" --user-only 2>/dev/null \
+      | sed -E 's/&/\&amp;/g; s/</\&lt;/g; s/\*\*([^*]+)\*\*/<b>\1<\/b>/g; s/^- (.*)/<li>\1<\/li>/' || true)
+    minimum=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" Resources/Info.plist)
+    cat > dist/appcast.xml <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Shark</title>
+    <item>
+      <title>Shark $version</title>
+      <pubDate>$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")</pubDate>
+      <sparkle:version>${BUILD_NUMBER:-$version}</sparkle:version>
+      <sparkle:shortVersionString>$version</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>$minimum</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/andronasef/shark/releases/tag/v$version</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<ul>$notes</ul>]]></description>
+      <enclosure url="https://github.com/andronasef/shark/releases/download/v$version/Shark-$version.dmg" type="application/octet-stream" $signature/>
+    </item>
+  </channel>
+</rss>
+XML
+  fi
+fi
 
 if [[ "${UPLOAD_CRASHLYTICS_SYMBOLS:-0}" == 1 ]]; then
   scripts/upload-symbols.sh "dist/Shark.app.dSYM"

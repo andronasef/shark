@@ -11,6 +11,13 @@ mkdir -p Shark.app/Contents/Resources/Icons
 cp -R Assets/Icons/ Shark.app/Contents/Resources/Icons/
 [ -f Resources/GoogleService-Info.plist ] && cp Resources/GoogleService-Info.plist Shark.app/Contents/Resources/
 cp .build/debug/Shark Shark.app/Contents/MacOS/Shark
+# Sparkle (the direct-download updater) loads from Contents/Frameworks.
+if [ -d .build/debug/Sparkle.framework ]; then
+    mkdir -p Shark.app/Contents/Frameworks
+    rm -rf Shark.app/Contents/Frameworks/Sparkle.framework
+    ditto .build/debug/Sparkle.framework Shark.app/Contents/Frameworks/Sparkle.framework
+    install_name_tool -add_rpath @executable_path/../Frameworks Shark.app/Contents/MacOS/Shark
+fi
 # Bundle.module resolves localized SwiftPM resources from the app resource directory.
 for bundle in .build/debug/Shark_*.bundle; do
     [ -d "$bundle" ] || continue

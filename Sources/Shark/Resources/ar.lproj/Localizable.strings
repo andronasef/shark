@@ -510,7 +510,7 @@
 "Shark Preview" = "معاينة Shark";
 "Shark Website" = "موقع Shark";
 "Shark brings folder tabs, side-by-side browsing, quick previews, and a built-in terminal to a native Mac window." = "يوفر Shark علامات تبويب المجلدات والتصفح جنبًا إلى جنب والمعاينات السريعة والمحطة المدمجة في نافذة Mac الأصلية.";
-"Shark checks once a day and only shows an alert. You can always use Shark › Check for Updates…" = "يتحقق Shark مرة واحدة يوميًا ويظهر تنبيهًا فقط. يمكنك دائمًا استخدام Shark ›التحقق من وجود تحديثات...";
+"Shark checks once a day and asks before installing anything. You can always use Shark › Check for Updates…" = "يتحقق Shark مرة واحدة يوميًا ويسألك قبل تثبيت أي شيء. يمكنك دائمًا استخدام Shark › التحقق من وجود تحديثات…";
 "Shark does not have permission to browse this location. You can grant Full Disk Access in macOS System Settings." = "Shark ليس لديه إذن لتصفح هذا الموقع. يمكنك منح الوصول الكامل إلى القرص في إعدادات نظام macOS.";
 "Shark opens existing folders, not individual files or app packages. Check that the folder exists and that Shark has permission to access it." = "يفتح Shark المجلدات الموجودة، وليس الملفات الفردية أو حزم التطبيقات. تأكد من وجود المجلد وأن Shark لديه إذن للوصول إليه.";
 "Shark opens folders by default." = "يفتح Shark المجلدات بشكل افتراضي.";

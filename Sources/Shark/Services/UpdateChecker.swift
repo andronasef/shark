@@ -1,4 +1,7 @@
 import AppKit
+#if Sparkle
+import Sparkle
+#endif
 
 /// A SemVer 2.0 version (`MAJOR.MINOR.PATCH[-prerelease][+build]`). Build metadata is dropped.
 struct SemanticVersion: Comparable, Sendable, CustomStringConvertible {
@@ -94,7 +97,8 @@ enum InstallChannel: Sendable {
     case appStore, homebrew, dmg
 }
 
-/// Alert-only update checks. Shark never downloads or installs anything itself.
+/// Update checks. Every install outside the Mac App Store (DMG or Homebrew) updates through Sparkle;
+/// the App Store install only gets an alert that opens the App Store.
 @MainActor
 enum UpdateChecker {
     private static let releasesAPI = URL(string: "https://api.github.com/repos/andronasef/shark/releases?per_page=10")!
@@ -134,12 +138,36 @@ enum UpdateChecker {
 
     static var currentVersion: SemanticVersion? { rawVersion.flatMap(SemanticVersion.init) }
 
+    #if Sparkle
+    private static let sparkle = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
+    /// Sparkle handles release builds not installed from the App Store; development builds have no release version.
+    private static var usesSparkle: Bool { installChannel != .appStore && currentVersion != nil }
+    #endif
+
     static func checkNow() {
+        #if Sparkle
+        if usesSparkle { return sparkle.checkForUpdates(nil) }
+        #endif
         Task { await check(manual: true) }
+    }
+
+    /// Follows Settings › Automatically check for updates.
+    static func setAutomaticChecks(_ enabled: Bool) {
+        #if Sparkle
+        if usesSparkle { sparkle.updater.automaticallyChecksForUpdates = enabled }
+        #endif
     }
 
     /// The launch check: at most once a day, only when enabled, and silent unless an update is available.
     static func checkAutomatically() {
+        #if Sparkle
+        if usesSparkle {
+            // Sparkle schedules its own daily check; it is started even when that is off, for Check for Updates….
+            sparkle.updater.automaticallyChecksForUpdates = SharkSettings.shared.automaticallyCheckForUpdates
+            sparkle.startUpdater()
+            return
+        }
+        #endif
         guard SharkSettings.shared.automaticallyCheckForUpdates, currentVersion != nil else { return }
         let defaults = UserDefaults.standard
         if let last = defaults.object(forKey: lastCheckKey) as? Date, Date().timeIntervalSince(last) < 24 * 60 * 60 { return }
