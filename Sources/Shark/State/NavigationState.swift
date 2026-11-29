@@ -156,7 +156,7 @@ public final class NavigationState {
         didSet { if oldValue != searchNameOnly { restartSearch() } }
     }
     /// Spotlight (or folder walk) matches; the listing shows these instead of the folder while searching.
-    @ObservationIgnored private var searchResults: [FileItem] = []
+    @ObservationIgnored var searchResults: [FileItem] = []
     public private(set) var isSearching = false
     /// Short honest status next to the count: progress of a folder walk, or what a search cannot do.
     public private(set) var searchStatus: String?
@@ -578,8 +578,9 @@ public final class NavigationState {
 
     private func refreshVisibleItems() {
         invalidateSelectionSummary()
-        let visible = filterText.isEmpty || isShowingSearchResults
-            ? sortedItems : sortedItems.filter { $0.name.localizedStandardContains(filterText) }
+        // Spotlight already matched a deep search; a tag or Recents list is narrowed by name instead.
+        let narrowedByName = !filterText.isEmpty && (!isShowingSearchResults || activeTag != nil || showsRecents)
+        let visible = narrowedByName ? sortedItems.filter { $0.name.localizedStandardContains(filterText) } : sortedItems
         itemGroups = Grouping.group(visible, by: groupField)
         let result = itemGroups.isEmpty ? visible : itemGroups.flatMap(\.items)
         filteredAndSortedItems = result

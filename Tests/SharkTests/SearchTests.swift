@@ -103,6 +103,18 @@ final class SearchTests: XCTestCase {
         XCTAssertNil(nav.activeSmartFolderID)
     }
 
+    @MainActor
+    func testTypingNarrowsARecentsListByName() {
+        let nav = NavigationState(initialURL: URL(fileURLWithPath: "/tmp"), readDirectory: { _, _ in [] })
+        nav.showRecents()
+        nav.searchResults = ["report.txt", "photo.png"].map { FileItem(url: URL(fileURLWithPath: "/tmp/\($0)"), name: $0, isDirectory: false) }
+        nav.items = []
+        XCTAssertEqual(nav.filteredAndSortedItems.count, 2)
+        nav.filterText = "rep"
+        XCTAssertEqual(nav.filteredAndSortedItems.map(\.name), ["report.txt"])
+        XCTAssertTrue(nav.showsRecents)
+    }
+
     func testCancelledWalkStopsEarly() async throws {
         let root = try makeTree()
         defer { try? FileManager.default.removeItem(at: root) }

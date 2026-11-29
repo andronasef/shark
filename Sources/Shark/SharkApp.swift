@@ -278,14 +278,15 @@ struct ExplorerCommands: Commands {
 
     /// Focuses the toolbar filter; if the user removed it from the toolbar, asks for the text instead.
     private func findInCurrentFolder(scope: SearchScope = .folder) {
-        if scope != .folder { nav.searchScope = scope }
+        // A deep search starts from the folder; it replaces a tag or Recents view instead of being ignored by it.
+        if scope != .folder { nav.endSearch(); nav.searchScope = scope }
         let window = NSApp.keyWindow ?? NSApp.mainWindow
         if window?.toolbar?.items.contains(where: { $0.itemIdentifier.rawValue == "search" }) == true {
             workspace.searchFocusRequest += 1
             return
         }
         let alert = NSAlert()
-        alert.messageText = L10n.text("Filter Current Folder")
+        alert.messageText = scope == .folder ? L10n.text("Filter Current Folder") : L10n.format("Search %@", scope.title)
         let field = NSTextField(string: nav.filterText)
         field.frame = NSRect(x: 0, y: 0, width: 260, height: 24)
         alert.accessoryView = field
