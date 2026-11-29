@@ -39,7 +39,7 @@
 "Add to Favorites" = "お気に入りに追加";
 "Add" = "追加";
 "After a short delay, a preview appears: images, text, video and audio with a seek bar, documents." = "少し遅れて、画像、テキスト、シークバー付きのビデオとオーディオ、ドキュメントのプレビューが表示されます。";
-"AirDrop" = "エアドロップ";
+"AirDrop" = "AirDrop";
 "All Features" = "すべての機能";
 "All Tags..." = "すべてのタグ...";
 "All mouse actions are listed in Help › Shark Help." = "すべてのマウス操作は、ヘルプ › Shark ヘルプにリストされています。";
@@ -868,3 +868,8 @@
 "Search This Mac instead of this folder and its subfolders, and switch Name Only." = "このフォルダとサブフォルダの代わりにこのMacを検索し、「名前のみ」を切り替えます。";
 "Click a recent server" = "最近のサーバをクリック";
 "In Connect to Server, fill in that address. The x button forgets it." = "「サーバへ接続」でそのアドレスを入力します。×ボタンで履歴から削除します。";
+
+"Choose the files to send with AirDrop." = "AirDropで送信するファイルを選択してください。";
+"Open AirDrop Window" = "AirDropウインドウを開く";
+"Click AirDrop, or drop files onto it" = "AirDropをクリック、またはファイルをドロップ";
+"Send the selected or dropped files with AirDrop without leaving Shark; with nothing selected, choose the files to send. Right-click it to open the AirDrop window." = "選択またはドロップしたファイルをShark内からAirDropで送信します。何も選択していない場合は送信するファイルを選びます。右クリックでAirDropウインドウを開きます。";

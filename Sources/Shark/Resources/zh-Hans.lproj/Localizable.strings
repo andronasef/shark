@@ -39,7 +39,7 @@
 "Add to Favorites" = "添加到个人收藏";
 "Add" = "添加";
 "After a short delay, a preview appears: images, text, video and audio with a seek bar, documents." = "短暂延迟后，将出现预览：图像、文本、带有搜索栏的视频和音频、文档。";
-"AirDrop" = "空投";
+"AirDrop" = "隔空投送";
 "All Features" = "所有功能";
 "All Tags..." = "所有标签...";
 "All mouse actions are listed in Help › Shark Help." = "所有鼠标操作均在帮助 › Shark 帮助中列出。";
@@ -868,3 +868,8 @@
 "Search This Mac instead of this folder and its subfolders, and switch Name Only." = "改为搜索这台 Mac，而非此文件夹及其子文件夹，并切换“仅名称”。";
 "Click a recent server" = "点按最近的服务器";
 "In Connect to Server, fill in that address. The x button forgets it." = "在“连接服务器”中填入该地址。点按 x 按钮可将其忘记。";
+
+"Choose the files to send with AirDrop." = "选择要通过隔空投送发送的文件。";
+"Open AirDrop Window" = "打开隔空投送窗口";
+"Click AirDrop, or drop files onto it" = "点按隔空投送，或将文件拖到上面";
+"Send the selected or dropped files with AirDrop without leaving Shark; with nothing selected, choose the files to send. Right-click it to open the AirDrop window." = "无需离开 Shark 即可通过隔空投送发送所选或拖入的文件；未选择任何内容时，选择要发送的文件。右键点按可打开隔空投送窗口。";

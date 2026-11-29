@@ -39,7 +39,7 @@
 "Add to Favorites" = "إضافة إلى المفضلة";
 "Add" = "إضافة";
 "After a short delay, a preview appears: images, text, video and audio with a seek bar, documents." = "بعد مهلة قصيرة، تظهر معاينة: الصور والنصوص والفيديو والصوت مع شريط البحث والمستندات.";
-"AirDrop" = "ايردروب";
+"AirDrop" = "AirDrop";
 "All Features" = "جميع الميزات";
 "All Tags..." = "جميع العلامات...";
 "All mouse actions are listed in Help › Shark Help." = "يتم إدراج جميع إجراءات الماوس في التعليمات ›تعليمات Shark.";
@@ -868,3 +868,8 @@
 "Search This Mac instead of this folder and its subfolders, and switch Name Only." = "ابحث في هذا الـ Mac بدلًا من هذا المجلد ومجلداته الفرعية، وبدّل «الاسم فقط».";
 "Click a recent server" = "انقر على خادم حديث";
 "In Connect to Server, fill in that address. The x button forgets it." = "في «الاتصال بخادم» يملأ ذلك العنوان. زر x ينسى العنوان.";
+
+"Choose the files to send with AirDrop." = "اختر الملفات المراد إرسالها عبر AirDrop.";
+"Open AirDrop Window" = "فتح نافذة AirDrop";
+"Click AirDrop, or drop files onto it" = "انقر على AirDrop أو أفلت الملفات عليه";
+"Send the selected or dropped files with AirDrop without leaving Shark; with nothing selected, choose the files to send. Right-click it to open the AirDrop window." = "أرسل الملفات المحددة أو المُفلتة عبر AirDrop دون مغادرة Shark؛ وإن لم يكن هناك تحديد، فاختر الملفات المراد إرسالها. انقر بزر الماوس الأيمن لفتح نافذة AirDrop.";

@@ -275,9 +275,9 @@ public struct PlacesSidebarView: View {
                 if let favorite { locateFavorite(favorite) }
                 return
             }
-            // AirDrop is not a folder: hand it to the system's AirDrop window instead of browsing Finder.app.
+            // AirDrop is not a folder: send the selection (or files chosen now) from inside Shark.
             if kind == .airdrop {
-                NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app/Contents/Applications/AirDrop.app"))
+                SystemFileActions.airDropFromSidebar(selection: navigationState.selectedItems.map(\.url))
                 return
             }
             if kind == .recents { navigationState.showRecents(); return }
@@ -397,6 +397,9 @@ public struct PlacesSidebarView: View {
             .disabled(!available || isVirtualRow)
             Button(L10n.text("Show in Finder"), systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                 .disabled(!available || isVirtualRow)
+            if kind == .airdrop {
+                Button(L10n.text("Open AirDrop Window"), systemImage: "macwindow") { SystemFileActions.openAirDropWindow() }
+            }
             if TrashLocation.isTrash(url) {
                 Button(L10n.text("Empty Trash…"), systemImage: "trash.slash", role: .destructive) {
                     Task { await navigationState.emptyTrash() }
@@ -417,9 +420,8 @@ public struct PlacesSidebarView: View {
             guard available else { return false }
             if isVirtualRow {
                 // Dropping on AirDrop shares the files; Recents and Network accept nothing.
-                guard kind == .airdrop, let service = NSSharingService(named: .sendViaAirDrop),
-                      service.canPerform(withItems: urls) else { return false }
-                service.perform(withItems: urls)
+                guard kind == .airdrop, SystemFileActions.canAirDrop(urls) else { return false }
+                SystemFileActions.airDrop(urls)
                 return true
             }
             let modifiers = NSEvent.modifierFlags

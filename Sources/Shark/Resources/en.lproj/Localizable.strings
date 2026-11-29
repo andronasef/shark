@@ -868,3 +868,8 @@
 "Search This Mac instead of this folder and its subfolders, and switch Name Only." = "Search This Mac instead of this folder and its subfolders, and switch Name Only.";
 "Click a recent server" = "Click a recent server";
 "In Connect to Server, fill in that address. The x button forgets it." = "In Connect to Server, fill in that address. The x button forgets it.";
+
+"Choose the files to send with AirDrop." = "Choose the files to send with AirDrop.";
+"Open AirDrop Window" = "Open AirDrop Window";
+"Click AirDrop, or drop files onto it" = "Click AirDrop, or drop files onto it";
+"Send the selected or dropped files with AirDrop without leaving Shark; with nothing selected, choose the files to send. Right-click it to open the AirDrop window." = "Send the selected or dropped files with AirDrop without leaving Shark; with nothing selected, choose the files to send. Right-click it to open the AirDrop window.";

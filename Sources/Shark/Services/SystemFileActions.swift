@@ -18,6 +18,31 @@ enum SystemFileActions {
         service.perform(withItems: urls)
     }
 
+    /// The sidebar AirDrop row, without leaving Shark: selected files go straight to the receiver chooser;
+    /// with nothing selected, Shark asks which files to send.
+    static func airDropFromSidebar(selection: [URL]) {
+        if canAirDrop(selection) { airDrop(selection); return }
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        panel.prompt = L10n.text("AirDrop")
+        panel.message = L10n.text("Choose the files to send with AirDrop.")
+        let send: (NSApplication.ModalResponse) -> Void = { response in
+            if response == .OK { airDrop(panel.urls) }
+        }
+        if let window = NSApp.keyWindow ?? NSApp.mainWindow {
+            panel.beginSheetModal(for: window, completionHandler: send)
+        } else {
+            send(panel.runModal())
+        }
+    }
+
+    /// Apple's AirDrop window, for receiving or changing who can see this Mac.
+    static func openAirDropWindow() {
+        NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app/Contents/Applications/AirDrop.app"))
+    }
+
     // MARK: Print
 
     enum Printable { case pdf, image, text }

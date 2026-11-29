@@ -88,6 +88,7 @@ enum MouseHelp {
                 HelpBinding(gesture: L10n.text("Drop files onto a sidebar folder"), action: L10n.text("Move it there, or copy it if the folder is on another disk. Hold ⌥ to copy, ⌘ to move.")),
                 HelpBinding(gesture: L10n.text("Drop files onto a path segment"), action: L10n.text("Move them into that folder. Holding the drag there opens it after the spring-loading delay.")),
                 HelpBinding(gesture: L10n.text("Click Recents or Network"), action: L10n.text("Recents lists files you opened in the last 30 days, newest first; if Spotlight has nothing it shows recently used files from Desktop, Documents and Downloads only. Network opens Connect to Server.")),
+                HelpBinding(gesture: L10n.text("Click AirDrop, or drop files onto it"), action: L10n.text("Send the selected or dropped files with AirDrop without leaving Shark; with nothing selected, choose the files to send. Right-click it to open the AirDrop window.")),
                 HelpBinding(gesture: L10n.text("Click a tag"), action: L10n.text("Open a live Spotlight search for items with that tag.")),
                 HelpBinding(gesture: L10n.text("Click a Smart Folder"), action: L10n.text("Open its saved search and show live results.")),
                 HelpBinding(gesture: L10n.text("Right-click an ejectable volume"), action: L10n.text("Eject the volume. Available in Places and Folder Tree; macOS reports an error if it is busy.")),

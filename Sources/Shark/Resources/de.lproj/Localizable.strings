@@ -868,3 +868,8 @@
 "Search This Mac instead of this folder and its subfolders, and switch Name Only." = "Auf diesem Mac statt in diesem Ordner und seinen Unterordnern suchen und „Nur Name“ umschalten.";
 "Click a recent server" = "Auf einen letzten Server klicken";
 "In Connect to Server, fill in that address. The x button forgets it." = "In „Mit Server verbinden“ wird diese Adresse eingetragen. Mit dem x-Knopf wird sie vergessen.";
+
+"Choose the files to send with AirDrop." = "Wähle die Dateien, die per AirDrop gesendet werden sollen.";
+"Open AirDrop Window" = "AirDrop-Fenster öffnen";
+"Click AirDrop, or drop files onto it" = "Auf AirDrop klicken oder Dateien darauf ziehen";
+"Send the selected or dropped files with AirDrop without leaving Shark; with nothing selected, choose the files to send. Right-click it to open the AirDrop window." = "Die ausgewählten oder abgelegten Dateien per AirDrop senden, ohne Shark zu verlassen; ohne Auswahl die zu sendenden Dateien wählen. Rechtsklick öffnet das AirDrop-Fenster.";
