@@ -117,7 +117,11 @@ public enum ArchiveExtractor {
         if children.count == 1 {
             item = children[0]
         } else {
-            item = staging.appendingPathComponent(baseName(of: archive), isDirectory: true)
+            // Its own folder, so a name like "payload" or "errors.txt" can't collide with the scratch files.
+            let results = staging.appendingPathComponent("results", isDirectory: true)
+            try fileManager.createDirectory(at: results, withIntermediateDirectories: false)
+            let base = baseName(of: archive)
+            item = results.appendingPathComponent(base.isEmpty ? name.trimmingCharacters(in: CharacterSet(charactersIn: ".")) : base, isDirectory: true)
             try fileManager.moveItem(at: payload, to: item)
         }
 

@@ -97,6 +97,16 @@ final class ArchiveExtractorTests: XCTestCase {
         XCTAssertFalse(trashed.contains { $0.hasPrefix(name) }, "the emptied staging folder is deleted, not trashed")
     }
 
+    func testArchivesNamedLikeScratchFilesStillExtract() async throws {
+        for name in ["payload", "errors.txt", "listing.txt", "results"] {
+            let archive = try makeZip(named: "\(name).zip", files: ["a.txt": "A", "b.txt": "B"])
+            let result = try await ArchiveExtractor.extract(archive, resolve: keepAll)
+            XCTAssertNil(result.error, name)
+            XCTAssertEqual(text("\(name)/a.txt"), "A", name)
+            XCTAssertEqual(text("\(name)/b.txt"), "B", name)
+        }
+    }
+
     func testSeveralTopLevelItemsGoIntoAFolderNamedAfterTheArchive() async throws {
         let archive = try makeZip(named: "bundle.zip", files: ["a.txt": "A", "b.txt": "B"])
         _ = try await ArchiveExtractor.extract(archive, resolve: keepAll)
