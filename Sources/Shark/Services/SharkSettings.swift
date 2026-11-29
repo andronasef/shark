@@ -16,14 +16,6 @@ public enum AppAppearance: String, CaseIterable, Identifiable, Sendable {
         case .dark: return NSAppearance(named: .darkAqua)
         }
     }
-
-    public var colorScheme: ColorScheme? {
-        switch self {
-        case .system: return nil
-        case .light: return .light
-        case .dark: return .dark
-        }
-    }
 }
 
 public enum DefaultStartupLocation: String, CaseIterable, Identifiable, Sendable {

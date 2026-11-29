@@ -106,11 +106,8 @@ struct SharkApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @State private var onboarding = OnboardingState()
     @AppStorage(AppLocalization.preferenceKey) private var languagePreference = AppLanguage.system.rawValue
-    @AppStorage("appAppearance") private var appAppearance = AppAppearance.system.rawValue
-
-    private var preferredColorScheme: ColorScheme? {
-        AppAppearance(rawValue: appAppearance)?.colorScheme
-    }
+    // Appearance is NSApp.appearance (SharkSettings.applyAppearance), which every window inherits.
+    // Don't use .preferredColorScheme here: once it pins .light, going back to nil never unpins the window.
 
     var body: some Scene {
         // One window: the menu commands and the session drive a single WorkspaceState, so a second
@@ -119,7 +116,6 @@ struct SharkApp: App {
             MainWindowView(appDelegate: appDelegate, onboarding: onboarding)
                 .environment(\.locale, AppLocalization.locale)
                 .environment(\.layoutDirection, AppLocalization.layoutDirection)
-                .preferredColorScheme(preferredColorScheme)
                 .frame(minWidth: 850, minHeight: 550)
         }
         .windowStyle(.titleBar)
@@ -135,14 +131,12 @@ struct SharkApp: App {
             HelpView()
                 .environment(\.locale, AppLocalization.locale)
                 .environment(\.layoutDirection, AppLocalization.layoutDirection)
-                .preferredColorScheme(preferredColorScheme)
         }
 
         Window(L10n.text("Connect to Server"), id: "connect-server") {
             ConnectToServerView()
                 .environment(\.locale, AppLocalization.locale)
                 .environment(\.layoutDirection, AppLocalization.layoutDirection)
-                .preferredColorScheme(preferredColorScheme)
         }
         .windowResizability(.contentSize)
 
@@ -150,7 +144,6 @@ struct SharkApp: App {
             SettingsView()
                 .environment(\.locale, AppLocalization.locale)
                 .environment(\.layoutDirection, AppLocalization.layoutDirection)
-                .preferredColorScheme(preferredColorScheme)
         }
     }
 }

@@ -15,13 +15,10 @@ final class AppearanceSettingsTests: XCTestCase {
 
     func testAppearanceMappings() {
         XCTAssertNil(AppAppearance.system.nsAppearance)
-        XCTAssertNil(AppAppearance.system.colorScheme)
 
         XCTAssertEqual(AppAppearance.light.nsAppearance?.name, NSAppearance.Name.aqua)
-        XCTAssertEqual(AppAppearance.light.colorScheme, .light)
 
         XCTAssertEqual(AppAppearance.dark.nsAppearance?.name, NSAppearance.Name.darkAqua)
-        XCTAssertEqual(AppAppearance.dark.colorScheme, .dark)
     }
 
     func testUnknownRawValueFallsBackToSystem() {
