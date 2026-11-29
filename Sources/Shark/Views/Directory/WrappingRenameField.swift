@@ -20,11 +20,17 @@ enum RenameEditorMetrics {
         return lines + 2 * verticalInset
     }
 
-    /// The trimmed name with line breaks turned into spaces, or nil (cancel) when it is empty or unchanged.
+    /// Line breaks and tabs become spaces, so pasted text cannot put them into a file name.
+    static func singleLine(_ text: String) -> String {
+        String(text.map { $0.isNewline || $0 == "\t" ? " " : $0 })
+    }
+
+    /// The trimmed name with line breaks turned into single spaces, or nil (cancel) when it is empty or unchanged.
     static func committedName(from text: String, initialName: String) -> String? {
         let name = text
-            .trimmingCharacters(in: .whitespacesAndNewlines)
             .split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
             .joined(separator: " ")
         return name.isEmpty || name == initialName ? nil : name
     }
@@ -71,7 +77,7 @@ struct WrappingRenameField: View {
             scroll.layer?.borderWidth = 1.5
             scroll.layer?.borderColor = NSColor.controlAccentColor.cgColor
 
-            let textView = NSTextView(usingTextLayoutManager: false)
+            let textView = RenameTextView(usingTextLayoutManager: false)
             textView.frame = scroll.bounds
             textView.minSize = NSSize(width: 0, height: 0)
             textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
@@ -170,8 +176,19 @@ struct WrappingRenameField: View {
                 return true
             }
 
+            func textView(_ textView: NSTextView, shouldChangeTextIn range: NSRange, replacementString: String?) -> Bool {
+                guard let text = replacementString else { return true }
+                let clean = RenameEditorMetrics.singleLine(text)
+                guard clean != text else { return true }
+                textView.insertText(clean, replacementRange: range)   // comes back here with nothing left to clean
+                return false
+            }
+
             func textDidEndEditing(_ notification: Notification) {
-                if let textView = notification.object as? NSTextView { commit(textView.string) }
+                guard let textView = notification.object as? NSTextView else { return }
+                // A cell scrolled out of the lazy grid is torn down and its editor resigns; that is not
+                // the user finishing the rename, so nothing typed is saved.
+                if (textView as? RenameTextView)?.isLeavingWindow == true { cancel() } else { commit(textView.string) }
             }
 
             private func commit(_ text: String) {
@@ -190,5 +207,15 @@ struct WrappingRenameField: View {
                 parent.onCancel()
             }
         }
+    }
+}
+
+/// Notes that it is being taken out of its window, which is how the grid discards a scrolled-out cell.
+private final class RenameTextView: NSTextView {
+    private(set) var isLeavingWindow = false
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow == nil { isLeavingWindow = true }
+        super.viewWillMove(toWindow: newWindow)
     }
 }

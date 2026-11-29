@@ -34,4 +34,14 @@ struct WrappingRenameFieldTests {
         #expect(RenameEditorMetrics.committedName(from: "  \n", initialName: "old.txt") == nil)
         #expect(RenameEditorMetrics.committedName(from: "old.txt", initialName: "old.txt") == nil)
     }
+
+    @Test func innerWhitespaceAroundLineBreaksIsTrimmed() {
+        #expect(RenameEditorMetrics.committedName(from: "a \n b", initialName: "old.txt") == "a b")
+        #expect(RenameEditorMetrics.committedName(from: "a\n\n b ", initialName: "old.txt") == "a b")
+    }
+
+    @Test func pastedTabsAndLineBreaksBecomeSpaces() {
+        #expect(RenameEditorMetrics.singleLine("a\tb\nc\r\nd") == "a b c d")
+        #expect(RenameEditorMetrics.singleLine("plain name.txt") == "plain name.txt")
+    }
 }
