@@ -47,6 +47,24 @@ final class FileCopierTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: target.path))
     }
 
+    func testFailedCopyLeavesNothingBehind() async throws {
+        let root = try makeSource().dir
+        defer { try? FileManager.default.removeItem(at: root) }
+        let target = root.appendingPathComponent("missing copy")
+        do { try await FileCopier.copy(root.appendingPathComponent("missing"), to: target, control: nil); XCTFail("no source") } catch {}
+        XCTAssertFalse(FileManager.default.fileExists(atPath: target.path))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path).filter { $0.hasPrefix(".shark-copy-") }, [])
+    }
+
+    func testSuccessfulCopyLeavesNoScratchFolder() async throws {
+        let root = try makeSource().dir
+        defer { try? FileManager.default.removeItem(at: root) }
+        let src = root.appendingPathComponent("one.txt")
+        try "x".write(to: src, atomically: true, encoding: .utf8)
+        try await FileCopier.copy(src, to: root.appendingPathComponent("one copy.txt"), control: nil)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path).filter { $0.hasPrefix(".shark-copy-") }, [])
+    }
+
     func testExistingTargetIsNeverOverwritten() async throws {
         let (dir, file) = try makeSource()
         defer { try? FileManager.default.removeItem(at: dir) }

@@ -61,6 +61,7 @@ enum FileCopier {
     private static let flagNoFollow: UInt32 = (1 << 18) | (1 << 19)
     private static let flagExclusive: UInt32 = 1 << 17
     private static let flagClone: UInt32 = 1 << 24
+    private static let renameExclusive: UInt32 = 0x4   // RENAME_EXCL in <sys/stdio.h>
     private static let stateStatusCB: UInt32 = 6
     private static let stateStatusCtx: UInt32 = 7
     private static let stateCopied: UInt32 = 8
@@ -97,8 +98,9 @@ enum FileCopier {
         return sum
     }
 
-    /// Copies off the calling actor. On cancel or failure the half-written `target` is removed
-    /// (callers only pass a name that did not exist) and the error is thrown.
+    /// Copies off the calling actor. The copy is made under a private name beside `target` and renamed
+    /// into place only when complete, so a cancel or failure removes it without ever touching `target`.
+    /// EEXIST means `target` belongs to someone else and was left alone.
     static func copy(_ source: URL, to target: URL, control: TransferControl?) async throws {
         try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
             DispatchQueue.global(qos: .userInitiated).async {
@@ -112,17 +114,27 @@ enum FileCopier {
         var info = stat()
         if lstat(target.path, &info) == 0 { throw POSIXError(.EEXIST) }
         control?.setCurrent(source.lastPathComponent)
+        let scratch = target.deletingLastPathComponent().appendingPathComponent(".shark-copy-\(UUID().uuidString)")
         let context = Context(control)
         let state = copyfile_state_alloc()
         defer { copyfile_state_free(state) }
         copyfile_state_set(state, stateStatusCB, unsafeBitCast(callback, to: UnsafeRawPointer.self))
         copyfile_state_set(state, stateStatusCtx, Unmanaged.passUnretained(context).toOpaque())
-        let result = copyfile(source.path, target.path, state, flagAll | flagRecursive | flagNoFollow | flagExclusive | flagClone)
+        let result = copyfile(source.path, scratch.path, state, flagAll | flagRecursive | flagNoFollow | flagExclusive | flagClone)
         if result != 0 {
             let code = errno
-            // Only remove what this call made: with EEXIST the target belongs to someone else.
-            if code != EEXIST { try? FileManager.default.removeItem(at: target) }
+            try? FileManager.default.removeItem(at: scratch)
             if control?.isCancelled == true || code == ECANCELED { throw CancellationError() }
+            throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+        }
+        // Publish without replacing anything. Volumes without exclusive rename (some network shares) get a plain one.
+        var published = renamex_np(scratch.path, target.path, renameExclusive)
+        if published != 0, errno == ENOTSUP || errno == EINVAL, lstat(target.path, &info) != 0 {
+            published = rename(scratch.path, target.path)
+        }
+        if published != 0 {
+            let code = errno
+            try? FileManager.default.removeItem(at: scratch)
             throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
         }
         // A clone copies instantly and reports no progress: count what was not reported.
