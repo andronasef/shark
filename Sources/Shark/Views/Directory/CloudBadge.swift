@@ -29,7 +29,8 @@ struct CloudBadge: View {
         if let symbol, let text = Self.description(for: item) {
             let isError: Bool = { if case .error = item.cloudState { return true }; return false }()
             Image(systemName: symbol)
-                .font(.system(size: max(9, size * 0.34), weight: .semibold))
+                // Grows with the icon but stops at 22 pt, or the Gallery's 320 pt preview gets a 109 pt glyph.
+                .font(.system(size: min(max(9, size * 0.34), 22), weight: .semibold))
                 .foregroundStyle(isError ? Color.red : Color.accentColor)
                 .padding(1)
                 .background(.thinMaterial, in: Circle())
