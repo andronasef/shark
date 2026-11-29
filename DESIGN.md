@@ -22,6 +22,7 @@ Shark strictly adheres to macOS Human Interface Guidelines (HIG) with an 8pt-bas
   - Row height: `32` pt, with `14` pt labels and `22` pt icon slots.
   - Inset panel: `20` pt continuous corners, `6` pt horizontal inset, adaptive material with a subtle blue-to-neutral outline.
   - Section headings: `12` pt semibold in a full-width `26` pt hit area, with `14` pt top spacing, hover feedback, and a separate keyboard focus outline.
+  - Hover: one pointer location for the whole sidebar, matched against the rows' drawn frames in the same coordinate space; the smallest frame under the pointer is the hovered one. Rows never use their own tracking areas (they drifted a toolbar height on macOS 27).
   - Expansion, keyboard focus, and folder selection are independent. Headings support Space/Return and Left/Right; Up/Down moves focus among visible sidebar controls. Collapsing moves child focus to the heading and retains folder selection. Expansion is persisted; Reduce Motion disables the 180 ms transition.
   - Sidebar folder navigation and exact-match selection follow the active pane. Favorites containing the current folder show a subtle dot instead of a selected fill.
   - Favorites are persistent, user-selected folder shortcuts. Add/reorder insertion targets are distinct from folder destinations; internal shortcut drags cannot move files. Removal leaves folders intact. Unavailable targets retain their labels and offer relocation.

@@ -7,7 +7,7 @@ struct HoverReveal<Content: View>: View {
     @ViewBuilder let content: (Bool) -> Content
 
     var body: some View {
-        content(isHovering).onHover { isHovering = $0 }
+        content(isHovering).sidebarHover { isHovering = $0 }
     }
 }
 

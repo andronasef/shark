@@ -54,7 +54,7 @@ struct SidebarSectionGroup<Content: View>: View {
             .focusable()
             .focusEffectDisabled()
             .focused($focus, equals: headerID)
-            .onHover { isHovered = $0 }
+            .sidebarHover { isHovered = $0 }
             .onKeyPress(.rightArrow) { setExpanded(true); return .handled }
             .onKeyPress(.leftArrow) { setExpanded(false); return .handled }
             .onKeyPress(.return) { setExpanded(!expanded); return .handled }

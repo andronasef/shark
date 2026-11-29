@@ -25,6 +25,7 @@ public struct PlacesSidebarView: View {
     @State private var favoritesStore = SidebarFavoritesStore.shared
     @FocusState private var sidebarFocus: String?
     @State private var hoveredRow: String?
+    @State private var hoverTracker = SidebarHoverTracker()
     @State private var dropTargetRow: String?
     @State private var locations: [SidebarItem] = Self.standardLocations
     @AppStorage(SidebarStyle.storageKey) private var sidebarStyleValue = SidebarStyle.places.rawValue
@@ -195,6 +196,7 @@ public struct PlacesSidebarView: View {
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
+        .sidebarHoverTracking(hoverTracker)
         .background {
             sidebarBackdrop
                 .padding(.horizontal, 6)
@@ -362,7 +364,10 @@ public struct PlacesSidebarView: View {
         .focused($sidebarFocus, equals: rowID)
         .onKeyPress(.space) { activate(); return .handled }
         .onKeyPress(.return) { activate(); return .handled }
-        .onHover { hoveredRow = $0 ? rowID : nil }
+        // The row being left may report after the row being entered; only clear our own hover.
+        .sidebarHover { hovering in
+            if hovering { hoveredRow = rowID } else if hoveredRow == rowID { hoveredRow = nil }
+        }
         .onKeyPress(.leftArrow) {
             guard section != "Top" else { return .ignored }
             sidebarFocus = "\(section):header"

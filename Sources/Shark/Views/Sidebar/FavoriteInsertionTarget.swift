@@ -76,6 +76,6 @@ struct SidebarRowFeedback: ViewModifier {
                     RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor, lineWidth: 1.5)
                 }
             }
-            .onHover { isHovered = $0 }
+            .sidebarHover { isHovered = $0 }
     }
 }
