@@ -4,17 +4,14 @@ All notable changes to the Shark file manager project are documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0-alpha.6] - 2026-11-30
 
 ### User Changelog
-- **Search That Goes Deep**: search now covers this folder and everything inside it; one click switches to your whole Mac, and hidden files stay out.
-- **Finder Tags**: add, remove and see your real Finder tags as colored dots, and click a tag in the sidebar to find everything with it.
-- **AirDrop Without Leaving Shark**: click AirDrop in the sidebar for a Finder-style page that sends dropped or selected files.
-- **Recents & Sidebar Places**: open files from the last 30 days in one click, and choose which places the sidebar shows.
-- **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled without leaving half-copied files.
-- **Group By**: group a folder by kind or date with clear headers, in both list and icon views.
-- **Smoother Drag and Drop**: a drag you let go of with nowhere to land now slides back home instead of freezing and vanishing.
-- **Trash Opens Without Extra Setup**: Shark now shows what's in your Trash even without Full Disk Access, and a big Trash shows progress instead of sitting still.
+- **Automatic Updates**: copies from the website or Homebrew now update themselves, after showing what's new and asking first.
+- **Search That Goes Deep**: search now covers this folder and everything inside it; one click switches to your whole Mac.
+- **Finder Tags**: add, remove and see your real Finder tags as colored dots, and click a tag to find everything with it.
+- **AirDrop Without Leaving Shark**: click AirDrop in the sidebar for a page that sends dropped or selected files.
+- **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled safely.
 
 ### Added
 - Updates install themselves with [Sparkle](https://sparkle-project.org) for every copy not from the Mac App Store (DMG or Homebrew): Check for Updates… and the daily check show the release notes, then download, verify (EdDSA) and install the update and relaunch when you agree. The feed is `shark.andronasef.com/appcast.xml`, written by `scripts/package.sh` and published by the release action; the Homebrew cask is marked `auto_updates`. The Mac App Store build is compiled without Sparkle and still only points to the App Store.
