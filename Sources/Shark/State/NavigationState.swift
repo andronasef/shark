@@ -249,7 +249,10 @@ public final class NavigationState {
         restartSearch()
     }
 
-    public var viewMode: ViewMode = .grid
+    public var viewMode: ViewMode = .grid {
+        // Columns and Gallery draw no group headers, so they keep the plain sorted order.
+        didSet { if oldValue != viewMode, groupField != .none { refreshVisibleItems() } }
+    }
     public var iconSize: CGFloat = 80.0
 
     public var sortField: SortField = .name {
@@ -631,7 +634,7 @@ public final class NavigationState {
         // Spotlight already matched a deep search; a tag or Recents list is narrowed by name instead.
         let narrowedByName = !filterText.isEmpty && (!isShowingSearchResults || activeTag != nil || showsRecents)
         let visible = narrowedByName ? sortedItems.filter { $0.name.localizedStandardContains(filterText) } : sortedItems
-        itemGroups = Grouping.group(visible, by: groupField)
+        itemGroups = Grouping.group(visible, by: [.grid, .details].contains(viewMode) ? groupField : .none)
         let result = itemGroups.isEmpty ? visible : itemGroups.flatMap(\.items)
         filteredAndSortedItems = result
         var indices: [URL: Int] = [:]

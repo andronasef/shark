@@ -88,4 +88,18 @@ final class GroupingTests: XCTestCase {
         state.selectAboveItem()
         XCTAssertEqual(state.selectedItemIDs, [order[0].id])
     }
+
+    @MainActor
+    func testGroupingAppliesOnlyToIconsAndList() {
+        let state = NavigationState()
+        state.items = [FileItem(url: URL(fileURLWithPath: "/g/a.txt"), name: "a.txt", isDirectory: false, kindDescription: "Text"),
+                       FileItem(url: URL(fileURLWithPath: "/g/b.png"), name: "b.png", isDirectory: false, kindDescription: "Image")]
+        state.groupField = .kind
+        state.viewMode = .details
+        XCTAssertEqual(state.itemGroups.count, 2)
+        state.viewMode = .compact
+        XCTAssertTrue(state.itemGroups.isEmpty, "Columns draw no headers, so items keep plain sort order")
+        state.viewMode = .grid
+        XCTAssertEqual(state.itemGroups.count, 2)
+    }
 }
