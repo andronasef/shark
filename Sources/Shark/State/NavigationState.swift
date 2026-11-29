@@ -289,8 +289,9 @@ public final class NavigationState {
         refreshSortedItems()
     }
 
+    /// Back also closes a tag, Recents or search view, so it works with no history.
     public var canGoBack: Bool {
-        !backStack.isEmpty
+        !backStack.isEmpty || isShowingSearchResults
     }
 
     public var canGoForward: Bool {
@@ -418,6 +419,7 @@ public final class NavigationState {
 
     public func goForward() {
         guard canGoForward, let next = forwardStack.popLast() else { return }
+        endSearch()
         backStack.append(currentURL)
         currentURL = next
         pathInputText = next.path

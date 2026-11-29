@@ -62,6 +62,22 @@ final class SearchTests: XCTestCase {
         XCTAssertEqual(tab.title, "tmp")
     }
 
+    @MainActor
+    func testBackLeavesATagViewWithNoHistoryAndForwardEndsSearch() {
+        let nav = NavigationState(initialURL: URL(fileURLWithPath: "/tmp"), readDirectory: { _, _ in [] })
+        XCTAssertFalse(nav.canGoBack)
+        nav.showRecents()
+        XCTAssertTrue(nav.canGoBack)
+        nav.goBack()
+        XCTAssertFalse(nav.showsRecents)
+        nav.navigateTo(URL(fileURLWithPath: "/usr"))
+        nav.goBack()
+        nav.showRecents()
+        nav.goForward()
+        XCTAssertFalse(nav.isShowingSearchResults)
+        XCTAssertEqual(nav.currentURL.path, "/usr")
+    }
+
     func testCancelledWalkStopsEarly() async throws {
         let root = try makeTree()
         defer { try? FileManager.default.removeItem(at: root) }

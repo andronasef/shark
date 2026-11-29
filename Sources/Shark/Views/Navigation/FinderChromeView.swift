@@ -130,6 +130,8 @@ struct FinderSearchField: View {
     @Binding var scope: SearchScope
     @Binding var nameOnly: Bool
     var focusRequest = 0
+    /// Escape: also leaves a tag or Recents view, which clearing the text does not.
+    var onExit: () -> Void = {}
     @FocusState private var focused: Bool
     @Environment(\.colorScheme) private var colorScheme
 
@@ -158,7 +160,7 @@ struct FinderSearchField: View {
                 .font(.system(size: 12))
                 .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.95) : Color.primary)
                 .accessibilityLabel(L10n.text("Search files in current folder"))
-                .onExitCommand { text = ""; scope = .folder }
+                .onExitCommand { text = ""; scope = .folder; onExit() }
                 .focused($focused)
                 .onChange(of: focusRequest) { focused = true }
                 .background(ToolbarFieldFocuser(request: focusRequest, onAppear: false))
