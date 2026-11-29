@@ -382,14 +382,14 @@ struct IconGridItemView: View {
                     if isRenaming {
                         WrappingRenameField(
                             initialName: item.name,
-                            width: max(iconSize + 28, 104) - 4,
+                            width: IconGridGeometry.cellWidth(iconSize: iconSize) - 4,
                             onCommit: onCommitRename,
                             onCancel: onCancelRename
                         )
                     }
                 }
         }
-        .frame(width: max(iconSize + 28, 104))
+        .frame(width: IconGridGeometry.cellWidth(iconSize: iconSize))
         .contentShape(Rectangle())
         .overlay(alignment: .topTrailing) {
             SubfolderTip(item: item, isHovering: isHovering, size: 26, onNavigate: onSubfolderNavigate)
