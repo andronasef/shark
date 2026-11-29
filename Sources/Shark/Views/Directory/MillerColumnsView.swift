@@ -162,7 +162,8 @@ public struct MillerColumnsView: View {
                                 return true
                             } isTargeted: { targeted in
                                 guard item.isNavigableDirectory else { return }
-                                SpringLoader.shared.target(targeted, id: item.url) { onActivate(item) }
+                                // Like the other views: onActivate would open a new tab while ⌘ is held for a move.
+                                SpringLoader.shared.target(targeted, id: item.url) { navigationState.navigateTo(item.url) }
                             }
                             .contextMenu {
                                 contextMenuBuilder(item)
