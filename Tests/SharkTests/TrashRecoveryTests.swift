@@ -132,6 +132,31 @@ final class TrashRecoveryTests: XCTestCase {
         XCTAssertEqual(pairs[0].destination.lastPathComponent, "a.txt")
     }
 
+    func testPutBackMergeDropsTheEmptiedTrashFolderInsteadOfTrashingItAgain() async throws {
+        let folder = try make("docs/Box/a.txt", "a").deletingLastPathComponent()
+        let trashed = try await FileOperationsService.shared.trash(items: [folder])[0].inTrash
+        defer { try? FileManager.default.removeItem(at: trashed) }
+        _ = try make("docs/Box/b.txt", "b")
+        let merge: CollisionHandler = { _ in (.merge, false) }
+        let result = await FileOperationsService.shared.putBack(items: [trashed], resolve: merge)
+        XCTAssertNil(result.transfer.error)
+        XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent("a.txt")), "a")
+        XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent("b.txt")), "b")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: trashed.path))
+        XCTAssertFalse(result.transfer.actions.contains { if case .trash = $0 { true } else { false } })
+        XCTAssertNil(TrashRecordStore.shared.original(forTrashed: trashed))
+    }
+
+    @MainActor
+    func testUndoOfAMoveWhoseSourceIsItsDestinationDoesNotWedgeTheHistory() async throws {
+        let file = try make("same.txt")
+        let undo = FileUndoService()
+        undo.record(.trash(restorations: [(file, file)]))
+        try await undo.undo()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertFalse(undo.canUndo, "the step was consumed")
+    }
+
     func testSharkTrashCreatesARecordThatPutBackUses() async throws {
         let store = TrashRecordStore.shared
         let file = try make("docs/real.txt", "keep")

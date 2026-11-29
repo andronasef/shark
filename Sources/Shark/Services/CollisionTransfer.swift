@@ -202,8 +202,11 @@ extension FileOperationsService {
             let children = try fileManager.contentsOfDirectory(at: item, includingPropertiesForKeys: nil, options: [])
             for child in children where !run.stopped { try await place(child, into: destination, run: &run) }
             // A moved-from folder that ended up empty goes to the Trash (undoable) instead of lingering.
+            // One that is already in the Trash (Put Back) is simply dropped: trashing it again would
+            // record a Trash-to-Trash "restoration" that can never be undone.
             if run.mode == .move, !run.stopped,
                (try? fileManager.contentsOfDirectory(atPath: item.path))?.isEmpty == true {
+                if TrashLocation.contains(item) { return try fileManager.removeItem(at: item) }
                 var trashed: NSURL?
                 try fileManager.trashItem(at: item, resultingItemURL: &trashed)
                 if let inTrash = trashed as URL? {

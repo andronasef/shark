@@ -175,7 +175,8 @@ public final class FileUndoService {
     /// destination stops the undo with an error instead of replacing what is there now.
     private nonisolated static func moveBack(_ moves: [(from: URL, to: URL)]) throws {
         let fileManager = FileManager.default
-        let present = moves.reversed().filter { fileManager.fileExists(atPath: $0.from.path) }
+        // A move whose source and destination are the same path has nothing to undo.
+        let present = moves.reversed().filter { fileManager.fileExists(atPath: $0.from.path) && $0.from.standardizedFileURL.path != $0.to.standardizedFileURL.path }
         for move in present {
             let caseOnly = move.from.path.caseInsensitiveCompare(move.to.path) == .orderedSame
             if !caseOnly && fileManager.fileExists(atPath: move.to.path) {

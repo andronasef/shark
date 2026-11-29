@@ -105,6 +105,13 @@ public enum TrashLocation {
     public static func isTrash(_ url: URL) -> Bool {
         url.standardizedFileURL.resolvingSymlinksInPath().path == userTrash.standardizedFileURL.resolvingSymlinksInPath().path
     }
+
+    /// True for the Trash folder and everything inside it, on the home volume or another one.
+    public static func contains(_ url: URL) -> Bool {
+        let path = url.standardizedFileURL.resolvingSymlinksInPath().path
+        let trash = userTrash.standardizedFileURL.resolvingSymlinksInPath().path
+        return path == trash || path.hasPrefix(trash + "/") || url.pathComponents.contains(".Trashes")
+    }
 }
 
 extension FileOperationsService {
