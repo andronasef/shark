@@ -150,8 +150,8 @@ No capability from the three authorized groups is deferred. Git badges and an in
 | TRASH-02 | Phase 15 | Complete |
 | TRASH-03 | Phase 15 | Complete |
 | EXT-01 | Phase 16 | Complete |
-| CLOUD-01 | Phase 17 | Pending |
-| CLOUD-02 | Phase 17 | Pending |
+| CLOUD-01 | Phase 20 | Pending |
+| CLOUD-02 | Phase 20 | Pending |
 | SEARCH-01 | Phase 18 | Complete |
 | SEARCH-02 | Phase 18 | Complete |
 | SEARCH-03 | Phase 18 | Complete |
@@ -164,26 +164,26 @@ No capability from the three authorized groups is deferred. Git badges and an in
 | PLACE-03 | Phase 20 | Pending |
 | TRANSFER-01 | Phase 21 | Pending |
 | TRANSFER-02 | Phase 21 | Pending |
-| LINK-01 | Phase 22 | Pending |
-| LINK-02 | Phase 22 | Pending |
-| SPRING-01 | Phase 23 | Pending |
-| SPRING-02 | Phase 23 | Pending |
-| INFO-01 | Phase 24 | Pending |
-| INFO-02 | Phase 24 | Pending |
-| SERVER-01 | Phase 25 | Pending |
-| SERVER-02 | Phase 25 | Pending |
-| QUICK-01 | Phase 26 | Pending |
-| QUICK-02 | Phase 26 | Pending |
-| QUICK-03 | Phase 26 | Pending |
-| GROUP-01 | Phase 27 | Pending |
-| GROUP-02 | Phase 27 | Pending |
-| SMART-01 | Phase 28 | Pending |
-| SMART-02 | Phase 28 | Pending |
-| AIR-01 | Phase 29 | Pending |
-| PRINT-01 | Phase 30 | Pending |
-| PRINT-02 | Phase 30 | Pending |
-| SERVICE-01 | Phase 31 | Pending |
-| SERVICE-02 | Phase 31 | Pending |
+| LINK-01 | Phase 21 | Pending |
+| LINK-02 | Phase 21 | Pending |
+| SPRING-01 | Phase 20 | Pending |
+| SPRING-02 | Phase 20 | Pending |
+| INFO-01 | Phase 21 | Pending |
+| INFO-02 | Phase 21 | Pending |
+| SERVER-01 | Phase 20 | Pending |
+| SERVER-02 | Phase 20 | Pending |
+| QUICK-01 | Phase 21 | Pending |
+| QUICK-02 | Phase 21 | Pending |
+| QUICK-03 | Phase 21 | Pending |
+| GROUP-01 | Phase 22 | Pending |
+| GROUP-02 | Phase 22 | Pending |
+| SMART-01 | Phase 22 | Pending |
+| SMART-02 | Phase 22 | Pending |
+| AIR-01 | Phase 22 | Pending |
+| PRINT-01 | Phase 22 | Pending |
+| PRINT-02 | Phase 22 | Pending |
+| SERVICE-01 | Phase 22 | Pending |
+| SERVICE-02 | Phase 22 | Pending |
 
 **Coverage:** 47 requirements; 47 mapped exactly once; 0 unmapped. All Pending at initialization.
 

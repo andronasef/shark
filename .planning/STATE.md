@@ -11,8 +11,8 @@ last_activity: 2026-11-06
 last_activity_desc: Milestone v2.1 initialized with 47 mapped requirements and phases 12–31
 state_head: 1960e0319c739d054a5022e2c26e06de01f99ac0
 progress:
-  total_phases: 20
-  completed_phases: 1
+  total_phases: 11
+  completed_phases: 8
   total_plans: 1
   completed_plans: 1
   percent: 5
@@ -40,7 +40,7 @@ Progress: [█░░░░░░░░░] 5% (0/20 phases complete)
 
 - Latest authority: user requested gsd-autonomous implementation of all three groups on 2026-11-06. Group 3 is in scope; choose reasonable native defaults instead of reopening agreed questions.
 - Execution scope: EVERYDAY-MAC-MILESTONE.md; root ROADMAP.md explains decisions; REQUIREMENTS.md maps all 47 requirements exactly once.
-- Group ranges: Group 1 phases 12–19; Group 2 phases 20–25; Group 3 phases 26–31. Audit/complete/cleanup only after genuine verification; no public version bump, tag, deployment or release requested.
+- Phase structure changed 2026-11-29: original 17 and 20–31 consolidated into Phases 20, 21, 22 (see ROADMAP). Phases 12–16, 18, 19 are done; 17 is merged into 20. Audit/complete/cleanup only after genuine verification; no public version bump, tag, deployment or release requested.
 - Baselines reported by parent 2026-11-06: swift test passed after clearing stale .build cache; website npm run build passed (10 pages). No source/dependency/toolchain changes were needed. cua-driver 0.37.0 daemon is healthy for native QA.
 - Preserve unrelated untracked .claude/. Volume eject already committed as a19a03d.
 - Phase research should validate public APIs, actual archive format support, iCloud metadata/account limits and real Services behavior. No new project-wide research was needed for milestone setup.

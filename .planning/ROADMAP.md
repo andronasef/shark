@@ -4,7 +4,7 @@
 
 - ✅ **v1.0 Dolphin Core** — Phases 1–6 (recorded complete 2026-10-13); `milestones/v1.0-ROADMAP.md`.
 - ✅ **v2.0 Finder Look, QTTabBar Power** — Phases 7–11 (recorded complete 2026-10-20); `milestones/v2.0-ROADMAP.md`.
-- 🚧 **v2.1 Everyday Mac Workflows** — Phases 12–31, all three groups (started 2026-11-06).
+- 🚧 **v2.1 Everyday Mac Workflows** — Phases 12–22 (20–22 consolidated from original 17 and 20–31) (started 2026-11-06).
 
 ## v2.1 — Everyday Mac Workflows
 
@@ -23,27 +23,15 @@ Every phase includes its meaningful tests, native UI inspection, Help/catalog/ch
 - [x] **Phase 14: Safe Archive Extraction** — Extract with staging, collision choices and native fallback.
 - [x] **Phase 15: Trash Recovery and Empty Trash** — Persistent Put Back and confirmed Finder-mediated emptying.
 - [x] **Phase 16: Extension Change Warnings** — Protect file-type changes across rename entry points.
-- [ ] **Phase 17: iCloud Availability and Actions** — Accurate state badges, download and remove-download workflows.
+- [~] **Phase 17: iCloud Availability and Actions** — merged into Phase 20.
 - [x] **Phase 18: Scoped Live Search Locations** — Spotlight, unindexed-volume fallback, history and real result actions.
 - [x] **Phase 19: Real Finder Tags** — Edit, display, sort and search actual Finder tags.
 
-### Group 2 — expected Mac workflows
+### Group 2 and 3 — consolidated into three phases (2026-11-29)
 
-- [ ] **Phase 20: Recents and Configurable Places** — Real Recents, useful hideable defaults and honest AirDrop placement.
-- [ ] **Phase 21: Transfer Progress and Controls** — Speed, remaining time, operation list, pause and safe cancel.
-- [ ] **Phase 22: Aliases and Symbolic Links** — Native alias creation with an Option symlink alternate.
-- [ ] **Phase 23: Spring-loaded Navigation** — Drag-hover and Space open folders, tabs and path segments.
-- [ ] **Phase 24: Get Info and Batch Metadata** — Open with, Change All, Comments, Locked and selection summaries.
-- [ ] **Phase 25: Connect to Server** — Validated native mounting handoff and credential-free recents.
-
-### Group 3 — native actions and organization
-
-- [ ] **Phase 26: Quick Actions** — Rotate, convert, create PDF and native Markup or explicit Preview handoff.
-- [ ] **Phase 27: Group By Kind and Date** — Useful grouping with correct selection and keyboard behavior.
-- [ ] **Phase 28: Smart Folders** — Save, reopen and manage persistent live searches.
-- [ ] **Phase 29: Direct AirDrop Sharing** — Native receiver selection from the file context menu.
-- [ ] **Phase 30: Print Selected Documents** — Discoverable printing and responder-correct Cmd-P.
-- [ ] **Phase 31: Native macOS Services** — Real Services menu/pasteboard integration for selected files.
+- [ ] **Phase 20: Navigation, Places and Cloud** — iCloud (was 17), Recents and configurable places (20), spring-loaded navigation (23), Connect to Server (25), plus Phase 19's live recheck.
+- [ ] **Phase 21: File Operations, Info and Quick Actions** — Transfer progress and controls (21), aliases and symlinks (22), Get Info and batch metadata (24), Quick Actions (26).
+- [ ] **Phase 22: Views, Search and System Integration** — Group By (27), Smart Folders (28), direct AirDrop (29), Print (30), Services (31).
 
 ## Phase Details
 
@@ -117,16 +105,7 @@ Plans:
 
 ### Phase 17: iCloud Availability and Actions
 
-**Goal**: Users understand cloud file availability and can request or remove local downloads.
-**Depends on**: Phase 16
-**Requirements**: CLOUD-01, CLOUD-02
-**Success Criteria** (what must be TRUE):
-  1. Cloud-only, downloading, uploading, errors and shared-item badges reflect available public metadata; synchronized files have no unnecessary status icon.
-  2. Eligible context-menu items provide Download Now / Remove Download and opening a cloud-only item requests download before opening.
-  3. Available progress and errors are clear without invented values; unavailable account/provider validation is recorded as such.
-
-**Plans**: TBD
-**UI hint**: yes
+**Merged into Phase 20** (2026-11-29). Requirements CLOUD-01 and CLOUD-02 are delivered there.
 
 ### Phase 18: Scoped Live Search Locations
 
@@ -155,153 +134,83 @@ Plans:
 **Plans**: TBD
 **UI hint**: yes
 
-### Phase 20: Recents and Configurable Places
+### Phase 20: Navigation, Places and Cloud
 
-**Goal**: Users can start from recently used files and familiar configurable Mac places.
+**Goal**: Users can start from useful places, reach nested destinations, connect to servers and understand cloud file state.
 **Depends on**: Phase 18, Phase 19
-**Requirements**: PLACE-01, PLACE-02, PLACE-03
-**Success Criteria** (what must be TRUE):
-  1. Recents shows Spotlight files used in the past 30 days, newest first, with working result actions rather than opening Home.
-  2. Applications, Desktop, Documents, Downloads, available iCloud Drive, Network and Recents have useful default entries and independent hide/show settings.
-  3. Favorites, mounted-volume eject and folder tree still work; AirDrop is a sharing action and no longer a fake browsable directory.
+**Requirements**: CLOUD-01, CLOUD-02, PLACE-01, PLACE-02, PLACE-03, SPRING-01, SPRING-02, SERVER-01, SERVER-02
+**Merged from original phases**: 17, 20, 23, 25 (consolidated 2026-11-29 so planning artifacts are one set per phase; features are still committed one at a time)
+**Success Criteria** (what must be TRUE, grouped by original phase):
+  - *iCloud Availability and Actions*
+    1. Cloud-only, downloading, uploading, errors and shared-item badges reflect available public metadata; synchronized files have no unnecessary status icon.
+    2. Eligible context-menu items provide Download Now / Remove Download and opening a cloud-only item requests download before opening.
+    3. Available progress and errors are clear without invented values; unavailable account/provider validation is recorded as such.
+  - *Recents and Configurable Places*
+    1. Recents shows Spotlight files used in the past 30 days, newest first, with working result actions rather than opening Home.
+    2. Applications, Desktop, Documents, Downloads, available iCloud Drive, Network and Recents have useful default entries and independent hide/show settings.
+    3. Favorites, mounted-volume eject and folder tree still work; AirDrop is a sharing action and no longer a fake browsable directory.
+  - *Spring-loaded Navigation*
+    1. Drag-hover over folders, tabs or path segments opens after the system delay; Space opens the active target immediately.
+    2. Leaving or ending a drag cancels pending opening, system preferences are respected and drops continue to resolve into the intended destination.
+  - *Connect to Server*
+    1. Go > Connect to Server opens a native address/recent-server window, validates supported smb/afp/nfs URLs and hands the connection to macOS.
+    2. Mounted servers appear in the existing volume sidebar; invalid/unsupported addresses get clear errors.
+    3. Recent addresses survive relaunch without persisted passwords or other embedded credentials.
+
+**Plans**: TBD
+**UI hint**: yes
+  - *Carried over*: Phase 19's interactive paths (right-click Tags menu, Tags… alert, Inspector Tags row, sidebar tag search, Tags column, dots in all four views) are exercised in the running app and fixed if broken.
+
+### Phase 21: File Operations, Info and Quick Actions
+
+**Goal**: Users can control long transfers, create links, edit file metadata and run image/PDF quick actions.
+**Depends on**: Phase 20
+**Requirements**: TRANSFER-01, TRANSFER-02, LINK-01, LINK-02, INFO-01, INFO-02, QUICK-01, QUICK-02, QUICK-03
+**Merged from original phases**: 21, 22, 24, 26 (consolidated 2026-11-29 so planning artifacts are one set per phase; features are still committed one at a time)
+**Success Criteria** (what must be TRUE, grouped by original phase):
+  - *Transfer Progress and Controls*
+    1. A copy lasting about two seconds shows speed/time remaining in the status bar and opens an operation list when clicked.
+    2. Pause/Resume and Cancel work while browsing stays responsive.
+    3. Cancel removes incomplete output while preserving sources, old destinations and completed work, including when collision choices or merges occurred.
+  - *Aliases and Symbolic Links*
+    1. Make Alias creates a real macOS alias beside its original using safe "name alias" naming.
+    2. Holding Option reveals Make Symbolic Link; the resulting symlink points to the original without modifying it, including when reference names collide.
+  - *Get Info and Batch Metadata*
+    1. Single-item Get Info edits Comments/Locked, chooses Open with and confirms an accurate system Change All action.
+    2. Multi-item Get Info shows count, total size and kinds and applies tags/Open with to the selection with accurate per-item failures.
+    3. Existing inspector metadata, checksums and file actions remain available without misleading app-association claims.
+  - *Quick Actions*
+    1. Rotate and Convert Image operate on applicable image selections using native facilities and preserve originals for derived output with safe collision naming.
+    2. Create PDF produces a usable document from supported selections in predictable order without silently replacing existing output.
+    3. Markup works through a public native surface or an explicitly labeled Preview handoff; unsupported selections do not get inert or misleading commands.
 
 **Plans**: TBD
 **UI hint**: yes
 
-### Phase 21: Transfer Progress and Controls
+### Phase 22: Views, Search and System Integration
 
-**Goal**: Users can assess and control long copies without risking original files.
-**Depends on**: Phase 13, Phase 20
-**Requirements**: TRANSFER-01, TRANSFER-02
-**Success Criteria** (what must be TRUE):
-  1. A copy lasting about two seconds shows speed/time remaining in the status bar and opens an operation list when clicked.
-  2. Pause/Resume and Cancel work while browsing stays responsive.
-  3. Cancel removes incomplete output while preserving sources, old destinations and completed work, including when collision choices or merges occurred.
-
-**Plans**: TBD
-**UI hint**: yes
-
-### Phase 22: Aliases and Symbolic Links
-
-**Goal**: Users can create native file references without duplicating target contents.
-**Depends on**: Phase 13, Phase 21
-**Requirements**: LINK-01, LINK-02
-**Success Criteria** (what must be TRUE):
-  1. Make Alias creates a real macOS alias beside its original using safe "name alias" naming.
-  2. Holding Option reveals Make Symbolic Link; the resulting symlink points to the original without modifying it, including when reference names collide.
-
-**Plans**: TBD
-**UI hint**: yes
-
-### Phase 23: Spring-loaded Navigation
-
-**Goal**: Users can reach nested drop destinations by holding a drag over navigation targets.
-**Depends on**: Phase 22
-**Requirements**: SPRING-01, SPRING-02
-**Success Criteria** (what must be TRUE):
-  1. Drag-hover over folders, tabs or path segments opens after the system delay; Space opens the active target immediately.
-  2. Leaving or ending a drag cancels pending opening, system preferences are respected and drops continue to resolve into the intended destination.
-
-**Plans**: TBD
-**UI hint**: yes
-
-### Phase 24: Get Info and Batch Metadata
-
-**Goal**: Users can inspect and edit everyday file metadata and app associations for one or many items.
-**Depends on**: Phase 19, Phase 23
-**Requirements**: INFO-01, INFO-02
-**Success Criteria** (what must be TRUE):
-  1. Single-item Get Info edits Comments/Locked, chooses Open with and confirms an accurate system Change All action.
-  2. Multi-item Get Info shows count, total size and kinds and applies tags/Open with to the selection with accurate per-item failures.
-  3. Existing inspector metadata, checksums and file actions remain available without misleading app-association claims.
-
-**Plans**: TBD
-**UI hint**: yes
-
-### Phase 25: Connect to Server
-
-**Goal**: Users can ask macOS to mount supported servers and return to them safely.
-**Depends on**: Phase 20, Phase 24
-**Requirements**: SERVER-01, SERVER-02
-**Success Criteria** (what must be TRUE):
-  1. Go > Connect to Server opens a native address/recent-server window, validates supported smb/afp/nfs URLs and hands the connection to macOS.
-  2. Mounted servers appear in the existing volume sidebar; invalid/unsupported addresses get clear errors.
-  3. Recent addresses survive relaunch without persisted passwords or other embedded credentials.
-
-**Plans**: TBD
-**UI hint**: yes
-
-### Phase 26: Quick Actions
-
-**Goal**: Users can perform useful image/PDF actions directly from applicable file selections.
-**Depends on**: Phase 13, Phase 25
-**Requirements**: QUICK-01, QUICK-02, QUICK-03
-**Success Criteria** (what must be TRUE):
-  1. Rotate and Convert Image operate on applicable image selections using native facilities and preserve originals for derived output with safe collision naming.
-  2. Create PDF produces a usable document from supported selections in predictable order without silently replacing existing output.
-  3. Markup works through a public native surface or an explicitly labeled Preview handoff; unsupported selections do not get inert or misleading commands.
-
-**Plans**: TBD
-**UI hint**: yes
-
-### Phase 27: Group By Kind and Date
-
-**Goal**: Users can organize list/icon contents into understandable groups without losing navigation control.
-**Depends on**: Phase 26
-**Requirements**: GROUP-01, GROUP-02
-**Success Criteria** (what must be TRUE):
-  1. Kind/Date grouping displays useful stable headers in list and icon views; None restores normal ordering and within-group sorting works.
-  2. Keyboard range selection and file actions follow visible order across group boundaries and mode changes.
-  3. Grouping large directories remains responsive without invalidating selected file identities.
-
-**Plans**: TBD
-**UI hint**: yes
-
-### Phase 28: Smart Folders
-
-**Goal**: Users can return to named live searches without recreating the query.
-**Depends on**: Phase 18, Phase 27
-**Requirements**: SMART-01, SMART-02
-**Success Criteria** (what must be TRUE):
-  1. Saving a deep search preserves its name, query, scope and Name only state and provides a persistent sidebar entry that reopens live results after relaunch.
-  2. Renaming/removing a Smart Folder affects only its definition; matching files remain untouched.
-  3. Missing search roots and empty results have clear states; Help accurately describes Shark persistence without unimplemented Finder interoperability claims.
-
-**Plans**: TBD
-**UI hint**: yes
-
-### Phase 29: Direct AirDrop Sharing
-
-**Goal**: Users can send applicable files with native AirDrop directly from their context menu.
-**Depends on**: Phase 20, Phase 28
-**Requirements**: AIR-01
-**Success Criteria** (what must be TRUE):
-  1. AirDrop is available directly for eligible selected files and opens normal macOS receiver selection through NSSharingService.
-  2. Unavailable service/selection states are honest and do not launch Finder as a fake browsable AirDrop folder.
-
-**Plans**: TBD
-**UI hint**: yes
-
-### Phase 30: Print Selected Documents
-
-**Goal**: Users can start supported file printing with familiar native controls and Cmd-P.
-**Depends on**: Phase 29
-**Requirements**: PRINT-01, PRINT-02
-**Success Criteria** (what must be TRUE):
-  1. Cmd-P and a discoverable menu item print supported selections through native facilities or an accurately labeled system-app handoff.
-  2. Unsupported files receive clear behavior, while text editors/terminal or other active responders do not accidentally trigger file printing.
-
-**Plans**: TBD
-**UI hint**: yes
-
-### Phase 31: Native macOS Services
-
-**Goal**: Users can apply installed macOS Services to their selected files through the real system integration.
-**Depends on**: Phase 30
-**Requirements**: SERVICE-01, SERVICE-02
-**Success Criteria** (what must be TRUE):
-  1. The real system Services menu receives selected file URLs through the responder chain/pasteboard and can invoke applicable installed Services.
-  2. Availability tracks selection/focus without breaking copy, ordinary text selection or keyboard behavior; unavailable local Services verification is reported honestly.
+**Goal**: Users can group listings, save live searches, and use AirDrop, Print and macOS Services on selected files.
+**Depends on**: Phase 21
+**Requirements**: GROUP-01, GROUP-02, SMART-01, SMART-02, AIR-01, PRINT-01, PRINT-02, SERVICE-01, SERVICE-02
+**Merged from original phases**: 27, 28, 29, 30, 31 (consolidated 2026-11-29 so planning artifacts are one set per phase; features are still committed one at a time)
+**Success Criteria** (what must be TRUE, grouped by original phase):
+  - *Group By Kind and Date*
+    1. Kind/Date grouping displays useful stable headers in list and icon views; None restores normal ordering and within-group sorting works.
+    2. Keyboard range selection and file actions follow visible order across group boundaries and mode changes.
+    3. Grouping large directories remains responsive without invalidating selected file identities.
+  - *Smart Folders*
+    1. Saving a deep search preserves its name, query, scope and Name only state and provides a persistent sidebar entry that reopens live results after relaunch.
+    2. Renaming/removing a Smart Folder affects only its definition; matching files remain untouched.
+    3. Missing search roots and empty results have clear states; Help accurately describes Shark persistence without unimplemented Finder interoperability claims.
+  - *Direct AirDrop Sharing*
+    1. AirDrop is available directly for eligible selected files and opens normal macOS receiver selection through NSSharingService.
+    2. Unavailable service/selection states are honest and do not launch Finder as a fake browsable AirDrop folder.
+  - *Print Selected Documents*
+    1. Cmd-P and a discoverable menu item print supported selections through native facilities or an accurately labeled system-app handoff.
+    2. Unsupported files receive clear behavior, while text editors/terminal or other active responders do not accidentally trigger file printing.
+  - *Native macOS Services*
+    1. The real system Services menu receives selected file URLs through the responder chain/pasteboard and can invoke applicable installed Services.
+    2. Availability tracks selection/focus without breaking copy, ordinary text selection or keyboard behavior; unavailable local Services verification is reported honestly.
 
 **Plans**: TBD
 **UI hint**: yes
@@ -315,21 +224,12 @@ Plans:
 | 14. Safe Archive Extraction | v2.1 | 0/TBD | Not started | - |
 | 15. Trash Recovery and Empty Trash | v2.1 | 0/TBD | Not started | - |
 | 16. Extension Change Warnings | v2.1 | 0/TBD | Not started | - |
-| 17. iCloud Availability and Actions | v2.1 | 0/TBD | Not started | - |
-| 18. Scoped Live Search Locations | v2.1 | 0/TBD | Not started | - |
-| 19. Real Finder Tags | v2.1 | 0/TBD | Not started | - |
-| 20. Recents and Configurable Places | v2.1 | 0/TBD | Not started | - |
-| 21. Transfer Progress and Controls | v2.1 | 0/TBD | Not started | - |
-| 22. Aliases and Symbolic Links | v2.1 | 0/TBD | Not started | - |
-| 23. Spring-loaded Navigation | v2.1 | 0/TBD | Not started | - |
-| 24. Get Info and Batch Metadata | v2.1 | 0/TBD | Not started | - |
-| 25. Connect to Server | v2.1 | 0/TBD | Not started | - |
-| 26. Quick Actions | v2.1 | 0/TBD | Not started | - |
-| 27. Group By Kind and Date | v2.1 | 0/TBD | Not started | - |
-| 28. Smart Folders | v2.1 | 0/TBD | Not started | - |
-| 29. Direct AirDrop Sharing | v2.1 | 0/TBD | Not started | - |
-| 30. Print Selected Documents | v2.1 | 0/TBD | Not started | - |
-| 31. Native macOS Services | v2.1 | 0/TBD | Not started | - |
+| 17. iCloud Availability and Actions | v2.1 | - | Merged into Phase 20 | - |
+| 18. Scoped Live Search Locations | v2.1 | 1/1 | Complete | 2026-11-15 |
+| 19. Real Finder Tags | v2.1 | 1/1 | Complete (live recheck pending, carried to 20) | 2026-11-29 |
+| 20. Navigation, Places and Cloud | v2.1 | 0/TBD | Not started | - |
+| 21. File Operations, Info and Quick Actions | v2.1 | 0/TBD | Not started | - |
+| 22. Views, Search and System Integration | v2.1 | 0/TBD | Not started | - |
 
 ## Completion Gate
 
