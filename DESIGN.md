@@ -98,6 +98,8 @@ Shark uses the macOS San Francisco system font family with tabular figures where
    - Flexible grid with variable zoom (48pt to 192pt) via `⌘+` / `⌘-` / `⌘0` or `⌘-scroll`.
    - Two-line centered filename with middle truncation.
    - Desktop-grade drag-and-drop with spring hover opening.
+   - Metrics (`IconGridGeometry`): `20` pt padding, `20` pt column and `24` pt row spacing; a cell is `max(icon + 28, 104)` pt wide and `icon + 38` pt tall, in columns at least `max(icon + 28, 96)` pt wide. Cells, the rename editor width and the rubber-band estimate all read these values.
+   - Group By (Kind, Date Modified) keeps one lazy grid: each group is a section with a full-width `13` pt semibold secondary header, `18` pt tall with `24` pt below it, and starts on its own row. Up and Down move by row inside a group, keep the column, and cross into the next or previous group's nearest row.
 2. **List View (⌘2)**:
    - High-performance `NSTableView` backing for 100,000+ files.
    - Column sorting by Name, Date Modified, Size, Kind, and POSIX Permissions.

@@ -10,15 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Search Beyond This Folder**: search subfolders or your whole Mac (⌥⌘F) by name or file contents, with results appearing as they are found.
 - **Finder Tags**: add, remove and see your real Finder tags as colored dots, and click a tag in the sidebar to find everything with it.
 - **Recents & Sidebar Places**: open files from the last 30 days in one click, and choose which places the sidebar shows.
-- **Spring-Loaded Folders**: hold a dragged file over a folder, tab or path segment and it opens by itself, so you can reach deep folders in one drag.
 - **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled without leaving half-copied files.
-- **Connect to Server**: press ⇧⌘K to open an smb://, afp:// or nfs:// address, with your recent servers remembered.
-- **Image & PDF Quick Actions**: right-click images to rotate or convert them, or turn images and PDFs into one PDF, without touching the originals.
-- **Richer Get Info**: edit a file's comment, lock it, pick which app opens it, and see a summary when several files are selected.
-
 - **Group By**: group a folder by kind or date with clear headers, in both list and icon views.
-- **Smart Folders**: save a Subfolders or This Mac search to the sidebar and reopen its live results any time.
-- **AirDrop, Print & Services**: send files with AirDrop, print PDFs, images and text with ⌘P, and use macOS Services on selected files.
 
 ### Added
 - Smart Folders: View › Save Search as Smart Folder… stores the current deep search (query, scope, Name Only, root folder) in a sidebar section. Opening one re-runs it live; right-click to Rename or Remove, which only touches the saved definition. A missing root folder shows a clear error.
@@ -70,6 +63,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - If tagging fails part way through several items, the items already changed stay undoable. Tag names match without regard to case, so "red" is Red.
 - Shark asks for an App Store rating only through the system review sheet, once per prompt, instead of its own rating card plus the review page. Rate Shark in the Help menu still opens the review page when you choose it.
 - Help and the website features page now cover tag and Smart Folder clicks, the search scope menu and recent servers, describe the Recents fallback accurately, and no longer promise that Space skips the spring-loading delay.
+- Icon cells redraw when only a file's tags or iCloud state change, so tag dots and cloud badges no longer stay stale after Tags or Download Now.
+- Right-clicking empty space no longer re-runs file type checks on every selection change, no longer decodes images or downloads cloud-only files to decide on Print and Quick Actions, and reads the Option key when the menu opens.
+- Group By in the icon view is one grid: Up and Down move by row within and across groups, rubber-band selection and scrolling to the selected item line up with the group headers.
+- Return or F2 in Columns and Gallery no longer turns off arrow keys and type-to-select; renaming starts only where an editor exists (Icons and List).
+- VoiceOver reads tags and iCloud state on icon and gallery cells. Tag dots are 7 pt everywhere and no longer appear twice in List when the Tags column is shown; the iCloud badge stops growing past 22 pt.
+- Renaming: pasted tabs and line breaks become spaces, spaces around line breaks are trimmed, an editor scrolled out of view is discarded instead of saved, and the List editor selects emoji and accented names correctly.
+- Holding a dragged file over a folder in Columns opens it in place even with ⌘ held, instead of opening a new tab.
+- Group by Kind gives items with no kind an Other header. App and bundle icons load in the background and refresh when the bundle is replaced.
 
 ## [1.0.0-alpha.5] - 2026-11-16
 
