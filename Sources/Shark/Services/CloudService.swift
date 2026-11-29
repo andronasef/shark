@@ -11,14 +11,21 @@ public enum CloudService {
         for url in urls { try FileManager.default.evictUbiquitousItem(at: url) }
     }
 
-    /// Polls until the item is on this Mac. Throws on an iCloud error or cancellation.
-    public static func waitUntilDownloaded(_ url: URL, interval: Duration = .milliseconds(400)) async throws {
+    /// Polls until the item is on this Mac. Throws on an iCloud error, cancellation, or when the
+    /// download is still not done after `timeout` (offline or signed out would otherwise wait forever).
+    public static func waitUntilDownloaded(_ url: URL, interval: Duration = .milliseconds(400), timeout: Duration = .seconds(300),
+                                           state: @Sendable (URL) -> CloudState = { CloudState.read($0).state }) async throws {
+        let deadline = ContinuousClock.now + timeout
         while true {
             try Task.checkCancellation()
-            switch CloudState.read(url).state {
+            switch state(url) {
             case .notCloud, .synced, .uploading: return
             case .error(let message): throw CloudError.failed(message)
-            case .cloudOnly, .downloading: try await Task.sleep(for: interval)
+            case .cloudOnly, .downloading:
+                if ContinuousClock.now >= deadline {
+                    throw CloudError.failed(L10n.text("iCloud did not finish the download. Check your connection and try again."))
+                }
+                try await Task.sleep(for: interval)
             }
         }
     }

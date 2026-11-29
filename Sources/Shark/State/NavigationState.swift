@@ -261,6 +261,7 @@ public final class NavigationState {
     @ObservationIgnored private var updatingSort = false
     @ObservationIgnored private var reloadTask: Task<[FileItem], any Error>?
     @ObservationIgnored private var reloadID = UUID()
+    @ObservationIgnored private var downloadRefreshID = UUID()
     @ObservationIgnored private var scheduledReload: Task<Void, Never>?
     @ObservationIgnored private let readDirectory: @Sendable (URL, Bool) async throws -> [FileItem]
 
@@ -1075,7 +1076,10 @@ public final class NavigationState {
 
     public func downloadCloudItems(_ urls: [URL]) async {
         do { try CloudService.download(urls) } catch {
+            // Nothing is downloading, so there is nothing to wait for.
             operationError = L10n.format("%@ failed: %@", L10n.text("Download Now"), error.localizedDescription)
+            await reloadCurrentDirectory()
+            return
         }
         await refreshWhileDownloading(urls)
     }
@@ -1088,8 +1092,13 @@ public final class NavigationState {
     }
 
     /// Reloads while items are still arriving so the badges settle without a manual refresh.
+    /// Stops when the user leaves the folder or asks for another download, so loops never pile up.
     private func refreshWhileDownloading(_ urls: [URL]) async {
+        let id = UUID()
+        downloadRefreshID = id
+        let folder = currentURL
         for _ in 0..<150 {
+            guard downloadRefreshID == id, currentURL == folder, !Task.isCancelled else { return }
             await reloadCurrentDirectory()
             let pending = urls.contains { [.cloudOnly, .downloading].contains(CloudState.read($0).state) }
             if !pending { return }
@@ -1100,7 +1109,10 @@ public final class NavigationState {
     /// Opening a cloud-only file asks iCloud for it first. Returns true once it can be opened.
     public func ensureDownloaded(_ url: URL) async -> Bool {
         guard CloudState.read(url).state == .cloudOnly else { return true }
-        guard cancelActiveOperation == nil else { return false }
+        guard cancelActiveOperation == nil else {
+            operationError = L10n.text("Another operation is still running. Wait for it or stop it, then try again.")
+            return false
+        }
         activeOperationTitle = L10n.format("Downloading “%@” from iCloud…", L10n.literal(url.lastPathComponent))
         defer { activeOperationTitle = nil; cancelActiveOperation = nil }
         let task = Task { try await CloudService.waitUntilDownloaded(url) }

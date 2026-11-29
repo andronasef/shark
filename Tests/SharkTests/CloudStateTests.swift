@@ -36,4 +36,14 @@ final class CloudStateTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: url) }
         try await CloudService.waitUntilDownloaded(url)
     }
+
+    func testWaitGivesUpWhenTheDownloadNeverFinishes() async {
+        do {
+            try await CloudService.waitUntilDownloaded(URL(fileURLWithPath: "/tmp/x"), interval: .milliseconds(5),
+                                                       timeout: .milliseconds(30), state: { _ in .cloudOnly })
+            XCTFail("expected a timeout")
+        } catch {
+            XCTAssertTrue(error is CloudError)
+        }
+    }
 }

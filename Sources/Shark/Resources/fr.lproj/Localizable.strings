@@ -854,3 +854,5 @@
 "Rename it or remove it. Removing deletes only the saved search, never any files." = "Renommez-le ou retirez-le. Le retirer supprime seulement la recherche enregistrée, jamais de fichiers.";
 "Spotlight found nothing. Showing Desktop, Documents and Downloads only." = "Spotlight n’a rien trouvé. Seuls Bureau, Documents et Téléchargements sont affichés.";
 "Select an item to see its information." = "Sélectionnez un élément pour afficher ses informations.";
+"iCloud did not finish the download. Check your connection and try again." = "iCloud n’a pas terminé le téléchargement. Vérifiez votre connexion et réessayez.";
+"Another operation is still running. Wait for it or stop it, then try again." = "Une autre opération est encore en cours. Attendez qu’elle se termine ou arrêtez-la, puis réessayez.";
