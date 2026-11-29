@@ -750,6 +750,7 @@
 "Shark has no record of where this item came from." = "Shark 不知道此项目来自哪里。";
 "The folder “%@” no longer exists." = "文件夹“%@”已不存在。";
 "“%@” stayed in the Trash. %@" = "“%@”仍在废纸篓中。%@";
+"%@ The original “%@” was left in the Trash." = "%@ 原项目“%@”仍在废纸篓中。";
 "Finder did not empty the Trash." = "访达未清倒废纸篓。";
 "Right-click in the Trash" = "在废纸篓中右键点按";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "对 Shark 移入废纸篓的项目可“放回原处”（它记得来源），或“清倒废纸篓”（由访达执行）。其他项目只提供“在访达中显示”。";

@@ -165,6 +165,21 @@ final class CollisionTransferTests: XCTestCase {
         XCTAssertEqual(plain.prompts.first?.purpose, .copy, "defaults to the mechanical mode")
     }
 
+    func testFailedReplaceRestoresTheOldItemAndForgetsItsTrashRecord() async throws {
+        let ghost = source.appendingPathComponent("ghost.txt")   // never created, so the move in fails
+        let existing = try write("keep me", "ghost.txt", in: dest)
+        let answers = Answers([(.replace, false)])
+        let result = await FileOperationsService.shared.transfer(items: [ghost], to: dest, mode: .move, resolve: answers.handler)
+        XCTAssertNotNil(result.error)
+        XCTAssertEqual(text(existing), "keep me", "the old item is back")
+        XCTAssertTrue(result.actions.isEmpty, "nothing to undo")
+    }
+
+    func testRollbackErrorTellsWhereTheOriginalIs() {
+        let error = ReplaceRollbackError(underlying: CocoaError(.fileWriteOutOfSpace), original: URL(fileURLWithPath: "/x/.Trash/a.txt"))
+        XCTAssertTrue(error.localizedDescription.contains("a.txt"))
+    }
+
     func testMergeCombinesFoldersAndAsksAboutChildConflicts() async throws {
         let folder = source.appendingPathComponent("Project")
         try write("new-x", "x.txt", in: folder)

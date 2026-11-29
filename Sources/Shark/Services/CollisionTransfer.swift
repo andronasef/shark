@@ -79,6 +79,16 @@ extension FileItem {
     }
 }
 
+/// A failed Replace could not put the old item back; it is still in the Trash.
+struct ReplaceRollbackError: LocalizedError {
+    let underlying: any Error
+    let original: URL
+
+    var errorDescription: String? {
+        L10n.format("%@ The original “%@” was left in the Trash.", underlying.localizedDescription, L10n.literal(original.lastPathComponent))
+    }
+}
+
 private struct TransferRun {
     let mode: TransferMode
     let purpose: TransferPurpose
@@ -216,8 +226,15 @@ extension FileOperationsService {
             do {
                 try await perform(item, to: destination, run: &run)
             } catch {
-                // Put the old item back so a failed Replace loses nothing.
-                if let inTrash = trashed as URL? { try? fileManager.moveItem(at: inTrash, to: destination) }
+                // Put the old item back so a failed Replace loses nothing. If that fails too, the
+                // Trash step stays recorded for undo and the error says where the original is.
+                guard let inTrash = trashed as URL? else { throw error }
+                do {
+                    try fileManager.moveItem(at: inTrash, to: destination)
+                } catch {
+                    throw ReplaceRollbackError(underlying: error, original: inTrash)
+                }
+                TrashRecordStore.shared.remove(trashed: [inTrash])
                 run.actions.removeSubrange(recorded...)
                 throw error
             }

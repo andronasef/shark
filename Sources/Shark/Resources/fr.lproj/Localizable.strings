@@ -750,6 +750,7 @@
 "Shark has no record of where this item came from." = "Shark ne sait pas d’où vient cet élément.";
 "The folder “%@” no longer exists." = "Le dossier « %@ » n’existe plus.";
 "“%@” stayed in the Trash. %@" = "« %@ » est resté dans la corbeille. %@";
+"%@ The original “%@” was left in the Trash." = "%@ L’original « %@ » est resté dans la corbeille.";
 "Finder did not empty the Trash." = "Le Finder n’a pas vidé la corbeille.";
 "Right-click in the Trash" = "Clic droit dans la corbeille";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "Remettre pour les éléments mis à la corbeille par Shark (il connaît leur origine), ou Vider la corbeille, que le Finder exécute. Les autres éléments proposent Afficher dans le Finder.";

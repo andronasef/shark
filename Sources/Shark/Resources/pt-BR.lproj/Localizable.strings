@@ -750,6 +750,7 @@
 "Shark has no record of where this item came from." = "O Shark não sabe de onde veio este item.";
 "The folder “%@” no longer exists." = "A pasta “%@” não existe mais.";
 "“%@” stayed in the Trash. %@" = "“%@” ficou no Lixo. %@";
+"%@ The original “%@” was left in the Trash." = "%@ O original “%@” ficou no Lixo.";
 "Finder did not empty the Trash." = "O Finder não esvaziou o Lixo.";
 "Right-click in the Trash" = "Clique direito no Lixo";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "Colocar de volta para itens que o Shark enviou ao Lixo (ele sabe de onde vieram) ou Esvaziar Lixo, que pede ao Finder. Outros itens oferecem Mostrar no Finder.";

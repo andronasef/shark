@@ -750,6 +750,7 @@
 "Shark has no record of where this item came from." = "لا يعرف Shark من أين جاء هذا العنصر.";
 "The folder “%@” no longer exists." = "المجلد “%@” لم يعد موجودًا.";
 "“%@” stayed in the Trash. %@" = "بقي “%@” في سلة المهملات. %@";
+"%@ The original “%@” was left in the Trash." = "%@ بقي الأصل “%@” في سلة المهملات.";
 "Finder did not empty the Trash." = "لم يُفرغ Finder سلة المهملات.";
 "Right-click in the Trash" = "انقر بالزر الأيمن في سلة المهملات";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "إعادة للعناصر التي نقلها Shark (يعرف مكانها الأصلي)، أو إفراغ سلة المهملات عبر Finder. العناصر الأخرى تعرض إظهار في Finder.";

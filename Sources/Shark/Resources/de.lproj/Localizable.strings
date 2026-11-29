@@ -750,6 +750,7 @@
 "Shark has no record of where this item came from." = "Shark weiß nicht, woher dieses Objekt stammt.";
 "The folder “%@” no longer exists." = "Der Ordner „%@“ existiert nicht mehr.";
 "“%@” stayed in the Trash. %@" = "„%@“ blieb im Papierkorb. %@";
+"%@ The original “%@” was left in the Trash." = "%@ Das Original „%@“ blieb im Papierkorb.";
 "Finder did not empty the Trash." = "Der Finder hat den Papierkorb nicht entleert.";
 "Right-click in the Trash" = "Rechtsklick im Papierkorb";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "Zurücklegen für Objekte, die Shark in den Papierkorb gelegt hat (es kennt ihren Ort), oder Papierkorb entleeren über den Finder. Andere Objekte bieten Im Finder zeigen.";

@@ -750,6 +750,7 @@
 "Shark has no record of where this item came from." = "Shark has no record of where this item came from.";
 "The folder “%@” no longer exists." = "The folder “%@” no longer exists.";
 "“%@” stayed in the Trash. %@" = "“%@” stayed in the Trash. %@";
+"%@ The original “%@” was left in the Trash." = "%@ The original “%@” was left in the Trash.";
 "Finder did not empty the Trash." = "Finder did not empty the Trash.";
 "Right-click in the Trash" = "Right-click in the Trash";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder.";
