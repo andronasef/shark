@@ -35,9 +35,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The sidebar has a Tags section (the seven standard tags); choosing one runs a live Spotlight search for that tag. Details view has an optional sortable Tags column, hidden by default (right-click the header to show it); Sort By also offers Tags.
 
 ### Added (places, servers, spring loading, iCloud)
-- Recents is a virtual 30-day list (Spotlight, with a home-folder scan fallback). Settings › General › Sidebar Places hides or shows Recents, Applications, Desktop, Documents, Downloads, iCloud Drive and Network.
+- Recents is a virtual 30-day list (Spotlight; if Spotlight finds nothing, only recently used files in Desktop, Documents and Downloads). Settings › General › Sidebar Places hides or shows Recents, Applications, Desktop, Documents, Downloads, iCloud Drive and Network.
 - Network row and Go › Connect to Server… (⇧⌘K): validates smb/afp/nfs addresses, hands them to macOS, remembers recent servers without credentials.
-- Spring loading follows the macOS preference and delay: dragging over folders, sidebar places, tree rows, path segments and tabs opens them; Space opens at once; leaving or releasing cancels. Path segments are now drop targets.
+- Spring loading follows the macOS preference and delay: dragging over folders, sidebar places, tree rows, path segments and tabs opens them; leaving or releasing cancels. Path segments are now drop targets.
 - iCloud status badges, Download Now / Remove Download and download-before-open were already in the code; they are now documented. They could not be checked live on the development Mac, which has no iCloud Drive.
 
 - Make Alias (a real macOS alias, "name alias") and, with Option held, Make Symbolic Link in the item and background context menus; one Undo step removes the links. The Option swap was checked only by unit test, not driven live.
@@ -61,6 +61,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Empty Trash runs its Finder script on the main thread, and a Finder timeout on a very large Trash no longer reports a failure while Finder keeps emptying.
 - Get Info keeps a comment you typed when you click away, change selection or close the panel, and no longer offers Open with or Change All for folders. Print… beeps for files it can't prepare, and combining a locked PDF or a size-less image into a PDF now fails with a message instead of producing an incomplete file.
 - Keep Both and copy names no longer split a folder name at a dot ("v1.2 release 2", not "v1 2.2 release").
+- Recents and tag views no longer scan your whole home folder when Spotlight is empty or slow. They fall back only when Spotlight returned nothing, and then look only at recently used files in Desktop, Documents and Downloads, off the main thread, saying so in the status bar.
+- Recents, tag and Smart Folder views now have a real name in the path bar, tab title and tooltip, toolbar, and Inspector (which asks you to select an item instead of showing the old folder). They no longer show the loading, error or empty-folder states of the folder underneath.
+- Dropping files on Recents or Network is refused, dropping on AirDrop shares through AirDrop, and Open in New Tab, Show in Finder and middle-click are off for those rows. Only one sidebar row is highlighted, and a favorite dropped between others lands where you dropped it. Recents and Shared also show in the Folder Tree sidebar.
+- Back, Forward and Escape leave search, tag and Recents views. Sort controls work in those views and keep your choice while you type. Typing narrows a tag or Recents view by name. A Smart Folder is deselected once its search changes.
+- Moving, trashing, renaming or toggling Show Hidden Files refreshes the open search results. A closed tab stops its search, and a slow Spotlight batch can no longer replace newer results.
+- Group by Kind keeps apps and packages out of the Folder group. A failed or abandoned iCloud download stops refreshing, times out after five minutes with a message, and tells you when another operation is still running.
+- If tagging fails part way through several items, the items already changed stay undoable. Tag names match without regard to case, so "red" is Red.
+- Shark asks for an App Store rating only through the system review sheet, once per prompt, instead of its own rating card plus the review page. Rate Shark in the Help menu still opens the review page when you choose it.
+- Help and the website features page now cover tag and Smart Folder clicks, the search scope menu and recent servers, describe the Recents fallback accurately, and no longer promise that Space skips the spring-loading delay.
 
 ## [1.0.0-alpha.5] - 2026-11-16
 
