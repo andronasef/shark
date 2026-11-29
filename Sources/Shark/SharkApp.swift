@@ -321,7 +321,8 @@ struct ExplorerCommands: Commands {
                     if first.isDirectory {
                         nav.navigateTo(first.url)
                     } else {
-                        NSWorkspace.shared.open(first.url)
+                        // A cloud-only file is fetched from iCloud first, as on double-click.
+                        Task { if await nav.ensureDownloaded(first.url) { NSWorkspace.shared.open(first.url) } }
                     }
                 }
             }
