@@ -24,7 +24,11 @@ public actor FileSystemService {
     /// Reads directory contents with pre-fetched resource keys.
     /// Nonisolated, so listings run in parallel: one slow network folder doesn't stall other panes.
     /// Stops early when the calling task is cancelled (the user navigated away).
-    @concurrent public nonisolated func contentsOfDirectory(at url: URL, showHidden: Bool = false) async throws -> [FileItem] {
+    /// `onBatch` gets the items read so far and the total while a large folder is still loading.
+    @concurrent public nonisolated func contentsOfDirectory(
+        at url: URL, showHidden: Bool = false,
+        onBatch: (@Sendable ([FileItem], Int) async -> Void)? = nil
+    ) async throws -> [FileItem] {
         let normalizedURL = url.standardizedFileURL.resolvingSymlinksInPath()
         let fileManager = FileManager.default
 
@@ -37,6 +41,9 @@ public actor FileSystemService {
             )
         } catch where TrashLocation.isTrash(normalizedURL) && Self.isPermissionDenied(error) {
             // Without Full Disk Access macOS won't list the Trash, but Finder will list it for Shark.
+            // Finder is slow with a large Trash, so the last listing shows while it answers.
+            let cached = TrashFinderListing.cachedURLs()
+            if !cached.isEmpty { await onBatch?(cached.map(Self.makeItem), cached.count) }
             guard let viaFinder = await TrashFinderListing.itemURLs() else { throw error }
             try Task.checkCancellation()
             contents = viaFinder
@@ -46,7 +53,10 @@ public actor FileSystemService {
         items.reserveCapacity(contents.count)
 
         for (index, fileURL) in contents.enumerated() {
-            if index % 1000 == 0 { try Task.checkCancellation() }
+            if index % 1000 == 0 {
+                try Task.checkCancellation()
+                if index > 0 { await onBatch?(items, contents.count) }
+            }
             items.append(Self.makeItem(fileURL))
         }
 

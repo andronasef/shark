@@ -164,11 +164,32 @@ public enum TrashFinderListing {
     }
 
     /// The Trash items, or nil when Finder can't be asked (Automation denied, Finder not answering).
-    /// osascript, not NSAppleScript, so a large Trash (about 10s for 15,000 items) doesn't hold the main thread.
+    /// Finder takes several seconds per call however few items are asked for, so it is asked once.
     static func itemURLs() async -> [URL]? {
+        guard let urls = await run(script).map(parse) else { return nil }
+        try? JSONEncoder().encode(urls.map(\.path)).write(to: cacheFile, options: .atomic)
+        return urls
+    }
+
+    /// The listing Finder gave last time, still in the Trash, shown while Finder is asked again.
+    static func cachedURLs() -> [URL] {
+        guard let data = try? Data(contentsOf: cacheFile),
+              let paths = try? JSONDecoder().decode([String].self, from: data) else { return [] }
+        return paths.filter { FileManager.default.fileExists(atPath: $0) }.map { URL(fileURLWithPath: $0) }
+    }
+
+    private static var cacheFile: URL {
+        let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent(Bundle.main.bundleIdentifier ?? "Shark", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appendingPathComponent("TrashListing.json")
+    }
+
+    /// osascript, not NSAppleScript, so a large Trash (about 10s for 15,000 items) doesn't hold the main thread.
+    private static func run(_ source: String) async -> String? {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        process.arguments = ["-e", script]
+        process.arguments = ["-e", source]
         let output = Pipe()
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
@@ -179,7 +200,7 @@ public enum TrashFinderListing {
             let data = output.fileHandleForReading.readDataToEndOfFile()
             running.process.waitUntilExit()
             guard running.process.terminationStatus == 0 else { return nil }
-            return parse(String(decoding: data, as: UTF8.self))
+            return String(decoding: data, as: UTF8.self)
         } onCancel: { running.process.terminate() }
     }
 

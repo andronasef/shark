@@ -151,6 +151,10 @@ public final class NavigationState {
     /// File to select once its folder has loaded (set by Reveal-style open requests from other apps).
     @ObservationIgnored private var pendingReveal: URL?
     public var isLoading: Bool = false
+    /// While a large folder loads its items a batch at a time: how many it holds in all.
+    public private(set) var loadingTotal: Int?
+    /// The folder `items` was read from; a reload of another folder shows its items as they arrive.
+    @ObservationIgnored private var loadedURL: URL?
     /// Set when the folder itself could not be listed; replaces the folder contents with an error page.
     public var errorMessage: String? = nil
     /// Set when a file operation (paste, drop, rename, trash, undo…) fails; shown as an alert.
@@ -319,7 +323,7 @@ public final class NavigationState {
     @ObservationIgnored private var reloadID = UUID()
     @ObservationIgnored private var downloadRefreshID = UUID()
     @ObservationIgnored private var scheduledReload: Task<Void, Never>?
-    @ObservationIgnored private let readDirectory: @Sendable (URL, Bool) async throws -> [FileItem]
+    @ObservationIgnored private let readDirectory: @Sendable (URL, Bool, @escaping @Sendable ([FileItem], Int) async -> Void) async throws -> [FileItem]
 
     public init(
         initialURL: URL? = nil,
@@ -328,8 +332,8 @@ public final class NavigationState {
         let initial = initialURL ?? FileManager.default.homeDirectoryForCurrentUser
         self.currentURL = initial.standardizedFileURL
         self.fileSystemService = fileSystemService
-        self.readDirectory = { url, hidden in
-            try await fileSystemService.contentsOfDirectory(at: url, showHidden: hidden)
+        self.readDirectory = { url, hidden, onBatch in
+            try await fileSystemService.contentsOfDirectory(at: url, showHidden: hidden, onBatch: onBatch)
         }
         self.pathInputText = self.currentURL.path
     }
@@ -337,7 +341,7 @@ public final class NavigationState {
     init(initialURL: URL, readDirectory: @escaping @Sendable (URL, Bool) async throws -> [FileItem]) {
         currentURL = initialURL.standardizedFileURL
         fileSystemService = .shared
-        self.readDirectory = readDirectory
+        self.readDirectory = { url, hidden, _ in try await readDirectory(url, hidden) }
         pathInputText = currentURL.path
     }
 
@@ -564,10 +568,26 @@ public final class NavigationState {
         let hidden = showHiddenFiles
         SecurityScopedBookmarkManager.shared.ensureAccess(to: url)
         let reader = readDirectory
-        let task = Task { try await reader(url, hidden) }
+        let isNewFolder = loadedURL != url
+        // A new folder shows its first items while the rest load, rather than the old folder's.
+        let onBatch: @Sendable ([FileItem], Int) async -> Void = { @MainActor [weak self] partial, total in
+            guard let self, isNewFolder, self.reloadID == id, self.currentURL == url else { return }
+            self.items = partial
+            self.loadingTotal = total
+            self.applyPendingReveal()
+        }
+        let task = Task { try await reader(url, hidden, onBatch) }
         reloadTask = task
+        if isNewFolder {
+            // A slow folder shows the loading view instead of leaving the old folder on screen.
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(200))
+                guard let self, self.reloadID == id, self.isLoading, self.loadingTotal == nil else { return }
+                self.items = []
+            }
+        }
         defer {
-            if reloadID == id { isLoading = false; reloadTask = nil }
+            if reloadID == id { isLoading = false; loadingTotal = nil; reloadTask = nil }
         }
         do {
             let fetchedItems = try await withTaskCancellationHandler {
@@ -575,6 +595,7 @@ public final class NavigationState {
             } onCancel: { task.cancel() }
             guard reloadID == id, url == currentURL, !Task.isCancelled, !task.isCancelled else { return }
             items = fetchedItems
+            loadedURL = url
             applyPendingReveal()
             if lastRecordedVisit != url {
                 lastRecordedVisit = url
@@ -585,6 +606,7 @@ public final class NavigationState {
             errorMessage = error.localizedDescription
             isPermissionError = FileSystemService.isPermissionDenied(error)
             items = []
+            loadedURL = url
         }
     }
 

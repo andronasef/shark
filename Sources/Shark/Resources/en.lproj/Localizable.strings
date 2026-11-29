@@ -885,3 +885,8 @@
 "Shark will open folders after you restart your Mac." = "Shark will open folders after you restart your Mac.";
 "Finder will open folders again after you restart your Mac." = "Finder will open folders again after you restart your Mac.";
 "Shark is already set to open folders, but macOS has not applied it. Restart your Mac; if you already did, this macOS version does not allow it." = "Shark is already set to open folders, but macOS has not applied it. Restart your Mac; if you already did, this macOS version does not allow it.";
+
+"Loading Trash…" = "Loading Trash…";
+"Loading %d of %d…" = "Loading %d of %d…";
+"Updating…" = "Updating…";
+"A large Trash can take a few seconds the first time." = "A large Trash can take a few seconds the first time.";

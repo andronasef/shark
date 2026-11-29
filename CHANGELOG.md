@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled without leaving half-copied files.
 - **Group By**: group a folder by kind or date with clear headers, in both list and icon views.
 - **Smoother Drag and Drop**: a drag you let go of with nowhere to land now slides back home instead of freezing and vanishing.
-- **Trash Opens Without Extra Setup**: Shark now shows what's in your Trash even without Full Disk Access.
+- **Trash Opens Without Extra Setup**: Shark now shows what's in your Trash even without Full Disk Access, and a big Trash shows progress instead of sitting still.
 
 ### Added
 - Instant name search: with Full Disk Access, Shark keeps its own index of every file name on the startup disk (built on [Oil Find](https://github.com/oil-oil/oil-find)'s `OilFindCore`, MIT, © Lin Zhihuang, added as a Swift package dependency). Name Only searches in Subfolders and This Mac answer from it, and a Spotlight search that finds nothing falls back to name matches. Package contents are skipped; hidden files follow Show Hidden Files. The index lives in Application Support and FSEvents keep it current between launches. Without Full Disk Access the index never scans, so launch raises no extra privacy prompts and search stays on Spotlight. Oil Find is credited in the About panel and README.
@@ -50,6 +50,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - AirDrop and Network in the sidebar are not folders: AirDrop opens Shark's AirDrop page and Network opens Connect to Server.
 
 ### Fixed
+- Opening a slow folder, such as a large Trash, no longer leaves the previous folder on screen with no sign of work: after 200 ms a loading view appears ("Loading Trash…"), and a large folder fills in 1,000 items at a time with "Loading N of M…" in the status bar. Without Full Disk Access the Trash shows its last listing at once ("Updating…") while Finder, which takes several seconds per call, lists it again.
 - Drags that would change nothing (dropped back into their own folder, or a folder onto itself) are declined, so the drag image slides back to the item instead of stopping and disappearing. A sidebar favorite released anywhere but a gap between rows slides back too, and a reordered favorite glides into its new place.
 - `scripts/run.sh` no longer hangs when codesign waits on a keychain prompt for the Developer ID key: it gives up after 20 s and signs with the Shark Dev certificate (or ad hoc).
 - The Trash opened to "Shark can't read the Trash yet" without Full Disk Access. Shark now asks Finder for the Trash items (Apple Events; macOS asks once for Automation access) and lists them; a 15,000-item Trash takes about 10 s. The Full Disk Access screen appears only when Finder can't be asked either.

@@ -885,3 +885,8 @@
 "Shark will open folders after you restart your Mac." = "Mac を再起動すると、Shark でフォルダが開くようになります。";
 "Finder will open folders again after you restart your Mac." = "Mac を再起動すると、再び Finder でフォルダが開くようになります。";
 "Shark is already set to open folders, but macOS has not applied it. Restart your Mac; if you already did, this macOS version does not allow it." = "Shark はすでにフォルダを開く App に設定されていますが、macOS にまだ反映されていません。Mac を再起動してください。再起動済みの場合、この macOS バージョンでは設定できません。";
+
+"Loading Trash…" = "ゴミ箱を読み込み中…";
+"Loading %d of %d…" = "%d 件を読み込み中（全 %d 件）…";
+"Updating…" = "アップデート中…";
+"A large Trash can take a few seconds the first time." = "大きなゴミ箱は初回の表示に数秒かかることがあります。";

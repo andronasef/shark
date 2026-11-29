@@ -284,9 +284,14 @@ public struct DirectoryView: View {
         } else if !showsResults && navigationState.isLoading && navigationState.items.isEmpty {
             VStack(spacing: 12) {
                 ProgressView()
-                Text("Loading directory...")
+                Text(navigationState.isTrashFolder ? L10n.text("Loading Trash…") : L10n.text("Loading directory..."))
                     .foregroundColor(.secondary)
                     .font(.callout)
+                if navigationState.isTrashFolder {
+                    Text(L10n.text("A large Trash can take a few seconds the first time."))
+                        .foregroundStyle(.tertiary)
+                        .font(.caption)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if !showsResults && navigationState.errorMessage != nil && navigationState.isPermissionError && navigationState.isTrashFolder {
@@ -515,6 +520,18 @@ public struct DirectoryView: View {
             .foregroundColor(.secondary)
 
             TransferStatusView(transfers: navigationState.transfers)
+
+            if let total = navigationState.loadingTotal {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.mini)
+                    // A remembered listing shown in full is being checked, not loaded.
+                    Text(navigationState.items.count < total
+                         ? L10n.format("Loading %d of %d…", navigationState.items.count, total)
+                         : L10n.text("Updating…"))
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                }
+            }
 
             if let title = navigationState.activeOperationTitle {
                 HStack(spacing: 6) {

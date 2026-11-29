@@ -885,3 +885,8 @@
 "Shark will open folders after you restart your Mac." = "Shark öffnet Ordner, nachdem Sie Ihren Mac neu gestartet haben.";
 "Finder will open folders again after you restart your Mac." = "Finder öffnet Ordner wieder, nachdem Sie Ihren Mac neu gestartet haben.";
 "Shark is already set to open folders, but macOS has not applied it. Restart your Mac; if you already did, this macOS version does not allow it." = "Shark ist bereits zum Öffnen von Ordnern eingestellt, aber macOS hat das noch nicht übernommen. Starten Sie Ihren Mac neu; falls bereits geschehen, erlaubt diese macOS-Version es nicht.";
+
+"Loading Trash…" = "Papierkorb wird geladen…";
+"Loading %d of %d…" = "%d von %d werden geladen…";
+"Updating…" = "Wird aktualisiert…";
+"A large Trash can take a few seconds the first time." = "Ein großer Papierkorb kann beim ersten Mal einige Sekunden dauern.";
