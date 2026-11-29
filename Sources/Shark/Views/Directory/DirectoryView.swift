@@ -642,6 +642,7 @@ public struct DirectoryView: View {
         Button(L10n.text("Show in Finder"), systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting(urls) }
         if navigationState.isTrashFolder { trashMenuItems(urls) }
         cloudMenuItems(targets)
+        tagMenuItems(targets)
         Divider()
         TerminalMenuItems(url: isMultiple ? navigationState.currentURL : item.url, workspace: workspace, source: navigationState)
         Divider()
