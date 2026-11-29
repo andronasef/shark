@@ -176,12 +176,14 @@ public final class NavigationState {
     public var filterText: String = "" {
         didSet {
             guard oldValue != filterText else { return }
-            if searchScope == .folder { refreshVisibleItems() } else { restartSearch() }
+            // Recents and tags narrow their own list by name; only a folder search re-queries.
+            if searchScope == .folder || activeTag != nil || showsRecents { refreshVisibleItems() } else { restartSearch() }
         }
     }
 
-    /// Where the toolbar search looks; `.folder` is the instant name filter.
-    public var searchScope: SearchScope = .folder {
+    /// Where the toolbar search looks: this folder and its subfolders unless the user picks This Mac.
+    /// `.folder` is the instant name filter that ⌘F's Filter Current Folder uses.
+    public var searchScope: SearchScope = .standard {
         didSet { if oldValue != searchScope { restartSearch() } }
     }
     /// Skip file contents; only names are matched.
@@ -215,7 +217,7 @@ public final class NavigationState {
     public func showTag(_ tag: FileTag) {
         activeSmartFolderID = nil
         filterText = ""
-        searchScope = .folder
+        searchScope = .standard
         showsRecents = false
         activeTag = tag
         restartSearch()
@@ -243,7 +245,7 @@ public final class NavigationState {
     public func showRecents() {
         activeSmartFolderID = nil
         filterText = ""
-        searchScope = .folder
+        searchScope = .standard
         activeTag = nil
         showsRecents = true
         restartSearch()
@@ -452,8 +454,8 @@ public final class NavigationState {
     public func endSearch() {
         activeSmartFolderID = nil
         if activeTag != nil || showsRecents { activeTag = nil; showsRecents = false; restartSearch() }
-        guard searchScope != .folder || !filterText.isEmpty else { return }
-        searchScope = .folder
+        guard searchScope != .standard || !filterText.isEmpty else { return }
+        searchScope = .standard
         filterText = ""
     }
 
@@ -886,7 +888,8 @@ public final class NavigationState {
                 for path in paths {
                     if let item = known[path] { rows.append(item); continue }
                     let item = FileSystemService.makeItem(URL(fileURLWithPath: path))
-                    if item.isHidden && !hidden { continue }
+                    // Hidden here also means inside a dot folder (~/.cache, .git), not just the file itself.
+                    if !hidden && (item.isHidden || path.contains("/.")) { continue }
                     fresh[path] = item
                     rows.append(item)
                 }

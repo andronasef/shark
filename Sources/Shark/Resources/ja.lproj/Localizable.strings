@@ -865,6 +865,6 @@
 "Click a Smart Folder" = "スマートフォルダをクリック";
 "Open its saved search and show live results." = "保存した検索を開き、ライブの結果を表示します。";
 "Click the magnifier in the search field" = "検索フィールドの虫眼鏡をクリック";
-"Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only." = "検索する場所（このフォルダ、サブフォルダ、このMac）を選び、「名前のみ」を切り替えます。";
+"Search This Mac instead of this folder and its subfolders, and switch Name Only." = "このフォルダとサブフォルダの代わりにこのMacを検索し、「名前のみ」を切り替えます。";
 "Click a recent server" = "最近のサーバをクリック";
 "In Connect to Server, fill in that address. The x button forgets it." = "「サーバへ接続」でそのアドレスを入力します。×ボタンで履歴から削除します。";

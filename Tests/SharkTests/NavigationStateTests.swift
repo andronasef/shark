@@ -68,6 +68,7 @@ final class NavigationStateTests: XCTestCase {
         state.items = [item1, item2, item3]
         XCTAssertEqual(state.filteredAndSortedItems.count, 3)
 
+        state.searchScope = .folder
         state.filterText = "swift"
         XCTAssertEqual(state.filteredAndSortedItems.count, 1)
         XCTAssertEqual(state.filteredAndSortedItems.first?.name, "fileA.swift")

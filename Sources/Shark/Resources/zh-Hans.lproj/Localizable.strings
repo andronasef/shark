@@ -865,6 +865,6 @@
 "Click a Smart Folder" = "点按智能文件夹";
 "Open its saved search and show live results." = "打开其已存储的搜索并显示实时结果。";
 "Click the magnifier in the search field" = "点按搜索栏中的放大镜";
-"Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only." = "选择搜索范围（此文件夹、子文件夹或这台 Mac），并切换“仅名称”。";
+"Search This Mac instead of this folder and its subfolders, and switch Name Only." = "改为搜索这台 Mac，而非此文件夹及其子文件夹，并切换“仅名称”。";
 "Click a recent server" = "点按最近的服务器";
 "In Connect to Server, fill in that address. The x button forgets it." = "在“连接服务器”中填入该地址。点按 x 按钮可将其忘记。";

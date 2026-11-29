@@ -865,6 +865,6 @@
 "Click a Smart Folder" = "Cliquer sur un dossier intelligent";
 "Open its saved search and show live results." = "Ouvre sa recherche enregistrée et affiche les résultats en direct.";
 "Click the magnifier in the search field" = "Cliquer sur la loupe du champ de recherche";
-"Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only." = "Choisissez où chercher (Ce dossier, Sous-dossiers ou Ce Mac) et activez Nom uniquement.";
+"Search This Mac instead of this folder and its subfolders, and switch Name Only." = "Rechercher sur ce Mac plutôt que dans ce dossier et ses sous-dossiers, et activer Nom uniquement.";
 "Click a recent server" = "Cliquer sur un serveur récent";
 "In Connect to Server, fill in that address. The x button forgets it." = "Dans Se connecter au serveur, remplit cette adresse. Le bouton x l’oublie.";

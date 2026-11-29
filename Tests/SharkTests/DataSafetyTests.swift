@@ -176,6 +176,7 @@ final class DataSafetyTests: XCTestCase {
         let nav = NavigationState(initialURL: dir)
         await nav.reloadCurrentDirectory()
         nav.selectedItemIDs = Set(nav.items.map(\.id))
+        nav.searchScope = .folder
         nav.filterText = "draft"
         XCTAssertEqual(nav.selectedItems.map(\.name), ["draft.txt"], "Filtering drops hidden items from the selection")
 

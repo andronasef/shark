@@ -104,6 +104,18 @@ final class SearchTests: XCTestCase {
     }
 
     @MainActor
+    func testToolbarSearchDefaultsToSubfoldersAndResetsThere() {
+        let nav = NavigationState(initialURL: URL(fileURLWithPath: "/tmp"), readDirectory: { _, _ in [] })
+        XCTAssertEqual(nav.searchScope, .subfolders)
+        XCTAssertFalse(nav.isShowingSearchResults, "An empty search shows the folder itself")
+        nav.searchScope = .thisMac
+        nav.filterText = "x"
+        nav.endSearch()
+        XCTAssertEqual(nav.searchScope, .subfolders)
+        XCTAssertEqual(nav.filterText, "")
+    }
+
+    @MainActor
     func testTypingNarrowsARecentsListByName() {
         let nav = NavigationState(initialURL: URL(fileURLWithPath: "/tmp"), readDirectory: { _, _ in [] })
         nav.showRecents()

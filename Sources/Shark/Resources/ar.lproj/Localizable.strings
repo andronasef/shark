@@ -865,6 +865,6 @@
 "Click a Smart Folder" = "انقر على مجلد ذكي";
 "Open its saved search and show live results." = "يفتح بحثه المحفوظ ويعرض النتائج مباشرة.";
 "Click the magnifier in the search field" = "انقر على العدسة في حقل البحث";
-"Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only." = "اختر مكان البحث (هذا المجلد أو المجلدات الفرعية أو هذا الـ Mac) وبدّل «الاسم فقط».";
+"Search This Mac instead of this folder and its subfolders, and switch Name Only." = "ابحث في هذا الـ Mac بدلًا من هذا المجلد ومجلداته الفرعية، وبدّل «الاسم فقط».";
 "Click a recent server" = "انقر على خادم حديث";
 "In Connect to Server, fill in that address. The x button forgets it." = "في «الاتصال بخادم» يملأ ذلك العنوان. زر x ينسى العنوان.";

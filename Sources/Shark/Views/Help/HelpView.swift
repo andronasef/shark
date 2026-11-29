@@ -103,7 +103,7 @@ enum MouseHelp {
             summary: L10n.text("Works wherever the pointer is."),
             bindings: [
                 HelpBinding(gesture: L10n.text("Click the copy progress in the status bar"), action: L10n.text("Open the list of running copies, where each one can be paused, resumed or cancelled.")),
-                HelpBinding(gesture: L10n.text("Click the magnifier in the search field"), action: L10n.text("Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only.")),
+                HelpBinding(gesture: L10n.text("Click the magnifier in the search field"), action: L10n.text("Search This Mac instead of this folder and its subfolders, and switch Name Only.")),
                 HelpBinding(gesture: L10n.text("Click a recent server"), action: L10n.text("In Connect to Server, fill in that address. The x button forgets it.")),
                 HelpBinding(gesture: L10n.text("Mouse side button (back)"), action: L10n.text("Go back in folder history.")),
                 HelpBinding(gesture: L10n.text("Mouse side button (forward)"), action: L10n.text("Go forward in folder history.")),

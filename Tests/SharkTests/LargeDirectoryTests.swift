@@ -34,6 +34,7 @@ struct LargeDirectoryTests {
         #expect(nav.selectedTotalSize == 1107)
         nav.setSort(field: .size, ascending: false)
         #expect(nav.selectedItems.map(\.name) == ["file-999", "file-99", "file-9"])
+        nav.searchScope = .folder
         nav.filterText = "file-99"
         #expect(nav.selectedItems.map(\.name) == ["file-999", "file-99"])
         #expect(nav.selectedTotalSize == 1098)

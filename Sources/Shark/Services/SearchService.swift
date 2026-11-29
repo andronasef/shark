@@ -4,6 +4,11 @@ import Foundation
 public enum SearchScope: String, CaseIterable, Identifiable, Sendable, Codable {
     case folder, subfolders, thisMac
 
+    /// The toolbar search starts here: this folder and everything inside it.
+    public static let standard: SearchScope = .subfolders
+    /// What the toolbar's scope menu offers; `.folder` stays for ⌘F's filter and older Smart Folders.
+    public static let toolbarChoices: [SearchScope] = [.subfolders, .thisMac]
+
     public var id: String { rawValue }
 
     public var title: String {

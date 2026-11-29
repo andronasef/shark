@@ -139,14 +139,14 @@ struct FinderSearchField: View {
         HStack(spacing: 6) {
             Menu {
                 Picker(L10n.text("Search in"), selection: $scope) {
-                    ForEach(SearchScope.allCases) { Text($0.title).tag($0) }
+                    ForEach(SearchScope.toolbarChoices + (scope == .folder ? [.folder] : [])) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.inline)
                 Divider()
                 Toggle(L10n.text("Name Only"), isOn: $nameOnly)
                     .disabled(scope == .folder)
             } label: {
-                Image(systemName: scope == .folder ? "magnifyingglass" : "magnifyingglass.circle.fill")
+                Image(systemName: scope == .thisMac ? "magnifyingglass.circle.fill" : "magnifyingglass")
                     .font(.system(size: 12))
                     .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.75) : Color.secondary)
             }
@@ -154,13 +154,13 @@ struct FinderSearchField: View {
             .menuIndicator(.hidden)
             .fixedSize()
             .accessibilityLabel(L10n.text("Search scope"))
-            TextField(scope == .folder ? L10n.text("Search") : L10n.format("Search %@", scope.title), text: $text)
+            TextField(scope == .thisMac ? L10n.format("Search %@", scope.title) : L10n.text("Search"), text: $text)
                 .environment(\.layoutDirection, .leftToRight)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12))
                 .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.95) : Color.primary)
                 .accessibilityLabel(L10n.text("Search files in current folder"))
-                .onExitCommand { text = ""; scope = .folder; onExit() }
+                .onExitCommand { text = ""; scope = .standard; onExit() }
                 .focused($focused)
                 .onChange(of: focusRequest) { focused = true }
                 .onChange(of: scope) { focused = true }

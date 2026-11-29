@@ -865,6 +865,6 @@
 "Click a Smart Folder" = "Click a Smart Folder";
 "Open its saved search and show live results." = "Open its saved search and show live results.";
 "Click the magnifier in the search field" = "Click the magnifier in the search field";
-"Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only." = "Choose where to search (This Folder, Subfolders or This Mac) and switch Name Only.";
+"Search This Mac instead of this folder and its subfolders, and switch Name Only." = "Search This Mac instead of this folder and its subfolders, and switch Name Only.";
 "Click a recent server" = "Click a recent server";
 "In Connect to Server, fill in that address. The x button forgets it." = "In Connect to Server, fill in that address. The x button forgets it.";
