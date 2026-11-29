@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Spring-Loaded Folders**: hold a dragged file over a folder, tab or path segment and it opens by itself, so you can reach deep folders in one drag.
 - **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled without leaving half-copied files.
 - **Connect to Server**: press ⇧⌘K to open an smb://, afp:// or nfs:// address, with your recent servers remembered.
+- **Richer Get Info**: edit a file's comment, lock it, pick which app opens it, and see a summary when several files are selected.
 
 ### Added
 - The toolbar search has a scope menu: This Folder (instant filter, unchanged), Subfolders and This Mac, plus a Name Only switch. ⌥⌘F focuses search with This Mac selected.
@@ -32,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Make Alias (a real macOS alias, "name alias") and, with Option held, Make Symbolic Link in the item and background context menus; one Undo step removes the links. The Option swap was checked only by unit test, not driven live.
 - Copies run through the system copy engine with progress, Pause/Resume and Cancel in the status bar and a click-through list. Cancel removes the partial output and keeps the source, earlier items and any Replace victim restored. Verified live copying 12 GB to a second volume (progress, pause held the byte count, cancel left nothing behind); moves across volumes still use the plain move and have no progress.
+- The Inspector has Comments (Finder comment attribute, saved on Return), Locked (the user immutable flag), and Open with: an app picker plus Open and Change All… (confirms, then sets the default app for each selected file type; macOS may ask again). With several items selected it shows count, total size (folders count once their size is known) and kinds, with batch Tags and Open with; Change All… lists each failing file. Comments and Locked were checked live; Change All… and the batch Open with were not driven live.
 
 ### Changed
 - AirDrop and Network in the sidebar are actions (system AirDrop window, Connect to Server), not folders.

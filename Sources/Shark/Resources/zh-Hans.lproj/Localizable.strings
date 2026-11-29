@@ -818,3 +818,11 @@
 "Copy in progress: %@" = "正在拷贝：%@";
 "Click the copy progress in the status bar" = "点按状态栏中的拷贝进度";
 "Open the list of running copies, where each one can be paused, resumed or cancelled." = "打开正在进行的拷贝列表，每项都可暂停、继续或取消。";
+"Comments" = "注释";
+"Open with" = "打开方式";
+"Change All…" = "全部更改…";
+"Change All" = "全部更改";
+"%d items, %@" = "%d 个项目，%@";
+"Always open these with %@?" = "始终使用 %@ 打开这些文件？";
+"This changes the default app for every file of this kind: %@." = "这会更改此类文件的默认应用：%@。";
+"The file type is unknown." = "文件类型未知。";

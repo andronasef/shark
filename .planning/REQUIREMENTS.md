@@ -62,13 +62,13 @@ Every requirement below is authorized current scope, including Group 3. Details 
 
 ### Transfer controls (TRANSFER)
 
-- [ ] **TRANSFER-01**: Copies lasting about two seconds show meaningful speed/time remaining in the status bar; clicking reveals an operation list with Pause / Resume and Cancel.
-- [ ] **TRANSFER-02**: Cancel cleans partial output while preserving sources, pre-existing destinations and completed work; paused transfers resume safely without blocking browsing.
+- [x] **TRANSFER-01**: Copies lasting about two seconds show meaningful speed/time remaining in the status bar; clicking reveals an operation list with Pause / Resume and Cancel.
+- [x] **TRANSFER-02**: Cancel cleans partial output while preserving sources, pre-existing destinations and completed work; paused transfers resume safely without blocking browsing.
 
 ### Aliases and symbolic links (LINK)
 
-- [ ] **LINK-01**: Make Alias creates a real macOS alias next to its original as "name alias" with safe collision naming.
-- [ ] **LINK-02**: Holding Option exposes Make Symbolic Link as the alternate context-menu action, creating an actual symlink without changing the target.
+- [x] **LINK-01**: Make Alias creates a real macOS alias next to its original as "name alias" with safe collision naming.
+- [x] **LINK-02**: Holding Option exposes Make Symbolic Link as the alternate context-menu action, creating an actual symlink without changing the target.
 
 ### Spring loading (SPRING)
 
@@ -77,8 +77,8 @@ Every requirement below is authorized current scope, including Group 3. Details 
 
 ### Get Info (INFO)
 
-- [ ] **INFO-01**: A single-item Get Info offers Open with, confirmed Change All…, editable Comments and Locked using public system semantics.
-- [ ] **INFO-02**: Multiple selected items have a count, total size and kinds summary and can receive batch tags or Open with changes with accurate per-item errors.
+- [x] **INFO-01**: A single-item Get Info offers Open with, confirmed Change All…, editable Comments and Locked using public system semantics.
+- [x] **INFO-02**: Multiple selected items have a count, total size and kinds summary and can receive batch tags or Open with changes with accurate per-item errors.
 
 ### Server connections (SERVER)
 
@@ -162,14 +162,14 @@ No capability from the three authorized groups is deferred. Git badges and an in
 | PLACE-01 | Phase 20 | Complete |
 | PLACE-02 | Phase 20 | Complete |
 | PLACE-03 | Phase 20 | Complete |
-| TRANSFER-01 | Phase 21 | Pending |
-| TRANSFER-02 | Phase 21 | Pending |
-| LINK-01 | Phase 21 | Pending |
-| LINK-02 | Phase 21 | Pending |
+| TRANSFER-01 | Phase 21 | Done |
+| TRANSFER-02 | Phase 21 | Done |
+| LINK-01 | Phase 21 | Done |
+| LINK-02 | Phase 21 | Done |
 | SPRING-01 | Phase 20 | Complete |
 | SPRING-02 | Phase 20 | Complete |
-| INFO-01 | Phase 21 | Pending |
-| INFO-02 | Phase 21 | Pending |
+| INFO-01 | Phase 21 | Done |
+| INFO-02 | Phase 21 | Done |
 | SERVER-01 | Phase 20 | Complete |
 | SERVER-02 | Phase 20 | Complete |
 | QUICK-01 | Phase 21 | Pending |

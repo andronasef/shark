@@ -818,3 +818,11 @@
 "Copy in progress: %@" = "النسخ جارٍ: %@";
 "Click the copy progress in the status bar" = "انقر على تقدّم النسخ في شريط الحالة";
 "Open the list of running copies, where each one can be paused, resumed or cancelled." = "افتح قائمة عمليات النسخ الجارية، ويمكن إيقاف كل واحدة مؤقتًا أو استئنافها أو إلغاؤها.";
+"Comments" = "تعليقات";
+"Open with" = "فتح باستخدام";
+"Change All…" = "تغيير الكل…";
+"Change All" = "تغيير الكل";
+"%d items, %@" = "%d عنصر، %@";
+"Always open these with %@?" = "هل تريد فتح هذه دائمًا باستخدام %@؟";
+"This changes the default app for every file of this kind: %@." = "سيغيّر هذا التطبيق الافتراضي لكل ملف من هذا النوع: %@.";
+"The file type is unknown." = "نوع الملف غير معروف.";

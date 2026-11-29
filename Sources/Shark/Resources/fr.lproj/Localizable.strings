@@ -818,3 +818,11 @@
 "Copy in progress: %@" = "Copie en cours : %@";
 "Click the copy progress in the status bar" = "Cliquer sur la progression de copie dans la barre d’état";
 "Open the list of running copies, where each one can be paused, resumed or cancelled." = "Ouvre la liste des copies en cours ; chacune peut être mise en pause, reprise ou annulée.";
+"Comments" = "Commentaires";
+"Open with" = "Ouvrir avec";
+"Change All…" = "Tout modifier…";
+"Change All" = "Tout modifier";
+"%d items, %@" = "%d éléments, %@";
+"Always open these with %@?" = "Toujours ouvrir ces fichiers avec %@ ?";
+"This changes the default app for every file of this kind: %@." = "Cela modifie l’app par défaut pour tous les fichiers de ce type : %@.";
+"The file type is unknown." = "Le type de fichier est inconnu.";

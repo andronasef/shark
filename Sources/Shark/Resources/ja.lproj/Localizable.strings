@@ -818,3 +818,11 @@
 "Copy in progress: %@" = "コピー中: %@";
 "Click the copy progress in the status bar" = "ステータスバーのコピー進行状況をクリック";
 "Open the list of running copies, where each one can be paused, resumed or cancelled." = "実行中のコピーの一覧を開き、それぞれ一時停止、再開、キャンセルできます。";
+"Comments" = "コメント";
+"Open with" = "このアプリケーションで開く";
+"Change All…" = "すべてを変更…";
+"Change All" = "すべてを変更";
+"%d items, %@" = "%d項目、%@";
+"Always open these with %@?" = "今後はこれらを常に%@で開きますか？";
+"This changes the default app for every file of this kind: %@." = "この種類のすべてのファイルの既定のアプリが変わります: %@。";
+"The file type is unknown." = "ファイルの種類が不明です。";

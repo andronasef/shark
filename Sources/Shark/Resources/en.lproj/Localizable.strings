@@ -818,3 +818,11 @@
 "Copy in progress: %@" = "Copy in progress: %@";
 "Click the copy progress in the status bar" = "Click the copy progress in the status bar";
 "Open the list of running copies, where each one can be paused, resumed or cancelled." = "Open the list of running copies, where each one can be paused, resumed or cancelled.";
+"Comments" = "Comments";
+"Open with" = "Open with";
+"Change All…" = "Change All…";
+"Change All" = "Change All";
+"%d items, %@" = "%d items, %@";
+"Always open these with %@?" = "Always open these with %@?";
+"This changes the default app for every file of this kind: %@." = "This changes the default app for every file of this kind: %@.";
+"The file type is unknown." = "The file type is unknown.";

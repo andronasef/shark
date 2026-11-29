@@ -34,23 +34,32 @@ public struct InspectorPanelView: View {
                     Divider()
 
                     if let meta = metadata {
-                        // General Attributes
-                        generalSection(meta)
+                        GetInfoExtras(urls: infoURLs, navigationState: navigationState)
 
                         Divider()
 
-                        // POSIX Permissions
-                        permissionsSection(meta)
+                        if infoURLs.count > 1 {
+                            // The details below belong to one file; with several selected only the shared Tags apply.
+                            tagsRow
+                        } else {
+                            // General Attributes
+                            generalSection(meta)
 
-                        // Media Section (if applicable)
-                        if let dimensions = meta.imageDimensions {
                             Divider()
-                            mediaSection(dimensions)
-                        }
 
-                        if !meta.isDirectory {
-                            Divider()
-                            checksumSection
+                            // POSIX Permissions
+                            permissionsSection(meta)
+
+                            // Media Section (if applicable)
+                            if let dimensions = meta.imageDimensions {
+                                Divider()
+                                mediaSection(dimensions)
+                            }
+
+                            if !meta.isDirectory {
+                                Divider()
+                                checksumSection
+                            }
                         }
                     } else {
                         ProgressView()
@@ -66,6 +75,12 @@ public struct InspectorPanelView: View {
             await loadMetadata()
         }
         .onDisappear { cancelHash() }
+    }
+
+    /// The whole selection when several items are selected, otherwise the one shown.
+    private var infoURLs: [URL] {
+        guard let nav = navigationState, nav.selectedItems.count > 1 else { return [targetURL] }
+        return nav.selectedItems.map(\.url)
     }
 
     private var headerBar: some View {
