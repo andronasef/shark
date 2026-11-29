@@ -2,6 +2,19 @@ import SwiftUI
 import AppKit
 import Inject
 
+/// What a sidebar row opens. Recents, AirDrop and Network are not folders: their url is only a placeholder.
+private enum RowKind {
+    case folder, recents, airdrop, network
+
+    init(iconName: String) {
+        switch iconName {
+        case "airdrop": self = .airdrop
+        case "network": self = .network
+        default: self = .folder
+        }
+    }
+}
+
 public struct PlacesSidebarView: View {
     @ObserveInjection var inject
     @Bindable var navigationState: NavigationState
@@ -37,13 +50,16 @@ public struct PlacesSidebarView: View {
                         sidebarRow(
                             name: L10n.text("Recents"),
                             iconName: "clock",
-                            url: FileManager.default.homeDirectoryForCurrentUser
+                            url: FileManager.default.homeDirectoryForCurrentUser,
+                            kind: .recents,
+                            isTop: true
                         )
                     }
                     sidebarRow(
                         name: L10n.text("Shared"),
                         iconName: "folder.badge.person.crop",
-                        url: URL(fileURLWithPath: "/Users/Shared")
+                        url: URL(fileURLWithPath: "/Users/Shared"),
+                        isTop: true
                     )
                 }
                 }
@@ -152,7 +168,7 @@ public struct PlacesSidebarView: View {
                                        ejectableVolumes: Set(locations.filter(\.isEjectable).map(\.url)), onEject: ejectVolume)
                         // Not folders, so they sit under the tree instead of in it.
                         ForEach(treeExtraPlaces) { item in
-                            sidebarRow(name: item.name, iconName: item.iconName, url: item.url)
+                            sidebarRow(name: item.name, iconName: item.iconName, url: item.url, kind: RowKind(iconName: item.iconName))
                         }
                     }
                 }
@@ -165,6 +181,7 @@ public struct PlacesSidebarView: View {
                             name: item.name,
                             iconName: item.iconName,
                             url: item.url,
+                            kind: RowKind(iconName: item.iconName),
                             isEjectable: item.isEjectable
                             )
                     }
@@ -240,17 +257,19 @@ public struct PlacesSidebarView: View {
         iconName: String,
         url: URL,
         favorite: SidebarFavorite? = nil,
+        kind: RowKind = .folder,
+        isTop: Bool = false,
         isEjectable: Bool = false
     ) -> some View {
-        let section = favorite != nil ? "Favorites" : (name == "Recents" || name == "Shared" ? "Top" : "Locations")
+        let section = favorite != nil ? "Favorites" : (isTop ? "Top" : "Locations")
         let rowID = "\(section):\(url.path)"
         let available = favorite?.isAvailable ?? true
         let isAncestor = favorite != nil && SidebarFavoritesStore.contains(url, currentFolder: navigationState.currentURL)
-        let isRecents = iconName == "clock"
-        // Recents, AirDrop and Network are not folders: their url is only a placeholder, so nothing opens, reveals or lands there.
-        let isVirtualRow = ["clock", "airdrop", "network"].contains(iconName)
+        let isRecents = kind == .recents
+        // Their url is only a placeholder, so nothing opens, reveals or lands there.
+        let isVirtualRow = kind != .folder
         // One row is highlighted: the virtual place showing (Recents, a tag, a Smart Folder), else the current folder.
-        let isSelected = isRecents ? navigationState.showsRecents : iconName != "airdrop" && iconName != "network" && navigationState.locationTitle == nil && navigationState.currentURL.standardizedFileURL.path == url.standardizedFileURL.path
+        let isSelected = isRecents ? navigationState.showsRecents : !isVirtualRow && navigationState.locationTitle == nil && navigationState.currentURL.standardizedFileURL.path == url.standardizedFileURL.path
 
         let activate = {
             sidebarFocus = rowID
@@ -259,13 +278,13 @@ public struct PlacesSidebarView: View {
                 return
             }
             // AirDrop is not a folder: hand it to the system's AirDrop window instead of browsing Finder.app.
-            if iconName == "airdrop" {
+            if kind == .airdrop {
                 NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app/Contents/Applications/AirDrop.app"))
                 return
             }
-            if iconName == "clock" { navigationState.showRecents(); return }
+            if kind == .recents { navigationState.showRecents(); return }
             // Network is not a folder either: it opens Connect to Server, where macOS does the browsing.
-            if iconName == "network" { openWindow(id: "connect-server"); return }
+            if kind == .network { openWindow(id: "connect-server"); return }
             let isCmd = NSEvent.modifierFlags.contains(.command)
             if let workspace {
                 workspace.open(url, from: navigationState, newTab: isCmd)
@@ -288,7 +307,7 @@ public struct PlacesSidebarView: View {
                         }
                         .stroke(style: StrokeStyle(lineWidth: 2, lineCap: .round))
                         .frame(width: 22, height: 22)
-                    } else if name == "AirDrop" {
+                    } else if kind == .airdrop {
                         Path { path in
                             for radius in [9.0, 6.0, 3.0] {
                                 for degree in stride(from: 130.0, through: 410.0, by: 5) {
@@ -322,7 +341,7 @@ public struct PlacesSidebarView: View {
                 .foregroundStyle(.primary)
                 .accessibilityHidden(true)
 
-                Text(favorite == nil && ["Recents", "Shared", "Trash"].contains(name) ? L10n.text(name) : name)
+                Text(name)
                     .font(.system(size: 14, weight: isSelected ? .medium : .regular))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
@@ -400,7 +419,7 @@ public struct PlacesSidebarView: View {
             guard available else { return false }
             if isVirtualRow {
                 // Dropping on AirDrop shares the files; Recents and Network accept nothing.
-                guard iconName == "airdrop", let service = NSSharingService(named: .sendViaAirDrop),
+                guard kind == .airdrop, let service = NSSharingService(named: .sendViaAirDrop),
                       service.canPerform(withItems: urls) else { return false }
                 service.perform(withItems: urls)
                 return true
@@ -409,7 +428,7 @@ public struct PlacesSidebarView: View {
             Task { await navigationState.drop(urls, into: url, modifiers: modifiers) }
             return true
         } isTargeted: { targeted in
-            dropTargetRow = targeted && (!isVirtualRow || iconName == "airdrop") ? rowID : nil
+            dropTargetRow = targeted && (!isVirtualRow || kind == .airdrop) ? rowID : nil
             if available && !isVirtualRow {
                 SpringLoader.shared.target(targeted, id: rowID) { navigationState.navigateTo(url) }
             }
