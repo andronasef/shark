@@ -167,4 +167,17 @@ final class TrashRecoveryTests: XCTestCase {
         _ = await FileOperationsService.shared.putBack(items: [restorations[0].inTrash], resolve: stop)
         XCTAssertEqual(try String(contentsOf: file), "keep")
     }
+
+    func testFinderTrashListingParsesOneFileURLPerLine() {
+        let urls = TrashFinderListing.parse("file:///Users/a/.Trash/Funds%20Invoice.pdf\nfile:///Volumes/X/.Trashes/501/b.txt\n\nnot a url\n")
+        XCTAssertEqual(urls.map(\.path), ["/Users/a/.Trash/Funds Invoice.pdf", "/Volumes/X/.Trashes/501/b.txt"])
+        XCTAssertEqual(TrashFinderListing.parse(""), [])
+    }
+
+    func testPermissionDeniedMatchesPrivacyAndPosixRefusals() {
+        XCTAssertTrue(FileSystemService.isPermissionDenied(NSError(domain: NSCocoaErrorDomain, code: NSFileReadNoPermissionError)))
+        let posix = NSError(domain: NSPOSIXErrorDomain, code: Int(EPERM))
+        XCTAssertTrue(FileSystemService.isPermissionDenied(NSError(domain: NSCocoaErrorDomain, code: 256, userInfo: [NSUnderlyingErrorKey: posix])))
+        XCTAssertFalse(FileSystemService.isPermissionDenied(NSError(domain: NSCocoaErrorDomain, code: NSFileReadNoSuchFileError)))
+    }
 }

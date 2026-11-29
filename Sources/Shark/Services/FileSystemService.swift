@@ -28,11 +28,19 @@ public actor FileSystemService {
         let normalizedURL = url.standardizedFileURL.resolvingSymlinksInPath()
         let fileManager = FileManager.default
 
-        let contents = try fileManager.contentsOfDirectory(
-            at: normalizedURL,
-            includingPropertiesForKeys: Array(Self.resourceKeys),
-            options: showHidden ? [] : [.skipsHiddenFiles]
-        )
+        let contents: [URL]
+        do {
+            contents = try fileManager.contentsOfDirectory(
+                at: normalizedURL,
+                includingPropertiesForKeys: Array(Self.resourceKeys),
+                options: showHidden ? [] : [.skipsHiddenFiles]
+            )
+        } catch where TrashLocation.isTrash(normalizedURL) && Self.isPermissionDenied(error) {
+            // Without Full Disk Access macOS won't list the Trash, but Finder will list it for Shark.
+            guard let viaFinder = await TrashFinderListing.itemURLs() else { throw error }
+            try Task.checkCancellation()
+            contents = viaFinder
+        }
 
         var items: [FileItem] = []
         items.reserveCapacity(contents.count)
@@ -43,6 +51,17 @@ public actor FileSystemService {
         }
 
         return items
+    }
+
+    /// True when macOS refused to read a folder (privacy protection or file permissions).
+    nonisolated static func isPermissionDenied(_ error: Error) -> Bool {
+        let ns = error as NSError
+        let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError
+        return ns.code == NSFileReadNoPermissionError
+            || [ns, underlying].contains { error in
+                guard let error else { return false }
+                return error.domain == NSPOSIXErrorDomain && [EPERM, EACCES].contains(Int32(error.code))
+            }
     }
 
     /// One listing row for `fileURL`; also used for search results.

@@ -561,13 +561,7 @@ public final class NavigationState {
         } catch {
             guard reloadID == id, url == currentURL, !Task.isCancelled, !(error is CancellationError) else { return }
             errorMessage = error.localizedDescription
-            let ns = error as NSError
-            let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError
-            isPermissionError = ns.code == NSFileReadNoPermissionError
-                || [ns, underlying].contains { error in
-                    guard let error else { return false }
-                    return error.domain == NSPOSIXErrorDomain && [EPERM, EACCES].contains(Int32(error.code))
-                }
+            isPermissionError = FileSystemService.isPermissionDenied(error)
             items = []
         }
     }

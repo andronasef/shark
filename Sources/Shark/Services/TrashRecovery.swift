@@ -148,6 +148,47 @@ extension FileOperationsService {
     }
 }
 
+/// Finder owns the Trash and lists it over Apple Events, which needs Automation consent but not Full Disk Access.
+public enum TrashFinderListing {
+    static let script = """
+        with timeout of 600 seconds
+        tell application "Finder" to set found to URL of every item of trash
+        end timeout
+        set AppleScript's text item delimiters to linefeed
+        return found as text
+        """
+
+    /// Finder answers with one `file://` URL per line.
+    static func parse(_ output: String) -> [URL] {
+        output.split(whereSeparator: \.isNewline).compactMap { URL(string: String($0)) }.filter(\.isFileURL)
+    }
+
+    /// The Trash items, or nil when Finder can't be asked (Automation denied, Finder not answering).
+    /// osascript, not NSAppleScript, so a large Trash (about 10s for 15,000 items) doesn't hold the main thread.
+    static func itemURLs() async -> [URL]? {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        process.arguments = ["-e", script]
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        do { try process.run() } catch { return nil }
+        let running = UncheckedProcess(process)
+        return await withTaskCancellationHandler {
+            // ponytail: blocks one pool thread while Finder answers; move to a readability handler if that matters.
+            let data = output.fileHandleForReading.readDataToEndOfFile()
+            running.process.waitUntilExit()
+            guard running.process.terminationStatus == 0 else { return nil }
+            return parse(String(decoding: data, as: UTF8.self))
+        } onCancel: { running.process.terminate() }
+    }
+
+    private struct UncheckedProcess: @unchecked Sendable {
+        let process: Process
+        init(_ process: Process) { self.process = process }
+    }
+}
+
 /// Empty Trash is done by Finder, which owns the Trash. Shark only asks, after the user confirmed.
 public enum TrashEmptier {
     public enum Outcome: Sendable, Equatable {

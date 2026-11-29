@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Finder Tags**: add, remove and see your real Finder tags as colored dots, and click a tag in the sidebar to find everything with it.
 - **Recents & Sidebar Places**: open files from the last 30 days in one click, and choose which places the sidebar shows.
 - **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled without leaving half-copied files.
-- **Group By**: group a folder by kind or date with clear headers, in both list and icon views.
+- **Trash Opens Without Extra Setup**: Shark now shows what's in your Trash even without Full Disk Access.
 
 ### Added
 - Instant name search: with Full Disk Access, Shark keeps its own index of every file name on the startup disk (built on [Oil Find](https://github.com/oil-oil/oil-find)'s `OilFindCore`, MIT, © Lin Zhihuang, added as a Swift package dependency). Name Only searches in Subfolders and This Mac answer from it, and a Spotlight search that finds nothing falls back to name matches. Package contents are skipped; hidden files follow Show Hidden Files. The index lives in Application Support and FSEvents keep it current between launches. Without Full Disk Access the index never scans, so launch raises no extra privacy prompts and search stays on Spotlight. Oil Find is credited in the About panel and README.
@@ -45,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - AirDrop and Network in the sidebar are actions (system AirDrop window, Connect to Server), not folders.
 
 ### Fixed
+- The Trash opened to "Shark can't read the Trash yet" without Full Disk Access. Shark now asks Finder for the Trash items (Apple Events; macOS asks once for Automation access) and lists them; a 15,000-item Trash takes about 10 s. The Full Disk Access screen appears only when Finder can't be asked either.
 - In a narrow window the toolbar path keeps the current folder in view instead of cutting it off after the disk name.
 - Choosing a search scope from the search menu keeps the search field focused, so you can keep typing.
 - File › Open (⌘O) downloads an iCloud file that is not on this Mac before opening it, as double-click does.
