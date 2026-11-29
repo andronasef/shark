@@ -468,7 +468,14 @@ public struct DirectoryView: View {
             let selectedCount = navigationState.selectedItemIDs.count
 
             HStack(spacing: 6) {
-                if !navigationState.filterText.isEmpty {
+                if navigationState.isShowingSearchResults {
+                    Text(L10n.items(filtered))
+                    if navigationState.isSearching {
+                        ProgressView().controlSize(.mini)
+                        Text(L10n.text("Searching…"))
+                    }
+                    if let status = navigationState.searchStatus { Text("• " + status) }
+                } else if !navigationState.filterText.isEmpty {
                     Text(L10n.format("%d of %d", filtered, total))
                 } else {
                     Text(L10n.items(total))

@@ -769,3 +769,16 @@
 "Uploading to iCloud" = "Wird in iCloud hochgeladen";
 "In iCloud, not downloaded" = "In iCloud, nicht geladen";
 "Shared in iCloud" = "In iCloud geteilt";
+"This Folder" = "Dieser Ordner";
+"Subfolders" = "Unterordner";
+"This Mac" = "Dieser Mac";
+"Search in" = "Suchen in";
+"Name Only" = "Nur Name";
+"Search scope" = "Suchbereich";
+"Search %@" = "Suchen: %@";
+"Search This Mac…" = "Diesen Mac durchsuchen …";
+"Searching…" = "Suche läuft …";
+"Names only: this volume is not indexed." = "Nur Namen: Dieses Volume ist nicht indiziert.";
+"Names only: %d items checked." = "Nur Namen: %d Objekte geprüft.";
+"Search results are not a folder. Close the search, then create the item in a folder." = "Suchergebnisse sind kein Ordner. Beende die Suche und lege das Objekt in einem Ordner an.";
+"Search results are not a folder. Close the search, or paste into a folder." = "Suchergebnisse sind kein Ordner. Beende die Suche oder füge in einen Ordner ein.";

@@ -769,3 +769,16 @@
 "Uploading to iCloud" = "正在上传到 iCloud";
 "In iCloud, not downloaded" = "在 iCloud 中，尚未下载";
 "Shared in iCloud" = "已在 iCloud 中共享";
+"This Folder" = "此文件夹";
+"Subfolders" = "子文件夹";
+"This Mac" = "这台 Mac";
+"Search in" = "搜索范围";
+"Name Only" = "仅名称";
+"Search scope" = "搜索范围";
+"Search %@" = "搜索：%@";
+"Search This Mac…" = "搜索这台 Mac…";
+"Searching…" = "正在搜索…";
+"Names only: this volume is not indexed." = "仅名称：此宗卷未建立索引。";
+"Names only: %d items checked." = "仅名称：已检查 %d 个项目。";
+"Search results are not a folder. Close the search, then create the item in a folder." = "搜索结果不是文件夹。请先关闭搜索，再在文件夹中创建项目。";
+"Search results are not a folder. Close the search, or paste into a folder." = "搜索结果不是文件夹。请关闭搜索，或粘贴到文件夹中。";

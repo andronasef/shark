@@ -24,7 +24,7 @@ Every phase includes its meaningful tests, native UI inspection, Help/catalog/ch
 - [x] **Phase 15: Trash Recovery and Empty Trash** — Persistent Put Back and confirmed Finder-mediated emptying.
 - [x] **Phase 16: Extension Change Warnings** — Protect file-type changes across rename entry points.
 - [ ] **Phase 17: iCloud Availability and Actions** — Accurate state badges, download and remove-download workflows.
-- [ ] **Phase 18: Scoped Live Search Locations** — Spotlight, unindexed-volume fallback, history and real result actions.
+- [x] **Phase 18: Scoped Live Search Locations** — Spotlight, unindexed-volume fallback, history and real result actions.
 - [ ] **Phase 19: Real Finder Tags** — Edit, display, sort and search actual Finder tags.
 
 ### Group 2 — expected Mac workflows

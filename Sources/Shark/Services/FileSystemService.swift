@@ -8,7 +8,7 @@ public actor FileSystemService {
 
     public init() {}
 
-    private nonisolated let resourceKeys: Set<URLResourceKey> = [
+    private nonisolated static let resourceKeys: Set<URLResourceKey> = [
         .nameKey,
         .isDirectoryKey,
         .isPackageKey,
@@ -30,7 +30,7 @@ public actor FileSystemService {
 
         let contents = try fileManager.contentsOfDirectory(
             at: normalizedURL,
-            includingPropertiesForKeys: Array(resourceKeys),
+            includingPropertiesForKeys: Array(Self.resourceKeys),
             options: showHidden ? [] : [.skipsHiddenFiles]
         )
 
@@ -39,57 +39,46 @@ public actor FileSystemService {
 
         for (index, fileURL) in contents.enumerated() {
             if index % 1000 == 0 { try Task.checkCancellation() }
-            do {
-                let resourceValues = try fileURL.resourceValues(forKeys: resourceKeys)
-                let name = resourceValues.name ?? fileURL.lastPathComponent
-                let isDirectory = resourceValues.isDirectory ?? false
-                let isPackage = resourceValues.isPackage ?? false
-                let isHidden = resourceValues.isHidden ?? false
-                let isSymlink = resourceValues.isSymbolicLink ?? false
-                let isExecutable = resourceValues.isExecutable ?? false
-                let fileSize = Int64(resourceValues.fileSize ?? 0)
-                let dateModified = resourceValues.contentModificationDate ?? .distantPast
-                let dateCreated = resourceValues.creationDate ?? .distantPast
-                let kindDescription = resourceValues.localizedTypeDescription ?? (isDirectory ? L10n.text("Folder") : L10n.text("File"))
-
-                // One lstat for the mode bits; attributesOfItem built a dictionary and looked up
-                // owner and group names per item, which nothing in the listing shows.
-                var permissions = 0o644
-                var info = stat()
-                if lstat(fileURL.path, &info) == 0 {
-                    permissions = Int(info.st_mode & 0o7777)
-                }
-
-                let cloud = CloudState.read(fileURL)
-                let item = FileItem(
-                    url: fileURL,
-                    name: name,
-                    isDirectory: isDirectory,
-                    isPackage: isPackage,
-                    isHidden: isHidden,
-                    isSymlink: isSymlink,
-                    isExecutable: isExecutable,
-                    fileSize: fileSize,
-                    dateModified: dateModified,
-                    dateCreated: dateCreated,
-                    kindDescription: kindDescription,
-                    posixPermissions: permissions,
-                    cloudState: cloud.state,
-                    isCloudShared: cloud.isShared
-                )
-                items.append(item)
-            } catch {
-                // If single file property retrieval fails, create basic item
-                let item = FileItem(
-                    url: fileURL,
-                    name: fileURL.lastPathComponent,
-                    isDirectory: (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
-                )
-                items.append(item)
-            }
+            items.append(Self.makeItem(fileURL))
         }
 
         return items
+    }
+
+    /// One listing row for `fileURL`; also used for search results.
+    nonisolated static func makeItem(_ fileURL: URL) -> FileItem {
+        do {
+            let resourceValues = try fileURL.resourceValues(forKeys: Self.resourceKeys)
+            let isDirectory = resourceValues.isDirectory ?? false
+            // One lstat for the mode bits; attributesOfItem built a dictionary and looked up
+            // owner and group names per item, which nothing in the listing shows.
+            var permissions = 0o644
+            var info = stat()
+            if lstat(fileURL.path, &info) == 0 { permissions = Int(info.st_mode & 0o7777) }
+            let cloud = CloudState.read(fileURL)
+            return FileItem(
+                url: fileURL,
+                name: resourceValues.name ?? fileURL.lastPathComponent,
+                isDirectory: isDirectory,
+                isPackage: resourceValues.isPackage ?? false,
+                isHidden: resourceValues.isHidden ?? false,
+                isSymlink: resourceValues.isSymbolicLink ?? false,
+                isExecutable: resourceValues.isExecutable ?? false,
+                fileSize: Int64(resourceValues.fileSize ?? 0),
+                dateModified: resourceValues.contentModificationDate ?? .distantPast,
+                dateCreated: resourceValues.creationDate ?? .distantPast,
+                kindDescription: resourceValues.localizedTypeDescription ?? (isDirectory ? L10n.text("Folder") : L10n.text("File")),
+                posixPermissions: permissions,
+                cloudState: cloud.state,
+                isCloudShared: cloud.isShared
+            )
+        } catch {
+            return FileItem(
+                url: fileURL,
+                name: fileURL.lastPathComponent,
+                isDirectory: (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+            )
+        }
     }
 
     /// Returns standard macOS Places for sidebar navigation.

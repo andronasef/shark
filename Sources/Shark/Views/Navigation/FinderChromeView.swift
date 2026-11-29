@@ -127,21 +127,38 @@ struct FinderToolbarSymbol: View {
 
 struct FinderSearchField: View {
     @Binding var text: String
+    @Binding var scope: SearchScope
+    @Binding var nameOnly: Bool
     var focusRequest = 0
     @FocusState private var focused: Bool
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 12))
-                .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.75) : Color.secondary)
-            TextField(L10n.text("Search"), text: $text)
+            Menu {
+                Picker(L10n.text("Search in"), selection: $scope) {
+                    ForEach(SearchScope.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.inline)
+                Divider()
+                Toggle(L10n.text("Name Only"), isOn: $nameOnly)
+                    .disabled(scope == .folder)
+            } label: {
+                Image(systemName: scope == .folder ? "magnifyingglass" : "magnifyingglass.circle.fill")
+                    .font(.system(size: 12))
+                    .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.75) : Color.secondary)
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .accessibilityLabel(L10n.text("Search scope"))
+            TextField(scope == .folder ? L10n.text("Search") : L10n.format("Search %@", scope.title), text: $text)
                 .environment(\.layoutDirection, .leftToRight)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12))
                 .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.95) : Color.primary)
                 .accessibilityLabel(L10n.text("Search files in current folder"))
+                .onExitCommand { text = ""; scope = .folder }
                 .focused($focused)
                 .onChange(of: focusRequest) { focused = true }
                 .background(ToolbarFieldFocuser(request: focusRequest, onAppear: false))

@@ -43,10 +43,10 @@ Every requirement below is authorized current scope, including Group 3. Details 
 
 ### Scoped live search (SEARCH)
 
-- [ ] **SEARCH-01**: Cmd-F retains immediate This Folder filtering and reveals This Folder / Subfolders / This Mac scopes with a Name only toggle; Option-Cmd-F chooses This Mac.
-- [ ] **SEARCH-02**: Spotlight deep search matches names and optionally contents, delivers live uncapped results with Searching status, rejects stale results and defaults to best match with ordinary sorting available.
-- [ ] **SEARCH-03**: Results behave as a navigable tab location showing source paths; Back and Escape return to the originating folder, while file actions and Quick Look target actual result URLs.
-- [ ] **SEARCH-04**: Subfolders on unindexed volumes has a cancellable name-only filesystem walk with honest progress/contents limitations and unambiguous creation/paste destinations in virtual locations.
+- [x] **SEARCH-01**: Cmd-F retains immediate This Folder filtering and reveals This Folder / Subfolders / This Mac scopes with a Name only toggle; Option-Cmd-F chooses This Mac.
+- [x] **SEARCH-02**: Spotlight deep search matches names and optionally contents, delivers live uncapped results with Searching status, rejects stale results and defaults to best match with ordinary sorting available.
+- [x] **SEARCH-03**: Results behave as a navigable tab location showing source paths; Back and Escape return to the originating folder, while file actions and Quick Look target actual result URLs.
+- [x] **SEARCH-04**: Subfolders on unindexed volumes has a cancellable name-only filesystem walk with honest progress/contents limitations and unambiguous creation/paste destinations in virtual locations.
 
 ### Finder tags (TAG)
 
@@ -152,10 +152,10 @@ No capability from the three authorized groups is deferred. Git badges and an in
 | EXT-01 | Phase 16 | Complete |
 | CLOUD-01 | Phase 17 | Pending |
 | CLOUD-02 | Phase 17 | Pending |
-| SEARCH-01 | Phase 18 | Pending |
-| SEARCH-02 | Phase 18 | Pending |
-| SEARCH-03 | Phase 18 | Pending |
-| SEARCH-04 | Phase 18 | Pending |
+| SEARCH-01 | Phase 18 | Complete |
+| SEARCH-02 | Phase 18 | Complete |
+| SEARCH-03 | Phase 18 | Complete |
+| SEARCH-04 | Phase 18 | Complete |
 | TAG-01 | Phase 19 | Pending |
 | TAG-02 | Phase 19 | Pending |
 | TAG-03 | Phase 19 | Pending |

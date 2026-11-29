@@ -87,8 +87,36 @@ public final class NavigationState {
     public var pathInputText: String = ""
 
     public var filterText: String = "" {
-        didSet { refreshVisibleItems() }
+        didSet {
+            guard oldValue != filterText else { return }
+            if searchScope == .folder { refreshVisibleItems() } else { restartSearch() }
+        }
     }
+
+    /// Where the toolbar search looks; `.folder` is the instant name filter.
+    public var searchScope: SearchScope = .folder {
+        didSet { if oldValue != searchScope { restartSearch() } }
+    }
+    /// Skip file contents; only names are matched.
+    public var searchNameOnly = false {
+        didSet { if oldValue != searchNameOnly { restartSearch() } }
+    }
+    /// Spotlight (or folder walk) matches; the listing shows these instead of the folder while searching.
+    @ObservationIgnored private var searchResults: [FileItem] = []
+    public private(set) var isSearching = false
+    /// Short honest status next to the count: progress of a folder walk, or what a search cannot do.
+    public private(set) var searchStatus: String?
+    /// Results arrive ranked; the first ordinary sort the user picks replaces that order.
+    @ObservationIgnored private var bestMatchOrder = true
+    @ObservationIgnored private var searchGeneration = 0
+    @ObservationIgnored private var spotlight: SpotlightSearch?
+    @ObservationIgnored private var walkTask: Task<Void, Never>?
+    @ObservationIgnored private var searchDebounce: Task<Void, Never>?
+    @ObservationIgnored private var searchItemCache: [String: FileItem] = [:]
+
+    private var trimmedFilter: String { filterText.trimmingCharacters(in: .whitespaces) }
+    /// True while the listing is search results rather than the folder's own items.
+    public var isShowingSearchResults: Bool { searchScope != .folder && !trimmedFilter.isEmpty }
 
     public var viewMode: ViewMode = .grid
     public var iconSize: CGFloat = 80.0
@@ -103,7 +131,13 @@ public final class NavigationState {
 
     // Explorer Ergonomics additions
     public var renamingItemURL: URL? = nil
-    public var requestedNewItemType: NewItemType? = nil
+    public var requestedNewItemType: NewItemType? = nil {
+        didSet {
+            guard requestedNewItemType != nil, isShowingSearchResults else { return }
+            requestedNewItemType = nil
+            operationError = L10n.text("Search results are not a folder. Close the search, then create the item in a folder.")
+        }
+    }
     public var isBottomPathBarVisible: Bool = true
     public var activeOperationProgress: Double? = nil
     public var activeOperationTitle: String? = nil {
@@ -144,6 +178,7 @@ public final class NavigationState {
     }
 
     public func setSort(field: SortField, ascending: Bool) {
+        bestMatchOrder = false
         guard field != sortField || ascending != sortAscending else { return }
         updatingSort = true
         sortField = field
@@ -202,6 +237,7 @@ public final class NavigationState {
         let standardized = url.standardizedFileURL
         guard standardized != currentURL else { return }
 
+        endSearch()
         backStack.append(currentURL)
         forwardStack.removeAll()
         currentURL = standardized
@@ -223,7 +259,15 @@ public final class NavigationState {
         selectOnly(item)
     }
 
+    /// Closes the search and shows the folder it was started from.
+    public func endSearch() {
+        guard searchScope != .folder || !filterText.isEmpty else { return }
+        searchScope = .folder
+        filterText = ""
+    }
+
     public func goBack() {
+        if isShowingSearchResults { return endSearch() }
         guard canGoBack, let previous = backStack.popLast() else { return }
         forwardStack.append(currentURL)
         currentURL = previous
@@ -346,7 +390,11 @@ public final class NavigationState {
     }
 
     private func refreshSortedItems() {
-        var result = items
+        var result = isShowingSearchResults ? searchResults : items
+        if isShowingSearchResults && bestMatchOrder {
+            sortedItems = result
+            return refreshVisibleItems()
+        }
         let field = sortField
         let ascending = sortAscending
         result.sort { itemA, itemB in
@@ -381,7 +429,8 @@ public final class NavigationState {
 
     private func refreshVisibleItems() {
         invalidateSelectionSummary()
-        let result = filterText.isEmpty ? sortedItems : sortedItems.filter { $0.name.localizedStandardContains(filterText) }
+        let result = filterText.isEmpty || isShowingSearchResults
+            ? sortedItems : sortedItems.filter { $0.name.localizedStandardContains(filterText) }
         filteredAndSortedItems = result
         var indices: [URL: Int] = [:]
         indices.reserveCapacity(result.count)
@@ -392,6 +441,95 @@ public final class NavigationState {
         // files the user can't see.
         if !selectedItemIDs.allSatisfy({ indices[$0] != nil }) {
             selectedItemIDs = selectedItemIDs.filter { indices[$0] != nil }
+        }
+    }
+
+    // MARK: - Search
+
+    private func restartSearch() {
+        searchGeneration += 1
+        spotlight?.stop(); spotlight = nil
+        walkTask?.cancel(); walkTask = nil
+        searchDebounce?.cancel()
+        searchResults = []
+        searchItemCache = [:]
+        searchStatus = nil
+        let text = trimmedFilter
+        guard searchScope != .folder, !text.isEmpty else {
+            isSearching = false
+            refreshSortedItems()
+            return
+        }
+        bestMatchOrder = true
+        isSearching = true
+        refreshSortedItems()
+        let generation = searchGeneration
+        searchDebounce = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled, let self, generation == self.searchGeneration else { return }
+            self.beginSearch(text, generation: generation)
+        }
+    }
+
+    private func beginSearch(_ text: String, generation: Int) {
+        let scope = searchScope
+        if scope == .subfolders, !SpotlightIndex.isIndexed(currentURL) {
+            let root = currentURL
+            let hidden = showHiddenFiles
+            searchStatus = L10n.text("Names only: this volume is not indexed.")
+            walkTask = Task { [weak self] in
+                await FolderWalk.run(root: root, text: text, showHidden: hidden, onMatches: { urls in
+                    Task { @MainActor in self?.addWalkMatches(urls, generation: generation) }
+                }, onProgress: { visited in
+                    Task { @MainActor in
+                        guard let self, generation == self.searchGeneration else { return }
+                        self.searchStatus = L10n.format("Names only: %d items checked.", visited)
+                    }
+                })
+                guard let self, generation == self.searchGeneration else { return }
+                self.isSearching = false
+            }
+            return
+        }
+        let live = SpotlightSearch()
+        spotlight = live
+        live.onResults = { [weak self] paths in self?.applySpotlight(paths, generation: generation) }
+        live.onFinish = { [weak self] in
+            guard let self, generation == self.searchGeneration else { return }
+            self.isSearching = false
+        }
+        live.start(text: text, nameOnly: searchNameOnly, scopeURL: scope == .subfolders ? currentURL : nil)
+    }
+
+    private func addWalkMatches(_ urls: [URL], generation: Int) {
+        guard generation == searchGeneration else { return }
+        searchResults += urls.map { FileSystemService.makeItem($0) }
+        refreshSortedItems()
+    }
+
+    /// Converts new paths to rows off the main thread; rows already built are reused, so a stream of
+    /// updates stays cheap. A newer query makes `generation` stale and the batch is dropped.
+    private func applySpotlight(_ paths: [String], generation: Int) {
+        let known = searchItemCache
+        let hidden = showHiddenFiles
+        Task { [weak self] in
+            let built = await Task.detached(priority: .userInitiated) {
+                var fresh: [String: FileItem] = [:]
+                var rows: [FileItem] = []
+                rows.reserveCapacity(paths.count)
+                for path in paths {
+                    if let item = known[path] { rows.append(item); continue }
+                    let item = FileSystemService.makeItem(URL(fileURLWithPath: path))
+                    if item.isHidden && !hidden { continue }
+                    fresh[path] = item
+                    rows.append(item)
+                }
+                return (rows, fresh)
+            }.value
+            guard let self, generation == self.searchGeneration else { return }
+            self.searchItemCache.merge(built.1) { _, new in new }
+            self.searchResults = built.0
+            self.refreshSortedItems()
         }
     }
 
@@ -418,6 +556,10 @@ public final class NavigationState {
     }
 
     public func paste(into destination: URL? = nil) async {
+        if destination == nil, isShowingSearchResults {
+            operationError = L10n.text("Search results are not a folder. Close the search, or paste into a folder.")
+            return
+        }
         guard let (urls, mode) = FileClipboardService.shared.getPasteableURLs(), !urls.isEmpty else { return }
         let result = await transfer(urls, to: destination ?? currentURL, mode: mode == .cut ? .move : .copy,
                                     failureTitle: "Paste")

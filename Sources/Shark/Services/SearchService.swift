@@ -1,0 +1,120 @@
+import Foundation
+
+/// Where the toolbar search looks. `.folder` is the instant name filter of the listing.
+public enum SearchScope: String, CaseIterable, Identifiable, Sendable {
+    case folder, subfolders, thisMac
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .folder: return L10n.text("This Folder")
+        case .subfolders: return L10n.text("Subfolders")
+        case .thisMac: return L10n.text("This Mac")
+        }
+    }
+}
+
+public enum SearchPredicates {
+    /// Spotlight predicate: file names always, plus text contents unless `nameOnly`.
+    static func spotlight(for text: String, nameOnly: Bool) -> NSPredicate {
+        let name = NSPredicate(format: "%K CONTAINS[cd] %@", NSMetadataItemFSNameKey, text)
+        if nameOnly { return name }
+        return NSCompoundPredicate(orPredicateWithSubpredicates: [
+            name,
+            NSPredicate(format: "kMDItemTextContent CONTAINS[cd] %@", text),
+        ])
+    }
+
+    /// Same matching rule as the instant filter, for the folder walk.
+    static func matches(name: String, text: String) -> Bool {
+        name.localizedStandardContains(text)
+    }
+}
+
+/// Whether Spotlight can answer for the volume holding `url`. Network and unindexed volumes give
+/// nothing (or stale) results, so Subfolders falls back to walking the folder.
+public enum SpotlightIndex {
+    public static func isIndexed(_ url: URL) -> Bool {
+        guard let values = try? url.resourceValues(forKeys: [.volumeURLKey, .volumeIsLocalKey, .volumeIsRootFileSystemKey]),
+              let volume = values.volume else { return true }
+        if values.volumeIsRootFileSystem == true { return true }
+        guard values.volumeIsLocal == true else { return false }
+        return FileManager.default.fileExists(atPath: volume.appendingPathComponent(".Spotlight-V100").path)
+    }
+}
+
+/// A live Spotlight query. Results stream in through `onResults` (paths, best match first) and
+/// `onFinish` fires once the first full gather is done. Updates keep arriving until `stop()`.
+@MainActor
+final class SpotlightSearch {
+    private let query = NSMetadataQuery()
+    private var observers: [NSObjectProtocol] = []
+
+    var onResults: (([String]) -> Void)?
+    var onFinish: (() -> Void)?
+
+    func start(text: String, nameOnly: Bool, scopeURL: URL?) {
+        query.predicate = SearchPredicates.spotlight(for: text, nameOnly: nameOnly)
+        query.searchScopes = scopeURL.map { [$0] } ?? [NSMetadataQueryIndexedLocalComputerScope]
+        query.sortDescriptors = [NSSortDescriptor(key: NSMetadataQueryResultContentRelevanceAttribute, ascending: false)]
+        query.notificationBatchingInterval = 0.3
+        let center = NotificationCenter.default
+        for name in [NSNotification.Name.NSMetadataQueryDidUpdate, .NSMetadataQueryGatheringProgress] {
+            observers.append(center.addObserver(forName: name, object: query, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.publish() }
+            })
+        }
+        observers.append(center.addObserver(forName: .NSMetadataQueryDidFinishGathering, object: query, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.publish(); self?.onFinish?() }
+        })
+        query.start()
+    }
+
+    private func publish() {
+        query.disableUpdates()
+        defer { query.enableUpdates() }
+        let paths = (query.results as? [NSMetadataItem])?.compactMap { $0.value(forAttribute: NSMetadataItemPathKey) as? String } ?? []
+        onResults?(paths)
+    }
+
+    func stop() {
+        query.stop()
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
+        onResults = nil
+        onFinish = nil
+    }
+}
+
+/// Name-only walk for folders Spotlight does not index. Cancellable; reports how many items it
+/// has looked at, since the total is unknown until the walk is over.
+public enum FolderWalk {
+    public static func run(root: URL, text: String, showHidden: Bool,
+                           onMatches: @escaping @Sendable ([URL]) -> Void,
+                           onProgress: @escaping @Sendable (Int) -> Void) async {
+        let task = Task.detached(priority: .userInitiated) {
+            walk(root: root, text: text, showHidden: showHidden, onMatches: onMatches, onProgress: onProgress)
+        }
+        await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
+    }
+
+    private static func walk(root: URL, text: String, showHidden: Bool,
+                             onMatches: @Sendable ([URL]) -> Void, onProgress: @Sendable (Int) -> Void) {
+        let options: FileManager.DirectoryEnumerationOptions = showHidden ? [] : [.skipsHiddenFiles]
+        guard let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil, options: options) else { return }
+        var visited = 0
+        var batch: [URL] = []
+        while let url = walker.nextObject() as? URL {
+            visited += 1
+            if visited % 500 == 0 {
+                if Task.isCancelled { return }
+                if !batch.isEmpty { onMatches(batch); batch = [] }
+                onProgress(visited)
+            }
+            if SearchPredicates.matches(name: url.lastPathComponent, text: text) { batch.append(url) }
+        }
+        if !batch.isEmpty { onMatches(batch) }
+        onProgress(visited)
+    }
+}

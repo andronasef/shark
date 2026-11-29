@@ -1,0 +1,62 @@
+import XCTest
+@testable import Shark
+
+final class SearchTests: XCTestCase {
+    private func makeTree() throws -> URL {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("search-\(UUID().uuidString)")
+        let sub = root.appendingPathComponent("a/b")
+        try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+        for path in ["report.txt", "a/Report final.pdf", "a/b/notes.md", "a/b/deep-report.doc"] {
+            FileManager.default.createFile(atPath: root.appendingPathComponent(path).path, contents: Data())
+        }
+        return root
+    }
+
+    func testWalkFindsNestedNamesAndReportsProgress() async throws {
+        let root = try makeTree()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let found = LockedBox<[String]>([])
+        let visited = LockedBox(0)
+        await FolderWalk.run(root: root, text: "report", showHidden: false,
+                             onMatches: { urls in found.update { $0 += urls.map(\.lastPathComponent) } },
+                             onProgress: { n in visited.update { $0 = n } })
+        XCTAssertEqual(Set(found.value), ["report.txt", "Report final.pdf", "deep-report.doc"])
+        XCTAssertGreaterThanOrEqual(visited.value, 6)
+    }
+
+    func testCancelledWalkStopsEarly() async throws {
+        let root = try makeTree()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let task = Task { await FolderWalk.run(root: root, text: "x", showHidden: false, onMatches: { _ in }, onProgress: { _ in }) }
+        task.cancel()
+        await task.value
+    }
+
+    func testNameOnlyPredicateSkipsContents() {
+        XCTAssertFalse(SearchPredicates.spotlight(for: "x", nameOnly: true).predicateFormat.contains("kMDItemTextContent"))
+        XCTAssertTrue(SearchPredicates.spotlight(for: "x", nameOnly: false).predicateFormat.contains("kMDItemTextContent"))
+    }
+
+    @MainActor
+    func testEndSearchRestoresFolderAndPasteIsRefused() {
+        let nav = NavigationState(initialURL: URL(fileURLWithPath: "/tmp"), readDirectory: { _, _ in [] })
+        nav.searchScope = .thisMac
+        nav.filterText = "report"
+        XCTAssertTrue(nav.isShowingSearchResults)
+        nav.requestedNewItemType = .folder
+        XCTAssertNil(nav.requestedNewItemType)
+        XCTAssertNotNil(nav.operationError)
+        nav.goBack()
+        XCTAssertFalse(nav.isShowingSearchResults)
+        XCTAssertEqual(nav.filterText, "")
+        XCTAssertEqual(nav.currentURL.path, "/private/tmp".replacingOccurrences(of: "/private", with: ""))
+    }
+}
+
+private final class LockedBox<T>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: T
+    init(_ value: T) { stored = value }
+    var value: T { lock.lock(); defer { lock.unlock() }; return stored }
+    func update(_ change: (inout T) -> Void) { lock.lock(); change(&stored); lock.unlock() }
+}

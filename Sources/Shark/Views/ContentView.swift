@@ -224,7 +224,8 @@ public struct ContentView: View {
 
         ToolbarItem(id: "search", placement: .primaryAction) {
             FinderToolbarCaption("Search") {
-                FinderSearchField(text: Bindable(activeState).filterText, focusRequest: workspaceState.searchFocusRequest)
+                FinderSearchField(text: Bindable(activeState).filterText, scope: Bindable(activeState).searchScope,
+                                  nameOnly: Bindable(activeState).searchNameOnly, focusRequest: workspaceState.searchFocusRequest)
             }
         }
         .customizableFinderChromeItem()

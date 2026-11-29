@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### User Changelog
+- **Search Beyond This Folder**: search subfolders or your whole Mac (⌥⌘F) by name or file contents, with results appearing as they are found.
+
+### Added
+- The toolbar search has a scope menu: This Folder (instant filter, unchanged), Subfolders and This Mac, plus a Name Only switch. ⌥⌘F focuses search with This Mac selected.
+- Subfolders and This Mac use Spotlight live, uncapped and ranked by best match; clicking a column header switches to ordinary sorting. The status bar shows Searching… while results stream in, and stale queries are dropped.
+- Subfolders on a network or non-indexed volume walks the folder by name, can be stopped by clearing the search, and shows how many items it has checked; contents are not searched there.
+- Results show real files: open, Quick Look, Trash and other file actions act on the actual items. Escape, Back or opening a folder leaves the results and returns to the folder you searched from. Paste and New Folder/File are refused while results are shown, so nothing lands in a place you didn't choose.
+
 ## [1.0.0-alpha.5] - 2026-11-16
 
 ### User Changelog

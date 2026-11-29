@@ -769,3 +769,16 @@
 "Uploading to iCloud" = "iCloudへアップロード中";
 "In iCloud, not downloaded" = "iCloud上のみ（未ダウンロード）";
 "Shared in iCloud" = "iCloudで共有中";
+"This Folder" = "このフォルダ";
+"Subfolders" = "サブフォルダ";
+"This Mac" = "このMac";
+"Search in" = "検索場所";
+"Name Only" = "名前のみ";
+"Search scope" = "検索範囲";
+"Search %@" = "検索: %@";
+"Search This Mac…" = "このMacを検索…";
+"Searching…" = "検索中…";
+"Names only: this volume is not indexed." = "名前のみ: このボリュームはインデックスされていません。";
+"Names only: %d items checked." = "名前のみ: %d 項目を確認しました。";
+"Search results are not a folder. Close the search, then create the item in a folder." = "検索結果はフォルダではありません。検索を閉じて、フォルダ内で項目を作成してください。";
+"Search results are not a folder. Close the search, or paste into a folder." = "検索結果はフォルダではありません。検索を閉じるか、フォルダにペーストしてください。";

@@ -266,7 +266,8 @@ struct ExplorerCommands: Commands {
     }
 
     /// Focuses the toolbar filter; if the user removed it from the toolbar, asks for the text instead.
-    private func findInCurrentFolder() {
+    private func findInCurrentFolder(scope: SearchScope = .folder) {
+        if scope != .folder { nav.searchScope = scope }
         let window = NSApp.keyWindow ?? NSApp.mainWindow
         if window?.toolbar?.items.contains(where: { $0.itemIdentifier.rawValue == "search" }) == true {
             workspace.searchFocusRequest += 1
@@ -343,6 +344,8 @@ struct ExplorerCommands: Commands {
         CommandGroup(after: .textEditing) {
             Button(L10n.text("Find…")) { findInCurrentFolder() }
                 .keyboardShortcut("f", modifiers: .command)
+            Button(L10n.text("Search This Mac…")) { findInCurrentFolder(scope: .thisMac) }
+                .keyboardShortcut("f", modifiers: [.command, .option])
         }
 
         CommandGroup(replacing: .undoRedo) {
