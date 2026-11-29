@@ -16,9 +16,10 @@ enum QuickActions {
         }
     }
 
+    /// Decided from the type alone: opening the file here would decode it for every menu build and
+    /// download a cloud-only file. An image that cannot be read fails with `Failure.unreadable` when used.
     static func isImage(_ url: URL) -> Bool {
         (try? url.resourceValues(forKeys: [.contentTypeKey]).contentType)?.conforms(to: .image) == true
-            && CGImageSourceCreateWithURL(url as CFURL, nil) != nil
     }
 
     static func isPDF(_ url: URL) -> Bool {

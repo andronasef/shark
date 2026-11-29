@@ -25,7 +25,8 @@ enum SystemFileActions {
     static func printable(_ url: URL) -> Printable? {
         guard let type = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType else { return nil }
         if type.conforms(to: .pdf) { return .pdf }
-        if type.conforms(to: .image), NSImage(contentsOf: url) != nil { return .image }
+        // Type only: decoding here would run for every menu build. `printOperation` rejects an unreadable image.
+        if type.conforms(to: .image) { return .image }
         if type.conforms(to: .plainText) || type.conforms(to: .sourceCode) { return .text }
         return nil
     }

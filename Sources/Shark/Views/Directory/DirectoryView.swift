@@ -145,7 +145,9 @@ public struct DirectoryView: View {
             )
         }
         .contextMenu {
-            directoryBackgroundContextMenu
+            // Deferred like the item menu: the closure runs when the view is built, and this menu reads the
+            // selection, file types and the Option key.
+            DeferredMenu { directoryBackgroundContextMenu }
         }
         .background {
             // Only the active pane registers shortcuts. An inactive pane must
