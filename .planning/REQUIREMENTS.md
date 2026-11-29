@@ -93,27 +93,27 @@ Every requirement below is authorized current scope, including Group 3. Details 
 
 ### Grouping (GROUP)
 
-- [ ] **GROUP-01**: List and icon views offer Group By Kind / Date / None with useful stable headers and ordinary sorting inside groups.
+- [x] **GROUP-01**: List and icon views offer Group By Kind / Date / None with useful stable headers and ordinary sorting inside groups.
 - [ ] **GROUP-02**: Selection, keyboard/range navigation, file actions and large-directory responsiveness remain correct across grouped views and mode changes.
 
 ### Smart Folders (SMART)
 
-- [ ] **SMART-01**: Users can save the current deep search's name, query, scope and Name only setting and reopen it as a live search from persistent sidebar entries.
+- [x] **SMART-01**: Users can save the current deep search's name, query, scope and Name only setting and reopen it as a live search from persistent sidebar entries.
 - [ ] **SMART-02**: Users can rename/remove saved definitions without deleting matching files; missing scopes and empty results are explained, and no unimplemented Finder .savedSearch compatibility is claimed.
 
 ### AirDrop (AIR)
 
-- [ ] **AIR-01**: Applicable selections offer a direct working AirDrop context-menu action through NSSharingService with normal macOS receiver selection and honest availability.
+- [x] **AIR-01**: Applicable selections offer a direct working AirDrop context-menu action through NSSharingService with normal macOS receiver selection and honest availability.
 
 ### Print (PRINT)
 
-- [ ] **PRINT-01**: Cmd-P and a discoverable menu action print supported selected documents through native facilities or a clearly labeled system-app handoff, with sensible unsupported-file behavior.
-- [ ] **PRINT-02**: Print honors the active responder/editor and selection so unrelated text controls or terminal workflows do not trigger file printing unexpectedly.
+- [x] **PRINT-01**: Cmd-P and a discoverable menu action print supported selected documents through native facilities or a clearly labeled system-app handoff, with sensible unsupported-file behavior.
+- [x] **PRINT-02**: Print honors the active responder/editor and selection so unrelated text controls or terminal workflows do not trigger file printing unexpectedly.
 
 ### Services (SERVICE)
 
-- [ ] **SERVICE-01**: Native macOS Services can receive the selected file URLs through the responder chain/pasteboard, with a real system-populated menu rather than fake entries.
-- [ ] **SERVICE-02**: Service availability tracks the actual selection and focus, and existing copy, selection and keyboard workflows remain intact.
+- [x] **SERVICE-01**: Native macOS Services can receive the selected file URLs through the responder chain/pasteboard, with a real system-populated menu rather than fake entries.
+- [x] **SERVICE-02**: Service availability tracks the actual selection and focus, and existing copy, selection and keyboard workflows remain intact.
 
 ## Cross-cutting acceptance
 
@@ -175,15 +175,15 @@ No capability from the three authorized groups is deferred. Git badges and an in
 | QUICK-01 | Phase 21 | Done |
 | QUICK-02 | Phase 21 | Done |
 | QUICK-03 | Phase 21 | Done |
-| GROUP-01 | Phase 22 | Pending |
+| GROUP-01 | Phase 22 | Done |
 | GROUP-02 | Phase 22 | Pending |
-| SMART-01 | Phase 22 | Pending |
+| SMART-01 | Phase 22 | Done |
 | SMART-02 | Phase 22 | Pending |
-| AIR-01 | Phase 22 | Pending |
-| PRINT-01 | Phase 22 | Pending |
-| PRINT-02 | Phase 22 | Pending |
-| SERVICE-01 | Phase 22 | Pending |
-| SERVICE-02 | Phase 22 | Pending |
+| AIR-01 | Phase 22 | Done |
+| PRINT-01 | Phase 22 | Done |
+| PRINT-02 | Phase 22 | Done |
+| SERVICE-01 | Phase 22 | Done |
+| SERVICE-02 | Phase 22 | Done |
 
 **Coverage:** 47 requirements; 47 mapped exactly once; 0 unmapped. All Pending at initialization.
 
