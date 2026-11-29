@@ -383,38 +383,9 @@ public actor FileOperationsService {
         return destination
     }
 
-    /// Suspends the actor while ditto runs. The lock serializes launch, cancellation and exit,
-    /// so a cancellation cannot miss a just-launched process or reuse a completed process ID.
+    /// Suspends the actor while ditto runs; cancelling the task stops it.
     private func runCompressionHelper(arguments: [String]) async throws {
-        try Task.checkCancellation()
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
-        process.arguments = arguments
-        let runningPID = OSAllocatedUnfairLock<pid_t>(initialState: 0)
-        let status: Int32 = try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { continuation in
-                process.terminationHandler = { process in
-                    runningPID.withLock { $0 = 0 }
-                    continuation.resume(returning: process.terminationStatus)
-                }
-                do {
-                    try runningPID.withLock { pid in
-                        try Task.checkCancellation()
-                        try process.run()
-                        pid = process.processIdentifier
-                        if Task.isCancelled { kill(pid, SIGTERM) }
-                    }
-                } catch {
-                    process.terminationHandler = nil
-                    continuation.resume(throwing: error)
-                }
-            }
-        } onCancel: {
-            runningPID.withLock { pid in
-                if pid > 0 { kill(pid, SIGTERM) }
-            }
-        }
-        try Task.checkCancellation()
+        let status = try await ProcessRunner.run("/usr/bin/ditto", arguments)
         guard status == 0 else {
             throw NSError(domain: "FileOperationsError", code: Int(status), userInfo: [NSLocalizedDescriptionKey: L10n.format("Compression failed with status %d", status)])
         }

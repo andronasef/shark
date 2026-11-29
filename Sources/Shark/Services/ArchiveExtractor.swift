@@ -162,34 +162,6 @@ public enum ArchiveExtractor {
         }
         let out = try handle(output), err = try handle(errors)
         defer { try? out?.close(); try? err?.close() }
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/bsdtar")
-        process.arguments = arguments
-        process.standardOutput = out ?? FileHandle.nullDevice
-        process.standardError = err
-        let runningPID = OSAllocatedUnfairLock<pid_t>(initialState: 0)
-        let status: Int32 = try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { continuation in
-                process.terminationHandler = { process in
-                    runningPID.withLock { $0 = 0 }
-                    continuation.resume(returning: process.terminationStatus)
-                }
-                do {
-                    try runningPID.withLock { pid in
-                        try Task.checkCancellation()
-                        try process.run()
-                        pid = process.processIdentifier
-                        if Task.isCancelled { kill(pid, SIGTERM) }
-                    }
-                } catch {
-                    process.terminationHandler = nil
-                    continuation.resume(throwing: error)
-                }
-            }
-        } onCancel: {
-            runningPID.withLock { pid in if pid > 0 { kill(pid, SIGTERM) } }
-        }
-        try Task.checkCancellation()
-        return status
+        return try await ProcessRunner.run("/usr/bin/bsdtar", arguments, standardOutput: out ?? FileHandle.nullDevice, standardError: err)
     }
 }
