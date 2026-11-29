@@ -336,7 +336,7 @@ private struct ItemFramePreferenceKey: PreferenceKey {
     }
 }
 
-private struct IconGridItemView: View {
+struct IconGridItemView: View {
     let item: FileItem
     let iconSize: CGFloat
     let isSelected: Bool
@@ -420,10 +420,10 @@ private struct IconGridItemView: View {
 }
 
 extension IconGridItemView: @preconcurrency Equatable {
+    // The whole item: tags live in an xattr and iCloud state changes without touching size or mtime,
+    // so comparing only those left stale tag dots and cloud badges on screen.
     static func == (lhs: IconGridItemView, rhs: IconGridItemView) -> Bool {
-        lhs.item.id == rhs.item.id &&
-        lhs.item.dateModified == rhs.item.dateModified &&
-        lhs.item.fileSize == rhs.item.fileSize &&
+        lhs.item == rhs.item &&
         lhs.iconSize == rhs.iconSize &&
         lhs.isSelected == rhs.isSelected &&
         lhs.isRenaming == rhs.isRenaming

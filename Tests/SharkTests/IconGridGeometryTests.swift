@@ -40,3 +40,27 @@ struct IconGridGeometryTests {
         #expect(hits(CGRect(x: 170, y: 30, width: 30, height: 30), itemCount: 10, columns: 5, iconSize: 128, width: 900) == [0, 1])
     }
 }
+
+@MainActor
+struct IconGridItemViewTests {
+    private func cell(_ item: FileItem, selected: Bool = false) -> IconGridItemView {
+        IconGridItemView(
+            item: item, iconSize: 64, isSelected: selected, isRenaming: false,
+            onCommitRename: { _ in }, onCancelRename: {}, onSubfolderNavigate: { _, _ in })
+    }
+
+    private func file(tags: [FileTag] = [], cloud: CloudState = .notCloud) -> FileItem {
+        FileItem(
+            url: URL(fileURLWithPath: "/g/a.txt"), name: "a.txt", isDirectory: false,
+            dateModified: Date(timeIntervalSince1970: 0), dateCreated: Date(timeIntervalSince1970: 0), cloudState: cloud, tags: tags)
+    }
+
+    /// Tags live in an xattr and a finished iCloud download keeps size and mtime, so the cell must
+    /// compare them or it keeps drawing the old dots and badge.
+    @Test func cellRedrawsWhenOnlyTagsOrCloudStateChange() {
+        #expect(cell(file()) == cell(file()))
+        #expect(cell(file()) != cell(file(tags: [FileTag(name: "Red", color: 6)])))
+        #expect(cell(file(cloud: .cloudOnly)) != cell(file(cloud: .synced)))
+        #expect(cell(file()) != cell(file(), selected: true))
+    }
+}
