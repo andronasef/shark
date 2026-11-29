@@ -872,4 +872,13 @@
 "Choose the files to send with AirDrop." = "选择要通过隔空投送发送的文件。";
 "Open AirDrop Window" = "打开隔空投送窗口";
 "Click AirDrop, or drop files onto it" = "点按隔空投送，或将文件拖到上面";
-"Send the selected or dropped files with AirDrop without leaving Shark; with nothing selected, choose the files to send. Right-click it to open the AirDrop window." = "无需离开 Shark 即可通过隔空投送发送所选或拖入的文件；未选择任何内容时，选择要发送的文件。右键点按可打开隔空投送窗口。";
+"Open the AirDrop page: send the files you had selected, drop files on it, or choose files. Files dropped on the row are sent right away. Right-click it to open the AirDrop window." = "打开隔空投送页面：发送之前所选的文件、将文件拖到页面上或选取文件。拖到该行上的文件会立即发送。右键点按可打开隔空投送窗口。";
+"Drop files here to send them to a nearby iPhone, iPad or Mac." = "将文件拖到这里，即可发送到附近的 iPhone、iPad 或 Mac。";
+"AirDrop drop area" = "隔空投送放置区域";
+"Send “%@”" = "发送“%@”";
+"Send %d Selected Items" = "发送 %d 个所选项目";
+"Choose Files…" = "选取文件…";
+"Allow me to be discovered by: %@" = "允许这些人发现我：%@";
+"No One" = "没有人";
+"Contacts Only" = "仅限联系人";
+"Everyone" = "所有人";

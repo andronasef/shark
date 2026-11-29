@@ -215,6 +215,7 @@ public final class NavigationState {
     public private(set) var activeTag: FileTag?
 
     public func showTag(_ tag: FileTag) {
+        showsAirDrop = false
         activeSmartFolderID = nil
         filterText = ""
         searchScope = .standard
@@ -226,6 +227,7 @@ public final class NavigationState {
     /// What the listing is, when it is not the folder in `currentURL`: Recents, a tag or a Smart Folder.
     /// Path bars, the tab, the toolbar and the inspector show this instead of the folder the view came from.
     public var locationTitle: String? {
+        if showsAirDrop { return L10n.text("AirDrop") }
         if showsRecents { return L10n.text("Recents") }
         if let activeTag { return activeTag.displayName }
         if let id = activeSmartFolderID, isShowingSearchResults {
@@ -235,6 +237,7 @@ public final class NavigationState {
     }
 
     public var locationSymbol: String {
+        if showsAirDrop { return "dot.radiowaves.left.and.right" }
         if showsRecents { return "clock" }
         return activeTag != nil ? "tag" : "magnifyingglass"
     }
@@ -242,7 +245,23 @@ public final class NavigationState {
     /// The Recents place: files used in the last 30 days, newest first. Virtual, like a tag search.
     public private(set) var showsRecents = false
 
+    /// The AirDrop place: a send page in place of the listing, like Finder's AirDrop window.
+    public private(set) var showsAirDrop = false
+    /// The files selected when the AirDrop page opened, offered there for sending. The selection itself is
+    /// cleared, so menu commands (Move to Trash, Rename…) can't act on files the page hides.
+    public private(set) var airDropCandidates: [URL] = []
+
+    public func showAirDrop() {
+        let selected = selectedItems.map(\.url)
+        endSearch()
+        airDropCandidates = selected
+        selectedItemIDs.removeAll()
+        renamingItemURL = nil
+        showsAirDrop = true
+    }
+
     public func showRecents() {
+        showsAirDrop = false
         activeSmartFolderID = nil
         filterText = ""
         searchScope = .standard
@@ -392,7 +411,7 @@ public final class NavigationState {
         let standardized = url.standardizedFileURL
         guard standardized != currentURL else {
             // Choosing the folder a tag or Recents view was opened from just closes that view.
-            if activeTag != nil || showsRecents { endSearch() }
+            if activeTag != nil || showsRecents || showsAirDrop { endSearch() }
             return
         }
 
@@ -442,6 +461,7 @@ public final class NavigationState {
             return
         }
         if let root = folder.rootURL { navigateTo(root) }
+        showsAirDrop = false
         activeTag = nil
         showsRecents = false
         searchNameOnly = folder.nameOnly
@@ -452,6 +472,8 @@ public final class NavigationState {
 
     /// Closes the search and shows the folder it was started from.
     public func endSearch() {
+        showsAirDrop = false
+        airDropCandidates = []
         activeSmartFolderID = nil
         if activeTag != nil || showsRecents { activeTag = nil; showsRecents = false; restartSearch() }
         guard searchScope != .standard || !filterText.isEmpty else { return }
@@ -460,7 +482,7 @@ public final class NavigationState {
     }
 
     public func goBack() {
-        if isShowingSearchResults { return endSearch() }
+        if isShowingSearchResults || showsAirDrop { return endSearch() }
         guard canGoBack, let previous = backStack.popLast() else { return }
         forwardStack.append(currentURL)
         currentURL = previous

@@ -18,10 +18,8 @@ enum SystemFileActions {
         service.perform(withItems: urls)
     }
 
-    /// The sidebar AirDrop row, without leaving Shark: selected files go straight to the receiver chooser;
-    /// with nothing selected, Shark asks which files to send.
-    static func airDropFromSidebar(selection: [URL]) {
-        if canAirDrop(selection) { airDrop(selection); return }
+    /// Asks which files to send, in a sheet on Shark's window, then opens the AirDrop sheet for them.
+    static func chooseFilesToAirDrop() {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = true

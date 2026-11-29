@@ -872,4 +872,13 @@
 "Choose the files to send with AirDrop." = "AirDropで送信するファイルを選択してください。";
 "Open AirDrop Window" = "AirDropウインドウを開く";
 "Click AirDrop, or drop files onto it" = "AirDropをクリック、またはファイルをドロップ";
-"Send the selected or dropped files with AirDrop without leaving Shark; with nothing selected, choose the files to send. Right-click it to open the AirDrop window." = "選択またはドロップしたファイルをShark内からAirDropで送信します。何も選択していない場合は送信するファイルを選びます。右クリックでAirDropウインドウを開きます。";
+"Open the AirDrop page: send the files you had selected, drop files on it, or choose files. Files dropped on the row are sent right away. Right-click it to open the AirDrop window." = "AirDropページを開きます。選択していたファイルを送信、ファイルをドロップ、またはファイルを選択できます。行にドロップしたファイルはすぐに送信されます。右クリックでAirDropウインドウを開きます。";
+"Drop files here to send them to a nearby iPhone, iPad or Mac." = "ここにファイルをドロップすると、近くのiPhone、iPad、Macに送信できます。";
+"AirDrop drop area" = "AirDropのドロップ領域";
+"Send “%@”" = "“%@”を送信";
+"Send %d Selected Items" = "選択した%d項目を送信";
+"Choose Files…" = "ファイルを選択…";
+"Allow me to be discovered by: %@" = "このMacを検出可能な相手: %@";
+"No One" = "受信しない";
+"Contacts Only" = "連絡先のみ";
+"Everyone" = "すべての人";

@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### User Changelog
 - **Search That Goes Deep**: search now covers this folder and everything inside it; one click switches to your whole Mac, and hidden files stay out.
 - **Finder Tags**: add, remove and see your real Finder tags as colored dots, and click a tag in the sidebar to find everything with it.
-- **AirDrop Without Leaving Shark**: click AirDrop in the sidebar to send your selected files right away.
+- **AirDrop Without Leaving Shark**: click AirDrop in the sidebar for a Finder-style page that sends dropped or selected files.
 - **Recents & Sidebar Places**: open files from the last 30 days in one click, and choose which places the sidebar shows.
 - **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled without leaving half-copied files.
 - **Group By**: group a folder by kind or date with clear headers, in both list and icon views.
@@ -42,10 +42,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Right-click › Quick Actions appears only when it applies: Rotate Left/Right and Convert Image (PNG, JPEG, HEIC, TIFF) for image selections; Create PDF for images and PDFs (pages in selection order, named after the first file); Markup in Preview opens the files in Preview, where you choose Markup (it is a handoff, not a Shark editor). Results are new files beside the originals ("name rotated", then "name rotated 2"), selected afterwards, and Undo removes them. The menu entry was checked live; the actions themselves are covered by unit tests only, because the automation cannot open a SwiftUI submenu.
 
 ### Changed
-- Clicking AirDrop in the sidebar no longer opens Finder's AirDrop window. It sends the selected files through the AirDrop sheet; with nothing selected, a file chooser opens as a sheet on the Shark window. Right-click › Open AirDrop Window keeps the old behavior. AirDrop is now named as Apple names it in Arabic, Spanish, French, Japanese and Simplified Chinese.
+- Clicking AirDrop in the sidebar no longer opens Finder's AirDrop window. It shows an AirDrop page in place of the listing, like Finder's: a drop zone that sends whatever is dropped on it, a Send button for the files that were selected (the selection is cleared so menu commands can't act on hidden files), Choose Files… (a sheet), who may discover this Mac, and Open AirDrop Window. Back returns to the folder. macOS gives apps no list of nearby devices, so the receiver is picked in the system AirDrop sheet. Right-click › Open AirDrop Window keeps the old behavior. AirDrop is now named as Apple names it in Arabic, Spanish, French, Japanese and Simplified Chinese.
 - The toolbar search field is wider (up to 220 pt, narrowing to 130 pt in small windows) with a larger magnifier and text.
 - Toolbar search (and ⌘F) now looks in the current folder and all its subfolders by default; the magnifier menu offers only that and This Mac, and Escape returns to it. The old This Folder scope stays for existing Smart Folders. Recents and tag views still narrow their own list by name as you type. Search results skip hidden files and anything inside a dot folder unless Show Hidden Files is on.
-- AirDrop and Network in the sidebar are actions (system AirDrop window, Connect to Server), not folders.
+- AirDrop and Network in the sidebar are not folders: AirDrop opens Shark's AirDrop page and Network opens Connect to Server.
 
 ### Fixed
 - `scripts/run.sh` no longer hangs when codesign waits on a keychain prompt for the Developer ID key: it gives up after 20 s and signs with the Shark Dev certificate (or ad hoc).

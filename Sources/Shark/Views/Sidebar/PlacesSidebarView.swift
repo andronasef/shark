@@ -267,7 +267,7 @@ public struct PlacesSidebarView: View {
         // Their url is only a placeholder, so nothing opens, reveals or lands there.
         let isVirtualRow = kind != .folder
         // One row is highlighted: the virtual place showing (Recents, a tag, a Smart Folder), else the current folder.
-        let isSelected = isRecents ? navigationState.showsRecents : !isVirtualRow && navigationState.locationTitle == nil && navigationState.currentURL.standardizedFileURL.path == url.standardizedFileURL.path
+        let isSelected = isRecents ? navigationState.showsRecents : kind == .airdrop ? navigationState.showsAirDrop : !isVirtualRow && navigationState.locationTitle == nil && navigationState.currentURL.standardizedFileURL.path == url.standardizedFileURL.path
 
         let activate = {
             sidebarFocus = rowID
@@ -275,11 +275,8 @@ public struct PlacesSidebarView: View {
                 if let favorite { locateFavorite(favorite) }
                 return
             }
-            // AirDrop is not a folder: send the selection (or files chosen now) from inside Shark.
-            if kind == .airdrop {
-                SystemFileActions.airDropFromSidebar(selection: navigationState.selectedItems.map(\.url))
-                return
-            }
+            // AirDrop is not a folder: it shows Shark's AirDrop page in place of the listing.
+            if kind == .airdrop { navigationState.showAirDrop(); return }
             if kind == .recents { navigationState.showRecents(); return }
             // Network is not a folder either: it opens Connect to Server, where macOS does the browsing.
             if kind == .network { openWindow(id: "connect-server"); return }
@@ -306,22 +303,9 @@ public struct PlacesSidebarView: View {
                         .stroke(style: StrokeStyle(lineWidth: 2, lineCap: .round))
                         .frame(width: 22, height: 22)
                     } else if kind == .airdrop {
-                        Path { path in
-                            for radius in [9.0, 6.0, 3.0] {
-                                for degree in stride(from: 130.0, through: 410.0, by: 5) {
-                                    let angle = degree * .pi / 180
-                                    let point = CGPoint(x: 11 + radius * cos(angle), y: 10 + radius * sin(angle))
-                                    if degree == 130 { path.move(to: point) }
-                                    else { path.addLine(to: point) }
-                                }
-                            }
-                            path.move(to: CGPoint(x: 11, y: 11))
-                            path.addLine(to: CGPoint(x: 5, y: 21))
-                            path.addLine(to: CGPoint(x: 17, y: 21))
-                            path.closeSubpath()
-                        }
-                        .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
-                        .frame(width: 22, height: 22)
+                        AirDropGlyph()
+                            .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
+                            .frame(width: 22, height: 22)
                     } else if name == "Desktop" {
                         RoundedRectangle(cornerRadius: 2)
                             .stroke(lineWidth: 1.4)

@@ -248,4 +248,34 @@ final class NavigationStateTests: XCTestCase {
             state.cancelRenaming()
         }
     }
+
+    func testAirDropPageTakesTheSelectionAndLeavesNothingSelectedBehindIt() {
+        let a = homeURL.appendingPathComponent("a.txt"), b = homeURL.appendingPathComponent("b.txt")
+        state.items = [FileItem(url: a, name: "a.txt", isDirectory: false, fileSize: 1),
+                       FileItem(url: b, name: "b.txt", isDirectory: false, fileSize: 1)]
+        state.selectedItemIDs = [a]
+        state.showAirDrop()
+        XCTAssertTrue(state.showsAirDrop)
+        XCTAssertEqual(state.airDropCandidates, [a])
+        XCTAssertTrue(state.selectedItemIDs.isEmpty, "menu commands must not act on files the page hides")
+        XCTAssertEqual(state.locationTitle, "AirDrop")
+        state.goBack()
+        XCTAssertFalse(state.showsAirDrop)
+        XCTAssertEqual(state.currentURL, homeURL.standardizedFileURL)
+        XCTAssertTrue(state.airDropCandidates.isEmpty)
+
+        state.showAirDrop()
+        state.showRecents()
+        XCTAssertFalse(state.showsAirDrop)
+        state.showAirDrop()
+        state.navigateTo(homeURL.appendingPathComponent("Documents"))
+        XCTAssertFalse(state.showsAirDrop)
+    }
+
+    func testAirDropReceivingNamesTheThreeModes() {
+        XCTAssertEqual(AirDropReceiving.label(forMode: "Off"), "No One")
+        XCTAssertEqual(AirDropReceiving.label(forMode: "Contacts Only"), "Contacts Only")
+        XCTAssertEqual(AirDropReceiving.label(forMode: "Everyone"), "Everyone")
+        XCTAssertNil(AirDropReceiving.label(forMode: nil))
+    }
 }

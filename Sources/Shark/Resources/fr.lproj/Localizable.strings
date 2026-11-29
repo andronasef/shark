@@ -872,4 +872,13 @@
 "Choose the files to send with AirDrop." = "Choisissez les fichiers à envoyer avec AirDrop.";
 "Open AirDrop Window" = "Ouvrir la fenêtre AirDrop";
 "Click AirDrop, or drop files onto it" = "Cliquer sur AirDrop ou y déposer des fichiers";
-"Send the selected or dropped files with AirDrop without leaving Shark; with nothing selected, choose the files to send. Right-click it to open the AirDrop window." = "Envoyer les fichiers sélectionnés ou déposés avec AirDrop sans quitter Shark ; sans sélection, choisir les fichiers à envoyer. Clic droit pour ouvrir la fenêtre AirDrop.";
+"Open the AirDrop page: send the files you had selected, drop files on it, or choose files. Files dropped on the row are sent right away. Right-click it to open the AirDrop window." = "Ouvrir la page AirDrop : envoyer les fichiers sélectionnés, y déposer des fichiers ou choisir des fichiers. Les fichiers déposés sur la ligne sont envoyés aussitôt. Clic droit pour ouvrir la fenêtre AirDrop.";
+"Drop files here to send them to a nearby iPhone, iPad or Mac." = "Déposez des fichiers ici pour les envoyer à un iPhone, iPad ou Mac à proximité.";
+"AirDrop drop area" = "Zone de dépôt AirDrop";
+"Send “%@”" = "Envoyer « %@ »";
+"Send %d Selected Items" = "Envoyer %d éléments sélectionnés";
+"Choose Files…" = "Choisir des fichiers…";
+"Allow me to be discovered by: %@" = "Me laisser découvrir par : %@";
+"No One" = "Personne";
+"Contacts Only" = "Contacts uniquement";
+"Everyone" = "Tout le monde";

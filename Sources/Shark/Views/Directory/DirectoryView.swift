@@ -282,7 +282,9 @@ public struct DirectoryView: View {
         // Recents, tags and searches list results, not the folder they came from: its load state and
         // errors are not theirs to show.
         let showsResults = navigationState.isShowingSearchResults
-        if !showsResults && navigationState.isLoading && navigationState.items.isEmpty {
+        if navigationState.showsAirDrop {
+            AirDropPane(navigationState: navigationState)
+        } else if !showsResults && navigationState.isLoading && navigationState.items.isEmpty {
             VStack(spacing: 12) {
                 ProgressView()
                 Text("Loading directory...")

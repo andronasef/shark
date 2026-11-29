@@ -157,6 +157,7 @@ Shark uses the macOS San Francisco system font family with tabular figures where
 - **Empty State**: Centered folder icon, title "This Folder is Empty", and action button "New Folder".
 - **Permission Denied State**: Shield icon, title "Access Restricted", description explaining Full Disk Access requirement, and button opening System Settings directly.
 - **Loading State**: Smooth indeterminate circular indicator with ease-in fade.
+- **AirDrop page**: Replaces the listing while AirDrop is the sidebar place. A `72` pt stroked AirDrop glyph, title-2 heading and a callout caption sit inside a dashed drop zone (`14` pt corner radius, `1.5` pt stroke, `6`/`5` dash, `28` pt padding, at most `460` pt wide, at least `220` pt tall) that turns accent-tinted while files hover over it. Below it: a prominent Send button for the files that were selected (only when AirDrop accepts them), Choose Files…, then a caption line with who may discover this Mac and an Open AirDrop Window link. The selection is cleared when the page opens so menu commands never act on hidden files; Back returns to the folder.
 
 ---
 
