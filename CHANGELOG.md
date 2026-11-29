@@ -10,7 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Search That Goes Deep**: search now covers this folder and everything inside it; one click switches to your whole Mac, and hidden files stay out.
 - **Finder Tags**: add, remove and see your real Finder tags as colored dots, and click a tag in the sidebar to find everything with it.
 - **AirDrop Without Leaving Shark**: click AirDrop in the sidebar to send your selected files right away.
+- **Recents & Sidebar Places**: open files from the last 30 days in one click, and choose which places the sidebar shows.
 - **Copy Progress & Control**: long copies show speed and time left, and can be paused, resumed or cancelled without leaving half-copied files.
+- **Group By**: group a folder by kind or date with clear headers, in both list and icon views.
 - **Trash Opens Without Extra Setup**: Shark now shows what's in your Trash even without Full Disk Access.
 
 ### Added
