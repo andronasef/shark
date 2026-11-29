@@ -26,30 +26,62 @@ public struct FileItemIconView: View {
                 }
             } else if item.isPackage {
                 // Apps and other bundles carry their own icon, as in Finder.
-                Image(nsImage: PackageIconCache.icon(for: item.url))
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: size, height: size)
+                PackageIconView(item: item, size: size)
             } else {
                 Image(systemName: item.systemIconName)
                     .font(.system(size: size * 0.8))
-                    .foregroundColor(item.isPackage ? .orange : .secondary)
+                    .foregroundColor(.secondary)
                     .frame(width: size, height: size)
             }
         }
     }
 }
 
-/// NSWorkspace icons for bundles, cached by path so scrolling a long Applications folder stays cheap.
+/// A bundle's own icon. It is read off the main actor, so a long Applications folder does not hitch the
+/// first time it scrolls into view; a plain box stands in until it arrives.
+private struct PackageIconView: View {
+    let item: FileItem
+    let size: CGFloat
+    @State private var icon: NSImage?
+
+    var body: some View {
+        Group {
+            if let image = icon ?? PackageIconCache.cached(for: item) {
+                Image(nsImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+            } else {
+                Image(systemName: "shippingbox")
+                    .font(.system(size: size * 0.8))
+                    .foregroundColor(.secondary)
+            }
+        }
+        .frame(width: size, height: size)
+        .task(id: PackageIconCache.key(for: item)) {
+            icon = await PackageIconCache.load(for: item)
+        }
+    }
+}
+
+/// NSWorkspace icons for bundles, cached so scrolling a long Applications folder stays cheap.
+/// The key holds the modification date, so a bundle replaced at the same path misses the cache.
 @MainActor
 enum PackageIconCache {
     private static let cache = NSCache<NSString, NSImage>()
 
-    static func icon(for url: URL) -> NSImage {
-        let key = url.path as NSString
-        if let cached = cache.object(forKey: key) { return cached }
-        let icon = NSWorkspace.shared.icon(forFile: url.path)
-        cache.setObject(icon, forKey: key)
+    static func key(for item: FileItem) -> String {
+        "\(item.url.path)|\(item.dateModified.timeIntervalSinceReferenceDate)"
+    }
+
+    static func cached(for item: FileItem) -> NSImage? {
+        cache.object(forKey: key(for: item) as NSString)
+    }
+
+    static func load(for item: FileItem) async -> NSImage {
+        if let cached = cached(for: item) { return cached }
+        let path = item.url.path
+        let icon = await Task.detached(priority: .utility) { NSWorkspace.shared.icon(forFile: path) }.value
+        cache.setObject(icon, forKey: key(for: item) as NSString)
         return icon
     }
 }
