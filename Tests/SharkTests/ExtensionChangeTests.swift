@@ -17,7 +17,8 @@ final class ExtensionChangeTests: XCTestCase {
         XCTAssertEqual(removed?.keepingName, "report.txt")
         let changed = check("report.txt", "report.md")
         XCTAssertEqual(changed?.newExtension, "md")
-        XCTAssertEqual(changed?.keepingName, "report.md.txt")
+        XCTAssertEqual(changed?.keepingName, "report.txt")
+        XCTAssertEqual(check("report.txt", "report.")?.keepingName, "report.txt")   // no "report..txt"
     }
 
     func testFoldersDotfilesAndAddedExtensionsAreLeftAlone() {

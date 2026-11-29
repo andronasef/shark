@@ -6,7 +6,7 @@ public struct ExtensionChange: Equatable, Sendable {
     public let oldExtension: String
     /// Empty when the new name has no extension.
     public let newExtension: String
-    /// The typed name with the old extension added, for "Keep".
+    /// The typed name with its extension replaced by the old one, for "Keep".
     public let keepingName: String
 
     public var isRemoval: Bool { newExtension.isEmpty }
@@ -18,6 +18,8 @@ public struct ExtensionChange: Equatable, Sendable {
         let new = (newName as NSString).pathExtension
         guard new.caseInsensitiveCompare(old) != .orderedSame else { return nil }
         // "report.txt" renamed to "report.txt.bak" keeps nothing; only the last extension counts.
-        return ExtensionChange(oldExtension: old, newExtension: new, keepingName: newName + "." + old)
+        // "Keep" swaps the typed extension (if any) for the old one: "report.md" gives "report.txt", not "report.md.txt".
+        let stem = new.isEmpty ? newName.trimmingCharacters(in: CharacterSet(charactersIn: ".")) : (newName as NSString).deletingPathExtension
+        return ExtensionChange(oldExtension: old, newExtension: new, keepingName: stem + "." + old)
     }
 }
