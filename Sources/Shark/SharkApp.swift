@@ -347,6 +347,12 @@ struct ExplorerCommands: Commands {
             .disabled(nav.selectedItemIDs.isEmpty)
             Button(L10n.text("AirDrop…")) { SystemFileActions.airDrop(nav.selectedItems.map(\.url)) }
                 .disabled(!SystemFileActions.canAirDrop(nav.selectedItems.map(\.url)))
+            Button(L10n.text("Save Search as Smart Folder…")) {
+                if let name = SmartFolderStore.askName(title: L10n.text("Smart Folder Name"), initial: nav.filterText) {
+                    nav.saveSmartFolder(named: name)
+                }
+            }
+            .disabled(!nav.canSaveSmartFolder)
             Button(L10n.text("Customize Toolbar…")) {
                 (NSApp.keyWindow ?? NSApp.mainWindow)?.toolbar?.runCustomizationPalette(nil)
             }

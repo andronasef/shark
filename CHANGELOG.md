@@ -17,9 +17,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Richer Get Info**: edit a file's comment, lock it, pick which app opens it, and see a summary when several files are selected.
 
 - **Group By**: group a folder by kind or date with clear headers, in both list and icon views.
+- **Smart Folders**: save a Subfolders or This Mac search to the sidebar and reopen its live results any time.
 - **AirDrop, Print & Services**: send files with AirDrop, print PDFs, images and text with ⌘P, and use macOS Services on selected files.
 
 ### Added
+- Smart Folders: View › Save Search as Smart Folder… stores the current deep search (query, scope, Name Only, root folder) in a sidebar section. Opening one re-runs it live; right-click to Rename or Remove, which only touches the saved definition. A missing root folder shows a clear error.
 - Group By (None, Kind, Date Modified) in the toolbar Sort/Group popover, in list and icon views. Groups get stable headers; sorting still applies inside each group, and selection, arrow keys and range selection follow the visible order. Date groups: Today, Yesterday, Previous 7 Days, Previous 30 Days, Earlier. The choice is per tab and not remembered after relaunch.
 - File and context menus gain AirDrop… (system sharing sheet, enabled only for file selections AirDrop accepts) and Print… (⌘P; PDFs, images and plain-text/source files, one print panel each; other files beep and nothing prints). ⌘P in a text field or terminal still prints that view.
 - The app registers file URLs as a Services send type, so Services in the app menu receives the selected files when no text is being edited.

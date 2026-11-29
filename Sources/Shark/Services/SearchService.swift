@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where the toolbar search looks. `.folder` is the instant name filter of the listing.
-public enum SearchScope: String, CaseIterable, Identifiable, Sendable {
+public enum SearchScope: String, CaseIterable, Identifiable, Sendable, Codable {
     case folder, subfolders, thisMac
 
     public var id: String { rawValue }

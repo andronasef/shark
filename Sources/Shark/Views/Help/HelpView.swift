@@ -90,6 +90,7 @@ enum MouseHelp {
                 HelpBinding(gesture: L10n.text("Click Recents or Network"), action: L10n.text("Recents lists files you opened in the last 30 days, newest first. Network opens Connect to Server.")),
                 HelpBinding(gesture: L10n.text("Right-click an ejectable volume"), action: L10n.text("Eject the volume. Available in Places and Folder Tree; macOS reports an error if it is busy.")),
                 HelpBinding(gesture: L10n.text("Right-click a place or folder"), action: L10n.text("Open in a new tab, show in Finder, add to Favorites, or refresh the tree.")),
+                HelpBinding(gesture: L10n.text("Right-click a Smart Folder"), action: L10n.text("Rename it or remove it. Removing deletes only the saved search, never any files.")),
                 HelpBinding(gesture: L10n.text("Middle-click a place or path segment"), action: L10n.text("Open it in a new tab.")),
                 HelpBinding(gesture: L10n.text("⌘-click a path segment"), action: L10n.text("Open it in a new tab.")),
                 HelpBinding(gesture: L10n.text("Click the arrow beside a path segment"), action: L10n.text("Browse that folder's subfolders.")),

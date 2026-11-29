@@ -138,6 +138,12 @@ public struct PlacesSidebarView: View {
 
 
 
+                if !SmartFolderStore.shared.items.isEmpty {
+                    SidebarSectionGroup("Smart Folders", focus: $sidebarFocus) {
+                        ForEach(SmartFolderStore.shared.items) { folder in smartFolderRow(folder) }
+                    }
+                }
+
                 // Folder Tree replaces Locations
                 if isTree {
                     SidebarSectionGroup("Folders", focus: $sidebarFocus) {
@@ -400,6 +406,40 @@ public struct PlacesSidebarView: View {
         }
     }
 
+    /// A saved search: opens its live results; rename and remove change only the definition.
+    private func smartFolderRow(_ folder: SmartFolder) -> some View {
+        let rowID = "Smart Folders:" + folder.id.uuidString
+        let selected = navigationState.activeSmartFolderID == folder.id
+        let activate = { sidebarFocus = rowID; navigationState.showSmartFolder(folder) }
+        return Button(action: activate) {
+            HStack(spacing: 10) {
+                Image(systemName: "gearshape").font(.system(size: 17)).frame(width: 22)
+                Text(folder.name).font(.system(size: 14)).lineLimit(1)
+                Spacer()
+            }
+            .frame(height: 32)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focusable()
+        .focused($sidebarFocus, equals: rowID)
+        .onKeyPress(.space) { activate(); return .handled }
+        .onKeyPress(.return) { activate(); return .handled }
+        .padding(.horizontal, 10)
+        .background(selected ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .modifier(SidebarRowFeedback(isFocused: sidebarFocus == rowID))
+        .contextMenu {
+            Button(L10n.text("Rename…"), systemImage: "pencil") {
+                if let name = SmartFolderStore.askName(title: L10n.text("Rename Smart Folder"), initial: folder.name) {
+                    SmartFolderStore.shared.rename(folder.id, to: name)
+                }
+            }
+            Button(L10n.text("Remove Smart Folder"), systemImage: "trash", role: .destructive) {
+                SmartFolderStore.shared.remove(folder.id)
+            }
+        }
+    }
+
     /// A tag in the sidebar opens a live Spotlight search for files with that tag.
     private func tagRow(_ tag: FileTag) -> some View {
         let rowID = "Tags:" + tag.name
@@ -455,6 +495,10 @@ public struct PlacesSidebarView: View {
         if !TabGroupService.shared.groups.isEmpty {
             order.append("Tab Groups:header")
             if expanded("Tab Groups") { order += TabGroupService.shared.groups.map { "Tab Groups:" + $0.id.uuidString } }
+        }
+        if !SmartFolderStore.shared.items.isEmpty {
+            order.append("Smart Folders:header")
+            if expanded("Smart Folders") { order += SmartFolderStore.shared.items.map { "Smart Folders:" + $0.id.uuidString } }
         }
         if isTree {
             order.append("Folders:header")

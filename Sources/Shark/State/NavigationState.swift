@@ -347,8 +347,40 @@ public final class NavigationState {
         selectOnly(item)
     }
 
+    /// The Smart Folder whose results are showing, for the sidebar highlight.
+    var activeSmartFolderID: UUID?
+
+    /// A deep search (Subfolders or This Mac) can be saved; tag and Recents views cannot.
+    public var canSaveSmartFolder: Bool {
+        searchScope != .folder && !trimmedFilter.isEmpty && activeTag == nil && !showsRecents
+    }
+
+    /// Stores the running search as a sidebar entry; results stay live, only the definition is saved.
+    func saveSmartFolder(named name: String) {
+        guard canSaveSmartFolder else { return }
+        let folder = SmartFolder(name: name, query: trimmedFilter, scope: searchScope,
+                                 rootPath: searchScope == .subfolders ? currentURL.path : nil, nameOnly: searchNameOnly)
+        SmartFolderStore.shared.add(folder)
+        activeSmartFolderID = folder.id
+    }
+
+    func showSmartFolder(_ folder: SmartFolder) {
+        if folder.rootIsMissing {
+            operationError = L10n.format("The folder for “%@” is missing: %@", folder.name, folder.rootPath ?? "")
+            return
+        }
+        if let root = folder.rootURL { navigateTo(root) }
+        activeTag = nil
+        showsRecents = false
+        searchNameOnly = folder.nameOnly
+        searchScope = folder.scope
+        filterText = folder.query
+        activeSmartFolderID = folder.id
+    }
+
     /// Closes the search and shows the folder it was started from.
     public func endSearch() {
+        activeSmartFolderID = nil
         if activeTag != nil || showsRecents { activeTag = nil; showsRecents = false; restartSearch() }
         guard searchScope != .folder || !filterText.isEmpty else { return }
         searchScope = .folder
