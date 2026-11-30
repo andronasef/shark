@@ -10,6 +10,8 @@ public struct FileItem: Identifiable, Hashable, Sendable {
     public let isPackage: Bool
     public let isHidden: Bool
     public let isSymlink: Bool
+    /// A Finder alias or a symbolic link.
+    public let isAlias: Bool
     public let isExecutable: Bool
     public let fileSize: Int64
     public let dateModified: Date
@@ -29,6 +31,7 @@ public struct FileItem: Identifiable, Hashable, Sendable {
         isPackage: Bool = false,
         isHidden: Bool = false,
         isSymlink: Bool = false,
+        isAlias: Bool = false,
         isExecutable: Bool = false,
         fileSize: Int64 = 0,
         dateModified: Date = Date(),
@@ -47,6 +50,7 @@ public struct FileItem: Identifiable, Hashable, Sendable {
         self.isPackage = isPackage
         self.isHidden = isHidden
         self.isSymlink = isSymlink
+        self.isAlias = isAlias
         self.isExecutable = isExecutable
         self.fileSize = fileSize
         self.dateModified = dateModified
@@ -65,6 +69,18 @@ public struct FileItem: Identifiable, Hashable, Sendable {
 
     public var isNavigableDirectory: Bool {
         isDirectory && !isPackage
+    }
+
+    /// Folders and aliases show their icon; Quick Look draws an alias as a blank page.
+    public var showsThumbnail: Bool { !isDirectory && !isAlias }
+
+    /// The folder an alias or link points to, so opening it browses there instead of handing it to Finder.
+    /// Resolved on demand: never mounts a volume or shows UI.
+    public var aliasedFolder: URL? {
+        guard isAlias, let target = try? URL(resolvingAliasFileAt: url, options: [.withoutUI, .withoutMounting]),
+              let values = try? target.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]),
+              values.isDirectory == true, values.isPackage != true else { return nil }
+        return target
     }
 
     /// One formatter for every row; building a format style per cell dominated scrolling cost.

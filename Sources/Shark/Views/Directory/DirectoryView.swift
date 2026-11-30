@@ -602,12 +602,12 @@ public struct DirectoryView: View {
     }
 
     private func openActivated(_ item: FileItem) {
-        if item.isNavigableDirectory {
+        if let folder = item.isNavigableDirectory ? item.url : item.aliasedFolder {
             let isCmd = NSEvent.modifierFlags.contains(.command)
             if let workspace {
-                workspace.open(item.url, from: navigationState, newTab: isCmd)
+                workspace.open(folder, from: navigationState, newTab: isCmd)
             } else {
-                navigationState.navigateTo(item.url)
+                navigationState.navigateTo(folder)
             }
         } else if UserDefaults.standard.bool(forKey: "openImagesInShark"), PhotoViewerWindowController.supports(url: item.url) {
             RecentItems.record(item.url)

@@ -313,6 +313,8 @@ struct ExplorerCommands: Commands {
                 if let first = nav.selectedItems.first {
                     if first.isDirectory {
                         nav.navigateTo(first.url)
+                    } else if let folder = first.aliasedFolder {
+                        nav.navigateTo(folder)
                     } else {
                         // A cloud-only file is fetched from iCloud first, as on double-click.
                         Task { if await nav.ensureDownloaded(first.url) { RecentItems.record(first.url); NSWorkspace.shared.open(first.url) } }

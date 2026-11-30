@@ -338,7 +338,7 @@ struct IconGridItemView: View {
     var body: some View {
         VStack(spacing: 6) {
             ZStack {
-                if let thumb = thumbnail, !item.isDirectory {
+                if let thumb = thumbnail, item.showsThumbnail {
                     Image(nsImage: thumb)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
@@ -389,7 +389,7 @@ struct IconGridItemView: View {
         // and the arrow flickered.
         .onHover { isHovering = $0 }
         .task(id: item.thumbnailTaskID(requestSize: requestSize, scale: displayScale, isScrolling: isScrolling)) {
-            if !item.isDirectory {
+            if item.showsThumbnail {
                 // A loaded preview stays; new cells keep their icon until scrolling stops.
                 guard !isScrolling else { return }
                 let image = await ThumbnailService.shared.thumbnail(for: item.url, size: CGSize(width: requestSize, height: requestSize), scale: displayScale)

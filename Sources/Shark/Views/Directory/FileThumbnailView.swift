@@ -14,7 +14,7 @@ struct FileThumbnailView: View {
 
     var body: some View {
         Group {
-            if let thumbnail, !item.isDirectory {
+            if let thumbnail, item.showsThumbnail {
                 Image(nsImage: thumbnail).resizable().scaledToFit()
             } else {
                 FileItemIconView(item: item, size: size)
@@ -24,7 +24,7 @@ struct FileThumbnailView: View {
         .cloudBadge(item, size: size)
         .task(id: item.thumbnailTaskID(requestSize: requestSize, scale: displayScale, isScrolling: isScrolling)) {
             if thumbnailURL != item.url { thumbnail = nil }
-            guard !item.isDirectory else { thumbnail = nil; return }
+            guard item.showsThumbnail else { thumbnail = nil; return }
             // A loaded preview stays; new cells keep their icon until scrolling stops.
             guard !isScrolling else { return }
             let image = await ThumbnailService.shared.thumbnail(for: item.url, size: CGSize(width: requestSize, height: requestSize), scale: displayScale)

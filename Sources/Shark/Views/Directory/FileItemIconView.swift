@@ -24,9 +24,10 @@ public struct FileItemIconView: View {
                         .foregroundColor(.accentColor)
                         .frame(width: size, height: size)
                 }
-            } else if item.isPackage {
-                // Apps and other bundles carry their own icon, as in Finder.
+            } else if item.isPackage || item.isAlias {
+                // Apps and other bundles carry their own icon; an alias shows its target's, with an arrow, as in Finder.
                 PackageIconView(item: item, size: size)
+                    .overlay(alignment: .bottomLeading) { if item.isAlias { AliasBadge(size: size) } }
             } else {
                 Image(systemName: item.systemIconName)
                     .font(.system(size: size * 0.8))
@@ -79,9 +80,25 @@ enum PackageIconCache {
 
     static func load(for item: FileItem) async -> NSImage {
         if let cached = cached(for: item) { return cached }
-        let path = item.url.path
+        // An alias shows what it points to; a broken one keeps its own (blank) icon.
+        let path = item.isAlias ? ((try? URL(resolvingAliasFileAt: item.url, options: [.withoutUI, .withoutMounting]))?.path ?? item.url.path) : item.url.path
         let icon = await Task.detached(priority: .utility) { NSWorkspace.shared.icon(forFile: path) }.value
         cache.setObject(icon, forKey: key(for: item) as NSString)
         return icon
+    }
+}
+
+/// The small curved arrow Finder puts on an alias.
+private struct AliasBadge: View {
+    let size: CGFloat
+    var body: some View {
+        let side = max(8, size * 0.3)
+        Image(systemName: "arrow.turn.up.right")
+            .font(.system(size: side * 0.6, weight: .bold))
+            .foregroundStyle(.black)
+            .frame(width: side, height: side)
+            .background(Circle().fill(.white))
+            .shadow(color: .black.opacity(0.25), radius: 1)
+            .accessibilityHidden(true)
     }
 }
