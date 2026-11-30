@@ -545,23 +545,23 @@ struct ExplorerCommands: Commands {
 
             Divider()
 
-            Button("as Icons") {
-                nav.viewMode = .grid
+            Button { nav.viewMode = .grid } label: {
+                Label("as Icons", systemImage: ViewMode.grid.iconName)
             }
             .keyboardShortcut("1", modifiers: .command)
 
-            Button("as List") {
-                nav.viewMode = .details
+            Button { nav.viewMode = .details } label: {
+                Label("as List", systemImage: ViewMode.details.iconName)
             }
             .keyboardShortcut("2", modifiers: .command)
 
-            Button("as Columns") {
-                nav.viewMode = .compact
+            Button { nav.viewMode = .compact } label: {
+                Label("as Columns", systemImage: ViewMode.compact.iconName)
             }
             .keyboardShortcut("3", modifiers: .command)
 
-            Button("as Gallery") {
-                nav.viewMode = .gallery
+            Button { nav.viewMode = .gallery } label: {
+                Label("as Gallery", systemImage: ViewMode.gallery.iconName)
             }
             .keyboardShortcut("4", modifiers: .command)
 
