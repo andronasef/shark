@@ -60,7 +60,8 @@ After an update, Shark shows a paged **What's New** sheet once (`Sources/Shark/V
 
 When asked to tag a release, do this **before** creating the tag:
 - Set `WhatsNew.release` to the new version. A changed value is what makes the sheet appear once for updated users.
-- Rewrite `WhatsNew.pages`: one page per `### User Changelog` highlight of that release (3–5 pages), with the same plain, jargon-free wording. Title is a few words; detail is one or two short sentences.
+- Pick the **5 most important** user-facing changes of the release (at most 5; fewer is fine) and rewrite `WhatsNew.pages` with one page each. These match the `### User Changelog` highlights, in the same plain, jargon-free wording. Title is a few words; detail is one or two short sentences.
+- Put **everything else the user would notice** on the final list page, which the sheet adds after the highlights (after 3 pages it is page 4, after 5 it is page 6): smaller additions in `WhatsNew.alsoNew`, user-visible bug fixes in `WhatsNew.fixed`. One short line each, plain words, taken from that release's `### Added` / `### Changed` / `### Fixed`. Leave out internal, build, telemetry and wording-only changes, and anything already on a highlight page. Empty both lists and the page disappears.
 - Give each page a mock: a small, simplified drawing of the real UI it describes (a `WhatsNewMock` case drawn in `WhatsNewMockView` from the shared pieces `MockWindow`, `MockFileRow`, `MockButton`, `MockPill`, `MockBar`). Show the feature, not decoration; use real app glyphs where they exist. Delete mock cases no page uses any more.
 - Add every new string to all 8 `Localizable.strings`.
 - Run `swift test`, then open Help › What's New in Shark in the running app and page through every page in light and dark mode.

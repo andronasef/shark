@@ -45,5 +45,8 @@ final class WhatsNewTests: XCTestCase {
         XCTAssertFalse(WhatsNew.pages.isEmpty)
         XCTAssertLessThanOrEqual(WhatsNew.pages.count, 5)
         XCTAssertEqual(Set(WhatsNew.pages.map(\.id)).count, WhatsNew.pages.count)
+        for line in WhatsNew.alsoNew + WhatsNew.fixed {
+            XCTAssertNotEqual(L10n.text(line, language: .ar), line, "untranslated: \(line)")
+        }
     }
 }

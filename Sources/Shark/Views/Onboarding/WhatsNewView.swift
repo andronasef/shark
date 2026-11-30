@@ -6,8 +6,11 @@ struct WhatsNewView: View {
     @State private var index = 0
     private let pages = WhatsNew.pages
 
+    /// Highlight pages, then one "Also in This Update" list page when there is anything to list.
+    private var pageCount: Int { pages.count + (WhatsNew.alsoNew.isEmpty && WhatsNew.fixed.isEmpty ? 0 : 1) }
+    private var isLast: Bool { index == pageCount - 1 }
+
     var body: some View {
-        let page = pages[index]
         VStack(spacing: 0) {
             VStack(spacing: 4) {
                 Text(L10n.text("What’s New in Shark"))
@@ -19,25 +22,11 @@ struct WhatsNewView: View {
             }
             .padding(.top, 28)
 
-            WhatsNewMockView(mock: page.mock)
-                .frame(maxWidth: .infinity)
-                .frame(height: 230)
-                .background(RoundedRectangle(cornerRadius: 14).fill(.quaternary.opacity(0.5)))
-                .padding(.horizontal, 32)
-                .padding(.top, 22)
-                .accessibilityHidden(true)
-
-            VStack(spacing: 8) {
-                Text(L10n.text(page.title))
-                    .font(.title2.weight(.semibold))
-                Text(L10n.text(page.detail))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+            if index < pages.count {
+                highlight(pages[index])
+            } else {
+                alsoInThisUpdate
             }
-            .padding(.horizontal, 48)
-            .padding(.top, 20)
 
             Spacer(minLength: 12)
             Divider()
@@ -46,21 +35,21 @@ struct WhatsNewView: View {
                     Button(L10n.text("Back")) { index -= 1 }
                 }
                 HStack(spacing: 6) {
-                    ForEach(pages.indices, id: \.self) { i in
+                    ForEach(0..<pageCount, id: \.self) { i in
                         Circle()
                             .fill(i == index ? Color.accentColor : Color.secondary.opacity(0.35))
                             .frame(width: 7, height: 7)
                     }
                 }
                 .accessibilityElement()
-                .accessibilityLabel(L10n.format("Page %d of %d", index + 1, pages.count))
+                .accessibilityLabel(L10n.format("Page %d of %d", index + 1, pageCount))
                 Spacer()
-                if index < pages.count - 1 {
+                if !isLast {
                     Button(L10n.text("Skip")) { dismiss() }
                         .keyboardShortcut(.cancelAction)
                 }
-                Button(index == pages.count - 1 ? L10n.text("Got It") : L10n.text("Next")) {
-                    if index == pages.count - 1 { dismiss() } else { index += 1 }
+                Button(isLast ? L10n.text("Got It") : L10n.text("Next")) {
+                    if isLast { dismiss() } else { index += 1 }
                 }
                 .keyboardShortcut(.defaultAction)
                 .buttonStyle(.borderedProminent)
@@ -68,6 +57,56 @@ struct WhatsNewView: View {
             .padding(20)
         }
         .frame(width: 580, height: 560)
+    }
+
+    @ViewBuilder private func highlight(_ page: WhatsNewPage) -> some View {
+        WhatsNewMockView(mock: page.mock)
+            .frame(maxWidth: .infinity)
+            .frame(height: 230)
+            .background(RoundedRectangle(cornerRadius: 14).fill(.quaternary.opacity(0.5)))
+            .padding(.horizontal, 32)
+            .padding(.top, 22)
+            .accessibilityHidden(true)
+
+        VStack(spacing: 8) {
+            Text(L10n.text(page.title))
+                .font(.title2.weight(.semibold))
+            Text(L10n.text(page.detail))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 48)
+        .padding(.top, 20)
+    }
+
+    private var alsoInThisUpdate: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Text(L10n.text("Also in This Update"))
+                    .font(.title2.weight(.semibold))
+                listSection(L10n.text("New"), symbol: "plus.circle.fill", tint: .accentColor, items: WhatsNew.alsoNew)
+                listSection(L10n.text("Fixed"), symbol: "checkmark.circle.fill", tint: .green, items: WhatsNew.fixed)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 40)
+            .padding(.vertical, 20)
+        }
+    }
+
+    @ViewBuilder private func listSection(_ title: String, symbol: String, tint: Color, items: [String]) -> some View {
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+                ForEach(items, id: \.self) { item in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: symbol).foregroundStyle(tint).accessibilityHidden(true)
+                        Text(L10n.text(item)).font(.callout).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
     }
 }
 
