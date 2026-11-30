@@ -97,7 +97,7 @@ struct OnboardingView: View {
             feature("Built-in terminal", symbol: "terminal", shortcut: "⌃`",
                     detail: "Work in a shell right beneath your files.")
             VStack(alignment: .leading, spacing: 6) {
-                Text(L10n.text("See everything Shark can do in Help → All Features."))
+                Text(L10n.text("See everything Shark can do on the Shark website."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Link(L10n.text("View All Features"), destination: AppLinks.features)
@@ -141,7 +141,7 @@ struct OnboardingView: View {
                 Text(L10n.text("Full Disk Access")).font(.headline)
                 FullDiskAccessControls()
             }
-            Text(L10n.text("Change these later in Settings. Revisit this welcome from the Help menu."))
+            Text(L10n.text("Change these later in Settings."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

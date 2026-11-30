@@ -37,4 +37,9 @@ final class OnboardingState {
     func showWhatsNew() {
         isWhatsNewPresented = true
     }
+
+    /// Debug menu: the next launch acts like the first one after an update.
+    func forgetWhatsNew() {
+        defaults.removeObject(forKey: Self.whatsNewKey)
+    }
 }

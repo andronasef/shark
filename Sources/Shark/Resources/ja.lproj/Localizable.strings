@@ -72,7 +72,7 @@
 "Browse subfolders of %@" = "%@ のサブフォルダーを参照する";
 "Browse subfolders" = "サブフォルダーを参照する";
 "Browse that folder's subfolders." = "そのフォルダーのサブフォルダーを参照します。";
-"Browse the complete features list, including shortcuts and settings, on the Shark website. You can also find it in Help → All Features." = "Shark Web サイトで、ショートカットや設定を含む完全な機能リストを参照してください。 [ヘルプ] → [すべての機能] でも見つけることができます。";
+"Browse the complete features list, including shortcuts and settings, on the Shark website." = "ショートカットや設定を含む機能の一覧は、Sharkのウェブサイトで確認できます。";
 "Browse two locations and drag files between them." = "2 つの場所を参照し、その間にファイルをドラッグします。";
 "Built-in terminal" = "内蔵端子";
 "Calculate All Folder Sizes" = "すべてのフォルダーのサイズを計算する";
@@ -83,7 +83,7 @@
 "Cancel" = "キャンセル";
 "Cannot Open Folder" = "フォルダーを開けません";
 "Carry the whole selection. Dragging an item that is not selected moves only that item." = "選択範囲全体を運びます。選択していない項目をドラッグすると、その項目だけを移動します。";
-"Change these later in Settings. Revisit this welcome from the Help menu." = "これらは後で設定で変更してください。 [ヘルプ] メニューからこの「ようこそ」に再度アクセスしてください。";
+"Change these later in Settings." = "これらはあとで設定で変更できます。";
 "Check for Updates…" = "アップデートを確認してください…";
 "Checksum" = "チェックサム";
 "Choose Application…" = "アプリケーションを選択…";
@@ -480,7 +480,7 @@
 "Scroll the wheel" = "ホイールをスクロールします";
 "Search files in current folder" = "現在のフォルダー内のファイルを検索する";
 "Search" = "検索";
-"See everything Shark can do in Help → All Features." = "Shark でできることはすべて、[ヘルプ] → [すべての機能] でご覧ください。";
+"See everything Shark can do on the Shark website." = "Sharkでできることのすべては、Sharkのウェブサイトで確認できます。";
 "Select All" = "すべて選択";
 "Select Last Tab" = "最後のタブを選択";
 "Select Tab 1" = "タブ 1 を選択します";
@@ -494,7 +494,7 @@
 "Select all items in folder" = "フォルダー内のすべてのアイテムを選択します";
 "Select an item, toggle an item, or extend the selection from the last clicked item." = "項目を選択するか、項目を切り替えるか、最後にクリックした項目から選択範囲を拡張します。";
 "Select" = "選択";
-"Send Feedback…" = "フィードバックを送信…";
+"Request a Feature / Report a Bug…" = "機能をリクエスト／バグを報告…";
 "Send crash reports" = "クラッシュレポートを送信する";
 "Session" = "セッション";
 "Settings" = "設定";

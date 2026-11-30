@@ -192,11 +192,6 @@ struct HelpCommands: Commands {
         }
 
         CommandGroup(replacing: .help) {
-            Button("Welcome to Shark") {
-                openWindow(id: "main")
-                onboarding.show()
-            }
-
             Button("What’s New in Shark") {
                 openWindow(id: "main")
                 onboarding.showWhatsNew()
@@ -204,10 +199,6 @@ struct HelpCommands: Commands {
 
             Button("Shark Help") { openWindow(id: "help") }
                 .keyboardShortcut("?", modifiers: .command)
-
-            Button("All Features") {
-                openURL(AppLinks.features)
-            }
 
             Divider()
 
@@ -219,11 +210,11 @@ struct HelpCommands: Commands {
                 openURL(AppLinks.repository)
             }
 
-            Button("Send Feedback…") {
-                openURL(AppLinks.feedback)
-            }
-
             Divider()
+
+            Button(L10n.text("Share Shark with Friends…")) {
+                EngagementPromptService.shared.shareShark()
+            }
 
             if UpdateChecker.isAppStoreInstall {
                 Button(L10n.text("Rate Shark on Mac App Store…")) {
@@ -231,21 +222,9 @@ struct HelpCommands: Commands {
                 }
             }
 
-            Button(L10n.text("Share Shark with Friends…")) {
-                EngagementPromptService.shared.shareShark()
+            Button(L10n.text("Request a Feature / Report a Bug…")) {
+                openURL(AppLinks.feedback)
             }
-
-            #if DEBUG
-            Divider()
-
-            Button("Debug: Show Rating Prompt") {
-                EngagementPromptService.shared.simulatePrompt(.rateAppStore)
-            }
-
-            Button("Debug: Show Share Prompt") {
-                EngagementPromptService.shared.simulatePrompt(.shareWithFriends)
-            }
-            #endif
 
             Divider()
 
@@ -253,6 +232,34 @@ struct HelpCommands: Commands {
                 openURL(AppLinks.author)
             }
         }
+
+        #if DEBUG
+        // Developer-only: compiled out of release builds (scripts/package.sh builds -c release).
+        CommandMenu("Debug") {
+            Button("Show Welcome") {
+                openWindow(id: "main")
+                onboarding.show()
+            }
+            Button("Show What’s New") {
+                openWindow(id: "main")
+                onboarding.showWhatsNew()
+            }
+            Button("Show What’s New on Next Launch") { onboarding.forgetWhatsNew() }
+
+            Divider()
+
+            Button("Show Rating Prompt") {
+                EngagementPromptService.shared.simulatePrompt(.rateAppStore)
+            }
+            Button("Show Share Prompt") {
+                EngagementPromptService.shared.simulatePrompt(.shareWithFriends)
+            }
+
+            Divider()
+
+            Button("Open Features Page") { openURL(AppLinks.features) }
+        }
+        #endif
     }
 }
 

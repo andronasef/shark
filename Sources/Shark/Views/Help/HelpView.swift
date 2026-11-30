@@ -124,7 +124,7 @@ struct HelpView: View {
                     Text(L10n.text("Explore Shark"))
                         .font(.title3.weight(.semibold))
                     Link(L10n.text("All Features"), destination: AppLinks.features)
-                    Text(L10n.text("Browse the complete features list, including shortcuts and settings, on the Shark website. You can also find it in Help → All Features."))
+                    Text(L10n.text("Browse the complete features list, including shortcuts and settings, on the Shark website."))
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }

@@ -72,7 +72,7 @@
 "Browse subfolders of %@" = "تصفح المجلدات الفرعية لـ %@";
 "Browse subfolders" = "تصفح المجلدات الفرعية";
 "Browse that folder's subfolders." = "تصفح المجلدات الفرعية لهذا المجلد.";
-"Browse the complete features list, including shortcuts and settings, on the Shark website. You can also find it in Help → All Features." = "تصفح قائمة الميزات الكاملة، بما في ذلك الاختصارات والإعدادات، على موقع Shark. يمكنك أيضًا العثور عليه في التعليمات → جميع الميزات.";
+"Browse the complete features list, including shortcuts and settings, on the Shark website." = "تصفح قائمة الميزات الكاملة، بما في ذلك الاختصارات والإعدادات، على موقع Shark.";
 "Browse two locations and drag files between them." = "تصفح موقعين واسحب الملفات بينهما.";
 "Built-in terminal" = "محطة مدمجة";
 "Calculate All Folder Sizes" = "حساب كافة أحجام المجلدات";
@@ -83,7 +83,7 @@
 "Cancel" = "إلغاء";
 "Cannot Open Folder" = "لا يمكن فتح المجلد";
 "Carry the whole selection. Dragging an item that is not selected moves only that item." = "يحمل التحديد بالكامل. سحب عنصر غير محدد ينقل ذلك العنصر وحده.";
-"Change these later in Settings. Revisit this welcome from the Help menu." = "قم بتغييرها لاحقًا في الإعدادات. قم بإعادة زيارة هذا الترحيب من قائمة المساعدة.";
+"Change these later in Settings." = "يمكنك تغييرها لاحقًا في الإعدادات.";
 "Check for Updates…" = "التحقق من وجود تحديثات...";
 "Checksum" = "المجموع الاختباري";
 "Choose Application…" = "اختر التطبيق…";
@@ -480,7 +480,7 @@
 "Scroll the wheel" = "قم بتمرير العجلة";
 "Search files in current folder" = "البحث عن الملفات في المجلد الحالي";
 "Search" = "بحث";
-"See everything Shark can do in Help → All Features." = "شاهد كل ما يمكن أن يفعله Shark في التعليمات → جميع الميزات.";
+"See everything Shark can do on the Shark website." = "شاهد كل ما يمكن أن يفعله Shark على موقع Shark.";
 "Select All" = "حدد الكل";
 "Select Last Tab" = "حدد علامة التبويب الأخيرة";
 "Select Tab 1" = "حدد علامة التبويب 1";
@@ -494,7 +494,7 @@
 "Select all items in folder" = "حدد كافة العناصر الموجودة في المجلد";
 "Select an item, toggle an item, or extend the selection from the last clicked item." = "حدد عنصرًا، أو قم بتبديل عنصر، أو قم بتوسيع التحديد من العنصر الأخير الذي تم النقر عليه.";
 "Select" = "تحديد";
-"Send Feedback…" = "إرسال تعليقات...";
+"Request a Feature / Report a Bug…" = "اطلب ميزة / أبلغ عن خطأ…";
 "Send crash reports" = "إرسال تقارير الأعطال";
 "Session" = "حصة";
 "Settings" = "الإعدادات";

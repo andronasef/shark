@@ -72,7 +72,7 @@
 "Browse subfolders of %@" = "Navegue pelas subpastas de %@";
 "Browse subfolders" = "Navegar nas subpastas";
 "Browse that folder's subfolders." = "Navegue pelas subpastas dessa pasta.";
-"Browse the complete features list, including shortcuts and settings, on the Shark website. You can also find it in Help → All Features." = "Navegue pela lista completa de recursos, incluindo atalhos e configurações, no site Shark. Você também pode encontrá-lo em Ajuda → Todos os recursos.";
+"Browse the complete features list, including shortcuts and settings, on the Shark website." = "Veja a lista completa de recursos, com atalhos e ajustes, no site do Shark.";
 "Browse two locations and drag files between them." = "Navegue por dois locais e arraste arquivos entre eles.";
 "Built-in terminal" = "Terminal integrado";
 "Calculate All Folder Sizes" = "Calcule todos os tamanhos de pasta";
@@ -83,7 +83,7 @@
 "Cancel" = "Cancelar";
 "Cannot Open Folder" = "Não é possível abrir a pasta";
 "Carry the whole selection. Dragging an item that is not selected moves only that item." = "Leva toda a seleção. Arrastar um item não selecionado move apenas esse item.";
-"Change these later in Settings. Revisit this welcome from the Help menu." = "Altere-os posteriormente em Configurações. Revisite estas boas-vindas no menu Ajuda.";
+"Change these later in Settings." = "Altere isso depois nos Ajustes.";
 "Check for Updates…" = "Verifique se há atualizações…";
 "Checksum" = "Soma de verificação";
 "Choose Application…" = "Escolha o aplicativo…";
@@ -480,7 +480,7 @@
 "Scroll the wheel" = "Role a roda";
 "Search files in current folder" = "Pesquise arquivos na pasta atual";
 "Search" = "Procurar";
-"See everything Shark can do in Help → All Features." = "Veja tudo o que o Shark pode fazer em Ajuda → Todos os recursos.";
+"See everything Shark can do on the Shark website." = "Veja tudo o que o Shark faz no site do Shark.";
 "Select All" = "Selecionar tudo";
 "Select Last Tab" = "Selecione a última guia";
 "Select Tab 1" = "Selecione a guia 1";
@@ -494,7 +494,7 @@
 "Select all items in folder" = "Selecione todos os itens da pasta";
 "Select an item, toggle an item, or extend the selection from the last clicked item." = "Selecione um item, alterne um item ou estenda a seleção do último item clicado.";
 "Select" = "Selecione";
-"Send Feedback…" = "Enviar comentários…";
+"Request a Feature / Report a Bug…" = "Pedir um Recurso / Relatar um Bug…";
 "Send crash reports" = "Enviar relatórios de falhas";
 "Session" = "Sessão";
 "Settings" = "Configurações";

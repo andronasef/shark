@@ -72,7 +72,7 @@
 "Browse subfolders of %@" = "Parcourir les sous-dossiers de %@";
 "Browse subfolders" = "Parcourir les sous-dossiers";
 "Browse that folder's subfolders." = "Parcourez les sous-dossiers de ce dossier.";
-"Browse the complete features list, including shortcuts and settings, on the Shark website. You can also find it in Help → All Features." = "Parcourez la liste complète des fonctionnalités, y compris les raccourcis et les paramètres, sur le site Web Shark. Vous pouvez également le trouver dans Aide → Toutes les fonctionnalités.";
+"Browse the complete features list, including shortcuts and settings, on the Shark website." = "Parcourez la liste complète des fonctionnalités, raccourcis et réglages compris, sur le site de Shark.";
 "Browse two locations and drag files between them." = "Parcourez deux emplacements et faites glisser des fichiers entre eux.";
 "Built-in terminal" = "Borne intégrée";
 "Calculate All Folder Sizes" = "Calculer toutes les tailles de dossiers";
@@ -83,7 +83,7 @@
 "Cancel" = "Annuler";
 "Cannot Open Folder" = "Impossible d'ouvrir le dossier";
 "Carry the whole selection. Dragging an item that is not selected moves only that item." = "Emporte toute la sélection. Faire glisser un élément non sélectionné ne déplace que lui.";
-"Change these later in Settings. Revisit this welcome from the Help menu." = "Modifiez-les plus tard dans Paramètres. Revisitez cet accueil depuis le menu Aide.";
+"Change these later in Settings." = "Modifiez ces réglages plus tard dans les Réglages.";
 "Check for Updates…" = "Vérifiez les mises à jour…";
 "Checksum" = "Somme de contrôle";
 "Choose Application…" = "Choisissez Application…";
@@ -480,7 +480,7 @@
 "Scroll the wheel" = "Faites défiler la roue";
 "Search files in current folder" = "Rechercher des fichiers dans le dossier actuel";
 "Search" = "Recherche";
-"See everything Shark can do in Help → All Features." = "Découvrez tout ce que Shark peut faire dans Aide → Toutes les fonctionnalités.";
+"See everything Shark can do on the Shark website." = "Découvrez tout ce que Shark sait faire sur le site de Shark.";
 "Select All" = "Sélectionner tout";
 "Select Last Tab" = "Sélectionnez le dernier onglet";
 "Select Tab 1" = "Sélectionnez l'onglet 1";
@@ -494,7 +494,7 @@
 "Select all items in folder" = "Sélectionnez tous les éléments du dossier";
 "Select an item, toggle an item, or extend the selection from the last clicked item." = "Sélectionnez un élément, basculez un élément ou étendez la sélection à partir du dernier élément cliqué.";
 "Select" = "Sélectionner";
-"Send Feedback…" = "Envoyer des commentaires…";
+"Request a Feature / Report a Bug…" = "Suggérer une fonctionnalité / Signaler un bug…";
 "Send crash reports" = "Envoyer des rapports d'erreur";
 "Session" = "Session";
 "Settings" = "Paramètres";

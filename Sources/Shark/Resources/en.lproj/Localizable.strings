@@ -72,7 +72,7 @@
 "Browse subfolders of %@" = "Browse subfolders of %@";
 "Browse subfolders" = "Browse subfolders";
 "Browse that folder's subfolders." = "Browse that folder's subfolders.";
-"Browse the complete features list, including shortcuts and settings, on the Shark website. You can also find it in Help → All Features." = "Browse the complete features list, including shortcuts and settings, on the Shark website. You can also find it in Help → All Features.";
+"Browse the complete features list, including shortcuts and settings, on the Shark website." = "Browse the complete features list, including shortcuts and settings, on the Shark website.";
 "Browse two locations and drag files between them." = "Browse two locations and drag files between them.";
 "Built-in terminal" = "Built-in terminal";
 "Calculate All Folder Sizes" = "Calculate All Folder Sizes";
@@ -83,7 +83,7 @@
 "Cancel" = "Cancel";
 "Cannot Open Folder" = "Cannot Open Folder";
 "Carry the whole selection. Dragging an item that is not selected moves only that item." = "Carry the whole selection. Dragging an item that is not selected moves only that item.";
-"Change these later in Settings. Revisit this welcome from the Help menu." = "Change these later in Settings. Revisit this welcome from the Help menu.";
+"Change these later in Settings." = "Change these later in Settings.";
 "Check for Updates…" = "Check for Updates…";
 "Checksum" = "Checksum";
 "Choose Application…" = "Choose Application…";
@@ -480,7 +480,7 @@
 "Scroll the wheel" = "Scroll the wheel";
 "Search files in current folder" = "Search files in current folder";
 "Search" = "Search";
-"See everything Shark can do in Help → All Features." = "See everything Shark can do in Help → All Features.";
+"See everything Shark can do on the Shark website." = "See everything Shark can do on the Shark website.";
 "Select All" = "Select All";
 "Select Last Tab" = "Select Last Tab";
 "Select Tab 1" = "Select Tab 1";
@@ -494,7 +494,7 @@
 "Select all items in folder" = "Select all items in folder";
 "Select an item, toggle an item, or extend the selection from the last clicked item." = "Select an item, toggle an item, or extend the selection from the last clicked item.";
 "Select" = "Select";
-"Send Feedback…" = "Send Feedback…";
+"Request a Feature / Report a Bug…" = "Request a Feature / Report a Bug…";
 "Send crash reports" = "Send crash reports";
 "Session" = "Session";
 "Settings" = "Settings";

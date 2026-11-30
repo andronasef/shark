@@ -93,7 +93,6 @@ enum StatusBarTips {
         Tip(title: "App Language:", shortcut: "", context: "General"),
         Tip(title: "Customize Toolbar…", shortcut: "", context: "View"),
         Tip(title: "Shark Help", shortcut: "⌘?"),
-        Tip(title: "All Features", shortcut: "", context: "Help"),
         // Photo viewer (explicit context prevents shortcut ambiguity)
         Tip(title: "Fit to Window", shortcut: "⌘0", context: "Photo Viewer"),
         Tip(title: "Actual Size (100%)", shortcut: "⌘1", context: "Photo Viewer"),

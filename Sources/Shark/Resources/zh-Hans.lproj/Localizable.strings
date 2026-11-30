@@ -72,7 +72,7 @@
 "Browse subfolders of %@" = "浏览 %@ 的子文件夹";
 "Browse subfolders" = "浏览子文件夹";
 "Browse that folder's subfolders." = "浏览该文件夹的子文件夹。";
-"Browse the complete features list, including shortcuts and settings, on the Shark website. You can also find it in Help → All Features." = "在 Shark 网站上浏览完整的功能列表，包括快捷方式和设置。您还可以在“帮助”→“所有功能”中找到它。";
+"Browse the complete features list, including shortcuts and settings, on the Shark website." = "在 Shark 网站上浏览完整的功能列表，包括快捷键和设置。";
 "Browse two locations and drag files between them." = "浏览两个位置并在它们之间拖动文件。";
 "Built-in terminal" = "内置终端";
 "Calculate All Folder Sizes" = "计算所有文件夹大小";
@@ -83,7 +83,7 @@
 "Cancel" = "取消";
 "Cannot Open Folder" = "无法打开文件夹";
 "Carry the whole selection. Dragging an item that is not selected moves only that item." = "携带整个所选内容。拖移未选中的项目时只移动该项目。";
-"Change these later in Settings. Revisit this welcome from the Help menu." = "稍后在“设置”中更改这些。从“帮助”菜单中重新访问此欢迎信息。";
+"Change these later in Settings." = "以后可以在设置中更改这些选项。";
 "Check for Updates…" = "检查更新...";
 "Checksum" = "校验和";
 "Choose Application…" = "选择应用程序...";
@@ -480,7 +480,7 @@
 "Scroll the wheel" = "滚动滚轮";
 "Search files in current folder" = "搜索当前文件夹中的文件";
 "Search" = "搜索";
-"See everything Shark can do in Help → All Features." = "在“帮助”→“所有功能”中查看 Shark 可以执行的所有操作。";
+"See everything Shark can do on the Shark website." = "在 Shark 网站上查看 Shark 的全部功能。";
 "Select All" = "选择全部";
 "Select Last Tab" = "选择最后一个选项卡";
 "Select Tab 1" = "选择选项卡 1";
@@ -494,7 +494,7 @@
 "Select all items in folder" = "选择文件夹中的所有项目";
 "Select an item, toggle an item, or extend the selection from the last clicked item." = "选择一个项目、切换一个项目或从上次单击的项目扩展选择范围。";
 "Select" = "选择";
-"Send Feedback…" = "发送反馈...";
+"Request a Feature / Report a Bug…" = "请求功能 / 报告错误…";
 "Send crash reports" = "发送崩溃报告";
 "Session" = "会议";
 "Settings" = "设置";

@@ -11,7 +11,7 @@ struct StatusBarTipsTests {
     }
 
     @Test func catalogHasDistinctTipsAndTranslationsInEveryLanguage() throws {
-        #expect(StatusBarTips.tips.count == 93)
+        #expect(StatusBarTips.tips.count == 92)
         #expect(Set(StatusBarTips.tips.map { $0.localizedText(language: .en) }).count == StatusBarTips.tips.count)
         for language in AppLanguage.allCases where language != .system {
             let catalog = try AppLocalization.catalog(for: language)
