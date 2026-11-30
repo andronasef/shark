@@ -230,7 +230,7 @@
 "Folder Tree" = "Árbol de carpetas";
 "Folder is Empty" = "La carpeta está vacía";
 "Folder is empty" = "La carpeta está vacía";
-"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path." = "Menú Carpeta: Nueva carpeta/archivo, Pegar, Recargar, Mostrar archivos ocultos, Abrir en Terminal, Copiar ruta.";
+"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path. With nothing selected, also View, Sort By and Group By." = "Menú Carpeta: Nueva carpeta/archivo, Pegar, Recargar, Mostrar archivos ocultos, Abrir en Terminal, Copiar ruta. Sin nada seleccionado, también Visualización, Ordenar por y Agrupar por.";
 "Folder tabs" = "Pestañas de carpetas";
 "Folder unavailable" = "Carpeta no disponible";
 "Folder unavailable. Click to locate it." = "Carpeta no disponible. Haga clic para localizarlo.";

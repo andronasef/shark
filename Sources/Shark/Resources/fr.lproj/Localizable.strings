@@ -230,7 +230,7 @@
 "Folder Tree" = "Arborescence des dossiers";
 "Folder is Empty" = "Le dossier est vide";
 "Folder is empty" = "Le dossier est vide";
-"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path." = "Menu Dossier : Nouveau dossier/fichier, Coller, Recharger, Afficher les fichiers cachés, Ouvrir dans le terminal, Copier le chemin.";
+"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path. With nothing selected, also View, Sort By and Group By." = "Menu Dossier : Nouveau dossier/fichier, Coller, Recharger, Afficher les fichiers cachés, Ouvrir dans le terminal, Copier le chemin. Sans sélection, aussi Présentation, Trier par et Grouper par.";
 "Folder tabs" = "Onglets de dossier";
 "Folder unavailable" = "Dossier indisponible";
 "Folder unavailable. Click to locate it." = "Dossier indisponible. Cliquez pour le localiser.";

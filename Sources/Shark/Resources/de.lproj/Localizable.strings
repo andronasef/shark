@@ -230,7 +230,7 @@
 "Folder Tree" = "Ordnerbaum";
 "Folder is Empty" = "Der Ordner ist leer";
 "Folder is empty" = "Der Ordner ist leer";
-"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path." = "Ordnermenü: Neuer Ordner/Datei, Einfügen, Neu laden, Versteckte Dateien anzeigen, Im Terminal öffnen, Pfad kopieren.";
+"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path. With nothing selected, also View, Sort By and Group By." = "Ordnermenü: Neuer Ordner/Datei, Einfügen, Neu laden, Versteckte Dateien anzeigen, Im Terminal öffnen, Pfad kopieren. Ohne Auswahl zusätzlich Darstellung, Sortieren nach und Gruppieren nach.";
 "Folder tabs" = "Ordnerregisterkarten";
 "Folder unavailable" = "Ordner nicht verfügbar";
 "Folder unavailable. Click to locate it." = "Ordner nicht verfügbar. Klicken Sie, um es zu finden.";

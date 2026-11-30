@@ -230,7 +230,7 @@
 "Folder Tree" = "Folder Tree";
 "Folder is Empty" = "Folder is Empty";
 "Folder is empty" = "Folder is empty";
-"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path." = "Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path.";
+"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path. With nothing selected, also View, Sort By and Group By." = "Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path. With nothing selected, also View, Sort By and Group By.";
 "Folder tabs" = "Folder tabs";
 "Folder unavailable" = "Folder unavailable";
 "Folder unavailable. Click to locate it." = "Folder unavailable. Click to locate it.";

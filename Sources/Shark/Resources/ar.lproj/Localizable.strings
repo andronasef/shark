@@ -230,7 +230,7 @@
 "Folder Tree" = "شجرة المجلدات";
 "Folder is Empty" = "المجلد فارغ";
 "Folder is empty" = "المجلد فارغ";
-"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path." = "قائمة المجلد: مجلد/ملف جديد، لصق، إعادة تحميل، إظهار الملفات المخفية، فتح في الوحدة الطرفية، نسخ المسار.";
+"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path. With nothing selected, also View, Sort By and Group By." = "قائمة المجلد: مجلد/ملف جديد، لصق، إعادة تحميل، إظهار الملفات المخفية، فتح في الوحدة الطرفية، نسخ المسار. وعند عدم تحديد أي شيء، يظهر أيضًا العرض والفرز حسب والتجميع حسب.";
 "Folder tabs" = "علامات تبويب المجلدات";
 "Folder unavailable" = "المجلد غير متاح";
 "Folder unavailable. Click to locate it." = "المجلد غير متاح. انقر لتحديد موقعه.";

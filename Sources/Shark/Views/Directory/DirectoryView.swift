@@ -888,6 +888,29 @@ public struct DirectoryView: View {
         }
     }
 
+    /// View, Sort By and Group By for a click on empty space with nothing selected, as in Finder.
+    @ViewBuilder
+    private var folderViewMenus: some View {
+        Divider()
+        Menu(L10n.text("View"), systemImage: navigationState.viewMode.iconName) {
+            ForEach(ViewMode.allCases) { mode in
+                Toggle(L10n.text(mode.rawValue), isOn: Binding(get: { navigationState.viewMode == mode }, set: { if $0 { navigationState.viewMode = mode } }))
+            }
+        }
+        Menu(L10n.text("Sort By"), systemImage: "arrow.up.arrow.down") {
+            ForEach(SortField.allCases) { field in
+                Toggle(L10n.text(field.rawValue), isOn: Binding(get: { navigationState.sortField == field }, set: { if $0 { navigationState.sortField = field } }))
+            }
+            Divider()
+            Toggle(L10n.text("Ascending"), isOn: Binding(get: { navigationState.sortAscending }, set: { navigationState.sortAscending = $0 }))
+        }
+        Menu(L10n.text("Group By"), systemImage: "square.grid.3x1.below.line.grid.1x2") {
+            ForEach(GroupField.allCases) { field in
+                Toggle(L10n.text(field.rawValue), isOn: Binding(get: { navigationState.groupField == field }, set: { if $0 { navigationState.groupField = field } }))
+            }
+        }
+    }
+
     @ViewBuilder
     private var directoryBackgroundContextMenu: some View {
         // Same actions, labels and icons as the item menu, applied to the current selection.
@@ -935,6 +958,7 @@ public struct DirectoryView: View {
                systemImage: navigationState.showHiddenFiles ? "eye.slash" : "eye") {
             navigationState.showHiddenFiles.toggle()
         }
+        if count == 0 { folderViewMenus }
         Divider()
         Menu(L10n.text("Copy Path"), systemImage: "link") {
             Button(L10n.text("Full Path")) {

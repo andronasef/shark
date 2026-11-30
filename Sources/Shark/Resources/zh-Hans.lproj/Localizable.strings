@@ -230,7 +230,7 @@
 "Folder Tree" = "文件夹树";
 "Folder is Empty" = "文件夹为空";
 "Folder is empty" = "文件夹为空";
-"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path." = "文件夹菜单：新建文件夹/文件、粘贴、重新加载、显示隐藏文件、在终端中打开、复制路径。";
+"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path. With nothing selected, also View, Sort By and Group By." = "文件夹菜单：新建文件夹/文件、粘贴、重新加载、显示隐藏文件、在终端中打开、复制路径。 未选择任何项目时，还会显示显示方式、排序方式和分组方式。";
 "Folder tabs" = "文件夹选项卡";
 "Folder unavailable" = "文件夹不可用";
 "Folder unavailable. Click to locate it." = "文件夹不可用。单击以找到它。";

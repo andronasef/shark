@@ -25,7 +25,7 @@ enum MouseHelp {
                 HelpBinding(gesture: L10n.text("Double-click"), action: L10n.text("Go up one level. Open a folder, look around, double-click blank space to step back out.")),
                 HelpBinding(gesture: L10n.text("Click"), action: L10n.text("Clear the selection.")),
                 HelpBinding(gesture: L10n.text("Click and drag"), action: L10n.text("Draw a selection rectangle (icon view).")),
-                HelpBinding(gesture: L10n.text("Right-click"), action: L10n.text("Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path.")),
+                HelpBinding(gesture: L10n.text("Right-click"), action: L10n.text("Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path. With nothing selected, also View, Sort By and Group By.")),
             ]
         ),
         HelpZone(

@@ -230,7 +230,7 @@
 "Folder Tree" = "フォルダツリー";
 "Folder is Empty" = "フォルダーが空です";
 "Folder is empty" = "フォルダーが空です";
-"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path." = "フォルダー メニュー: 新しいフォルダー/ファイル、貼り付け、再ロード、隠しファイルの表示、ターミナルで開く、パスのコピー。";
+"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path. With nothing selected, also View, Sort By and Group By." = "フォルダー メニュー: 新しいフォルダー/ファイル、貼り付け、再ロード、隠しファイルの表示、ターミナルで開く、パスのコピー。 何も選択していないときは、表示、並べ替え、グループ分けも表示されます。";
 "Folder tabs" = "フォルダータブ";
 "Folder unavailable" = "フォルダーが使用できません";
 "Folder unavailable. Click to locate it." = "フォルダーが使用できません。クリックして見つけます。";

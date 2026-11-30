@@ -230,7 +230,7 @@
 "Folder Tree" = "Árvore de pastas";
 "Folder is Empty" = "A pasta está vazia";
 "Folder is empty" = "A pasta está vazia";
-"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path." = "Menu de pasta: Nova pasta/arquivo, Colar, Recarregar, Mostrar arquivos ocultos, Abrir no terminal, Copiar caminho.";
+"Folder menu: New Folder/File, Paste, Reload, Show Hidden Files, Open in Terminal, Copy Path. With nothing selected, also View, Sort By and Group By." = "Menu de pasta: Nova pasta/arquivo, Colar, Recarregar, Mostrar arquivos ocultos, Abrir no terminal, Copiar caminho. Sem nada selecionado, também Visualizar, Ordenar por e Agrupar por.";
 "Folder tabs" = "Guias de pasta";
 "Folder unavailable" = "Pasta indisponível";
 "Folder unavailable. Click to locate it." = "Pasta indisponível. Clique para localizá-lo.";
