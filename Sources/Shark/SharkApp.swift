@@ -202,16 +202,6 @@ struct HelpCommands: Commands {
 
             Divider()
 
-            Button("Shark Website") {
-                openURL(AppLinks.website)
-            }
-
-            Button("Source Code on GitHub") {
-                openURL(AppLinks.repository)
-            }
-
-            Divider()
-
             Button(L10n.text("Share Shark with Friends…")) {
                 EngagementPromptService.shared.shareShark()
             }
@@ -227,6 +217,14 @@ struct HelpCommands: Commands {
             }
 
             Divider()
+
+            Button("Shark Website") {
+                openURL(AppLinks.website)
+            }
+
+            Button("Source Code on GitHub") {
+                openURL(AppLinks.repository)
+            }
 
             Button("About Andrew Nasef") {
                 openURL(AppLinks.author)
