@@ -911,3 +911,22 @@
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "重新命名、更改颜色或删除它；带有该标签的文件也会随之更改。右键点按“标签”标题可使用“新建标签…”和“管理标签…”。";
 "Custom…" = "自定…";
 "Custom colors show in Shark only; Finder keeps the tag's standard color." = "自定颜色仅在 Shark 中显示；访达仍使用标签的标准颜色。";
+
+/* What's New */
+"What’s New in Shark" = "Shark 新功能";
+"Version %@" = "版本 %@";
+"Page %d of %d" = "第 %d 页，共 %d 页";
+"Got It" = "知道了";
+"Next" = "下一步";
+"Install Update" = "安装更新";
+"Send" = "发送";
+"Automatic Updates" = "自动更新";
+"Shark now updates itself. You see what’s new first, and nothing installs until you agree." = "Shark 现在会自动更新。你会先看到新内容，未经同意不会安装任何东西。";
+"Search That Goes Deep" = "深入搜索";
+"Search looks in this folder and everything inside it. One click widens it to your whole Mac." = "搜索涵盖此文件夹及其中的所有内容。点一下即可扩展到整台 Mac。";
+"Finder Tags" = "Finder 标签";
+"Your real Finder tags show as colored dots. Create your own, pick any color, and click one to find everything with it." = "真实的 Finder 标签以彩色圆点显示。创建自己的标签，选择任意颜色，点击标签即可找到所有带该标签的项目。";
+"AirDrop Without Leaving Shark" = "无需离开 Shark 即可隔空投送";
+"Click AirDrop in the sidebar, then drop files on the page or send the ones you selected." = "点按边栏中的“隔空投送”，然后将文件拖到页面上，或发送所选文件。";
+"Copy Progress & Control" = "拷贝进度与控制";
+"Long copies show speed and time left. Pause, resume or cancel safely; nothing half-copied is left behind." = "长时间拷贝会显示速度和剩余时间。可以暂停、继续或安全取消，不会留下拷贝了一半的文件。";

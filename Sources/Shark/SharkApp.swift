@@ -163,6 +163,7 @@ private struct MainWindowView: View {
                 onboarding.presentIfNeeded()
             }
             .sheet(isPresented: $onboarding.isPresented) { OnboardingView() }
+            .sheet(isPresented: $onboarding.isWhatsNewPresented) { WhatsNewView() }
             .alert("Couldn’t Open Folder", isPresented: Binding(
                 get: { appDelegate.folderOpenError != nil },
                 set: { if !$0 { appDelegate.folderOpenError = nil } }
@@ -194,6 +195,11 @@ struct HelpCommands: Commands {
             Button("Welcome to Shark") {
                 openWindow(id: "main")
                 onboarding.show()
+            }
+
+            Button("What’s New in Shark") {
+                openWindow(id: "main")
+                onboarding.showWhatsNew()
             }
 
             Button("Shark Help") { openWindow(id: "help") }

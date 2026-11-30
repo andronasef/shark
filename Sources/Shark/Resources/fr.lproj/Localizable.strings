@@ -911,3 +911,22 @@
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "Renommez-le, changez sa couleur ou supprimez-le ; les fichiers qui l’ont changent aussi. Clic droit sur l’en-tête Balises pour Nouveau tag… et Gérer les tags….";
 "Custom…" = "Personnalisée…";
 "Custom colors show in Shark only; Finder keeps the tag's standard color." = "Les couleurs personnalisées ne s’affichent que dans Shark ; le Finder garde la couleur standard du tag.";
+
+/* What's New */
+"What’s New in Shark" = "Nouveautés de Shark";
+"Version %@" = "Version %@";
+"Page %d of %d" = "Page %d sur %d";
+"Got It" = "J’ai compris";
+"Next" = "Suivant";
+"Install Update" = "Installer la mise à jour";
+"Send" = "Envoyer";
+"Automatic Updates" = "Mises à jour automatiques";
+"Shark now updates itself. You see what’s new first, and nothing installs until you agree." = "Shark se met désormais à jour tout seul. Vous voyez d’abord les nouveautés, et rien ne s’installe sans votre accord.";
+"Search That Goes Deep" = "Une recherche en profondeur";
+"Search looks in this folder and everything inside it. One click widens it to your whole Mac." = "La recherche couvre ce dossier et tout son contenu. Un clic l’étend à tout votre Mac.";
+"Finder Tags" = "Tags du Finder";
+"Your real Finder tags show as colored dots. Create your own, pick any color, and click one to find everything with it." = "Vos vrais tags du Finder s’affichent en pastilles de couleur. Créez les vôtres, choisissez n’importe quelle couleur et cliquez sur un tag pour tout retrouver.";
+"AirDrop Without Leaving Shark" = "AirDrop sans quitter Shark";
+"Click AirDrop in the sidebar, then drop files on the page or send the ones you selected." = "Cliquez sur AirDrop dans la barre latérale, puis déposez des fichiers sur la page ou envoyez ceux sélectionnés.";
+"Copy Progress & Control" = "Progression et contrôle des copies";
+"Long copies show speed and time left. Pause, resume or cancel safely; nothing half-copied is left behind." = "Les longues copies affichent la vitesse et le temps restant. Mettez en pause, reprenez ou annulez sans risque ; rien de copié à moitié ne reste.";

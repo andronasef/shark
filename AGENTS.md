@@ -54,6 +54,17 @@ Every release in `CHANGELOG.md` maintains a `### User Changelog` section placed 
   2. **In-App Update Alerts**: Rendered directly in Shark's update alert window.
   3. **GitHub Releases**: Featured at the top of the published release notes.
 
+## What's New sheet (update before every release tag)
+
+After an update, Shark shows a paged **What's New** sheet once (`Sources/Shark/Views/Onboarding/WhatsNewView.swift`); Help › What's New in Shark reopens it. New users get the welcome instead. Its content is `Sources/Shark/Models/WhatsNew.swift`.
+
+When asked to tag a release, do this **before** creating the tag:
+- Set `WhatsNew.release` to the new version. A changed value is what makes the sheet appear once for updated users.
+- Rewrite `WhatsNew.pages`: one page per `### User Changelog` highlight of that release (3–5 pages), with the same plain, jargon-free wording. Title is a few words; detail is one or two short sentences.
+- Give each page a mock: a small, simplified drawing of the real UI it describes (a `WhatsNewMock` case drawn in `WhatsNewMockView` from the shared pieces `MockWindow`, `MockFileRow`, `MockButton`, `MockPill`, `MockBar`). Show the feature, not decoration; use real app glyphs where they exist. Delete mock cases no page uses any more.
+- Add every new string to all 8 `Localizable.strings`.
+- Run `swift test`, then open Help › What's New in Shark in the running app and page through every page in light and dark mode.
+
 ## Rules
 
 - Add a `CHANGELOG.md` entry (Added / Changed / Fixed) for any meaningful change, and also update `### User Changelog` with 3–5 user-important, jargon-free highlights.

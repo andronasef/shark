@@ -911,3 +911,22 @@
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "Umbenennen, Farbe ändern oder löschen; Dateien mit diesem Tag ändern sich mit. Rechtsklick auf die Überschrift „Schlagworte“ für „Neues Tag …“ und „Tags verwalten …“.";
 "Custom…" = "Eigene…";
 "Custom colors show in Shark only; Finder keeps the tag's standard color." = "Eigene Farben erscheinen nur in Shark; der Finder behält die Standardfarbe des Tags.";
+
+/* What's New */
+"What’s New in Shark" = "Neu in Shark";
+"Version %@" = "Version %@";
+"Page %d of %d" = "Seite %d von %d";
+"Got It" = "Verstanden";
+"Next" = "Weiter";
+"Install Update" = "Update installieren";
+"Send" = "Senden";
+"Automatic Updates" = "Automatische Updates";
+"Shark now updates itself. You see what’s new first, and nothing installs until you agree." = "Shark aktualisiert sich jetzt selbst. Du siehst zuerst, was neu ist, und nichts wird ohne deine Zustimmung installiert.";
+"Search That Goes Deep" = "Suche in der Tiefe";
+"Search looks in this folder and everything inside it. One click widens it to your whole Mac." = "Die Suche umfasst diesen Ordner und alles darin. Ein Klick erweitert sie auf deinen ganzen Mac.";
+"Finder Tags" = "Finder-Tags";
+"Your real Finder tags show as colored dots. Create your own, pick any color, and click one to find everything with it." = "Deine echten Finder-Tags erscheinen als farbige Punkte. Erstelle eigene, wähle jede Farbe und klicke auf ein Tag, um alles damit zu finden.";
+"AirDrop Without Leaving Shark" = "AirDrop direkt in Shark";
+"Click AirDrop in the sidebar, then drop files on the page or send the ones you selected." = "Klicke in der Seitenleiste auf AirDrop und lege Dateien auf der Seite ab oder sende die ausgewählten.";
+"Copy Progress & Control" = "Kopierfortschritt und Kontrolle";
+"Long copies show speed and time left. Pause, resume or cancel safely; nothing half-copied is left behind." = "Lange Kopien zeigen Tempo und Restzeit. Pausieren, fortsetzen oder sicher abbrechen; nichts Halbkopiertes bleibt zurück.";

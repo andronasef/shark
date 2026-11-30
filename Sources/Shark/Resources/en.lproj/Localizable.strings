@@ -911,3 +911,22 @@
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags….";
 "Custom…" = "Custom…";
 "Custom colors show in Shark only; Finder keeps the tag's standard color." = "Custom colors show in Shark only; Finder keeps the tag's standard color.";
+
+/* What's New */
+"What’s New in Shark" = "What’s New in Shark";
+"Version %@" = "Version %@";
+"Page %d of %d" = "Page %d of %d";
+"Got It" = "Got It";
+"Next" = "Next";
+"Install Update" = "Install Update";
+"Send" = "Send";
+"Automatic Updates" = "Automatic Updates";
+"Shark now updates itself. You see what’s new first, and nothing installs until you agree." = "Shark now updates itself. You see what’s new first, and nothing installs until you agree.";
+"Search That Goes Deep" = "Search That Goes Deep";
+"Search looks in this folder and everything inside it. One click widens it to your whole Mac." = "Search looks in this folder and everything inside it. One click widens it to your whole Mac.";
+"Finder Tags" = "Finder Tags";
+"Your real Finder tags show as colored dots. Create your own, pick any color, and click one to find everything with it." = "Your real Finder tags show as colored dots. Create your own, pick any color, and click one to find everything with it.";
+"AirDrop Without Leaving Shark" = "AirDrop Without Leaving Shark";
+"Click AirDrop in the sidebar, then drop files on the page or send the ones you selected." = "Click AirDrop in the sidebar, then drop files on the page or send the ones you selected.";
+"Copy Progress & Control" = "Copy Progress & Control";
+"Long copies show speed and time left. Pause, resume or cancel safely; nothing half-copied is left behind." = "Long copies show speed and time left. Pause, resume or cancel safely; nothing half-copied is left behind.";

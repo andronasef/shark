@@ -911,3 +911,22 @@
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "أعد تسميتها أو غيّر لونها أو احذفها؛ وتتغير الملفات التي تحملها أيضًا. انقر بزر الماوس الأيمن على عنوان العلامات لاختيار علامة جديدة… أو إدارة العلامات….";
 "Custom…" = "مخصص…";
 "Custom colors show in Shark only; Finder keeps the tag's standard color." = "الألوان المخصصة تظهر في Shark فقط؛ ويحتفظ Finder باللون القياسي للعلامة.";
+
+/* What's New */
+"What’s New in Shark" = "ما الجديد في Shark";
+"Version %@" = "الإصدار %@";
+"Page %d of %d" = "الصفحة %d من %d";
+"Got It" = "حسنًا";
+"Next" = "التالي";
+"Install Update" = "تثبيت التحديث";
+"Send" = "إرسال";
+"Automatic Updates" = "تحديثات تلقائية";
+"Shark now updates itself. You see what’s new first, and nothing installs until you agree." = "Shark يحدّث نفسه الآن. ترى الجديد أولًا، ولا يُثبَّت شيء قبل موافقتك.";
+"Search That Goes Deep" = "بحث يصل إلى العمق";
+"Search looks in this folder and everything inside it. One click widens it to your whole Mac." = "يبحث في هذا المجلد وكل ما بداخله. بنقرة واحدة يشمل جهاز Mac كله.";
+"Finder Tags" = "علامات Finder";
+"Your real Finder tags show as colored dots. Create your own, pick any color, and click one to find everything with it." = "تظهر علامات Finder الحقيقية كنقاط ملونة. أنشئ علاماتك، واختر أي لون، وانقر علامة لتجد كل ما يحملها.";
+"AirDrop Without Leaving Shark" = "AirDrop دون مغادرة Shark";
+"Click AirDrop in the sidebar, then drop files on the page or send the ones you selected." = "انقر AirDrop في الشريط الجانبي، ثم أفلت الملفات على الصفحة أو أرسل الملفات المحددة.";
+"Copy Progress & Control" = "تقدّم النسخ والتحكم فيه";
+"Long copies show speed and time left. Pause, resume or cancel safely; nothing half-copied is left behind." = "النسخ الطويل يعرض السرعة والوقت المتبقي. أوقفه مؤقتًا أو استأنفه أو ألغِه بأمان، ولا يبقى شيء منسوخ جزئيًا.";

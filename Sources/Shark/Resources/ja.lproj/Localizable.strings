@@ -911,3 +911,22 @@
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "名前の変更、色の変更、削除ができます。そのタグが付いたファイルも変わります。「タグ」見出しを右クリックすると「新規タグ…」と「タグを管理…」が使えます。";
 "Custom…" = "カスタム…";
 "Custom colors show in Shark only; Finder keeps the tag's standard color." = "カスタムカラーはSharkでのみ表示されます。Finderではタグの標準カラーのままです。";
+
+/* What's New */
+"What’s New in Shark" = "Sharkの新機能";
+"Version %@" = "バージョン %@";
+"Page %d of %d" = "%d / %d ページ";
+"Got It" = "了解";
+"Next" = "次へ";
+"Install Update" = "アップデートをインストール";
+"Send" = "送信";
+"Automatic Updates" = "自動アップデート";
+"Shark now updates itself. You see what’s new first, and nothing installs until you agree." = "Sharkが自動でアップデートされるようになりました。まず新機能を確認でき、同意するまで何もインストールされません。";
+"Search That Goes Deep" = "奥まで届く検索";
+"Search looks in this folder and everything inside it. One click widens it to your whole Mac." = "このフォルダとその中のすべてを検索します。クリックひとつでMac全体に広げられます。";
+"Finder Tags" = "Finderタグ";
+"Your real Finder tags show as colored dots. Create your own, pick any color, and click one to find everything with it." = "本物のFinderタグがカラードットで表示されます。独自のタグを作り、好きな色を選び、タグをクリックすればそのタグの付いた項目をすべて表示できます。";
+"AirDrop Without Leaving Shark" = "Sharkを離れずにAirDrop";
+"Click AirDrop in the sidebar, then drop files on the page or send the ones you selected." = "サイドバーのAirDropをクリックし、ページにファイルをドロップするか選択したファイルを送信します。";
+"Copy Progress & Control" = "コピーの進行状況と操作";
+"Long copies show speed and time left. Pause, resume or cancel safely; nothing half-copied is left behind." = "長いコピーでは速度と残り時間が表示されます。一時停止、再開、安全なキャンセルが可能で、途中までのコピーは残りません。";

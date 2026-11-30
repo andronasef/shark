@@ -911,3 +911,22 @@
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "Renomeie, mude a cor ou apague; os arquivos com ela também mudam. Clique com o botão direito no título Etiquetas para Nova tag… e Gerenciar tags….";
 "Custom…" = "Personalizada…";
 "Custom colors show in Shark only; Finder keeps the tag's standard color." = "Cores personalizadas aparecem só no Shark; o Finder mantém a cor padrão da tag.";
+
+/* What's New */
+"What’s New in Shark" = "Novidades do Shark";
+"Version %@" = "Versão %@";
+"Page %d of %d" = "Página %d de %d";
+"Got It" = "Entendi";
+"Next" = "Próximo";
+"Install Update" = "Instalar Atualização";
+"Send" = "Enviar";
+"Automatic Updates" = "Atualizações automáticas";
+"Shark now updates itself. You see what’s new first, and nothing installs until you agree." = "O Shark agora se atualiza sozinho. Você vê as novidades primeiro e nada é instalado sem sua permissão.";
+"Search That Goes Deep" = "Busca em profundidade";
+"Search looks in this folder and everything inside it. One click widens it to your whole Mac." = "A busca cobre esta pasta e tudo o que há dentro dela. Um clique amplia para o Mac inteiro.";
+"Finder Tags" = "Etiquetas do Finder";
+"Your real Finder tags show as colored dots. Create your own, pick any color, and click one to find everything with it." = "Suas etiquetas reais do Finder aparecem como pontos coloridos. Crie as suas, escolha qualquer cor e clique em uma para encontrar tudo com ela.";
+"AirDrop Without Leaving Shark" = "AirDrop sem sair do Shark";
+"Click AirDrop in the sidebar, then drop files on the page or send the ones you selected." = "Clique em AirDrop na barra lateral e solte arquivos na página ou envie os selecionados.";
+"Copy Progress & Control" = "Progresso e controle de cópias";
+"Long copies show speed and time left. Pause, resume or cancel safely; nothing half-copied is left behind." = "Cópias longas mostram a velocidade e o tempo restante. Pause, retome ou cancele com segurança; nada fica copiado pela metade.";

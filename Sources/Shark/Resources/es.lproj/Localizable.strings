@@ -911,3 +911,22 @@
 "Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags…." = "Renómbrala, cambia su color o elimínala; los archivos que la tienen también cambian. Clic derecho en el encabezado Etiquetas para Nueva etiqueta… y Gestionar etiquetas….";
 "Custom…" = "Personalizado…";
 "Custom colors show in Shark only; Finder keeps the tag's standard color." = "Los colores personalizados solo se ven en Shark; Finder mantiene el color estándar de la etiqueta.";
+
+/* What's New */
+"What’s New in Shark" = "Novedades de Shark";
+"Version %@" = "Versión %@";
+"Page %d of %d" = "Página %d de %d";
+"Got It" = "Entendido";
+"Next" = "Siguiente";
+"Install Update" = "Instalar actualización";
+"Send" = "Enviar";
+"Automatic Updates" = "Actualizaciones automáticas";
+"Shark now updates itself. You see what’s new first, and nothing installs until you agree." = "Shark ahora se actualiza solo. Primero ves las novedades y nada se instala hasta que aceptas.";
+"Search That Goes Deep" = "Búsqueda a fondo";
+"Search looks in this folder and everything inside it. One click widens it to your whole Mac." = "La búsqueda abarca esta carpeta y todo lo que contiene. Un clic la amplía a todo tu Mac.";
+"Finder Tags" = "Etiquetas de Finder";
+"Your real Finder tags show as colored dots. Create your own, pick any color, and click one to find everything with it." = "Tus etiquetas reales de Finder aparecen como puntos de color. Crea las tuyas, elige cualquier color y haz clic en una para encontrar todo lo que la lleva.";
+"AirDrop Without Leaving Shark" = "AirDrop sin salir de Shark";
+"Click AirDrop in the sidebar, then drop files on the page or send the ones you selected." = "Haz clic en AirDrop en la barra lateral y suelta archivos en la página o envía los seleccionados.";
+"Copy Progress & Control" = "Progreso y control de copias";
+"Long copies show speed and time left. Pause, resume or cancel safely; nothing half-copied is left behind." = "Las copias largas muestran la velocidad y el tiempo restante. Pausa, reanuda o cancela con seguridad; no queda nada a medio copiar.";
