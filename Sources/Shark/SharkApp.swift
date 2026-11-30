@@ -71,6 +71,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         NameIndex.shared.start()
         // Forget Put Back records for items that left the Trash while Shark was closed.
         Task.detached(priority: .utility) { TrashRecordStore.shared.prune(trashFolder: TrashLocation.userTrash) }
+        #if DEBUG
+        // SwiftUI puts every CommandMenu before Window and Help, and rebuilds the menu bar now and then.
+        // Keep Debug at the far right, out of the way of the real menus.
+        NotificationCenter.default.addObserver(forName: NSApplication.didUpdateNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                guard let menu = NSApp.mainMenu, let item = menu.item(withTitle: "Debug"),
+                      menu.items.last !== item else { return }
+                menu.removeItem(item)
+                menu.addItem(item)
+            }
+        }
+        #endif
     }
 
     func applicationWillTerminate(_ notification: Notification) {
