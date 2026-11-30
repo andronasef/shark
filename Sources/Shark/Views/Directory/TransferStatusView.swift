@@ -27,10 +27,14 @@ public final class TransferOperation: Identifiable {
     /// "12 MB of 40 MB · 3 MB/s · 9 s left"; speed and time stay out until there is something true to say.
     var detail: String {
         let bytes = ByteCountFormatter()
-        var parts = [L10n.format("%@ of %@", bytes.string(fromByteCount: snapshot.done), bytes.string(fromByteCount: snapshot.total))]
+        // The total is measured beside the copy; until it lands there is no "of" to show.
+        let known = snapshot.total > 0
+        if !known && snapshot.done == 0 { return L10n.text("Preparing…") }
+        var parts = [known ? L10n.format("%@ of %@", bytes.string(fromByteCount: snapshot.done), bytes.string(fromByteCount: snapshot.total))
+                           : L10n.format("%@ copied", bytes.string(fromByteCount: snapshot.done))]
         if snapshot.isPaused { parts.append(L10n.text("Paused")) } else if snapshot.bytesPerSecond > 0 {
             parts.append(L10n.format("%@/s", bytes.string(fromByteCount: Int64(snapshot.bytesPerSecond))))
-            if let left = snapshot.secondsRemaining {
+            if known, let left = snapshot.secondsRemaining {
                 let f = DateComponentsFormatter()
                 f.allowedUnits = [.hour, .minute, .second]; f.unitsStyle = .short; f.maximumUnitCount = 1
                 parts.append(L10n.format("%@ left", f.string(from: left) ?? ""))
@@ -49,7 +53,7 @@ struct TransferStatusView: View {
         if let first = transfers.first(where: { $0.snapshot.elapsed >= 1 }) {
             Button { showingList.toggle() } label: {
                 HStack(spacing: 6) {
-                    ProgressView(value: first.snapshot.fraction).progressViewStyle(.linear).frame(width: 70).controlSize(.mini)
+                    ProgressView(value: first.snapshot.total > 0 ? first.snapshot.fraction : nil).progressViewStyle(.linear).frame(width: 70).controlSize(.mini)
                     Text(first.detail).font(.system(size: 11)).foregroundColor(.secondary)
                 }
             }
@@ -60,7 +64,7 @@ struct TransferStatusView: View {
                     ForEach(transfers) { op in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(op.control.title).font(.system(size: 12, weight: .medium))
-                            ProgressView(value: op.snapshot.fraction).progressViewStyle(.linear)
+                            ProgressView(value: op.snapshot.total > 0 ? op.snapshot.fraction : nil).progressViewStyle(.linear)
                             HStack {
                                 Text(op.detail).font(.system(size: 11)).foregroundColor(.secondary)
                                 Spacer()

@@ -810,6 +810,8 @@
 "Make Symbolic Link" = "制作符号链接";
 "Copying “%@”" = "正在拷贝“%@”";
 "Copying %d items" = "正在拷贝 %d 个项目";
+"Preparing…" = "正在准备…";
+"%@ copied" = "已拷贝 %@";
 "%@ of %@" = "%@ / %@";
 "%@/s" = "%@/秒";
 "%@ left" = "剩余 %@";

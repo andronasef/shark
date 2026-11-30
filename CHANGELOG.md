@@ -50,6 +50,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - AirDrop and Network in the sidebar are not folders: AirDrop opens Shark's AirDrop page and Network opens Connect to Server.
 
 ### Fixed
+- Copying a large folder starts at once instead of sitting at "Zero KB of Zero KB" while Shark measures it. Until the size is known, progress reads "Preparing…" or the amount copied so far.
 - Sidebar hover highlights the row under the pointer again. On macOS 27 the highlight landed about one toolbar height away from the pointer (GitHub #2). The sidebar now matches the pointer against the rows it draws, and moving straight from one row to the next no longer leaves neither lit.
 - Changing Appearance in Settings now applies to every window at once, and System Default follows the system again. Before, a window could keep the old light or dark look until Shark was relaunched (GitHub #2 comment).
 - Opening a slow folder, such as a large Trash, no longer leaves the previous folder on screen with no sign of work: after 200 ms a loading view appears ("Loading Trash…"), and a large folder fills in 1,000 items at a time with "Loading N of M…" in the status bar. Without Full Disk Access the Trash shows its last listing at once ("Updating…") while Finder, which takes several seconds per call, lists it again.

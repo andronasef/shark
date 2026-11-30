@@ -810,6 +810,8 @@
 "Make Symbolic Link" = "シンボリックリンクを作成";
 "Copying “%@”" = "「%@」をコピー中";
 "Copying %d items" = "%d項目をコピー中";
+"Preparing…" = "準備中…";
+"%@ copied" = "%@ コピー済み";
 "%@ of %@" = "%@ / %@";
 "%@/s" = "%@/秒";
 "%@ left" = "残り%@";

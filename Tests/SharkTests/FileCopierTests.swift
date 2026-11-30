@@ -74,3 +74,17 @@ final class FileCopierTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: target), Data([1]))
     }
 }
+
+@MainActor
+final class TransferDetailTests: XCTestCase {
+    func testDetailBeforeAndAfterTheTotalIsKnown() {
+        let control = TransferControl(title: "t")
+        let op = TransferOperation(control: control)
+        defer { op.finish() }
+        XCTAssertEqual(op.detail, L10n.text("Preparing…"))
+        control.addDone(2_000_000); op.snapshot = control.snapshot
+        XCTAssertTrue(op.detail.hasPrefix(L10n.format("%@ copied", ByteCountFormatter().string(fromByteCount: 2_000_000))))
+        control.addTotal(4_000_000); op.snapshot = control.snapshot
+        XCTAssertTrue(op.detail.contains(ByteCountFormatter().string(fromByteCount: 4_000_000)))
+    }
+}

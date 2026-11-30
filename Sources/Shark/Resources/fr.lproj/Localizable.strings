@@ -810,6 +810,8 @@
 "Make Symbolic Link" = "Créer un lien symbolique";
 "Copying “%@”" = "Copie de « %@ »";
 "Copying %d items" = "Copie de %d éléments";
+"Preparing…" = "Préparation…";
+"%@ copied" = "%@ copiés";
 "%@ of %@" = "%@ sur %@";
 "%@/s" = "%@/s";
 "%@ left" = "%@ restantes";

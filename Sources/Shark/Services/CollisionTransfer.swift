@@ -117,7 +117,9 @@ extension FileOperationsService {
         let purpose = purpose ?? TransferPurpose(mode)
         var result = TransferResult()
         result.purpose = purpose
-        if mode == .copy, let control { control.addTotal(FileCopier.totalSize(of: sources)) }
+        // Measure beside the copy, not before it: walking a big folder first left the copy idle at "Zero KB of Zero KB".
+        // ponytail: the walk runs to the end even after a cancel; stop it with a cancel check if that costs.
+        if mode == .copy, let control { Task.detached(priority: .utility) { control.addTotal(FileCopier.totalSize(of: sources)) } }
         guard name != nil || hasNameClash(sources, in: dir) else {
             do {
                 switch mode {
