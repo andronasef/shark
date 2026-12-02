@@ -45,27 +45,40 @@ enum ToolbarConfiguration {
 
 /// Labels installed items and measures them, including overflow items, so narrowing the window
 /// cannot create a feedback loop in which the path grows as its neighbours overflow.
+/// The widths the toolbar items share. Observed only by the items that size to them.
+@Observable @MainActor final class ToolbarLayout {
+    /// Width of the detail column, which is the width the toolbar items share.
+    var detailWidth: CGFloat = 1000
+    var locationWidth: CGFloat = 160
+}
+
+/// Reads the toolbar widths in its own body, so a width change redraws this item only.
+struct ToolbarWidthReader<Content: View>: View {
+    let layout: ToolbarLayout
+    @ViewBuilder let content: (ToolbarLayout) -> Content
+    var body: some View { content(layout) }
+}
+
+/// Sits behind the detail column: its own width is the detail width, so it tracks resizes
+/// itself instead of through a SwiftUI state change that would rebuild the whole toolbar.
 struct ToolbarLayoutObserver: NSViewRepresentable {
-    var availableWidth: CGFloat
-    @Binding var locationWidth: CGFloat
+    let layout: ToolbarLayout
 
     func makeNSView(context: Context) -> Probe {
         let view = Probe()
-        view.update = { [binding = $locationWidth] width in
-            if abs(binding.wrappedValue - width) > 1 { binding.wrappedValue = width }
+        view.update = { [layout] detailWidth, locationWidth in
+            if abs(layout.detailWidth - detailWidth) >= 1 { layout.detailWidth = detailWidth }
+            if abs(layout.locationWidth - locationWidth) > 1 { layout.locationWidth = locationWidth }
         }
-        view.availableWidth = availableWidth
         return view
     }
 
-    func updateNSView(_ view: Probe, context: Context) {
-        view.availableWidth = availableWidth
-        view.scheduleMeasurement()
-    }
+    /// Other items can change width when this view re-renders (a toggled path bar, say).
+    func updateNSView(_ view: Probe, context: Context) { view.scheduleMeasurement() }
 
     @MainActor final class Probe: NSView {
-        var availableWidth: CGFloat = 1000
-        var update: ((CGFloat) -> Void)?
+        var availableWidth: CGFloat = 0
+        var update: ((_ detailWidth: CGFloat, _ locationWidth: CGFloat) -> Void)?
         private var pending = false
         private var observing = false
 
@@ -77,6 +90,13 @@ struct ToolbarLayoutObserver: NSViewRepresentable {
                     NotificationCenter.default.addObserver(self, selector: #selector(itemsChanged(_:)), name: name, object: nil)
                 }
             }
+            scheduleMeasurement()
+        }
+
+        override func setFrameSize(_ newSize: NSSize) {
+            super.setFrameSize(newSize)
+            guard abs(newSize.width - availableWidth) >= 0.5 else { return }
+            availableWidth = newSize.width
             scheduleMeasurement()
         }
 
@@ -106,7 +126,7 @@ struct ToolbarLayoutObserver: NSViewRepresentable {
                         && $0.itemIdentifier != .flexibleSpace && $0.itemIdentifier != .space
                 }
                 let widths = others.map { max($0.view?.fittingSize.width ?? 0, $0.view?.frame.width ?? 0) }
-                self.update?(ToolbarConfiguration.locationWidth(availableWidth: self.availableWidth, otherItemWidths: widths))
+                self.update?(self.availableWidth, ToolbarConfiguration.locationWidth(availableWidth: self.availableWidth, otherItemWidths: widths))
             }
         }
     }

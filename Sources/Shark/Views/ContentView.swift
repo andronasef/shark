@@ -8,8 +8,9 @@ public struct ContentView: View {
 
     @Bindable var workspaceState: WorkspaceState
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
-    /// Width of the detail column, which is the width the toolbar items share.
-    @State private var detailWidth: CGFloat = 1000
+    /// Toolbar widths live in their own object so a resize (or the sidebar animating)
+    /// redraws only the Location and Search items, not this whole view and its toolbar.
+    @State private var toolbarLayout = ToolbarLayout()
     @State private var isInspectorVisible = false
     @State private var terminalSession = PTYSession()
     @State private var lastHandledTerminalRequestID: UUID?
@@ -27,10 +28,6 @@ public struct ContentView: View {
     public init(workspaceState: WorkspaceState = WorkspaceState()) {
         self.workspaceState = workspaceState
     }
-
-    @State private var measuredLocationWidth: CGFloat = 160
-
-    private var locationWidth: CGFloat { measuredLocationWidth }
 
     @ToolbarContentBuilder
     private func finderToolbar(for activeState: NavigationState) -> some CustomizableToolbarContent {
@@ -76,18 +73,20 @@ public struct ContentView: View {
 
                 // Left-aligned beside Navigation, using the remaining toolbar width.
                 FinderToolbarCaption("Location") {
-                    Group {
-                        if activeState.isBottomPathBarVisible || activeState.isEditingPath {
-                            BottomPathBarView(navigationState: activeState, workspace: workspaceState, inToolbar: true)
-                        } else {
-                            Text(activeState.locationTitle ?? (activeState.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : activeState.currentURL.lastPathComponent))
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.95) : Color.primary)
-                                .lineLimit(1)
-                                .frame(height: 28)
+                    ToolbarWidthReader(layout: toolbarLayout) { layout in
+                        Group {
+                            if activeState.isBottomPathBarVisible || activeState.isEditingPath {
+                                BottomPathBarView(navigationState: activeState, workspace: workspaceState, inToolbar: true)
+                            } else {
+                                Text(activeState.locationTitle ?? (activeState.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : activeState.currentURL.lastPathComponent))
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.95) : Color.primary)
+                                    .lineLimit(1)
+                                    .frame(height: 28)
+                            }
                         }
+                        .frame(width: layout.locationWidth)
                     }
-                    .frame(width: locationWidth)
                 }
             }
         }
@@ -226,10 +225,12 @@ public struct ContentView: View {
 
         ToolbarItem(id: "search", placement: .primaryAction) {
             FinderToolbarCaption("Search") {
-                FinderSearchField(text: Bindable(activeState).filterText, scope: Bindable(activeState).searchScope,
-                                  nameOnly: Bindable(activeState).searchNameOnly, focusRequest: workspaceState.searchFocusRequest,
-                                  width: ToolbarConfiguration.searchWidth(availableWidth: detailWidth),
-                                  onExit: { activeState.endSearch() })
+                ToolbarWidthReader(layout: toolbarLayout) { layout in
+                    FinderSearchField(text: Bindable(activeState).filterText, scope: Bindable(activeState).searchScope,
+                                      nameOnly: Bindable(activeState).searchNameOnly, focusRequest: workspaceState.searchFocusRequest,
+                                      width: ToolbarConfiguration.searchWidth(availableWidth: layout.detailWidth),
+                                      onExit: { activeState.endSearch() })
+                }
             }
         }
         .customizableFinderChromeItem()
@@ -319,11 +320,8 @@ public struct ContentView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(GeometryReader { geometry in
-                Color.clear.onChange(of: geometry.size.width, initial: true) { _, width in detailWidth = width }
-            })
             .toolbar(id: ToolbarConfiguration.identifier) { finderToolbar(for: activeState) }
-            .background(ToolbarLayoutObserver(availableWidth: detailWidth, locationWidth: $measuredLocationWidth))
+            .background(ToolbarLayoutObserver(layout: toolbarLayout))
         }
         .environment(workspaceState)
         .background(FileServicesInstaller(selection: { workspaceState.activeNavigationState.selectedItems.map(\.url) }))

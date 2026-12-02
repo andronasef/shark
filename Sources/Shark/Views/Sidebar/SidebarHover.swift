@@ -17,14 +17,22 @@ final class SidebarHoverTracker {
     }
 
     func setFrame(_ frame: CGRect?, for id: UUID) {
+        guard frames[id] != frame else { return }
         frames[id] = frame
-        resolve()
+        // Every row reports a new frame on each step of a sidebar animation; with no pointer
+        // over the sidebar there is nothing to match, so skip the scan.
+        if location != nil || hovered != nil { resolve() }
     }
 
     private func resolve() {
         // The smallest frame wins, so a row inside a larger hover area still lights up alone.
-        let hit = location.flatMap { point in
-            frames.filter { $0.value.contains(point) }.min { $0.value.width * $0.value.height < $1.value.width * $1.value.height }?.key
+        var hit: UUID?
+        if let location {
+            var smallest = CGFloat.infinity
+            for (id, frame) in frames where frame.contains(location) && frame.width * frame.height < smallest {
+                smallest = frame.width * frame.height
+                hit = id
+            }
         }
         if hit != hovered { hovered = hit }
     }

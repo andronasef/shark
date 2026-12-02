@@ -287,7 +287,7 @@ public struct IconsGridView: View {
         let availableWidth = max(0, width - 2 * IconGridGeometry.gridPadding)
         let spacing = IconGridGeometry.columnSpacing
         let cols = max(1, Int((availableWidth + spacing) / (cellMinWidth + spacing)))
-        navigationState.gridColumnCount = cols
+        if navigationState.gridColumnCount != cols { navigationState.gridColumnCount = cols }
     }
 
     private func handleItemTap(_ item: FileItem) {

@@ -32,7 +32,9 @@ public struct PlacesSidebarView: View {
     @AppStorage(SidebarStyle.storageKey) private var sidebarStyleValue = SidebarStyle.places.rawValue
     @State private var folderTree = FolderTreeModel()
     /// Bumped when a place is shown or hidden in Settings, so the sidebar re-reads PlaceSetting.
-    @State private var placesRevision = 0
+    /// Which places are switched on. Any defaults write posts a change (window frames too,
+    /// every frame of a sidebar animation), so the sidebar redraws only when this differs.
+    @State private var placesRevision = PlaceSetting.allCases.map(\.isShown)
 
     private var isTree: Bool { SidebarStyle.preference(sidebarStyleValue) == .tree }
 
@@ -223,7 +225,10 @@ public struct PlacesSidebarView: View {
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in
             Task { await loadSidebarItems() }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in placesRevision += 1 }
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
+            let shown = PlaceSetting.allCases.map(\.isShown)
+            if shown != placesRevision { placesRevision = shown }
+        }
         .onKeyPress(.downArrow) { moveSidebarFocus(by: 1); return .handled }
         .onKeyPress(.upArrow) { moveSidebarFocus(by: -1); return .handled }
         .onChange(of: sidebarFocus) { _, focus in

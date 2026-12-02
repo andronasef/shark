@@ -37,4 +37,16 @@ struct SidebarHoverTrackerTests {
         tracker.setLocation(CGPoint(x: 50, y: 10))
         #expect(tracker.hovered == nil)
     }
+
+    @Test func framesThatMoveWithNoPointerAreStillMatchedLater() {
+        let tracker = SidebarHoverTracker()
+        let row = UUID()
+        // The sidebar animating in: frames change while the pointer is elsewhere.
+        for x in stride(from: -200, through: 0, by: 20) {
+            tracker.setFrame(CGRect(x: CGFloat(x), y: 0, width: 200, height: 32), for: row)
+        }
+        #expect(tracker.hovered == nil)
+        tracker.setLocation(CGPoint(x: 50, y: 10))
+        #expect(tracker.hovered == row)
+    }
 }
