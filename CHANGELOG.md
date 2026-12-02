@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### User Changelog
 - **Safer Copying**: a copy that can't read a file now stops with an error instead of quietly leaving it out.
 - **Smoother Renaming**: arrow keys and mouse selection now work inside the rename box, and clicking away saves the new name.
-- **Much Faster Big Folders**: folders with tens of thousands of files open in seconds, and Shark stays responsive while they load.
+- **Much Faster Shark**: huge folders open in seconds, and selecting, drag-selecting, Recents and hiding the sidebar stay smooth.
 - **Terminal Matches Your Theme**: the terminal drawer is light in light mode and dark in dark mode, so its header is readable.
 - **Your Own Shortcuts**: change the key for any menu command in Settings › Shortcuts; Settings is also simpler, with fewer tabs.
 
