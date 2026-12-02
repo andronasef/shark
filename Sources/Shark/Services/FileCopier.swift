@@ -52,6 +52,8 @@ enum FileCopier {
         let control: TransferControl?
         var lastCopied: off_t = 0
         var reported: Int64 = 0
+        /// errno of the first item that could not be copied.
+        var failure: Int32?
         init(_ control: TransferControl?) { self.control = control }
     }
 
@@ -69,6 +71,11 @@ enum FileCopier {
     private static let callback: copyfile_callback_t = { what, stage, state, _, _, ctx in
         guard let ctx else { return 0 }
         let context = Unmanaged<Context>.fromOpaque(ctx).takeUnretainedValue()
+        // Continuing after an error makes a recursive copy skip that item and still report success.
+        if stage == 3 /* ERR */ {
+            if context.failure == nil { context.failure = errno == 0 ? EIO : errno }
+            return 2 /* QUIT */
+        }
         guard let control = context.control else { return 0 }
         if what == 4 /* COPY_DATA */, stage == 4 /* PROGRESS */ {
             var copied: off_t = 0
@@ -124,6 +131,7 @@ enum FileCopier {
         if result != 0 {
             let code = errno
             try? FileManager.default.removeItem(at: scratch)
+            if let failure = context.failure { throw POSIXError(POSIXErrorCode(rawValue: failure) ?? .EIO) }
             if control?.isCancelled == true || code == ECANCELED { throw CancellationError() }
             throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
         }

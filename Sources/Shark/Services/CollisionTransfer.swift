@@ -166,7 +166,7 @@ extension FileOperationsService {
     /// True when any item would land on an existing name, or two items share a name.
     private func hasNameClash(_ items: [URL], in dir: URL) -> Bool {
         var seen = Set<String>()
-        for item in items where item.deletingLastPathComponent().path != dir.path {
+        for item in items where !Self.isSameFolder(item.deletingLastPathComponent(), dir) {
             let name = item.lastPathComponent
             if exists(dir.appendingPathComponent(name)) || !seen.insert(name.lowercased()).inserted { return true }
         }
@@ -178,6 +178,13 @@ extension FileOperationsService {
         (try? fileManager.attributesOfItem(atPath: url.path)) != nil
     }
 
+    private func isSameItem(_ a: URL, _ b: URL) -> Bool {
+        let key: Set<URLResourceKey> = [.fileResourceIdentifierKey]
+        guard let ia = try? a.resourceValues(forKeys: key).fileResourceIdentifier,
+              let ib = try? b.resourceValues(forKeys: key).fileResourceIdentifier else { return false }
+        return ia.isEqual(ib)
+    }
+
     /// A real folder that Merge may open. Links to folders and packages (.app, .pages) are not.
     func isPlainFolder(_ url: URL) -> Bool {
         let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isPackageKey])
@@ -187,7 +194,7 @@ extension FileOperationsService {
     private func place(_ item: URL, named newName: String? = nil, into dir: URL, run: inout TransferRun) async throws {
         let name = newName ?? item.lastPathComponent
         let destination = dir.appendingPathComponent(name)
-        if item.deletingLastPathComponent().path == dir.path {
+        if Self.isSameFolder(item.deletingLastPathComponent(), dir) {
             // Already here: a move does nothing, a copy is a duplicate.
             if run.mode == .copy { try await perform(item, to: availableCopyName(for: name, in: dir, isFolder: isPlainFolder(item)), run: &run) }
             return
@@ -219,6 +226,8 @@ extension FileOperationsService {
             if Self.isSelfOrDescendant(item.deletingLastPathComponent(), of: destination) {
                 throw FileOperationError.intoItself(name)
             }
+            // Never trash the item being placed: it is already here under another spelling of the path.
+            if isSameItem(item, destination) { return }
             var trashed: NSURL?
             try fileManager.trashItem(at: destination, resultingItemURL: &trashed)
             let recorded = run.actions.count

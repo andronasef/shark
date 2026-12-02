@@ -4,6 +4,15 @@ All notable changes to the Shark file manager project are documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### User Changelog
+- **Safer Copying**: a copy that can't read a file now stops with an error instead of quietly leaving it out.
+
+### Fixed
+- Copying: a file that could not be read (no permission, a disk or network error) was skipped and the copy still reported success; with Replace, the incomplete copy took the original's place. The copy now stops with that error and Replace puts the original back (#4).
+- Pasting inside a folder opened through a symbolic link asked to replace a file with itself, and Replace then failed. Such a paste now duplicates (copy) or does nothing (move), and Replace never trashes the item being pasted (#5).
+
 ## [1.0.0-alpha.6] - 2026-11-30
 
 ### User Changelog

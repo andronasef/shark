@@ -87,4 +87,27 @@ final class TransferDetailTests: XCTestCase {
         control.addTotal(4_000_000); op.snapshot = control.snapshot
         XCTAssertTrue(op.detail.contains(ByteCountFormatter().string(fromByteCount: 4_000_000)))
     }
+
+    func testUnreadableFileFailsTheCopy() async throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let folder = root.appendingPathComponent("Project")
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        try "ok".write(to: folder.appendingPathComponent("ok.txt"), atomically: true, encoding: .utf8)
+        let locked = folder.appendingPathComponent("locked.txt")
+        try "secret".write(to: locked, atomically: true, encoding: .utf8)
+        try fm.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked.path)
+        defer {
+            try? fm.setAttributes([.posixPermissions: 0o644], ofItemAtPath: locked.path)
+            try? fm.removeItem(at: root)
+        }
+        let target = root.appendingPathComponent("Project copy")
+        do {
+            try await FileCopier.copy(folder, to: target, control: nil)
+            XCTFail("copying an unreadable file must fail")
+        } catch is CancellationError {
+            XCTFail("a read failure must not look like a cancel")
+        } catch {}
+        XCTAssertFalse(fm.fileExists(atPath: target.path))
+    }
 }

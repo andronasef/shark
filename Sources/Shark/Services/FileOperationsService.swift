@@ -114,6 +114,11 @@ public actor FileOperationsService {
         return dir == src || dir.hasPrefix(src.hasSuffix("/") ? src : src + "/")
     }
 
+    /// Same folder, even when one path goes through a symbolic link (listings resolve links, the pane's path may not).
+    nonisolated static func isSameFolder(_ a: URL, _ b: URL) -> Bool {
+        a.standardizedFileURL.resolvingSymlinksInPath().path == b.standardizedFileURL.resolvingSymlinksInPath().path
+    }
+
     public nonisolated static func isSameVolume(_ a: URL, _ b: URL) -> Bool {
         let key: Set<URLResourceKey> = [.volumeIdentifierKey]
         guard let va = try? a.resourceValues(forKeys: key).volumeIdentifier,
@@ -160,7 +165,7 @@ public actor FileOperationsService {
         let dir = destinationDir.standardizedFileURL
         var plan: [(source: URL, destination: URL)] = []
         for item in items.map(\.standardizedFileURL) {
-            if item.deletingLastPathComponent().path == dir.path { continue }
+            if Self.isSameFolder(item.deletingLastPathComponent(), dir) { continue }
             if Self.isSelfOrDescendant(dir, of: item) { throw FileOperationError.intoItself(item.lastPathComponent) }
             let destination = dir.appendingPathComponent(item.lastPathComponent)
             if fileManager.fileExists(atPath: destination.path)

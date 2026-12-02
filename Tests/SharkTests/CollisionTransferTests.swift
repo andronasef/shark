@@ -272,4 +272,24 @@ final class CollisionTransferTests: XCTestCase {
         XCTAssertNotNil(result.error)
         XCTAssertEqual(text(inner), "inner", "nothing was lost")
     }
+
+    func testPasteInsideASymlinkedFolderIsNotAClash() async throws {
+        let real = root.resolvingSymlinksInPath().appendingPathComponent("real")
+        let link = root.appendingPathComponent("link")
+        let file = try write("keep", "a.txt", in: real)
+        try fm.createSymbolicLink(at: link, withDestinationURL: real)
+
+        let moveAnswers = Answers([(.replace, false)])
+        let moved = await FileOperationsService.shared.transfer(items: [file], to: link, mode: .move, resolve: moveAnswers.handler)
+        XCTAssertEqual(moveAnswers.prompts.count, 0, "a file is never in conflict with itself")
+        XCTAssertNil(moved.error)
+        XCTAssertEqual(text(file), "keep")
+
+        let copyAnswers = Answers([(.replace, false)])
+        let copied = await FileOperationsService.shared.transfer(items: [file], to: link, mode: .copy, resolve: copyAnswers.handler)
+        XCTAssertEqual(copyAnswers.prompts.count, 0)
+        XCTAssertNil(copied.error)
+        XCTAssertEqual(text(file), "keep")
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: real.path).count, 2, "copying in place makes a duplicate")
+    }
 }
