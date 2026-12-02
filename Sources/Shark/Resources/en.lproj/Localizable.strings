@@ -74,6 +74,7 @@
 "Browse that folder's subfolders." = "Browse that folder's subfolders.";
 "Browse the complete features list, including shortcuts and settings, on the Shark website." = "Browse the complete features list, including shortcuts and settings, on the Shark website.";
 "Browse two locations and drag files between them." = "Browse two locations and drag files between them.";
+"Browsing" = "Browsing";
 "Built-in terminal" = "Built-in terminal";
 "Calculate All Folder Sizes" = "Calculate All Folder Sizes";
 "Calculate SHA-256" = "Calculate SHA-256";
@@ -379,7 +380,7 @@
 "Open in Terminal" = "Open in Terminal";
 "Open in a new tab, show in Finder, add to Favorites, or refresh the tree." = "Open in a new tab, show in Finder, add to Favorites, or refresh the tree.";
 "Open interactive bottom terminal shell" = "Open interactive bottom terminal shell";
-"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Previews." = "Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Previews.";
+"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Browsing." = "Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Browsing.";
 "Open it in a new tab." = "Open it in a new tab.";
 "Open it. Click its arrow to expand or collapse without opening it." = "Open it. Click its arrow to expand or collapse without opening it.";
 "Open it." = "Open it.";
@@ -417,7 +418,7 @@
 "Prefix:" = "Prefix:";
 "Prepend to name" = "Prepend to name";
 "Preview a selected file without opening its app." = "Preview a selected file without opening its app.";
-"Preview only while Shift is held (turn on in Settings › Previews)." = "Preview only while Shift is held (turn on in Settings › Previews).";
+"Preview only while Shift is held (turn on in Settings › Browsing)." = "Preview only while Shift is held (turn on in Settings › Browsing).";
 "Preview:" = "Preview:";
 "Previews" = "Previews";
 "Previous Photo" = "Previous Photo";
@@ -635,7 +636,7 @@
 "Website" = "Website";
 "Welcome to Shark" = "Welcome to Shark";
 "Welcome, step %d of 3" = "Welcome, step %d of 3";
-"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Mouse." = "What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Mouse.";
+"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Browsing." = "What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Browsing.";
 "Where" = "Where";
 "Work in a shell right beneath your files." = "Work in a shell right beneath your files.";
 "Works wherever the pointer is." = "Works wherever the pointer is.";

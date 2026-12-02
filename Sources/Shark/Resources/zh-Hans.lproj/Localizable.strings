@@ -74,6 +74,7 @@
 "Browse that folder's subfolders." = "浏览该文件夹的子文件夹。";
 "Browse the complete features list, including shortcuts and settings, on the Shark website." = "在 Shark 网站上浏览完整的功能列表，包括快捷键和设置。";
 "Browse two locations and drag files between them." = "浏览两个位置并在它们之间拖动文件。";
+"Browsing" = "浏览";
 "Built-in terminal" = "内置终端";
 "Calculate All Folder Sizes" = "计算所有文件夹大小";
 "Calculate SHA-256" = "计算SHA-256";
@@ -379,7 +380,7 @@
 "Open in Terminal" = "在终端中打开";
 "Open in a new tab, show in Finder, add to Favorites, or refresh the tree." = "在新标签页中打开、在访达中显示、添加到个人收藏或刷新文件夹树。";
 "Open interactive bottom terminal shell" = "打开交互式底部终端 shell";
-"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Previews." = "照常打开；若已在“设置 › 预览”中开启，则在 Shark 照片查看器中打开。";
+"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Browsing." = "照常打开；若已在“设置 › 浏览”中开启，则在 Shark 照片查看器中打开。";
 "Open it in a new tab." = "在新选项卡中打开它。";
 "Open it. Click its arrow to expand or collapse without opening it." = "打开它。点按其箭头可展开或收起而不打开。";
 "Open it." = "打开它。";
@@ -417,7 +418,7 @@
 "Prefix:" = "前缀：";
 "Prepend to name" = "添加到名称前面";
 "Preview a selected file without opening its app." = "预览选定的文件而不打开其应用程序。";
-"Preview only while Shift is held (turn on in Settings › Previews)." = "仅在按住 Shift 时预览（在“设置”>“预览”中打开）。";
+"Preview only while Shift is held (turn on in Settings › Browsing)." = "仅在按住 Shift 时预览（在“设置”>“浏览”中打开）。";
 "Preview:" = "预览：";
 "Previews" = "预览";
 "Previous Photo" = "上一张照片";
@@ -635,7 +636,7 @@
 "Website" = "网站";
 "Welcome to Shark" = "欢迎来到Shark";
 "Welcome, step %d of 3" = "欢迎，第 3 步 %d";
-"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Mouse." = "单击或滚动的作用取决于指针所在的位置。可以在“设置”>“鼠标”中关闭可选操作。";
+"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Browsing." = "单击或滚动的作用取决于指针所在的位置。可以在“设置”>“浏览”中关闭可选操作。";
 "Where" = "在哪里";
 "Work in a shell right beneath your files." = "在文件下方的 shell 中工作。";
 "Works wherever the pointer is." = "无论指针在哪里都适用。";

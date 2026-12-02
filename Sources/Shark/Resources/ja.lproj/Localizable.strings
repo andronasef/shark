@@ -74,6 +74,7 @@
 "Browse that folder's subfolders." = "そのフォルダーのサブフォルダーを参照します。";
 "Browse the complete features list, including shortcuts and settings, on the Shark website." = "ショートカットや設定を含む機能の一覧は、Sharkのウェブサイトで確認できます。";
 "Browse two locations and drag files between them." = "2 つの場所を参照し、その間にファイルをドラッグします。";
+"Browsing" = "ブラウズ";
 "Built-in terminal" = "内蔵端子";
 "Calculate All Folder Sizes" = "すべてのフォルダーのサイズを計算する";
 "Calculate SHA-256" = "SHA-256を計算する";
@@ -379,7 +380,7 @@
 "Open in Terminal" = "ターミナルで開く";
 "Open in a new tab, show in Finder, add to Favorites, or refresh the tree." = "新しいタブで開く、Finder で表示、お気に入りに追加、またはツリーを更新します。";
 "Open interactive bottom terminal shell" = "インタラクティブな下部ターミナル シェルを開く";
-"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Previews." = "通常どおり開きます。「設定 › プレビュー」で有効にすると、Shark フォトビューアで開きます。";
+"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Browsing." = "通常どおり開きます。「設定 › ブラウズ」で有効にすると、Shark フォトビューアで開きます。";
 "Open it in a new tab." = "新しいタブで開きます。";
 "Open it. Click its arrow to expand or collapse without opening it." = "開きます。矢印をクリックすると、開かずに展開・折りたたみできます。";
 "Open it." = "開けてください。";
@@ -417,7 +418,7 @@
 "Prefix:" = "プレフィックス:";
 "Prepend to name" = "名前の前に追加する";
 "Preview a selected file without opening its app." = "アプリを開かずに、選択したファイルをプレビューします。";
-"Preview only while Shift is held (turn on in Settings › Previews)." = "Shift を押している間のみプレビューします ([設定] › [プレビュー] でオンにします)。";
+"Preview only while Shift is held (turn on in Settings › Browsing)." = "Shift を押している間のみプレビューします ([設定] › [ブラウズ] でオンにします)。";
 "Preview:" = "プレビュー:";
 "Previews" = "プレビュー";
 "Previous Photo" = "前の写真";
@@ -635,7 +636,7 @@
 "Website" = "Webサイト";
 "Welcome to Shark" = "Sharkへようこそ";
 "Welcome, step %d of 3" = "ようこそ、ステップ %d/3";
-"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Mouse." = "クリックまたはスクロールの動作は、ポインターの位置によって異なります。オプションのアクションは、[設定] › [マウス] でオフにできます。";
+"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Browsing." = "クリックまたはスクロールの動作は、ポインターの位置によって異なります。オプションのアクションは、[設定] › [ブラウズ] でオフにできます。";
 "Where" = "どこ";
 "Work in a shell right beneath your files." = "ファイルの直下にあるシェルで作業します。";
 "Works wherever the pointer is." = "ポインタがどこにあっても機能します。";

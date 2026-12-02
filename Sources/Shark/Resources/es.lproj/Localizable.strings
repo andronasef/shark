@@ -74,6 +74,7 @@
 "Browse that folder's subfolders." = "Explore las subcarpetas de esa carpeta.";
 "Browse the complete features list, including shortcuts and settings, on the Shark website." = "Consulta la lista completa de funciones, con atajos y ajustes, en el sitio web de Shark.";
 "Browse two locations and drag files between them." = "Explore dos ubicaciones y arrastre archivos entre ellas.";
+"Browsing" = "Navegación";
 "Built-in terminal" = "Terminal incorporado";
 "Calculate All Folder Sizes" = "Calcular todos los tamaños de carpetas";
 "Calculate SHA-256" = "Calcular SHA-256";
@@ -379,7 +380,7 @@
 "Open in Terminal" = "Abrir en Terminal";
 "Open in a new tab, show in Finder, add to Favorites, or refresh the tree." = "Abrir en una pestaña nueva, mostrar en Finder, añadir a favoritos o actualizar el árbol.";
 "Open interactive bottom terminal shell" = "Abra la carcasa del terminal inferior interactivo";
-"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Previews." = "Se abre como siempre, o en el Visor de fotos de Shark si lo activas en Ajustes › Previsualizaciones.";
+"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Browsing." = "Se abre como siempre, o en el Visor de fotos de Shark si lo activas en Ajustes › Navegación.";
 "Open it in a new tab." = "Ábrelo en una nueva pestaña.";
 "Open it. Click its arrow to expand or collapse without opening it." = "La abre. Haz clic en su flecha para expandirla o contraerla sin abrirla.";
 "Open it." = "Ábrelo.";
@@ -417,7 +418,7 @@
 "Prefix:" = "Prefijo:";
 "Prepend to name" = "Anteponer al nombre";
 "Preview a selected file without opening its app." = "Obtenga una vista previa de un archivo seleccionado sin abrir su aplicación.";
-"Preview only while Shift is held (turn on in Settings › Previews)." = "Vista previa solo mientras se mantiene presionada la tecla Shift (actívela en Configuración > Vistas previas).";
+"Preview only while Shift is held (turn on in Settings › Browsing)." = "Vista previa solo mientras se mantiene presionada la tecla Shift (actívela en Configuración > Navegación).";
 "Preview:" = "Avance:";
 "Previews" = "Vistas previas";
 "Previous Photo" = "Foto Anterior";
@@ -635,7 +636,7 @@
 "Website" = "Sitio web";
 "Welcome to Shark" = "Bienvenido a Shark";
 "Welcome, step %d of 3" = "Bienvenido, paso %d de 3";
-"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Mouse." = "Lo que hace un clic o un desplazamiento depende de dónde esté el puntero. Las acciones opcionales se pueden desactivar en Configuración>Ratón.";
+"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Browsing." = "Lo que hace un clic o un desplazamiento depende de dónde esté el puntero. Las acciones opcionales se pueden desactivar en Configuración › Navegación.";
 "Where" = "Dónde";
 "Work in a shell right beneath your files." = "Trabaja en un shell justo debajo de tus archivos.";
 "Works wherever the pointer is." = "Funciona dondequiera que esté el puntero.";

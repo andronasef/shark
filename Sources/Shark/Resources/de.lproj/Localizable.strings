@@ -74,6 +74,7 @@
 "Browse that folder's subfolders." = "Durchsuchen Sie die Unterordner dieses Ordners.";
 "Browse the complete features list, including shortcuts and settings, on the Shark website." = "Die vollständige Funktionsliste mit Kurzbefehlen und Einstellungen findest du auf der Shark-Website.";
 "Browse two locations and drag files between them." = "Durchsuchen Sie zwei Speicherorte und ziehen Sie Dateien zwischen ihnen.";
+"Browsing" = "Durchsuchen";
 "Built-in terminal" = "Eingebautes Terminal";
 "Calculate All Folder Sizes" = "Berechnen Sie alle Ordnergrößen";
 "Calculate SHA-256" = "Berechnen Sie SHA-256";
@@ -379,7 +380,7 @@
 "Open in Terminal" = "Im Terminal öffnen";
 "Open in a new tab, show in Finder, add to Favorites, or refresh the tree." = "In neuem Tab öffnen, im Finder zeigen, zu Favoriten hinzufügen oder den Baum aktualisieren.";
 "Open interactive bottom terminal shell" = "Öffnen Sie die interaktive untere Terminal-Shell";
-"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Previews." = "Öffnet es wie gewohnt oder im Shark-Fotobetrachter, wenn dies unter Einstellungen › Vorschauen aktiviert ist.";
+"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Browsing." = "Öffnet es wie gewohnt oder im Shark-Fotobetrachter, wenn dies unter Einstellungen › Durchsuchen aktiviert ist.";
 "Open it in a new tab." = "Öffnen Sie es in einem neuen Tab.";
 "Open it. Click its arrow to expand or collapse without opening it." = "Öffnet ihn. Klicken Sie auf seinen Pfeil, um ihn ohne Öffnen auf- oder zuzuklappen.";
 "Open it." = "Öffne es.";
@@ -417,7 +418,7 @@
 "Prefix:" = "Präfix:";
 "Prepend to name" = "Dem Namen voranstellen";
 "Preview a selected file without opening its app." = "Zeigen Sie eine Vorschau einer ausgewählten Datei an, ohne die entsprechende App zu öffnen.";
-"Preview only while Shift is held (turn on in Settings › Previews)." = "Vorschau nur bei gedrückter Umschalttaste (aktivieren Sie diese Funktion unter „Einstellungen“ > „Vorschauen“).";
+"Preview only while Shift is held (turn on in Settings › Browsing)." = "Vorschau nur bei gedrückter Umschalttaste (aktivieren Sie diese Funktion unter „Einstellungen“ > „Durchsuchen“).";
 "Preview:" = "Vorschau:";
 "Previews" = "Vorschauen";
 "Previous Photo" = "Vorheriges Foto";
@@ -635,7 +636,7 @@
 "Website" = "Webseite";
 "Welcome to Shark" = "Willkommen bei Shark";
 "Welcome, step %d of 3" = "Willkommen, Schritt %d von 3";
-"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Mouse." = "Die Wirkung eines Klicks oder Scrollens hängt davon ab, wo sich der Zeiger befindet. Optionale Aktionen können in den Einstellungen › Maus deaktiviert werden.";
+"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Browsing." = "Die Wirkung eines Klicks oder Scrollens hängt davon ab, wo sich der Zeiger befindet. Optionale Aktionen können in den Einstellungen › Durchsuchen deaktiviert werden.";
 "Where" = "Wo";
 "Work in a shell right beneath your files." = "Arbeiten Sie in einer Shell direkt unter Ihren Dateien.";
 "Works wherever the pointer is." = "Funktioniert überall dort, wo sich der Zeiger befindet.";

@@ -74,6 +74,7 @@
 "Browse that folder's subfolders." = "Parcourez les sous-dossiers de ce dossier.";
 "Browse the complete features list, including shortcuts and settings, on the Shark website." = "Parcourez la liste complète des fonctionnalités, raccourcis et réglages compris, sur le site de Shark.";
 "Browse two locations and drag files between them." = "Parcourez deux emplacements et faites glisser des fichiers entre eux.";
+"Browsing" = "Navigation";
 "Built-in terminal" = "Borne intégrée";
 "Calculate All Folder Sizes" = "Calculer toutes les tailles de dossiers";
 "Calculate SHA-256" = "Calculer SHA-256";
@@ -379,7 +380,7 @@
 "Open in Terminal" = "Ouvrir dans le terminal";
 "Open in a new tab, show in Finder, add to Favorites, or refresh the tree." = "Ouvrir dans un nouvel onglet, afficher dans le Finder, ajouter aux favoris ou actualiser l’arborescence.";
 "Open interactive bottom terminal shell" = "Coque de terminal inférieure interactive ouverte";
-"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Previews." = "S’ouvre comme d’habitude, ou dans la Visionneuse photo de Shark si l’option est activée dans Réglages › Aperçus.";
+"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Browsing." = "S’ouvre comme d’habitude, ou dans la Visionneuse photo de Shark si l’option est activée dans Réglages › Navigation.";
 "Open it in a new tab." = "Ouvrez-le dans un nouvel onglet.";
 "Open it. Click its arrow to expand or collapse without opening it." = "L’ouvre. Cliquez sur sa flèche pour le déplier ou le replier sans l’ouvrir.";
 "Open it." = "Ouvrez-le.";
@@ -417,7 +418,7 @@
 "Prefix:" = "Préfixe:";
 "Prepend to name" = "Ajouter le nom au préfixe";
 "Preview a selected file without opening its app." = "Prévisualisez un fichier sélectionné sans ouvrir son application.";
-"Preview only while Shift is held (turn on in Settings › Previews)." = "Prévisualisez uniquement lorsque Shift est enfoncé (activez-le dans Paramètres > Aperçus).";
+"Preview only while Shift is held (turn on in Settings › Browsing)." = "Prévisualisez uniquement lorsque Shift est enfoncé (activez-le dans Paramètres > Navigation).";
 "Preview:" = "Aperçu :";
 "Previews" = "Aperçus";
 "Previous Photo" = "Photo précédente";
@@ -635,7 +636,7 @@
 "Website" = "Site web";
 "Welcome to Shark" = "Bienvenue à Shark";
 "Welcome, step %d of 3" = "Bienvenue, étape %d de 3";
-"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Mouse." = "L'effet d'un clic ou d'un défilement dépend de l'endroit où se trouve le pointeur. Les actions facultatives peuvent être désactivées dans Paramètres > Souris.";
+"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Browsing." = "L'effet d'un clic ou d'un défilement dépend de l'endroit où se trouve le pointeur. Les actions facultatives peuvent être désactivées dans Paramètres > Navigation.";
 "Where" = "Où";
 "Work in a shell right beneath your files." = "Travaillez dans un shell juste sous vos fichiers.";
 "Works wherever the pointer is." = "Fonctionne partout où se trouve le pointeur.";

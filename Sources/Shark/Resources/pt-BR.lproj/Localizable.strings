@@ -74,6 +74,7 @@
 "Browse that folder's subfolders." = "Navegue pelas subpastas dessa pasta.";
 "Browse the complete features list, including shortcuts and settings, on the Shark website." = "Veja a lista completa de recursos, com atalhos e ajustes, no site do Shark.";
 "Browse two locations and drag files between them." = "Navegue por dois locais e arraste arquivos entre eles.";
+"Browsing" = "Navegação";
 "Built-in terminal" = "Terminal integrado";
 "Calculate All Folder Sizes" = "Calcule todos os tamanhos de pasta";
 "Calculate SHA-256" = "Calcular SHA-256";
@@ -379,7 +380,7 @@
 "Open in Terminal" = "Abrir no Terminal";
 "Open in a new tab, show in Finder, add to Favorites, or refresh the tree." = "Abrir em nova aba, mostrar no Finder, adicionar aos favoritos ou atualizar a árvore.";
 "Open interactive bottom terminal shell" = "Abra o shell do terminal inferior interativo";
-"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Previews." = "Abre como de costume, ou no Visualizador de Fotos do Shark quando ativado em Ajustes › Pré-visualizações.";
+"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Browsing." = "Abre como de costume, ou no Visualizador de Fotos do Shark quando ativado em Ajustes › Navegação.";
 "Open it in a new tab." = "Abra-o em uma nova aba.";
 "Open it. Click its arrow to expand or collapse without opening it." = "Abre a pasta. Clique na seta para expandir ou recolher sem abrir.";
 "Open it." = "Abra.";
@@ -417,7 +418,7 @@
 "Prefix:" = "Prefixo:";
 "Prepend to name" = "Acrescentar ao nome";
 "Preview a selected file without opening its app." = "Visualize um arquivo selecionado sem abrir seu aplicativo.";
-"Preview only while Shift is held (turn on in Settings › Previews)." = "Visualize apenas enquanto Shift estiver pressionado (ative em Configurações › Visualizações).";
+"Preview only while Shift is held (turn on in Settings › Browsing)." = "Visualize apenas enquanto Shift estiver pressionado (ative em Configurações › Navegação).";
 "Preview:" = "Visualização:";
 "Previews" = "Prévias";
 "Previous Photo" = "Foto Anterior";
@@ -635,7 +636,7 @@
 "Website" = "Site";
 "Welcome to Shark" = "Bem-vindo ao Shark";
 "Welcome, step %d of 3" = "Bem-vindo, etapa %d de 3";
-"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Mouse." = "O que um clique ou rolagem faz depende de onde o ponteiro está. Ações opcionais podem ser desativadas em Configurações › Mouse.";
+"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Browsing." = "O que um clique ou rolagem faz depende de onde o ponteiro está. Ações opcionais podem ser desativadas em Configurações › Navegação.";
 "Where" = "Onde";
 "Work in a shell right beneath your files." = "Trabalhe em um shell logo abaixo dos seus arquivos.";
 "Works wherever the pointer is." = "Funciona onde quer que o ponteiro esteja.";

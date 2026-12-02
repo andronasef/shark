@@ -39,12 +39,12 @@ enum MouseHelp {
                 HelpBinding(gesture: L10n.text("Hover a folder"), action: L10n.text("A drop-down arrow appears beside its name. Click it to browse everything inside, to any depth.")),
                 HelpBinding(gesture: L10n.text("In the subfolder menu"), action: L10n.text("Click opens, ⌘-click opens a folder in a new tab, ⌥-click copies.")),
                 HelpBinding(gesture: L10n.text("Hover a file"), action: L10n.text("After a short delay, a preview appears: images, text, video and audio with a seek bar, documents.")),
-                HelpBinding(gesture: L10n.text("Hover + Shift"), action: L10n.text("Preview only while Shift is held (turn on in Settings › Previews).")),
+                HelpBinding(gesture: L10n.text("Hover + Shift"), action: L10n.text("Preview only while Shift is held (turn on in Settings › Browsing).")),
                 HelpBinding(gesture: L10n.text("Drag onto a folder"), action: L10n.text("Move it there, or copy it if the folder is on another disk. Hold ⌥ to copy, ⌘ to move.")),
                 HelpBinding(gesture: L10n.text("Hold a dragged item over a folder"), action: L10n.text("Opens it after the system spring-loading delay. Moving away or letting go cancels it.")),
                 HelpBinding(gesture: L10n.text("Drop onto a name that exists"), action: L10n.text("A sheet asks whether to Replace, Keep Both, Skip or Stop. Replace sends the old item to the Trash, and Undo brings it back.")),
                 HelpBinding(gesture: L10n.text("Drag a selected item"), action: L10n.text("Carry the whole selection. Dragging an item that is not selected moves only that item.")),
-                HelpBinding(gesture: L10n.text("Double-click an image"), action: L10n.text("Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Previews.")),
+                HelpBinding(gesture: L10n.text("Double-click an image"), action: L10n.text("Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Browsing.")),
                 HelpBinding(gesture: L10n.text("Right-click"), action: L10n.text("Item menu.")),
                 HelpBinding(gesture: L10n.text("Right-click in the Trash"), action: L10n.text("Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder.")),
                 HelpBinding(gesture: L10n.text("Right-click a selection"), action: L10n.text("Act on the whole selection when the item is part of it; otherwise only on the item.")),
@@ -140,7 +140,7 @@ struct HelpView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(L10n.text("Mouse"))
                         .font(.largeTitle.bold())
-                    Text(L10n.text("What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Mouse."))
+                    Text(L10n.text("What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Browsing."))
                         .foregroundStyle(.secondary)
                 }
 

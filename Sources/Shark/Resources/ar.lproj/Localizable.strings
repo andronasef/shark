@@ -74,6 +74,7 @@
 "Browse that folder's subfolders." = "تصفح المجلدات الفرعية لهذا المجلد.";
 "Browse the complete features list, including shortcuts and settings, on the Shark website." = "تصفح قائمة الميزات الكاملة، بما في ذلك الاختصارات والإعدادات، على موقع Shark.";
 "Browse two locations and drag files between them." = "تصفح موقعين واسحب الملفات بينهما.";
+"Browsing" = "التصفح";
 "Built-in terminal" = "محطة مدمجة";
 "Calculate All Folder Sizes" = "حساب كافة أحجام المجلدات";
 "Calculate SHA-256" = "احسب SHA-256";
@@ -379,7 +380,7 @@
 "Open in Terminal" = "فتح في المحطة الطرفية";
 "Open in a new tab, show in Finder, add to Favorites, or refresh the tree." = "افتح في علامة تبويب جديدة، أو اعرض في Finder، أو أضف إلى المفضلة، أو حدّث الشجرة.";
 "Open interactive bottom terminal shell" = "افتح غلاف المحطة السفلية التفاعلية";
-"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Previews." = "تُفتح كالمعتاد، أو في عارض صور Shark عند تفعيل ذلك في الإعدادات › المعاينات.";
+"Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Browsing." = "تُفتح كالمعتاد، أو في عارض صور Shark عند تفعيل ذلك في الإعدادات › التصفح.";
 "Open it in a new tab." = "افتحه في علامة تبويب جديدة.";
 "Open it. Click its arrow to expand or collapse without opening it." = "يفتحه. انقر سهمه للتوسيع أو الطي دون فتحه.";
 "Open it." = "افتحه.";
@@ -417,7 +418,7 @@
 "Prefix:" = "بادئة:";
 "Prepend to name" = "ألحق بالاسم";
 "Preview a selected file without opening its app." = "قم بمعاينة الملف المحدد دون فتح التطبيق الخاص به.";
-"Preview only while Shift is held (turn on in Settings › Previews)." = "قم بالمعاينة فقط أثناء الضغط باستمرار على مفتاح Shift (قم بتشغيله في الإعدادات › المعاينات).";
+"Preview only while Shift is held (turn on in Settings › Browsing)." = "قم بالمعاينة فقط أثناء الضغط باستمرار على مفتاح Shift (قم بتشغيله في الإعدادات › التصفح).";
 "Preview:" = "معاينة:";
 "Previews" = "معاينات";
 "Previous Photo" = "الصورة السابقة";
@@ -635,7 +636,7 @@
 "Website" = "موقع إلكتروني";
 "Welcome to Shark" = "مرحبا بكم في Shark";
 "Welcome, step %d of 3" = "مرحبًا بك، الخطوة %d من 3";
-"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Mouse." = "يعتمد ما تفعله النقرة أو التمرير على مكان وجود المؤشر. يمكن إيقاف تشغيل الإجراءات الاختيارية في الإعدادات › الماوس.";
+"What a click or scroll does depends on where the pointer is. Optional actions can be turned off in Settings › Browsing." = "يعتمد ما تفعله النقرة أو التمرير على مكان وجود المؤشر. يمكن إيقاف تشغيل الإجراءات الاختيارية في الإعدادات › التصفح.";
 "Where" = "أين";
 "Work in a shell right beneath your files." = "اعمل في غلاف أسفل ملفاتك مباشرة.";
 "Works wherever the pointer is." = "يعمل أينما كان المؤشر.";

@@ -17,7 +17,7 @@ Native macOS file manager (Swift 6, SwiftUI with AppKit bridges, macOS 14+). Pro
 
 ## Help page (keep it in sync)
 
-The in-app **Help › Shark Help** window (`Sources/Shark/Views/Help/HelpView.swift`) is the authoritative list of what the mouse does, grouped by where the pointer is. `MouseHelp.zones` is the data. It already holds every mouse binding and its zone, so read it before changing or adding a binding, and update it in the same change. Optional mouse behaviours are switched in Settings › Mouse (`MouseSetting` in `Services/MouseSettings.swift`) and default to on.
+The in-app **Help › Shark Help** window (`Sources/Shark/Views/Help/HelpView.swift`) is the authoritative list of what the mouse does, grouped by where the pointer is. `MouseHelp.zones` is the data. It already holds every mouse binding and its zone, so read it before changing or adding a binding, and update it in the same change. Optional mouse behaviours are switched in Settings › Browsing (`MouseSetting` in `Services/MouseSettings.swift`) and default to on.
 
 ## Website features page (keep it in sync)
 

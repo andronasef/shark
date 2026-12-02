@@ -1,6 +1,6 @@
 import Foundation
 
-/// The optional mouse behaviours. All default to on; Settings › Mouse turns each one off.
+/// The optional mouse behaviours. All default to on; Settings › Browsing turns each one off.
 enum MouseSetting: String, CaseIterable {
     case marginDoubleClickUp
     case tabDoubleClickPin

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The default sidebar places. All default to shown; Settings › General turns each one off.
+/// The default sidebar places. All default to shown; Settings › Browsing turns each one off.
 enum PlaceSetting: String, CaseIterable {
     case recents, applications, desktop, documents, downloads, iCloudDrive, network
 

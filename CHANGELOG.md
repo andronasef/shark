@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### User Changelog
 - **Safer Copying**: a copy that can't read a file now stops with an error instead of quietly leaving it out.
+- **Simpler Settings**: four tabs instead of six, with each option next to the feature it changes.
+
+### Changed
+- Settings: six tabs became four (General, Browsing, Tags, Privacy). Browsing holds the folder, sidebar, tab and preview options, and each optional mouse action sits beside the feature it changes instead of on a separate Mouse tab. The About & Feedback links left Settings; the Help menu has them.
 
 ### Fixed
 - Copying: a file that could not be read (no permission, a disk or network error) was skipped and the copy still reported success; with Replace, the incomplete copy took the original's place. The copy now stops with that error and Replace puts the original back (#4).
