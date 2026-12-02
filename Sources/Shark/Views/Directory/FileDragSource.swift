@@ -23,6 +23,12 @@ private final class FileDragRegistry {
     private func handle(_ event: NSEvent) -> NSEvent? {
         switch event.type {
         case .leftMouseDown:
+            // A drag inside a text editor (an inline rename sits over its cell) selects text, not files.
+            if let editor = event.window?.firstResponder as? NSTextView,
+               editor.bounds.contains(editor.convert(event.locationInWindow, from: nil)) {
+                candidate = nil
+                return event
+            }
             candidate = views.allObjects.first { view in
                 guard view.window === event.window, !view.isHiddenOrHasHiddenAncestor else { return false }
                 // SwiftUI hosts report a bogus, far larger visibleRect, so test the real bounds and

@@ -148,7 +148,9 @@ public struct DirectoryView: View {
             // Only the active pane registers shortcuts. An inactive pane must
             // not win SwiftUI's duplicate-key-equivalent lookup.
             // The command palette owns the keyboard while open, including the arrow keys.
-            if workspace?.isCommandPalettePresented != true && !TerminalKeyboardOwnership.shared.isFocused(in: NSApp.keyWindow) && workspace?.sidebarHasKeyboardFocus != true && (workspace == nil || workspace?.activeNavigationState === navigationState) {
+            // A rename or path editor owns the keyboard too: these shortcuts are key equivalents and would
+            // take the arrows, Return and Home/End before the text editor sees them.
+            if navigationState.renamingItemURL == nil && !navigationState.isEditingPath && workspace?.isCommandPalettePresented != true && !TerminalKeyboardOwnership.shared.isFocused(in: NSApp.keyWindow) && workspace?.sidebarHasKeyboardFocus != true && (workspace == nil || workspace?.activeNavigationState === navigationState) {
                 // Local fallback keyboard shortcuts for instant responsiveness
                 Group {
                     Button("") { navigationState.zoomIn() }

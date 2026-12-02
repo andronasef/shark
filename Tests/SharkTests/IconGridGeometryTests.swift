@@ -83,7 +83,7 @@ struct IconGridItemViewTests {
     private func cell(_ item: FileItem, selected: Bool = false) -> IconGridItemView {
         IconGridItemView(
             item: item, iconSize: 64, isSelected: selected, isRenaming: false,
-            onCommitRename: { _ in }, onCancelRename: {}, onSubfolderNavigate: { _, _ in })
+            onSubfolderNavigate: { _, _ in })
     }
 
     private func file(tags: [FileTag] = [], cloud: CloudState = .notCloud) -> FileItem {

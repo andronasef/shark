@@ -74,6 +74,29 @@ public struct IconsGridView: View {
                 }
             }
         }
+        .overlayPreferenceValue(RenameLabelAnchorKey.self, alignment: .topLeading) { anchor in
+            renameEditor(at: anchor, iconSize: currentIconSize)
+        }
+    }
+
+    /// The rename editor, drawn over the whole grid at the renaming cell's label so taller names cover the row below.
+    @ViewBuilder
+    private func renameEditor(at anchor: Anchor<CGRect>?, iconSize: CGFloat) -> some View {
+        if let anchor, let url = navigationState.renamingItemURL,
+           let item = navigationState.filteredAndSortedItems.first(where: { $0.url == url }) {
+            GeometryReader { proxy in
+                let label = proxy[anchor]
+                let width = IconGridGeometry.cellWidth(iconSize: iconSize) - 4
+                WrappingRenameField(
+                    initialName: item.name,
+                    width: width,
+                    onCommit: { newName in Task { await navigationState.commitRename(url: url, newName: newName) } },
+                    onCancel: { navigationState.cancelRenaming() }
+                )
+                .id(url)
+                .offset(x: label.midX - width / 2, y: label.minY)
+            }
+        }
     }
 
     @ViewBuilder
@@ -84,12 +107,6 @@ public struct IconsGridView: View {
             iconSize: currentIconSize,
             isSelected: isSelected,
             isRenaming: navigationState.renamingItemURL == item.url,
-            onCommitRename: { newName in
-                Task { await navigationState.commitRename(url: item.url, newName: newName) }
-            },
-            onCancelRename: {
-                navigationState.cancelRenaming()
-            },
             onSubfolderNavigate: { targetURL, inNewTab in
                 if inNewTab, let workspace {
                     workspace.open(targetURL, from: navigationState, newTab: true)
@@ -206,6 +223,9 @@ public struct IconsGridView: View {
                 if !isShiftOrCmd {
                     navigationState.selectedItemIDs.removeAll()
                 }
+                // Ending editing saves the rename, as clicking away does in Finder; removing the editor
+                // first would discard what was typed.
+                NSApp.keyWindow?.makeFirstResponder(nil)
                 navigationState.cancelRenaming()
             }
             .gesture(
@@ -312,6 +332,11 @@ public struct IconsGridView: View {
     }
 }
 
+private struct RenameLabelAnchorKey: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = value ?? nextValue() }
+}
+
 private struct ItemFramePreferenceKey: PreferenceKey {
     static let defaultValue: [URL: CGRect] = [:]
     static func reduce(value: inout [URL: CGRect], nextValue: () -> [URL: CGRect]) {
@@ -324,8 +349,6 @@ struct IconGridItemView: View {
     let iconSize: CGFloat
     let isSelected: Bool
     let isRenaming: Bool
-    let onCommitRename: (String) -> Void
-    let onCancelRename: () -> Void
     let onSubfolderNavigate: (URL, Bool) -> Void
 
     @State private var thumbnail: NSImage? = nil
@@ -367,16 +390,9 @@ struct IconGridItemView: View {
                 )
                 .opacity(isRenaming ? 0 : 1)
                 .overlay(alignment: .bottom) { TagDots(tags: item.tags).offset(y: 8) }
-                .overlay(alignment: .top) {
-                    if isRenaming {
-                        WrappingRenameField(
-                            initialName: item.name,
-                            width: IconGridGeometry.cellWidth(iconSize: iconSize) - 4,
-                            onCommit: onCommitRename,
-                            onCancel: onCancelRename
-                        )
-                    }
-                }
+                // The grid draws the editor (see `renameEditor`): a lazy grid ignores zIndex, so an editor
+                // inside the cell went under the next row's icons.
+                .anchorPreference(key: RenameLabelAnchorKey.self, value: .bounds) { isRenaming ? $0 : nil }
         }
         .frame(width: IconGridGeometry.cellWidth(iconSize: iconSize))
         .contentShape(Rectangle())
