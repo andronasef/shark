@@ -960,3 +960,22 @@
 "macOS uses %@." = "macOS verwendet %@.";
 "Add ⌘, ⌥ or ⌃, or use a function key." = "Füge ⌘, ⌥ oder ⌃ hinzu oder nutze eine Funktionstaste.";
 "Click a shortcut, then press the new keys. Delete clears it; Escape cancels." = "Klicke auf einen Kurzbefehl und drücke die neuen Tasten. Löschen entfernt ihn, Escape bricht ab.";
+
+/* What's New 1.0.0-alpha.7 */
+"Much Faster Shark" = "Shark ist viel schneller";
+"Huge folders open in seconds. Selecting, drag-selecting and showing the sidebar stay smooth." = "Riesige Ordner öffnen sich in Sekunden. Auswählen, Aufziehen einer Auswahl und Einblenden der Seitenleiste bleiben flüssig.";
+"Your Own Shortcuts" = "Eigene Kurzbefehle";
+"Change the key for any menu command in Settings › Shortcuts. Click a shortcut, then press the new keys." = "Ändere die Taste jedes Menübefehls unter Einstellungen › Kurzbefehle. Klicke auf einen Kurzbefehl und drücke dann die neuen Tasten.";
+"Smoother Renaming" = "Besseres Umbenennen";
+"Arrow keys and mouse selection work inside the rename box, and clicking away saves the new name." = "Pfeiltasten und Auswahl mit der Maus funktionieren im Umbenennen-Feld, und ein Klick daneben sichert den neuen Namen.";
+"Safer Copying" = "Sichereres Kopieren";
+"If a file can’t be read, the copy stops with an error instead of quietly leaving it out." = "Kann eine Datei nicht gelesen werden, stoppt das Kopieren mit einem Fehler, statt sie stillschweigend auszulassen.";
+"Terminal Matches Your Theme" = "Terminal passt zum Erscheinungsbild";
+"The terminal drawer is light in light mode and dark in dark mode, so its header is always readable." = "Das Terminal ist im hellen Modus hell und im dunklen Modus dunkel, sodass seine Kopfzeile immer lesbar ist.";
+"Settings has four tabs instead of six, with each mouse option beside the feature it changes." = "Die Einstellungen haben vier statt sechs Tabs; jede Mausoption steht bei der Funktion, die sie ändert.";
+"About and Feedback links moved to the Help menu." = "Die Links zu Über und Feedback sind ins Hilfe-Menü gewandert.";
+"Clicking empty space in icon view deselects at once." = "Ein Klick auf eine leere Stelle in der Symbolansicht hebt die Auswahl sofort auf.";
+"A long name’s rename box no longer hides under the next row." = "Das Umbenennen-Feld eines langen Namens verschwindet nicht mehr unter der nächsten Zeile.";
+"Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself." = "Einfügen in einen über einen symbolischen Link geöffneten Ordner fragt nicht mehr, ob eine Datei sich selbst ersetzen soll.";
+"The command palette shows the right keys for Desktop, Split View and Copy Path." = "Die Befehlspalette zeigt die richtigen Tasten für Desktop, geteilte Ansicht und Pfad kopieren.";
+"The gallery filmstrip selects on the first click, without a delay." = "Der Filmstreifen der Galerie wählt beim ersten Klick ohne Verzögerung aus.";

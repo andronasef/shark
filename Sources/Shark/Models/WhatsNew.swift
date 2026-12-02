@@ -3,45 +3,39 @@ import Foundation
 /// The What's New sheet shown once after an update. Rewrite all of this before tagging each release
 /// (see AGENTS.md, "What's New sheet"): the top 5 highlights as pages, the rest as one list page.
 enum WhatsNew {
-    static let release = "1.0.0-alpha.6"
+    static let release = "1.0.0-alpha.7"
 
     static let pages: [WhatsNewPage] = [
-        WhatsNewPage(title: "Automatic Updates",
-                     detail: "Shark now updates itself. You see what’s new first, and nothing installs until you agree.",
-                     mock: .updates),
-        WhatsNewPage(title: "Search That Goes Deep",
-                     detail: "Search looks in this folder and everything inside it. One click widens it to your whole Mac.",
-                     mock: .search),
-        WhatsNewPage(title: "Finder Tags",
-                     detail: "Your real Finder tags show as colored dots. Create your own, pick any color, and click one to find everything with it.",
-                     mock: .tags),
-        WhatsNewPage(title: "AirDrop Without Leaving Shark",
-                     detail: "Click AirDrop in the sidebar, then drop files on the page or send the ones you selected.",
-                     mock: .airDrop),
-        WhatsNewPage(title: "Copy Progress & Control",
-                     detail: "Long copies show speed and time left. Pause, resume or cancel safely; nothing half-copied is left behind.",
-                     mock: .copyProgress),
+        WhatsNewPage(title: "Much Faster Shark",
+                     detail: "Huge folders open in seconds. Selecting, drag-selecting and showing the sidebar stay smooth.",
+                     mock: .speed),
+        WhatsNewPage(title: "Your Own Shortcuts",
+                     detail: "Change the key for any menu command in Settings › Shortcuts. Click a shortcut, then press the new keys.",
+                     mock: .shortcuts),
+        WhatsNewPage(title: "Smoother Renaming",
+                     detail: "Arrow keys and mouse selection work inside the rename box, and clicking away saves the new name.",
+                     mock: .rename),
+        WhatsNewPage(title: "Safer Copying",
+                     detail: "If a file can’t be read, the copy stops with an error instead of quietly leaving it out.",
+                     mock: .copyError),
+        WhatsNewPage(title: "Terminal Matches Your Theme",
+                     detail: "The terminal drawer is light in light mode and dark in dark mode, so its header is always readable.",
+                     mock: .terminal),
     ]
 
     /// Smaller user-visible additions, listed on the final page. One short line each.
     static let alsoNew: [String] = [
-        "Recents lists the last 100 files and folders you used.",
-        "Save a search as a Smart Folder in the sidebar.",
-        "Group files by Kind or Date Modified.",
-        "Right-click empty space for View, Sort By and Group By.",
-        "Make Alias and Make Symbolic Link from the right-click menu.",
-        "Quick Actions rotate and convert images or make a PDF.",
-        "The Inspector edits comments, locks files and changes the app that opens them.",
-        "Connect to Server (⇧⌘K) and Print (⌘P).",
+        "Settings has four tabs instead of six, with each mouse option beside the feature it changes.",
+        "About and Feedback links moved to the Help menu.",
     ]
 
     /// User-visible fixes, listed on the final page.
     static let fixed: [String] = [
-        "Large copies start at once instead of waiting at Zero KB.",
-        "Aliases show their target’s icon and open folders inside Shark.",
-        "The sidebar highlights the row under the pointer again.",
-        "Changing Appearance updates every window at once.",
-        "Slow folders, like a full Trash, show that they are loading.",
+        "Clicking empty space in icon view deselects at once.",
+        "A long name’s rename box no longer hides under the next row.",
+        "Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself.",
+        "The command palette shows the right keys for Desktop, Split View and Copy Path.",
+        "The gallery filmstrip selects on the first click, without a delay.",
     ]
 }
 
@@ -55,5 +49,5 @@ struct WhatsNewPage: Identifiable {
 
 /// One small drawn illustration per page, rendered by `WhatsNewMockView`.
 enum WhatsNewMock {
-    case updates, search, tags, airDrop, copyProgress
+    case speed, shortcuts, rename, copyError, terminal
 }

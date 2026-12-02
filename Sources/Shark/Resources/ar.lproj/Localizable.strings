@@ -960,3 +960,22 @@
 "macOS uses %@." = "يستخدم macOS ‏%@.";
 "Add ⌘, ⌥ or ⌃, or use a function key." = "أضف ⌘ أو ⌥ أو ⌃، أو استخدم مفتاح وظيفة.";
 "Click a shortcut, then press the new keys. Delete clears it; Escape cancels." = "انقر على اختصار ثم اضغط المفاتيح الجديدة. Delete يمسحه وEscape يلغي.";
+
+/* What's New 1.0.0-alpha.7 */
+"Much Faster Shark" = "Shark أسرع بكثير";
+"Huge folders open in seconds. Selecting, drag-selecting and showing the sidebar stay smooth." = "تُفتح المجلدات الضخمة في ثوانٍ، ويبقى التحديد والتحديد بالسحب وإظهار الشريط الجانبي سلسًا.";
+"Your Own Shortcuts" = "اختصاراتك الخاصة";
+"Change the key for any menu command in Settings › Shortcuts. Click a shortcut, then press the new keys." = "غيّر مفتاح أي أمر في القوائم من الإعدادات › الاختصارات. انقر اختصارًا ثم اضغط المفاتيح الجديدة.";
+"Smoother Renaming" = "إعادة تسمية أسهل";
+"Arrow keys and mouse selection work inside the rename box, and clicking away saves the new name." = "تعمل مفاتيح الأسهم والتحديد بالفأرة داخل مربع إعادة التسمية، والنقر خارجه يحفظ الاسم الجديد.";
+"Safer Copying" = "نسخ أكثر أمانًا";
+"If a file can’t be read, the copy stops with an error instead of quietly leaving it out." = "إذا تعذّرت قراءة ملف، يتوقف النسخ مع رسالة خطأ بدل تجاوزه بصمت.";
+"Terminal Matches Your Theme" = "الطرفية تتبع مظهرك";
+"The terminal drawer is light in light mode and dark in dark mode, so its header is always readable." = "درج الطرفية فاتح في الوضع الفاتح وداكن في الوضع الداكن، فيبقى عنوانه مقروءًا دائمًا.";
+"Settings has four tabs instead of six, with each mouse option beside the feature it changes." = "للإعدادات أربعة تبويبات بدل ستة، وكل خيار للفأرة بجانب الميزة التي يغيّرها.";
+"About and Feedback links moved to the Help menu." = "انتقلت روابط حول وإرسال الملاحظات إلى قائمة المساعدة.";
+"Clicking empty space in icon view deselects at once." = "النقر على مساحة فارغة في عرض الأيقونات يلغي التحديد فورًا.";
+"A long name’s rename box no longer hides under the next row." = "لم يعد مربع إعادة تسمية الاسم الطويل يختفي تحت الصف التالي.";
+"Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself." = "اللصق في مجلد مفتوح عبر رابط رمزي لم يعد يطلب استبدال ملف بنفسه.";
+"The command palette shows the right keys for Desktop, Split View and Copy Path." = "تعرض لوحة الأوامر المفاتيح الصحيحة لسطح المكتب والعرض المقسوم ونسخ المسار.";
+"The gallery filmstrip selects on the first click, without a delay." = "يحدّد شريط المعرض من النقرة الأولى دون تأخير.";

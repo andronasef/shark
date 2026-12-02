@@ -116,26 +116,83 @@ struct WhatsNewMockView: View {
 
     var body: some View {
         switch mock {
-        case .updates: updates
-        case .search: search
-        case .tags: tags
-        case .airDrop: airDrop
-        case .copyProgress: copyProgress
+        case .speed: speed
+        case .shortcuts: shortcuts
+        case .rename: rename
+        case .copyError: copyError
+        case .terminal: terminal
         }
     }
 
-    private var updates: some View {
+    private var speed: some View {
+        MockWindow(width: 360) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(["IMG_0001.heic", "IMG_0002.heic", "IMG_0003.heic", "IMG_0004.heic"].enumerated()), id: \.offset) { index, name in
+                    MockFileRow(symbol: "photo", name: name)
+                        .padding(.horizontal, 4).padding(.vertical, 2)
+                        .background(RoundedRectangle(cornerRadius: 4).fill(index == 1 || index == 2 ? Color.accentColor.opacity(0.2) : .clear))
+                }
+                Divider()
+                HStack {
+                    Text(L10n.format("%d items", 50_000)).font(.system(size: 10)).foregroundStyle(.secondary)
+                    Spacer()
+                    Image(systemName: "bolt.fill").font(.system(size: 10)).foregroundStyle(Color.accentColor)
+                }
+            }
+        }
+    }
+
+    private var shortcuts: some View {
+        MockWindow(width: 340) {
+            VStack(spacing: 8) {
+                shortcutRow(L10n.text("New Tab"), key: "⌘T")
+                shortcutRow(L10n.text("New Folder"), key: L10n.text("Type Shortcut…"), recording: true)
+                shortcutRow(L10n.text("Rename"), key: "F2")
+                HStack {
+                    Spacer()
+                    MockButton(title: L10n.text("Restore Defaults"))
+                }
+            }
+        }
+    }
+
+    private func shortcutRow(_ title: String, key: String, recording: Bool = false) -> some View {
+        HStack {
+            Text(title).font(.system(size: 11))
+            Spacer()
+            Text(verbatim: key)
+                .font(.system(size: 11).monospacedDigit())
+                .frame(minWidth: 90)
+                .padding(.vertical, 3)
+                .background(RoundedRectangle(cornerRadius: 5).fill(recording ? Color.accentColor.opacity(0.25) : Color.secondary.opacity(0.15)))
+        }
+    }
+
+    private var rename: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "doc.text.fill").font(.system(size: 44)).foregroundStyle(Color.accentColor)
+            HStack(spacing: 0) {
+                Text(verbatim: "Quarterly ")
+                Text(verbatim: "Report").background(Color.accentColor.opacity(0.3))
+                Text(verbatim: ".pdf")
+            }
+            .font(.system(size: 12))
+            .padding(.horizontal, 6).padding(.vertical, 3)
+            .background(RoundedRectangle(cornerRadius: 4).fill(.background))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color.accentColor, lineWidth: 1.5))
+        }
+    }
+
+    private var copyError: some View {
         MockWindow(width: 340) {
             HStack(alignment: .top, spacing: 12) {
-                Image(nsImage: NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath))
-                    .resizable().frame(width: 40, height: 40)
+                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 28)).foregroundStyle(.yellow)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(L10n.format("Shark %@ is available", WhatsNew.release)).font(.system(size: 12, weight: .semibold))
-                    ForEach([1.0, 0.85, 0.6], id: \.self) { MockBar(fraction: $0) }
+                    Text(verbatim: "“Report.pdf”").font(.system(size: 12, weight: .semibold))
+                    ForEach([1.0, 0.7], id: \.self) { MockBar(fraction: $0) }
                     HStack {
                         Spacer()
-                        MockButton(title: L10n.text("Later"))
-                        MockButton(title: L10n.text("Install Update"), prominent: true)
+                        MockButton(title: L10n.text("OK"), prominent: true)
                     }
                     .padding(.top, 4)
                 }
@@ -143,85 +200,33 @@ struct WhatsNewMockView: View {
         }
     }
 
-    private var search: some View {
-        MockWindow(width: 360) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 6) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                    Text(verbatim: "invoice").font(.system(size: 12))
-                    Spacer()
-                    MockPill(title: L10n.text("Subfolders"), selected: true)
-                    MockPill(title: L10n.text("This Mac"))
-                }
+    private var terminal: some View {
+        HStack(spacing: 14) {
+            terminalDrawer.environment(\.colorScheme, .light)
+            terminalDrawer.environment(\.colorScheme, .dark)
+        }
+    }
+
+    private var terminalDrawer: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 5) {
+                Image(systemName: "terminal")
+                Text(L10n.text("Terminal")).fontWeight(.semibold)
+                Spacer()
+            }
+            .font(.system(size: 10))
+            .foregroundStyle(Color(nsColor: .textColor))
+            .padding(6)
+            Divider()
+            Text(verbatim: "~ % ls\nDesktop  Documents")
+                .font(.system(size: 10, design: .monospaced))
+                .foregroundStyle(Color(nsColor: .textColor))
                 .padding(6)
-                .background(RoundedRectangle(cornerRadius: 7).fill(.background))
-                MockFileRow(symbol: "doc.richtext", name: "Invoice March.pdf", trailing: "Work › 2026")
-                MockFileRow(symbol: "tablecells", name: "Invoices.numbers", trailing: "Work › Finance")
-                MockFileRow(symbol: "doc.text", name: "invoice-template.txt", trailing: "Documents")
-            }
-        }
-    }
-
-    private var tags: some View {
-        HStack(alignment: .top, spacing: 14) {
-            MockWindow(width: 130) {
-                VStack(alignment: .leading, spacing: 7) {
-                    Text(L10n.text("Tags")).font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
-                    ForEach([("Red", Color.red), ("Work", Color.blue), ("Ideas", Color(red: 0.6, green: 0.3, blue: 0.9))], id: \.0) { name, color in
-                        HStack(spacing: 6) {
-                            Circle().fill(color).frame(width: 9, height: 9)
-                            Text(verbatim: name).font(.system(size: 11))
-                        }
-                    }
-                }
                 .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            MockWindow(width: 220) {
-                VStack(alignment: .leading, spacing: 8) {
-                    MockFileRow(symbol: "doc.richtext", name: "Proposal.pdf", dots: [.blue, .red])
-                    MockFileRow(symbol: "photo", name: "Moodboard.png", dots: [Color(red: 0.6, green: 0.3, blue: 0.9)])
-                    MockFileRow(symbol: "folder.fill", name: "Clients", dots: [.blue])
-                    MockFileRow(symbol: "doc.text", name: "Notes.txt")
-                }
-            }
         }
-    }
-
-    private var airDrop: some View {
-        VStack(spacing: 10) {
-            VStack(spacing: 8) {
-                AirDropGlyph()
-                    .stroke(style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 44, height: 44)
-                Text(L10n.text("Drop files here to send them to a nearby iPhone, iPad or Mac."))
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-            }
-            .frame(width: 300, height: 130)
-            .background(RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(Color.accentColor.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
-            MockButton(title: L10n.text("Send"), prominent: true)
-        }
-    }
-
-    private var copyProgress: some View {
-        MockWindow(width: 380) {
-            VStack(alignment: .leading, spacing: 10) {
-                MockFileRow(symbol: "folder.fill", name: "Photos 2026")
-                MockFileRow(symbol: "film", name: "Trip.mov")
-                Divider()
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: "Copying “Photos 2026”").font(.system(size: 11, weight: .medium))
-                        ProgressView(value: 0.42).controlSize(.small)
-                        Text(verbatim: "1.7 GB of 4 GB · 86 MB/s · 27 s").font(.system(size: 10)).foregroundStyle(.secondary)
-                    }
-                    Image(systemName: "pause.circle.fill").font(.system(size: 18)).foregroundStyle(.secondary)
-                    Image(systemName: "xmark.circle.fill").font(.system(size: 18)).foregroundStyle(.secondary)
-                }
-            }
-        }
+        .frame(width: 170)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
     }
 }
 

@@ -960,3 +960,22 @@
 "macOS uses %@." = "O macOS usa %@.";
 "Add ⌘, ⌥ or ⌃, or use a function key." = "Adicione ⌘, ⌥ ou ⌃, ou use uma tecla de função.";
 "Click a shortcut, then press the new keys. Delete clears it; Escape cancels." = "Clique em um atalho e pressione as novas teclas. Apagar remove; Esc cancela.";
+
+/* What's New 1.0.0-alpha.7 */
+"Much Faster Shark" = "Shark muito mais rápido";
+"Huge folders open in seconds. Selecting, drag-selecting and showing the sidebar stay smooth." = "Pastas enormes abrem em segundos. Selecionar, arrastar para selecionar e mostrar a barra lateral continuam fluidos.";
+"Your Own Shortcuts" = "Seus próprios atalhos";
+"Change the key for any menu command in Settings › Shortcuts. Click a shortcut, then press the new keys." = "Mude a tecla de qualquer comando de menu em Configurações › Atalhos. Clique em um atalho e pressione as novas teclas.";
+"Smoother Renaming" = "Renomear mais fácil";
+"Arrow keys and mouse selection work inside the rename box, and clicking away saves the new name." = "As setas e a seleção com o mouse funcionam na caixa de renomear, e clicar fora salva o novo nome.";
+"Safer Copying" = "Cópia mais segura";
+"If a file can’t be read, the copy stops with an error instead of quietly leaving it out." = "Se um arquivo não puder ser lido, a cópia para com um erro em vez de deixá-lo de fora sem avisar.";
+"Terminal Matches Your Theme" = "O terminal segue seu tema";
+"The terminal drawer is light in light mode and dark in dark mode, so its header is always readable." = "A gaveta do terminal é clara no modo claro e escura no modo escuro, então seu cabeçalho sempre fica legível.";
+"Settings has four tabs instead of six, with each mouse option beside the feature it changes." = "As Configurações têm quatro abas em vez de seis, com cada opção do mouse ao lado do recurso que ela muda.";
+"About and Feedback links moved to the Help menu." = "Os links Sobre e Feedback foram para o menu Ajuda.";
+"Clicking empty space in icon view deselects at once." = "Clicar em um espaço vazio na visualização de ícones desmarca na hora.";
+"A long name’s rename box no longer hides under the next row." = "A caixa de renomear de um nome longo não fica mais por baixo da linha seguinte.";
+"Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself." = "Colar em uma pasta aberta por um link simbólico não pede mais para substituir um arquivo por ele mesmo.";
+"The command palette shows the right keys for Desktop, Split View and Copy Path." = "A paleta de comandos mostra as teclas certas para Área de trabalho, Visualização Dividida e Copiar caminho.";
+"The gallery filmstrip selects on the first click, without a delay." = "A faixa da galeria seleciona no primeiro clique, sem atraso.";

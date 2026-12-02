@@ -960,3 +960,22 @@
 "macOS uses %@." = "%@はmacOSで使用されています。";
 "Add ⌘, ⌥ or ⌃, or use a function key." = "⌘、⌥、⌃のいずれかを加えるか、ファンクションキーを使ってください。";
 "Click a shortcut, then press the new keys. Delete clears it; Escape cancels." = "ショートカットをクリックして新しいキーを押します。Deleteで削除、Escapeでキャンセル。";
+
+/* What's New 1.0.0-alpha.7 */
+"Much Faster Shark" = "Sharkが大幅に高速化";
+"Huge folders open in seconds. Selecting, drag-selecting and showing the sidebar stay smooth." = "巨大なフォルダも数秒で開きます。選択、ドラッグでの選択、サイドバーの表示もなめらかです。";
+"Your Own Shortcuts" = "自分だけのショートカット";
+"Change the key for any menu command in Settings › Shortcuts. Click a shortcut, then press the new keys." = "設定 › ショートカットで、どのメニューコマンドのキーでも変更できます。ショートカットをクリックして、新しいキーを押すだけです。";
+"Smoother Renaming" = "名前の変更がスムーズに";
+"Arrow keys and mouse selection work inside the rename box, and clicking away saves the new name." = "名前変更ボックス内で矢印キーとマウスでの選択が使え、外側をクリックすると新しい名前が保存されます。";
+"Safer Copying" = "より安全なコピー";
+"If a file can’t be read, the copy stops with an error instead of quietly leaving it out." = "読み込めないファイルがあると、黙って飛ばさずにエラーでコピーを止めます。";
+"Terminal Matches Your Theme" = "ターミナルがテーマに合わせて表示";
+"The terminal drawer is light in light mode and dark in dark mode, so its header is always readable." = "ターミナルはライトモードでは明るく、ダークモードでは暗く表示され、ヘッダーがいつでも読みやすくなりました。";
+"Settings has four tabs instead of six, with each mouse option beside the feature it changes." = "設定のタブが6つから4つになり、マウスの各オプションは関係する機能のそばに移りました。";
+"About and Feedback links moved to the Help menu." = "「このアプリについて」と「フィードバック」のリンクはヘルプメニューに移りました。";
+"Clicking empty space in icon view deselects at once." = "アイコン表示で空いている場所をクリックすると、すぐに選択が解除されます。";
+"A long name’s rename box no longer hides under the next row." = "長い名前の名前変更ボックスが次の行の下に隠れなくなりました。";
+"Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself." = "シンボリックリンク経由で開いたフォルダにペーストしても、ファイルをそれ自身で置き換えるか尋ねなくなりました。";
+"The command palette shows the right keys for Desktop, Split View and Copy Path." = "コマンドパレットに、デスクトップ、分割表示、パスのコピーの正しいキーが表示されます。";
+"The gallery filmstrip selects on the first click, without a delay." = "ギャラリーのフィルムストリップが最初のクリックで遅れなく選択します。";

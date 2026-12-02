@@ -960,3 +960,22 @@
 "macOS uses %@." = "macOS uses %@.";
 "Add ⌘, ⌥ or ⌃, or use a function key." = "Add ⌘, ⌥ or ⌃, or use a function key.";
 "Click a shortcut, then press the new keys. Delete clears it; Escape cancels." = "Click a shortcut, then press the new keys. Delete clears it; Escape cancels.";
+
+/* What's New 1.0.0-alpha.7 */
+"Much Faster Shark" = "Much Faster Shark";
+"Huge folders open in seconds. Selecting, drag-selecting and showing the sidebar stay smooth." = "Huge folders open in seconds. Selecting, drag-selecting and showing the sidebar stay smooth.";
+"Your Own Shortcuts" = "Your Own Shortcuts";
+"Change the key for any menu command in Settings › Shortcuts. Click a shortcut, then press the new keys." = "Change the key for any menu command in Settings › Shortcuts. Click a shortcut, then press the new keys.";
+"Smoother Renaming" = "Smoother Renaming";
+"Arrow keys and mouse selection work inside the rename box, and clicking away saves the new name." = "Arrow keys and mouse selection work inside the rename box, and clicking away saves the new name.";
+"Safer Copying" = "Safer Copying";
+"If a file can’t be read, the copy stops with an error instead of quietly leaving it out." = "If a file can’t be read, the copy stops with an error instead of quietly leaving it out.";
+"Terminal Matches Your Theme" = "Terminal Matches Your Theme";
+"The terminal drawer is light in light mode and dark in dark mode, so its header is always readable." = "The terminal drawer is light in light mode and dark in dark mode, so its header is always readable.";
+"Settings has four tabs instead of six, with each mouse option beside the feature it changes." = "Settings has four tabs instead of six, with each mouse option beside the feature it changes.";
+"About and Feedback links moved to the Help menu." = "About and Feedback links moved to the Help menu.";
+"Clicking empty space in icon view deselects at once." = "Clicking empty space in icon view deselects at once.";
+"A long name’s rename box no longer hides under the next row." = "A long name’s rename box no longer hides under the next row.";
+"Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself." = "Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself.";
+"The command palette shows the right keys for Desktop, Split View and Copy Path." = "The command palette shows the right keys for Desktop, Split View and Copy Path.";
+"The gallery filmstrip selects on the first click, without a delay." = "The gallery filmstrip selects on the first click, without a delay.";

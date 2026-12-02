@@ -960,3 +960,22 @@
 "macOS uses %@." = "macOS 使用 %@。";
 "Add ⌘, ⌥ or ⌃, or use a function key." = "请加上 ⌘、⌥ 或 ⌃，或使用功能键。";
 "Click a shortcut, then press the new keys. Delete clears it; Escape cancels." = "点按快捷键，然后按下新的按键。Delete 清除，Escape 取消。";
+
+/* What's New 1.0.0-alpha.7 */
+"Much Faster Shark" = "Shark 快多了";
+"Huge folders open in seconds. Selecting, drag-selecting and showing the sidebar stay smooth." = "超大文件夹几秒即可打开。选择、拖动框选和显示边栏都很流畅。";
+"Your Own Shortcuts" = "自定义快捷键";
+"Change the key for any menu command in Settings › Shortcuts. Click a shortcut, then press the new keys." = "在“设置 › 快捷键”中更改任意菜单命令的按键。点按一个快捷键，然后按下新的按键。";
+"Smoother Renaming" = "重命名更顺手";
+"Arrow keys and mouse selection work inside the rename box, and clicking away saves the new name." = "重命名框内可以使用方向键和鼠标选择，点按别处即可保存新名称。";
+"Safer Copying" = "更安全的拷贝";
+"If a file can’t be read, the copy stops with an error instead of quietly leaving it out." = "如果某个文件无法读取，拷贝会停止并报错，而不是悄悄跳过它。";
+"Terminal Matches Your Theme" = "终端跟随外观";
+"The terminal drawer is light in light mode and dark in dark mode, so its header is always readable." = "终端抽屉在浅色模式下为浅色，在深色模式下为深色，标题栏始终清晰可读。";
+"Settings has four tabs instead of six, with each mouse option beside the feature it changes." = "设置从六个标签页减为四个，每个鼠标选项都放在它所影响的功能旁边。";
+"About and Feedback links moved to the Help menu." = "“关于”和“反馈”链接已移到“帮助”菜单。";
+"Clicking empty space in icon view deselects at once." = "在图标视图中点按空白处会立即取消选择。";
+"A long name’s rename box no longer hides under the next row." = "长名称的重命名框不再被下一行遮住。";
+"Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself." = "粘贴到通过符号链接打开的文件夹时，不再询问是否用文件替换它自己。";
+"The command palette shows the right keys for Desktop, Split View and Copy Path." = "命令面板显示“桌面”“分栏视图”和“复制路径”的正确按键。";
+"The gallery filmstrip selects on the first click, without a delay." = "图库胶片栏在第一次点按时即可选中，没有延迟。";
