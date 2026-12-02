@@ -60,8 +60,7 @@ public final class PTYSession: NSObject {
         view.session = self
         view.processDelegate = self
         view.font = NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
-        view.nativeBackgroundColor = NSColor(white: 0.12, alpha: 1)
-        view.nativeForegroundColor = NSColor(white: 0.94, alpha: 1)
+        view.applyAppearanceColors()
         terminalView = view
         return view
     }

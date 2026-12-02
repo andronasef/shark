@@ -52,7 +52,7 @@ public struct TerminalDrawerContainerView: View {
                     }
                 }
         }
-        .background(Color(white: 0.1))
+        .background(Color(nsColor: .textBackgroundColor))
     }
 
     private func confirmTermination() -> Bool {
@@ -163,7 +163,7 @@ public struct TerminalDrawerContainerView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .background(Color(white: 0.14))
+        .background(Color(nsColor: .windowBackgroundColor))
         .overlay(Divider(), alignment: .bottom)
     }
 }

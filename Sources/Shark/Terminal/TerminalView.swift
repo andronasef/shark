@@ -57,6 +57,21 @@ enum TerminalKeyRouting {
 final class SharkTerminalView: LocalProcessTerminalView {
     weak var session: PTYSession?
 
+    /// Text colours follow light and dark mode, as Terminal's Basic profile does. SwiftTerm stores the
+    /// colours it is given as fixed values, so they are resolved again whenever the appearance changes.
+    func applyAppearanceColors() {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            nativeBackgroundColor = NSColor.textBackgroundColor.usingColorSpace(.sRGB) ?? .white
+            nativeForegroundColor = NSColor.textColor.usingColorSpace(.sRGB) ?? .black
+        }
+        needsDisplay = true
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyAppearanceColors()
+    }
+
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         guard window?.firstResponder === self else { return super.performKeyEquivalent(with: event) }
         // Menu shortcuts without ⌘ (F2 rename, F3 split, ⌃Tab, ⌥←) would otherwise fire inside
