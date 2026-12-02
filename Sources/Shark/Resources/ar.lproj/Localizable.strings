@@ -947,3 +947,16 @@
 "The sidebar highlights the row under the pointer again." = "الشريط الجانبي يميّز الصف الذي تحت المؤشر من جديد.";
 "Changing Appearance updates every window at once." = "تغيير المظهر يُطبَّق على كل النوافذ فورًا.";
 "Slow folders, like a full Trash, show that they are loading." = "المجلدات البطيئة، مثل سلة مهملات ممتلئة، تُظهر أنها قيد التحميل.";
+
+/* Settings › Shortcuts */
+"Edit" = "تحرير";
+"Shortcuts" = "الاختصارات";
+"Restore Defaults" = "استعادة الإعدادات الافتراضية";
+"Restore Default" = "استعادة الافتراضي";
+"Type Shortcut…" = "اضغط الاختصار…";
+"Shortcut for %@" = "اختصار %@";
+"%@ is used by “%@”." = "يستخدم ”%2$@“ الاختصار %1$@.";
+"Shark already uses %@." = "يستخدم Shark ‏%@ بالفعل.";
+"macOS uses %@." = "يستخدم macOS ‏%@.";
+"Add ⌘, ⌥ or ⌃, or use a function key." = "أضف ⌘ أو ⌥ أو ⌃، أو استخدم مفتاح وظيفة.";
+"Click a shortcut, then press the new keys. Delete clears it; Escape cancels." = "انقر على اختصار ثم اضغط المفاتيح الجديدة. Delete يمسحه وEscape يلغي.";

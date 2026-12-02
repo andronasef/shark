@@ -947,3 +947,16 @@
 "The sidebar highlights the row under the pointer again." = "La barre latérale surligne de nouveau la ligne sous le pointeur.";
 "Changing Appearance updates every window at once." = "Changer l’apparence met à jour toutes les fenêtres à la fois.";
 "Slow folders, like a full Trash, show that they are loading." = "Les dossiers lents, comme une corbeille pleine, indiquent qu’ils se chargent.";
+
+/* Settings › Shortcuts */
+"Edit" = "Édition";
+"Shortcuts" = "Raccourcis";
+"Restore Defaults" = "Rétablir les réglages par défaut";
+"Restore Default" = "Rétablir par défaut";
+"Type Shortcut…" = "Saisissez le raccourci…";
+"Shortcut for %@" = "Raccourci pour %@";
+"%@ is used by “%@”." = "%1$@ est utilisé par « %2$@ ».";
+"Shark already uses %@." = "Shark utilise déjà %@.";
+"macOS uses %@." = "macOS utilise %@.";
+"Add ⌘, ⌥ or ⌃, or use a function key." = "Ajoutez ⌘, ⌥ ou ⌃, ou utilisez une touche de fonction.";
+"Click a shortcut, then press the new keys. Delete clears it; Escape cancels." = "Cliquez sur un raccourci, puis appuyez sur les nouvelles touches. Supprimer l’efface ; Échap annule.";

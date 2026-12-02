@@ -50,6 +50,7 @@ public final class CommandPaletteService {
     public func allItems(for workspace: WorkspaceState) -> [CommandPaletteItem] {
         var items: [CommandPaletteItem] = []
         let nav = workspace.activeNavigationState
+        let shortcuts = ShortcutStore.shared
 
         // MARK: - Actions
         items.append(CommandPaletteItem(
@@ -58,7 +59,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Open or close side-by-side pane"),
             iconName: "rectangle.split.2x1",
             category: .actions,
-            shortcut: "F3 / ⌥⌘S",
+            shortcut: shortcuts.label(for: .toggleSplit),
             action: { workspace.toggleSplit() }
         ))
 
@@ -68,7 +69,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Open interactive bottom terminal shell"),
             iconName: "terminal",
             category: .actions,
-            shortcut: "F4",
+            shortcut: shortcuts.label(for: .toggleTerminal),
             action: { workspace.isTerminalVisible.toggle() }
         ))
 
@@ -78,7 +79,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Open a new tab at home directory"),
             iconName: "plus.rectangle",
             category: .actions,
-            shortcut: "⌘T",
+            shortcut: shortcuts.label(for: .newTab),
             action: { workspace.newTab(placement: .end) }
         ))
 
@@ -88,7 +89,7 @@ public final class CommandPaletteService {
             subtitle: workspace.closedTabs.first?.tab.primary.url.path,
             iconName: "arrow.uturn.backward.circle",
             category: .actions,
-            shortcut: "⇧⌘T",
+            shortcut: shortcuts.label(for: .reopenClosedTab),
             action: { workspace.reopenClosedTab() }
         ))
 
@@ -98,7 +99,7 @@ public final class CommandPaletteService {
             subtitle: workspace.activeTab.title,
             iconName: "xmark.square",
             category: .actions,
-            shortcut: "⌘W",
+            shortcut: shortcuts.label(for: .closeTab),
             action: { workspace.closeTab(id: workspace.activeTabID) }
         ))
 
@@ -135,7 +136,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Toggle visibility of dotfiles and hidden folders"),
             iconName: "eye",
             category: .actions,
-            shortcut: "⇧⌘.",
+            shortcut: shortcuts.label(for: .toggleHiddenFiles),
             action: { nav.showHiddenFiles.toggle() }
         ))
 
@@ -145,7 +146,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Toggle Finder bottom path bar"),
             iconName: "chart.bar.doc.horizontal",
             category: .actions,
-            shortcut: "⌥⌘P",
+            shortcut: shortcuts.label(for: .togglePathBar),
             action: { nav.isBottomPathBarVisible.toggle() }
         ))
 
@@ -155,7 +156,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Grid view mode"),
             iconName: "square.grid.2x2",
             category: .actions,
-            shortcut: "⌘1",
+            shortcut: shortcuts.label(for: .asIcons),
             action: { nav.viewMode = .grid }
         ))
 
@@ -165,7 +166,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Multi-column details table"),
             iconName: "list.bullet",
             category: .actions,
-            shortcut: "⌘2",
+            shortcut: shortcuts.label(for: .asList),
             action: { nav.viewMode = .details }
         ))
 
@@ -175,7 +176,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Compact column browser"),
             iconName: "rectangle.split.3x1",
             category: .actions,
-            shortcut: "⌘3",
+            shortcut: shortcuts.label(for: .asColumns),
             action: { nav.viewMode = .compact }
         ))
 
@@ -185,7 +186,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Large visual preview gallery"),
             iconName: "macwindow",
             category: .actions,
-            shortcut: "⌘4",
+            shortcut: shortcuts.label(for: .asGallery),
             action: { nav.viewMode = .gallery }
         ))
 
@@ -195,7 +196,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Increase icon and thumbnail size"),
             iconName: "plus.magnifyingglass",
             category: .actions,
-            shortcut: "⌘+",
+            shortcut: shortcuts.label(for: .zoomIn),
             action: { nav.zoomIn() }
         ))
 
@@ -205,7 +206,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Decrease icon and thumbnail size"),
             iconName: "minus.magnifyingglass",
             category: .actions,
-            shortcut: "⌘-",
+            shortcut: shortcuts.label(for: .zoomOut),
             action: { nav.zoomOut() }
         ))
 
@@ -215,7 +216,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Restore default icon size"),
             iconName: "1.magnifyingglass",
             category: .actions,
-            shortcut: "⌘0",
+            shortcut: shortcuts.label(for: .actualSize),
             action: { nav.resetZoom() }
         ))
 
@@ -225,7 +226,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Stage items to move"),
             iconName: "scissors",
             category: .actions,
-            shortcut: "⌘X",
+            shortcut: shortcuts.label(for: .cut),
             action: { nav.cutSelected() }
         ))
 
@@ -235,7 +236,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Stage items to copy"),
             iconName: "doc.on.doc",
             category: .actions,
-            shortcut: "⌘C",
+            shortcut: shortcuts.label(for: .copy),
             action: { nav.copySelected() }
         ))
 
@@ -245,7 +246,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Paste files into current folder"),
             iconName: "doc.on.clipboard",
             category: .actions,
-            shortcut: "⌘V",
+            shortcut: shortcuts.label(for: .paste),
             action: { Task { await nav.paste() } }
         ))
 
@@ -255,7 +256,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Revert the last file operation"),
             iconName: "arrow.uturn.backward",
             category: .actions,
-            shortcut: "⌘Z",
+            shortcut: shortcuts.label(for: .undo),
             action: { Task { await nav.undo() } }
         ))
 
@@ -265,7 +266,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Reapply previously undone operation"),
             iconName: "arrow.uturn.forward",
             category: .actions,
-            shortcut: "⇧⌘Z",
+            shortcut: shortcuts.label(for: .redo),
             action: { Task { await nav.redo() } }
         ))
 
@@ -275,7 +276,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Select all items in folder"),
             iconName: "checklist",
             category: .actions,
-            shortcut: "⌘A",
+            shortcut: shortcuts.label(for: .selectAll),
             action: { nav.selectAll() }
         ))
 
@@ -285,7 +286,7 @@ public final class CommandPaletteService {
             subtitle: nav.currentURL.path,
             iconName: "doc.text",
             category: .actions,
-            shortcut: "⌥⌘C",
+            shortcut: shortcuts.label(for: .copyPath),
             action: {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(nav.currentURL.path, forType: .string)
@@ -311,7 +312,7 @@ public final class CommandPaletteService {
             subtitle: L10n.text("Create a new folder in current directory"),
             iconName: "folder.badge.plus",
             category: .actions,
-            shortcut: "⇧⌘N",
+            shortcut: shortcuts.label(for: .newFolder),
             action: { nav.requestedNewItemType = .folder }
         ))
 
@@ -338,7 +339,7 @@ public final class CommandPaletteService {
             subtitle: home.path,
             iconName: "house",
             category: .navigation,
-            shortcut: "⇧⌘H",
+            shortcut: shortcuts.label(for: .home),
             action: { nav.navigateTo(home) }
         ))
 
@@ -348,7 +349,7 @@ public final class CommandPaletteService {
             subtitle: desktop.path,
             iconName: "desktopcomputer",
             category: .navigation,
-            shortcut: "⌥⌘D",
+            shortcut: shortcuts.label(for: .desktop),
             action: { nav.navigateTo(desktop) }
         ))
 
@@ -358,7 +359,7 @@ public final class CommandPaletteService {
             subtitle: documents.path,
             iconName: "doc.text",
             category: .navigation,
-            shortcut: "⌥⌘O",
+            shortcut: shortcuts.label(for: .documents),
             action: { nav.navigateTo(documents) }
         ))
 
@@ -368,7 +369,7 @@ public final class CommandPaletteService {
             subtitle: downloads.path,
             iconName: "arrow.down.circle",
             category: .navigation,
-            shortcut: "⌥⌘L",
+            shortcut: shortcuts.label(for: .downloads),
             action: { nav.navigateTo(downloads) }
         ))
 
@@ -378,7 +379,7 @@ public final class CommandPaletteService {
             subtitle: applications.path,
             iconName: "app.badge",
             category: .navigation,
-            shortcut: "⇧⌘A",
+            shortcut: shortcuts.label(for: .applications),
             action: { nav.navigateTo(applications) }
         ))
 
@@ -388,7 +389,7 @@ public final class CommandPaletteService {
             subtitle: "/",
             iconName: "internaldrive",
             category: .navigation,
-            shortcut: "⇧⌘C",
+            shortcut: shortcuts.label(for: .computer),
             action: { nav.navigateTo(root) }
         ))
 

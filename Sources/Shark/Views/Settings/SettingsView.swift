@@ -26,6 +26,10 @@ public struct SettingsView: View {
                 .tabItem { Label(L10n.text("Tags"), systemImage: "tag") }
                 .tag(Self.tagsTab)
 
+            ShortcutsSettingsTab()
+                .tabItem { Label(L10n.text("Shortcuts"), systemImage: "keyboard") }
+                .tag(4)
+
             privacyTab
                 .tabItem { Label(L10n.text("Privacy"), systemImage: "hand.raised") }
                 .tag(3)

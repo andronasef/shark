@@ -947,3 +947,16 @@
 "The sidebar highlights the row under the pointer again." = "サイドバーでポインタの下の行が再び強調表示されます。";
 "Changing Appearance updates every window at once." = "外観の変更がすべてのウインドウにすぐ反映されます。";
 "Slow folders, like a full Trash, show that they are loading." = "いっぱいのゴミ箱など、読み込みの遅いフォルダに読み込み中と表示されます。";
+
+/* Settings › Shortcuts */
+"Edit" = "編集";
+"Shortcuts" = "ショートカット";
+"Restore Defaults" = "デフォルトに戻す";
+"Restore Default" = "デフォルトに戻す";
+"Type Shortcut…" = "ショートカットを入力…";
+"Shortcut for %@" = "%@のショートカット";
+"%@ is used by “%@”." = "%1$@は“%2$@”で使用されています。";
+"Shark already uses %@." = "%@はSharkですでに使用されています。";
+"macOS uses %@." = "%@はmacOSで使用されています。";
+"Add ⌘, ⌥ or ⌃, or use a function key." = "⌘、⌥、⌃のいずれかを加えるか、ファンクションキーを使ってください。";
+"Click a shortcut, then press the new keys. Delete clears it; Escape cancels." = "ショートカットをクリックして新しいキーを押します。Deleteで削除、Escapeでキャンセル。";

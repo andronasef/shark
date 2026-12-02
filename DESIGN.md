@@ -140,6 +140,7 @@ Shark uses the macOS San Francisco system font family with tabular figures where
   - Full Undo/Redo (`⌘Z` / `⇧⌘Z`) for every file operation: move, copy, duplicate, new item, rename, batch rename, compress, and trash. Undoing something Shark created moves it to the Trash, never deletes it.
   - Icon view rename uses a wrapping editor, cell width minus 4 pt wide (100 pt at the default size), centered, 12 pt, up to 5 lines then scrolls, floating over the cell without changing row height; the base name is selected first; Return commits, Escape cancels, losing focus commits; line breaks and tabs never enter the name; list view keeps the single-line field.
   - With a text field or the terminal focused, the Edit-menu shortcuts (`⌘X` `⌘C` `⌘V` `⌘A` `⌘Z` `⌘⌫`) edit text, not files.
+  - Menu-command shortcuts are user-editable (Settings › Shortcuts, `ShortcutStore`); never hard-code a menu item's key or a palette label, use `.shortcut(.command)` and `ShortcutStore.label(for:)`. In-view keys (arrows, Return, Space, Home/End, type-to-select) stay fixed. A shortcut needs ⌘, ⌥ or ⌃ unless it is a function key; macOS-reserved keys and Shark's fixed keys cannot be assigned.
 - **Subfolder Menus (QT-01 & QT-02)**:
   - Breadcrumb segment chevrons reveal cascading popover menus.
   - Subfolders open child menus on hover to arbitrary directory depths.

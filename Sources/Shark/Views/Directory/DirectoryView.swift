@@ -154,19 +154,19 @@ public struct DirectoryView: View {
                 // Local fallback keyboard shortcuts for instant responsiveness
                 Group {
                     Button("") { navigationState.zoomIn() }
-                        .keyboardShortcut("+", modifiers: .command)
+                        .defaultAlias(of: .zoomIn, "+", modifiers: .command)
                     Button("") { navigationState.zoomIn() }
                         .keyboardShortcut("=", modifiers: .command)
                     Button("") { navigationState.zoomOut() }
-                        .keyboardShortcut("-", modifiers: .command)
+                        .defaultAlias(of: .zoomOut, "-", modifiers: .command)
                     Button("") { navigationState.resetZoom() }
-                        .keyboardShortcut("0", modifiers: .command)
+                        .defaultAlias(of: .actualSize, "0", modifiers: .command)
 
                     // Windows Explorer Alt Navigation Shortcuts
                     Button("") { navigationState.goBack() }
-                        .keyboardShortcut(.leftArrow, modifiers: .option)
+                        .defaultAlias(of: .back, .leftArrow, modifiers: .option)
                     Button("") { navigationState.goForward() }
-                        .keyboardShortcut(.rightArrow, modifiers: .option)
+                        .defaultAlias(of: .forward, .rightArrow, modifiers: .option)
                     Button("") { navigationState.goUp() }
                         .keyboardShortcut(.upArrow, modifiers: .option)
                     Button("") { navigationState.isEditingPath = true }
@@ -228,7 +228,7 @@ public struct DirectoryView: View {
                             navigationState.startRenaming(url: firstSelected.url)
                         }
                     }
-                    .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF2FunctionKey)!)), modifiers: [])
+                    .defaultAlias(of: .rename, .f(2), modifiers: [])
 
                     // Cmd+Down to open selected item (Finder standard, CMD-03)
                     Button("") {
@@ -246,14 +246,14 @@ public struct DirectoryView: View {
                             handleActivate(firstSelected)
                         }
                     }
-                    .keyboardShortcut("o", modifiers: .command)
+                    .defaultAlias(of: .openSelected, "o", modifiers: .command)
 
                     // Cmd+Up to navigate to enclosing folder (Finder standard, CMD-03)
                     Button("") {
                         guard !navigationState.isEditingPath && navigationState.renamingItemURL == nil else { return }
                         navigationState.goUp()
                     }
-                    .keyboardShortcut(.upArrow, modifiers: .command)
+                    .defaultAlias(of: .enclosingFolder, .upArrow, modifiers: .command)
                 }
                 .opacity(0)
                 .allowsHitTesting(false)

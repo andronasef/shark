@@ -210,7 +210,7 @@ struct HelpCommands: Commands {
             }
 
             Button("Shark Help") { openWindow(id: "help") }
-                .keyboardShortcut("?", modifiers: .command)
+                .shortcut(.sharkHelp)
 
             Divider()
 
@@ -319,16 +319,17 @@ struct ExplorerCommands: Commands {
             Button("New Tab") {
                 workspace.newTab(placement: .end)
             }
-            .keyboardShortcut("t")
+            .shortcut(.newTab)
 
             Button("New Folder") {
                 nav.requestedNewItemType = .folder
             }
-            .keyboardShortcut("n", modifiers: [.command, .shift])
+            .shortcut(.newFolder)
 
             Button("New File") {
                 nav.requestedNewItemType = .file
             }
+            .shortcut(.newFile)
 
             Divider()
 
@@ -344,14 +345,14 @@ struct ExplorerCommands: Commands {
                     }
                 }
             }
-            .keyboardShortcut("o", modifiers: .command)
+            .shortcut(.openSelected)
             .disabled(nav.selectedItemIDs.isEmpty)
 
             Button("Move to Trash") {
                 if forwardToTextEditor(#selector(NSResponder.deleteToBeginningOfLine(_:))) { return }
                 Task { await nav.trashSelected() }
             }
-            .keyboardShortcut(.delete, modifiers: .command)
+            .shortcut(.moveToTrash)
         }
 
         CommandGroup(after: .toolbar) {
@@ -368,25 +369,29 @@ struct ExplorerCommands: Commands {
                 guard !urls.isEmpty, let view = (NSApp.keyWindow ?? NSApp.mainWindow)?.contentView else { return }
                 NSSharingServicePicker(items: urls).show(relativeTo: CGRect(x: view.bounds.midX, y: view.bounds.maxY - 40, width: 1, height: 1), of: view, preferredEdge: .minY)
             }
+            .shortcut(.share)
             .disabled(nav.selectedItemIDs.isEmpty)
             Button(L10n.text("AirDrop…")) { SystemFileActions.airDrop(nav.selectedItems.map(\.url)) }
+                .shortcut(.airDrop)
                 .disabled(!SystemFileActions.canAirDrop(nav.selectedItems.map(\.url)))
             Button(L10n.text("Save Search as Smart Folder…")) {
                 if let name = SmartFolderStore.askName(title: L10n.text("Smart Folder Name"), initial: nav.filterText) {
                     nav.saveSmartFolder(named: name)
                 }
             }
+            .shortcut(.saveSmartFolder)
             .disabled(!nav.canSaveSmartFolder)
             Button(L10n.text("Customize Toolbar…")) {
                 (NSApp.keyWindow ?? NSApp.mainWindow)?.toolbar?.runCustomizationPalette(nil)
             }
+            .shortcut(.customizeToolbar)
         }
 
         CommandGroup(after: .textEditing) {
             Button(L10n.text("Find…")) { findInCurrentFolder() }
-                .keyboardShortcut("f", modifiers: .command)
+                .shortcut(.find)
             Button(L10n.text("Search This Mac…")) { findInCurrentFolder(scope: .thisMac) }
-                .keyboardShortcut("f", modifiers: [.command, .option])
+                .shortcut(.searchThisMac)
         }
 
         CommandGroup(replacing: .undoRedo) {
@@ -395,13 +400,13 @@ struct ExplorerCommands: Commands {
                 if forwardToTextEditor(Selector(("undo:"))) { return }
                 Task { await nav.undo() }
             }
-            .keyboardShortcut("z", modifiers: .command)
+            .shortcut(.undo)
 
             Button(FileUndoService.shared.currentRedoDescription.map { L10n.format("Redo: %@", $0) } ?? L10n.text("Redo")) {
                 if forwardToTextEditor(Selector(("redo:"))) { return }
                 Task { await nav.redo() }
             }
-            .keyboardShortcut("z", modifiers: [.command, .shift])
+            .shortcut(.redo)
         }
 
         CommandGroup(replacing: .pasteboard) {
@@ -410,7 +415,7 @@ struct ExplorerCommands: Commands {
                 if forwardToTextEditor(#selector(NSText.cut(_:))) { return }
                 nav.cutSelected()
             }
-            .keyboardShortcut("x", modifiers: .command)
+            .shortcut(.cut)
 
             Button("Copy") {
                 if forwardToTextEditor(#selector(NSText.copy(_:))) { return }
@@ -418,19 +423,19 @@ struct ExplorerCommands: Commands {
                 if let viewer = PhotoViewerWindowController.keyViewer { viewer.state.copyImage(); return }
                 nav.copySelected()
             }
-            .keyboardShortcut("c", modifiers: .command)
+            .shortcut(.copy)
 
             Button("Paste") {
                 if forwardToTextEditor(#selector(NSText.paste(_:))) { return }
                 Task { await nav.paste() }
             }
-            .keyboardShortcut("v", modifiers: .command)
+            .shortcut(.paste)
 
             Button("Select All") {
                 if forwardToTextEditor(#selector(NSText.selectAll(_:))) { return }
                 nav.selectAll()
             }
-            .keyboardShortcut("a", modifiers: .command)
+            .shortcut(.selectAll)
 
             Divider()
 
@@ -439,7 +444,7 @@ struct ExplorerCommands: Commands {
                     nav.startRenaming(url: first.url)
                 }
             }
-            .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF2FunctionKey)!)), modifiers: [])
+            .shortcut(.rename)
             .disabled(nav.selectedItemIDs.isEmpty)
         }
 
@@ -448,32 +453,32 @@ struct ExplorerCommands: Commands {
                 if forwardToTextEditor(#selector(NSResponder.moveWordLeft(_:))) { return }
                 nav.goBack()
             }
-            .keyboardShortcut(.leftArrow, modifiers: .option)
+            .shortcut(.back)
             .disabled(!nav.canGoBack)
 
             Button("Forward") {
                 if forwardToTextEditor(#selector(NSResponder.moveWordRight(_:))) { return }
                 nav.goForward()
             }
-            .keyboardShortcut(.rightArrow, modifiers: .option)
+            .shortcut(.forward)
             .disabled(!nav.canGoForward)
 
             Button("Enclosing Folder") {
                 if forwardToTextEditor(#selector(NSResponder.moveToBeginningOfDocument(_:))) { return }
                 nav.goUp()
             }
-            .keyboardShortcut(.upArrow, modifiers: .command)
+            .shortcut(.enclosingFolder)
             .disabled(!nav.canGoUp)
 
             Button("Focus Address Bar") {
                 nav.isEditingPath = true
             }
-            .keyboardShortcut("l", modifiers: .command)
+            .shortcut(.focusAddressBar)
 
             Button("Go to Folder...") {
                 nav.isEditingPath = true
             }
-            .keyboardShortcut("g", modifiers: [.command, .shift])
+            .shortcut(.goToFolder)
 
             Divider()
 
@@ -481,38 +486,38 @@ struct ExplorerCommands: Commands {
             Button("Home") {
                 nav.navigateTo(home)
             }
-            .keyboardShortcut("h", modifiers: [.command, .shift])
+            .shortcut(.home)
 
             Button("Desktop") {
                 let url = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first ?? home.appendingPathComponent("Desktop")
                 nav.navigateTo(url)
             }
-            .keyboardShortcut("d", modifiers: [.command, .shift])
+            .shortcut(.desktop)
 
             Button("Documents") {
                 let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first ?? home.appendingPathComponent("Documents")
                 nav.navigateTo(url)
             }
-            .keyboardShortcut("o", modifiers: [.command, .shift])
+            .shortcut(.documents)
 
             Button("Downloads") {
                 let url = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first ?? home.appendingPathComponent("Downloads")
                 nav.navigateTo(url)
             }
-            .keyboardShortcut("l", modifiers: [.command, .option])
+            .shortcut(.downloads)
 
             Button("Applications") {
                 nav.navigateTo(URL(fileURLWithPath: "/Applications"))
             }
-            .keyboardShortcut("a", modifiers: [.command, .shift])
+            .shortcut(.applications)
 
             Button("Computer") {
                 nav.navigateTo(URL(fileURLWithPath: "/"))
             }
-            .keyboardShortcut("c", modifiers: [.command, .shift])
+            .shortcut(.computer)
 
             Button("Connect to Server…") { openWindow(id: "connect-server") }
-                .keyboardShortcut("k", modifiers: [.command, .shift])
+                .shortcut(.connectToServer)
 
             Divider()
 
@@ -541,68 +546,68 @@ struct ExplorerCommands: Commands {
             Button("Command Palette...") {
                 workspace.toggleCommandPalette()
             }
-            .keyboardShortcut("k", modifiers: .command)
+            .shortcut(.commandPalette)
 
             Divider()
 
             Button { nav.viewMode = .grid } label: {
                 Label("as Icons", systemImage: ViewMode.grid.iconName)
             }
-            .keyboardShortcut("1", modifiers: .command)
+            .shortcut(.asIcons)
 
             Button { nav.viewMode = .details } label: {
                 Label("as List", systemImage: ViewMode.details.iconName)
             }
-            .keyboardShortcut("2", modifiers: .command)
+            .shortcut(.asList)
 
             Button { nav.viewMode = .compact } label: {
                 Label("as Columns", systemImage: ViewMode.compact.iconName)
             }
-            .keyboardShortcut("3", modifiers: .command)
+            .shortcut(.asColumns)
 
             Button { nav.viewMode = .gallery } label: {
                 Label("as Gallery", systemImage: ViewMode.gallery.iconName)
             }
-            .keyboardShortcut("4", modifiers: .command)
+            .shortcut(.asGallery)
 
             Divider()
 
             Button(nav.isBottomPathBarVisible ? "Hide Path Bar" : "Show Path Bar") {
                 nav.isBottomPathBarVisible.toggle()
             }
-            .keyboardShortcut("p", modifiers: [.command, .option])
+            .shortcut(.togglePathBar)
 
             Button("Toggle Dual Split View") {
                 workspace.toggleSplit()
             }
-            .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF3FunctionKey)!)), modifiers: [])
+            .shortcut(.toggleSplit)
 
             Button("Toggle Terminal Drawer") {
                 workspace.isTerminalVisible.toggle()
             }
-            .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF4FunctionKey)!)), modifiers: [])
+            .shortcut(.toggleTerminal)
 
             Button(nav.showHiddenFiles ? "Hide Hidden Files" : "Show Hidden Files") {
                 nav.showHiddenFiles.toggle()
             }
-            .keyboardShortcut(".", modifiers: [.command, .shift])
+            .shortcut(.toggleHiddenFiles)
 
             Divider()
 
             Button("Zoom In") {
                 nav.zoomIn()
             }
-            .keyboardShortcut("+", modifiers: .command)
+            .shortcut(.zoomIn)
 
             Button("Zoom Out") {
                 nav.zoomOut()
             }
-            .keyboardShortcut("-", modifiers: .command)
+            .shortcut(.zoomOut)
 
             Button("Actual Size") {
                 nav.resetZoom()
             }
-            .keyboardShortcut("0", modifiers: .command)
+            .shortcut(.actualSize)
         }
     }
 }
@@ -613,7 +618,7 @@ struct TabCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .printItem) {
             Button(L10n.text("Print…")) { SystemFileActions.printSelection(workspace.activeNavigationState.selectedItems.map(\.url)) }
-                .keyboardShortcut("p")
+                .shortcut(.print)
         }
 
         CommandGroup(replacing: .saveItem) {
@@ -621,19 +626,19 @@ struct TabCommands: Commands {
                 if workspace.activeTab.isLocked { NSSound.beep(); return }
                 workspace.closeTab(id: workspace.activeTabID)
             }
-            .keyboardShortcut("w")
+            .shortcut(.closeTab)
 
             Button("Close Window") {
                 NSApp.keyWindow?.performClose(nil)
             }
-            .keyboardShortcut("w", modifiers: [.command, .shift])
+            .shortcut(.closeWindow)
         }
 
         CommandMenu("Tab") {
             Button("Reopen Closed Tab") {
                 workspace.reopenClosedTab()
             }
-            .keyboardShortcut("t", modifiers: [.command, .shift])
+            .shortcut(.reopenClosedTab)
             .disabled(workspace.closedTabs.isEmpty)
 
             if workspace.closedTabs.isEmpty {
@@ -654,32 +659,32 @@ struct TabCommands: Commands {
             Button("Show Next Tab") {
                 workspace.nextTab()
             }
-            .keyboardShortcut(.tab, modifiers: [.control])
+            .shortcut(.nextTab)
 
             Button("Show Previous Tab") {
                 workspace.previousTab()
             }
-            .keyboardShortcut(.tab, modifiers: [.control, .shift])
+            .shortcut(.previousTab)
 
             Group {
                 Button("Select Tab 1") { workspace.selectTab(number: 1) }
-                    .keyboardShortcut("1", modifiers: [.command, .option])
+                    .shortcut(.selectTab1)
                 Button("Select Tab 2") { workspace.selectTab(number: 2) }
-                    .keyboardShortcut("2", modifiers: [.command, .option])
+                    .shortcut(.selectTab2)
                 Button("Select Tab 3") { workspace.selectTab(number: 3) }
-                    .keyboardShortcut("3", modifiers: [.command, .option])
+                    .shortcut(.selectTab3)
                 Button("Select Tab 4") { workspace.selectTab(number: 4) }
-                    .keyboardShortcut("4", modifiers: [.command, .option])
+                    .shortcut(.selectTab4)
                 Button("Select Tab 5") { workspace.selectTab(number: 5) }
-                    .keyboardShortcut("5", modifiers: [.command, .option])
+                    .shortcut(.selectTab5)
                 Button("Select Tab 6") { workspace.selectTab(number: 6) }
-                    .keyboardShortcut("6", modifiers: [.command, .option])
+                    .shortcut(.selectTab6)
                 Button("Select Tab 7") { workspace.selectTab(number: 7) }
-                    .keyboardShortcut("7", modifiers: [.command, .option])
+                    .shortcut(.selectTab7)
                 Button("Select Tab 8") { workspace.selectTab(number: 8) }
-                    .keyboardShortcut("8", modifiers: [.command, .option])
+                    .shortcut(.selectTab8)
                 Button("Select Last Tab") { workspace.selectTab(number: 9) }
-                    .keyboardShortcut("9", modifiers: [.command, .option])
+                    .shortcut(.selectLastTab)
             }
 
             Divider()
@@ -687,19 +692,23 @@ struct TabCommands: Commands {
             Button(workspace.activeTab.isPinned ? "Unpin Tab" : "Pin Tab") {
                 workspace.togglePin(id: workspace.activeTabID)
             }
+            .shortcut(.pinTab)
 
             Button("Duplicate Tab") {
                 workspace.duplicateTab(id: workspace.activeTabID)
             }
+            .shortcut(.duplicateTab)
 
             Button(workspace.activeTab.isLocked ? "Unlock Tab" : "Lock Tab") {
                 workspace.toggleLock(id: workspace.activeTabID)
             }
+            .shortcut(.lockTab)
 
             Button("Copy Path") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(workspace.activeNavigationState.currentURL.path, forType: .string)
             }
+            .shortcut(.copyPath)
 
             Divider()
 
@@ -708,6 +717,7 @@ struct TabCommands: Commands {
                     let groupName = "Group \(TabGroupService.shared.groups.count + 1)"
                     _ = TabGroupService.shared.saveGroup(name: groupName, tabs: workspace.tabs)
                 }
+                .shortcut(.saveTabsAsGroup)
 
                 if !TabGroupService.shared.groups.isEmpty {
                     Divider()

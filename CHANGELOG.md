@@ -11,7 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Smoother Renaming**: arrow keys and mouse selection now work inside the rename box, and clicking away saves the new name.
 - **Instant Deselect**: clicking empty space in icon view clears the selection right away.
 - **Terminal Matches Your Theme**: the terminal drawer is light in light mode and dark in dark mode, so its header is readable.
-- **Simpler Settings**: four tabs instead of six, with each option next to the feature it changes.
+- **Your Own Shortcuts**: change the key for any menu command in Settings › Shortcuts; Settings is also simpler, with fewer tabs.
+
+### Added
+- Settings › Shortcuts: change or clear the keyboard shortcut of every menu command, grouped by menu. A key another command uses asks to Replace (that command loses it) or Cancel; keys macOS or Shark reserve, and keys without ⌘, ⌥ or ⌃ (except function keys), are refused. Changed rows are bold with a reset button; Restore Defaults resets all. Menus and the command palette show the current keys, which also fixes palette labels that showed the wrong key (Desktop, Split View, Copy Path).
 
 ### Changed
 - Settings: six tabs became four (General, Browsing, Tags, Privacy). Browsing holds the folder, sidebar, tab and preview options, and each optional mouse action sits beside the feature it changes instead of on a separate Mouse tab. The About & Feedback links left Settings; the Help menu has them.

@@ -947,3 +947,16 @@
 "The sidebar highlights the row under the pointer again." = "The sidebar highlights the row under the pointer again.";
 "Changing Appearance updates every window at once." = "Changing Appearance updates every window at once.";
 "Slow folders, like a full Trash, show that they are loading." = "Slow folders, like a full Trash, show that they are loading.";
+
+/* Settings › Shortcuts */
+"Edit" = "Edit";
+"Shortcuts" = "Shortcuts";
+"Restore Defaults" = "Restore Defaults";
+"Restore Default" = "Restore Default";
+"Type Shortcut…" = "Type Shortcut…";
+"Shortcut for %@" = "Shortcut for %@";
+"%@ is used by “%@”." = "%1$@ is used by “%2$@”.";
+"Shark already uses %@." = "Shark already uses %@.";
+"macOS uses %@." = "macOS uses %@.";
+"Add ⌘, ⌥ or ⌃, or use a function key." = "Add ⌘, ⌥ or ⌃, or use a function key.";
+"Click a shortcut, then press the new keys. Delete clears it; Escape cancels." = "Click a shortcut, then press the new keys. Delete clears it; Escape cancels.";

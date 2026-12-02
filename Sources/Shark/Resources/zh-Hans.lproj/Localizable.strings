@@ -947,3 +947,16 @@
 "The sidebar highlights the row under the pointer again." = "边栏再次高亮指针下方的行。";
 "Changing Appearance updates every window at once." = "更改外观会立即更新所有窗口。";
 "Slow folders, like a full Trash, show that they are loading." = "加载较慢的文件夹（如装满的废纸篓）会显示正在加载。";
+
+/* Settings › Shortcuts */
+"Edit" = "编辑";
+"Shortcuts" = "快捷键";
+"Restore Defaults" = "恢复默认设置";
+"Restore Default" = "恢复默认";
+"Type Shortcut…" = "请按下快捷键…";
+"Shortcut for %@" = "“%@”的快捷键";
+"%@ is used by “%@”." = "%1$@ 已被“%2$@”使用。";
+"Shark already uses %@." = "Shark 已使用 %@。";
+"macOS uses %@." = "macOS 使用 %@。";
+"Add ⌘, ⌥ or ⌃, or use a function key." = "请加上 ⌘、⌥ 或 ⌃，或使用功能键。";
+"Click a shortcut, then press the new keys. Delete clears it; Escape cancels." = "点按快捷键，然后按下新的按键。Delete 清除，Escape 取消。";
