@@ -270,6 +270,7 @@ public struct IconsGridView: View {
                             width: abs(current.x - start.x),
                             height: abs(current.y - start.y)
                         )
+                        guard marqueeState.rect != rect else { return }
                         marqueeState.rect = rect
                         updateMarqueeSelection(rect: rect, containerWidth: containerWidth)
                     }
@@ -312,6 +313,7 @@ public struct IconsGridView: View {
             width: abs(currentDocPoint.x - start.x),
             height: abs(currentDocPoint.y - start.y)
         )
+        guard marqueeState.rect != rect else { return }
         marqueeState.rect = rect
         updateMarqueeSelection(rect: rect, containerWidth: containerWidth)
     }
@@ -545,16 +547,14 @@ private final class GridScrollNSView: NSView {
             scrollDelta = -min(36.0, max(5.0, distance * 0.5))
         }
 
-        if scrollDelta != 0 {
-            let maxScroll = max(0, docView.frame.height - clipView.bounds.height)
-            var origin = clipView.bounds.origin
-            let newY = min(maxScroll, max(0, origin.y + scrollDelta))
-            if newY != origin.y {
-                origin.y = newY
-                clipView.scroll(to: origin)
-                scrollView.reflectScrolledClipView(clipView)
-            }
-        }
+        // Pointer moves already reach the marquee as drag events; the tick only matters when it scrolls.
+        let maxScroll = max(0, docView.frame.height - clipView.bounds.height)
+        var origin = clipView.bounds.origin
+        let newY = min(maxScroll, max(0, origin.y + scrollDelta))
+        guard scrollDelta != 0, newY != origin.y else { return }
+        origin.y = newY
+        clipView.scroll(to: origin)
+        scrollView.reflectScrolledClipView(clipView)
 
         let mouseInDoc = docView.convert(mouseLocationInWindow, from: nil)
         DispatchQueue.main.async { [weak self] in
