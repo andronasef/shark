@@ -215,10 +215,13 @@ public struct IconsGridView: View {
     private func canvasBackground(containerWidth: CGFloat) -> some View {
         Color.clear
             .contentShape(Rectangle())
-            .simultaneousGesture(TapGesture(count: 2).onEnded {
-                if MouseSetting.marginDoubleClickUp.isEnabled { navigationState.goUp() }
-            })
+            // One single-click gesture that reads the click count: a separate double-tap gesture made
+            // SwiftUI hold every single click for the double-click interval, so deselecting lagged.
             .onTapGesture {
+                if NSApp.currentEvent?.clickCount == 2 {
+                    if MouseSetting.marginDoubleClickUp.isEnabled { navigationState.goUp() }
+                    return
+                }
                 let isShiftOrCmd = !NSEvent.clickModifiers.isDisjoint(with: [.shift, .command])
                 if !isShiftOrCmd {
                     navigationState.selectedItemIDs.removeAll()
