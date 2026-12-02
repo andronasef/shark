@@ -155,7 +155,7 @@ public struct DetailsTableView: View {
             }
         }
         .onTableMarginDoubleClick { navigationState.goUp() }
-        .overlay(TableScrollSynchronizer(targetURL: navigationState.scrollToURL, items: navigationState.filteredAndSortedItems, groups: navigationState.itemGroups))
+        .overlay(TableScrollSynchronizer(index: navigationState.scrollToURL.flatMap(navigationState.visibleIndex(of:)), groups: navigationState.itemGroups))
     }
 
     private var keyPathComparator: KeyPathComparator<FileItem> {
@@ -198,8 +198,7 @@ public struct DetailsTableView: View {
 }
 
 private struct TableScrollSynchronizer: NSViewRepresentable {
-    let targetURL: URL?
-    let items: [FileItem]
+    let index: Int?
     let groups: [ItemGroup]
 
     func makeNSView(context: Context) -> TableScrollNSView {
@@ -207,8 +206,7 @@ private struct TableScrollSynchronizer: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: TableScrollNSView, context: Context) {
-        guard let targetURL,
-              let index = items.firstIndex(where: { $0.url == targetURL }) else { return }
+        guard let index else { return }
         // Each group adds one header row above its items in the table.
         var row = index
         if !groups.isEmpty {

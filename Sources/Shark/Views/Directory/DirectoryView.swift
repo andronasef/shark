@@ -8,13 +8,13 @@ public struct DirectoryView: View {
     @Environment(WorkspaceState.self) private var workspace: WorkspaceState?
     let pane: PaneIdentifier
 
-    @AppStorage("statusBarTipsEnabled") private var statusBarTipsEnabled = true
     @State private var owningWindowNumber: Int?
     @State private var fseventsWatcher = FSEventsWatcher()
     @State private var showingNewItemSheet: NewItemType? = nil
     @State private var showingBatchRenameSheet: Bool = false
     @State private var contextRenameItems: [FileItem]?
     @State private var previewItem: FileItem? = nil
+    @State private var filmstripClicks = DoubleClickTracker()
 
     private var shiftHeld: Bool { NSEvent.clickModifiers.contains(.shift) }
     private var canNavigateByKeyboard: Bool { !navigationState.isEditingPath && navigationState.renamingItemURL == nil }
@@ -40,7 +40,7 @@ public struct DirectoryView: View {
                     navigationState.adjustZoom(delta: delta)
                 }
 
-            statusBar
+            DirectoryStatusBar(navigationState: navigationState, diskSpaceSummary: diskSpaceSummary)
         }
         .task(id: navigationState.currentURL) {
             let url = navigationState.currentURL
@@ -425,7 +425,7 @@ public struct DirectoryView: View {
             ScrollView(.horizontal, showsIndicators: true) {
                 LazyHStack(spacing: 12) {
                     ForEach(navigationState.filteredAndSortedItems) { item in
-                        let isSelected = navigationState.selectedItemIDs.contains(item.id)
+                      SelectionReader(flag: navigationState.selectionFlag(for: item.id)) { isSelected in
                         VStack(spacing: 4) {
                             FileThumbnailView(item: item, size: 48)
                                 .frame(width: 48, height: 48)
@@ -445,15 +445,14 @@ public struct DirectoryView: View {
                         }
                         .contentShape(Rectangle())
                         .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
+                        // One tap handler: a separate double-tap gesture held every single click back.
                         .onTapGesture {
+                            if filmstripClicks.isDoubleClick(on: item.url) { handleActivate(item); return }
                             navigationState.click(
                                 item,
                                 command: NSEvent.clickModifiers.contains(.command),
                                 shift: NSEvent.clickModifiers.contains(.shift)
                             )
-                        }
-                        .onTapGesture(count: 2) {
-                            handleActivate(item)
                         }
                         .fileItemAccessibility(item, isSelected: isSelected) { handleActivate(item) }
                         .fileDragSource(item: item, navigationState: navigationState)
@@ -478,6 +477,7 @@ public struct DirectoryView: View {
                             DeferredMenu { contextMenu(for: item) }
                         }
                         .fileHoverPreview(item, isRenaming: navigationState.renamingItemURL == item.url)
+                      }
                     }
                 }
                 .padding(10)
@@ -486,109 +486,6 @@ public struct DirectoryView: View {
         }
     }
 
-    // MARK: - Rich Status Bar
-    private var statusBar: some View {
-        HStack(spacing: 12) {
-            let total = navigationState.items.count
-            let filtered = navigationState.filteredAndSortedItems.count
-            let selectedCount = navigationState.selectedItemIDs.count
-
-            HStack(spacing: 6) {
-                if navigationState.isShowingSearchResults {
-                    Text(L10n.items(filtered))
-                    if navigationState.isSearching {
-                        ProgressView().controlSize(.mini)
-                        Text(L10n.text("Searching…"))
-                    }
-                    if let status = navigationState.searchStatus { Text("• " + status) }
-                } else if !navigationState.filterText.isEmpty {
-                    Text(L10n.format("%d of %d", filtered, total))
-                } else {
-                    Text(L10n.items(total))
-                }
-
-                if selectedCount > 0 {
-                    let sizeStr = ByteCountFormatter.string(fromByteCount: navigationState.selectedTotalSize, countStyle: .file)
-                    Text("• " + L10n.format("%@ (%@)", L10n.format("%d selected", selectedCount), sizeStr))
-                        .foregroundColor(.primary)
-                }
-
-                if let diskSpaceSummary {
-                    Text("• \(diskSpaceSummary)")
-                        .foregroundColor(.secondary)
-                }
-            }
-            .font(.system(size: 11))
-            .foregroundColor(.secondary)
-
-            TransferStatusView(transfers: navigationState.transfers)
-
-            if let total = navigationState.loadingTotal {
-                HStack(spacing: 6) {
-                    ProgressView().controlSize(.mini)
-                    // A remembered listing shown in full is being checked, not loaded.
-                    Text(navigationState.items.count < total
-                         ? L10n.format("Loading %d of %d…", navigationState.items.count, total)
-                         : L10n.text("Updating…"))
-                        .font(.system(size: 11))
-                        .foregroundColor(.secondary)
-                }
-            }
-
-            if let title = navigationState.activeOperationTitle {
-                HStack(spacing: 6) {
-                    ProgressView()
-                        .controlSize(.mini)
-                    Text(title)
-                        .font(.system(size: 11))
-                        .foregroundColor(.secondary)
-                    if let cancel = navigationState.cancelActiveOperation {
-                        Button(action: cancel) {
-                            Image(systemName: "xmark.circle.fill")
-                                .font(.system(size: 11))
-                                .foregroundColor(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                        .help(L10n.text("Stop"))
-                        .accessibilityLabel(L10n.format("Stop: %@", title))
-                    }
-                }
-            }
-
-            Spacer(minLength: 0)
-
-            if statusBarTipsEnabled, navigationState.selectedItemIDs.isEmpty,
-               navigationState.activeOperationTitle == nil, let tip = navigationState.statusBarTip {
-                ViewThatFits(in: .horizontal) {
-                    Text("💡 " + tip.localizedText())
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .fixedSize()
-                    Color.clear.frame(width: 0, height: 0)
-                }
-                .layoutPriority(-1)
-            }
-
-            if navigationState.viewMode == .grid {
-                HStack(spacing: 6) {
-                    Image(systemName: "photo")
-                        .font(.system(size: 10))
-                        .foregroundColor(.secondary)
-
-                    Slider(value: $navigationState.iconSize, in: 48...192, step: 8)
-                        .frame(width: 100)
-
-                    Image(systemName: "photo.fill")
-                        .font(.system(size: 12))
-                        .foregroundColor(.secondary)
-                }
-            }
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .liquidGlassBackground(material: .headerView)
-        .overlay(Divider(), alignment: .top)
-    }
 
     // MARK: - Actions
     private func handleActivate(_ item: FileItem) {
@@ -1010,4 +907,114 @@ extension NSEvent {
     /// Modifiers of the event being handled, falling back to the hardware state; unlike `modifierFlags`
     /// this reflects the flags the click or key press itself carried.
     static var clickModifiers: ModifierFlags { NSApp.currentEvent?.modifierFlags ?? modifierFlags }
+}
+
+/// Its own view so a selection or loading change redraws only the bar, not the whole listing.
+private struct DirectoryStatusBar: View {
+    @Bindable var navigationState: NavigationState
+    let diskSpaceSummary: String?
+    @AppStorage("statusBarTipsEnabled") private var statusBarTipsEnabled = true
+
+    var body: some View {
+        HStack(spacing: 12) {
+            let total = navigationState.items.count
+            let filtered = navigationState.filteredAndSortedItems.count
+            let selectedCount = navigationState.selectedItemIDs.count
+
+            HStack(spacing: 6) {
+                if navigationState.isShowingSearchResults {
+                    Text(L10n.items(filtered))
+                    if navigationState.isSearching {
+                        ProgressView().controlSize(.mini)
+                        Text(L10n.text("Searching…"))
+                    }
+                    if let status = navigationState.searchStatus { Text("• " + status) }
+                } else if !navigationState.filterText.isEmpty {
+                    Text(L10n.format("%d of %d", filtered, total))
+                } else {
+                    Text(L10n.items(total))
+                }
+
+                if selectedCount > 0 {
+                    let sizeStr = ByteCountFormatter.string(fromByteCount: navigationState.selectedTotalSize, countStyle: .file)
+                    Text("• " + L10n.format("%@ (%@)", L10n.format("%d selected", selectedCount), sizeStr))
+                        .foregroundColor(.primary)
+                }
+
+                if let diskSpaceSummary {
+                    Text("• \(diskSpaceSummary)")
+                        .foregroundColor(.secondary)
+                }
+            }
+            .font(.system(size: 11))
+            .foregroundColor(.secondary)
+
+            TransferStatusView(transfers: navigationState.transfers)
+
+            if let total = navigationState.loadingTotal {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.mini)
+                    // A remembered listing shown in full is being checked, not loaded.
+                    Text(navigationState.items.count < total
+                         ? L10n.format("Loading %d of %d…", navigationState.items.count, total)
+                         : L10n.text("Updating…"))
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                }
+            }
+
+            if let title = navigationState.activeOperationTitle {
+                HStack(spacing: 6) {
+                    ProgressView()
+                        .controlSize(.mini)
+                    Text(title)
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                    if let cancel = navigationState.cancelActiveOperation {
+                        Button(action: cancel) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 11))
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .help(L10n.text("Stop"))
+                        .accessibilityLabel(L10n.format("Stop: %@", title))
+                    }
+                }
+            }
+
+            Spacer(minLength: 0)
+
+            if statusBarTipsEnabled, navigationState.selectedItemIDs.isEmpty,
+               navigationState.activeOperationTitle == nil, let tip = navigationState.statusBarTip {
+                ViewThatFits(in: .horizontal) {
+                    Text("💡 " + tip.localizedText())
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                    Color.clear.frame(width: 0, height: 0)
+                }
+                .layoutPriority(-1)
+            }
+
+            if navigationState.viewMode == .grid {
+                HStack(spacing: 6) {
+                    Image(systemName: "photo")
+                        .font(.system(size: 10))
+                        .foregroundColor(.secondary)
+
+                    Slider(value: $navigationState.iconSize, in: 48...192, step: 8)
+                        .frame(width: 100)
+
+                    Image(systemName: "photo.fill")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .liquidGlassBackground(material: .headerView)
+        .overlay(Divider(), alignment: .top)
+    }
 }

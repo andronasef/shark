@@ -29,6 +29,24 @@ private struct MarqueeBoxView: View {
     }
 }
 
+/// Reads one item's selection flag, so a selection change redraws only the cells it touches.
+struct SelectionReader<Content: View>: View {
+    let flag: SelectionFlag
+    @ViewBuilder let content: (Bool) -> Content
+    var body: some View { content(flag.isSelected) }
+}
+
+private struct ScrollFollower: View {
+    let navigationState: NavigationState
+    let proxy: ScrollViewProxy
+    var body: some View {
+        Color.clear.onChange(of: navigationState.scrollToURL) { _, targetURL in
+            guard let targetURL else { return }
+            proxy.scrollTo(targetURL, anchor: nil)
+        }
+    }
+}
+
 public struct IconsGridView: View {
     @Bindable var navigationState: NavigationState
     @Environment(WorkspaceState.self) private var workspace: WorkspaceState?
@@ -101,7 +119,13 @@ public struct IconsGridView: View {
 
     @ViewBuilder
     private func cell(_ item: FileItem, iconSize currentIconSize: CGFloat) -> some View {
-        let isSelected = navigationState.selectedItemIDs.contains(item.id)
+        SelectionReader(flag: navigationState.selectionFlag(for: item.id)) { isSelected in
+            selectableCell(item, iconSize: currentIconSize, isSelected: isSelected)
+        }
+    }
+
+    @ViewBuilder
+    private func selectableCell(_ item: FileItem, iconSize currentIconSize: CGFloat, isSelected: Bool) -> some View {
         IconGridItemView(
             item: item,
             iconSize: currentIconSize,
@@ -188,10 +212,8 @@ public struct IconsGridView: View {
                 .onChange(of: navigationState.iconSize) {
                     updateGridColumnCount(width: containerGeo.size.width)
                 }
-                .onChange(of: navigationState.scrollToURL) { _, targetURL in
-                    guard let targetURL else { return }
-                    scrollProxy.scrollTo(targetURL, anchor: nil)
-                }
+                // A separate view reads scrollToURL, so a click that sets it doesn't redraw the grid.
+                .background { ScrollFollower(navigationState: navigationState, proxy: scrollProxy) }
                 .background {
                     GridScrollSynchronizer(
                         isDragging: marqueeState.isDragging,

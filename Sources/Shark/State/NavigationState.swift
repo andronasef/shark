@@ -118,6 +118,13 @@ public enum ViewMode: String, CaseIterable, Identifiable, Sendable {
 
 @Observable
 @MainActor
+public final class SelectionFlag {
+    public var isSelected: Bool
+    init(isSelected: Bool) { self.isSelected = isSelected }
+}
+
+@Observable
+@MainActor
 public final class NavigationState {
     public var currentURL: URL {
         didSet {
@@ -142,8 +149,27 @@ public final class NavigationState {
     public var selectedItemIDs: Set<URL> = [] {
         didSet {
             invalidateSelectionSummary()
-            if !selectedItemIDs.isEmpty { statusBarTip = nil }
+            if !selectedItemIDs.isEmpty, statusBarTip != nil { statusBarTip = nil }
+            if hasSelection == selectedItemIDs.isEmpty { hasSelection = !selectedItemIDs.isEmpty }
+            // Only the items whose state changed notify their cell, so a click redraws two cells, not all.
+            if !selectionFlags.isEmpty {
+                for url in oldValue.symmetricDifference(selectedItemIDs) {
+                    selectionFlags[url]?.isSelected = selectedItemIDs.contains(url)
+                }
+            }
         }
+    }
+    /// Whether anything is selected, written only when that changes, for views that need nothing more.
+    public private(set) var hasSelection = false
+    @ObservationIgnored private var selectionFlags: [URL: SelectionFlag] = [:]
+
+    /// The selection state of one item, observable on its own. Cells read this instead of
+    /// `selectedItemIDs`, which would make every visible cell redraw on every selection change.
+    public func selectionFlag(for url: URL) -> SelectionFlag {
+        if let flag = selectionFlags[url] { return flag }
+        let flag = SelectionFlag(isSelected: selectedItemIDs.contains(url))
+        selectionFlags[url] = flag
+        return flag
     }
     /// The item keyboard navigation and Shift-click ranges start from.
     public var selectionAnchorID: URL? = nil
@@ -709,6 +735,7 @@ public final class NavigationState {
         indices.reserveCapacity(result.count)
         for (index, item) in result.enumerated() { indices[item.id] = index }
         visibleIndices = indices
+        if selectionFlags.count > indices.count { selectionFlags = selectionFlags.filter { indices[$0.key] != nil } }
 
         // Never keep hidden or vanished items selected: a later Trash or Cut would act on
         // files the user can't see.
@@ -1425,11 +1452,15 @@ public final class NavigationState {
     }
 
     private func selectOnly(_ item: FileItem) {
-        selectedItemIDs = [item.id]
-        selectionAnchorID = item.id
-        selectionLeadID = item.id
-        scrollToURL = item.id
+        // Unchanged values aren't written: every write notifies the views that read them.
+        if selectedItemIDs != [item.id] { selectedItemIDs = [item.id] }
+        if selectionAnchorID != item.id { selectionAnchorID = item.id }
+        if selectionLeadID != item.id { selectionLeadID = item.id }
+        if scrollToURL != item.id { scrollToURL = item.id }
     }
+
+    /// Display position of `url` in `filteredAndSortedItems`, without a linear search.
+    public func visibleIndex(of url: URL) -> Int? { visibleIndices[url] }
 
     /// Selects every item between the anchor and `lead` in display order (Windows Explorer: a run, never a rectangle).
     private func extendSelection(to lead: Int) {

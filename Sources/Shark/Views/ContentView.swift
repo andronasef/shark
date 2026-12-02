@@ -155,7 +155,7 @@ public struct ContentView: View {
                 }
                 .buttonStyle(.plain)
                 .finderGlass()
-                .disabled(activeState.selectedItemIDs.isEmpty)
+                .disabled(!activeState.hasSelection)
                 .help("Share Selection")
                 .accessibilityLabel("Share Selection")
             }
