@@ -68,6 +68,10 @@ final class SpotlightSearch {
 
     var onResults: (([String]) -> Void)?
     var onFinish: ((Int) -> Void)?
+    /// Only the first results (in the query's sort order) are read; Recents needs only the newest.
+    var resultLimit = Int.max
+    /// The last list sent, so a live update that changes nothing in view sends nothing.
+    private var lastPaths: [String]?
 
     func start(predicate: NSPredicate, scopeURL: URL?, sortKey: String = NSMetadataQueryResultContentRelevanceAttribute, ascending: Bool = false) {
         query.predicate = predicate
@@ -96,9 +100,16 @@ final class SpotlightSearch {
     private func publish() -> Int {
         query.disableUpdates()
         defer { query.enableUpdates() }
-        let paths = (query.results as? [NSMetadataItem])?.compactMap { $0.value(forAttribute: NSMetadataItemPathKey) as? String } ?? []
-        onResults?(paths)
-        return paths.count
+        // Reading `results` bridges every match, thousands for Recents, on each 0.3 s update.
+        let total = query.resultCount
+        let paths = (0..<min(total, resultLimit)).compactMap {
+            (query.result(at: $0) as? NSMetadataItem)?.value(forAttribute: NSMetadataItemPathKey) as? String
+        }
+        if paths != lastPaths {
+            lastPaths = paths
+            onResults?(paths)
+        }
+        return total
     }
 
     func stop() {

@@ -853,6 +853,7 @@ public final class NavigationState {
             let live = SpotlightSearch()
             spotlight = live
             let recents = showsRecents
+            if recents { live.resultLimit = RecentItems.limit }
             live.onResults = { [weak self] paths in
                 if recents { self?.applyRecents(paths, generation: generation) } else { self?.applySpotlight(paths, generation: generation) }
             }
