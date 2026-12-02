@@ -49,13 +49,14 @@ struct DirectoryRefreshTests {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        for index in 0..<2500 { FileManager.default.createFile(atPath: folder.appendingPathComponent("\(index)").path, contents: nil) }
+        for index in 0..<5000 { FileManager.default.createFile(atPath: folder.appendingPathComponent("\(index)").path, contents: nil) }
         let batches = Batches()
         let items = try await FileSystemService.shared.contentsOfDirectory(at: folder) { partial, total in
             await batches.add(partial.count, total)
         }
-        #expect(items.count == 2500)
-        #expect(await batches.seen == [[1000, 2500], [2000, 2500]])
+        #expect(items.count == 5000)
+        // Doubling batches keep re-sorting linear in the folder size.
+        #expect(await batches.seen == [[1000, 5000], [2000, 5000], [4000, 5000]])
     }
 }
 

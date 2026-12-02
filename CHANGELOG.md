@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### User Changelog
 - **Safer Copying**: a copy that can't read a file now stops with an error instead of quietly leaving it out.
 - **Smoother Renaming**: arrow keys and mouse selection now work inside the rename box, and clicking away saves the new name.
-- **Instant Deselect**: clicking empty space in icon view clears the selection right away.
+- **Much Faster Big Folders**: folders with tens of thousands of files open in seconds, and Shark stays responsive while they load.
 - **Terminal Matches Your Theme**: the terminal drawer is light in light mode and dark in dark mode, so its header is readable.
 - **Your Own Shortcuts**: change the key for any menu command in Settings › Shortcuts; Settings is also simpler, with fewer tabs.
 
@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Settings: six tabs became four (General, Browsing, Tags, Privacy). Browsing holds the folder, sidebar, tab and preview options, and each optional mouse action sits beside the feature it changes instead of on a separate Mouse tab. The About & Feedback links left Settings; the Help menu has them.
 
 ### Fixed
+- Large folders: opening one froze Shark until it finished loading (about 21 s for 50,000 files), because every 1,000 files re-sorted and redrew everything read so far. Updates now come at 1,000, 2,000, 4,000… files and sort an index list instead of copying every row, and plain local folders skip the per-file iCloud lookup. A 50,000-file folder now loads in about 4 s and Shark stays responsive.
 - Copying: a file that could not be read (no permission, a disk or network error) was skipped and the copy still reported success; with Replace, the incomplete copy took the original's place. The copy now stops with that error and Replace puts the original back (#4).
 - Pasting inside a folder opened through a symbolic link asked to replace a file with itself, and Replace then failed. Such a paste now duplicates (copy) or does nothing (move), and Replace never trashes the item being pasted (#5).
 - Renaming: the arrow keys, Home/End and Return now reach the rename box (and the path editor) instead of the hidden file-navigation shortcuts, so the caret moves and Shift+arrows select text.

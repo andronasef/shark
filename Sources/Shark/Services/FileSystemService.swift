@@ -44,7 +44,7 @@ public actor FileSystemService {
             // Without Full Disk Access macOS won't list the Trash, but Finder will list it for Shark.
             // Finder is slow with a large Trash, so the last listing shows while it answers.
             let cached = TrashFinderListing.cachedURLs()
-            if !cached.isEmpty { await onBatch?(cached.map(Self.makeItem), cached.count) }
+            if !cached.isEmpty { await onBatch?(cached.map { Self.makeItem($0) }, cached.count) }
             guard let viaFinder = await TrashFinderListing.itemURLs() else { throw error }
             try Task.checkCancellation()
             contents = viaFinder
@@ -53,12 +53,17 @@ public actor FileSystemService {
         var items: [FileItem] = []
         items.reserveCapacity(contents.count)
 
+        // Batches at 1000, 2000, 4000…: every batch re-sorts and redraws everything read so far,
+        // so doubling keeps the total work linear (a batch per 1000 froze a 50k folder for 20 s).
+        let checkCloud = Self.mayHoldCloudItems(normalizedURL)
+        var nextBatch = 1000
         for (index, fileURL) in contents.enumerated() {
-            if index % 1000 == 0 {
-                try Task.checkCancellation()
-                if index > 0 { await onBatch?(items, contents.count) }
+            if index % 1000 == 0 { try Task.checkCancellation() }
+            if index == nextBatch {
+                nextBatch *= 2
+                await onBatch?(items, contents.count)
             }
-            items.append(Self.makeItem(fileURL))
+            items.append(Self.makeItem(fileURL, checkCloud: checkCloud))
         }
 
         return items
@@ -75,8 +80,17 @@ public actor FileSystemService {
             }
     }
 
+    /// Whether a folder's children can be iCloud or File Provider items. Asking per file costs about
+    /// 56 µs each (a 50k folder spent 2.8 s on it), so a plain local folder skips the question.
+    nonisolated static func mayHoldCloudItems(_ folder: URL) -> Bool {
+        if (try? folder.resourceValues(forKeys: [.isUbiquitousItemKey]))?.isUbiquitousItem == true { return true }
+        let library = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library").path
+        let path = folder.path
+        return path.hasPrefix(library + "/Mobile Documents") || path.hasPrefix(library + "/CloudStorage")
+    }
+
     /// One listing row for `fileURL`; also used for search results.
-    nonisolated static func makeItem(_ fileURL: URL) -> FileItem {
+    nonisolated static func makeItem(_ fileURL: URL, checkCloud: Bool = true) -> FileItem {
         do {
             let resourceValues = try fileURL.resourceValues(forKeys: Self.resourceKeys)
             let isDirectory = resourceValues.isDirectory ?? false
@@ -85,7 +99,7 @@ public actor FileSystemService {
             var permissions = 0o644
             var info = stat()
             if lstat(fileURL.path, &info) == 0 { permissions = Int(info.st_mode & 0o7777) }
-            let cloud = CloudState.read(fileURL)
+            let cloud = checkCloud ? CloudState.read(fileURL) : (state: CloudState.notCloud, isShared: false)
             return FileItem(
                 url: fileURL,
                 name: resourceValues.name ?? fileURL.lastPathComponent,

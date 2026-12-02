@@ -661,7 +661,10 @@ public final class NavigationState {
         }
         let field = sortField
         let ascending = sortAscending
-        result.sort { itemA, itemB in
+        // Sorting indices moves Ints instead of copying whole FileItems on every swap.
+        let unsorted = result
+        result = unsorted.indices.sorted { a, b in
+            let itemA = unsorted[a], itemB = unsorted[b]
             if itemA.isDirectory != itemB.isDirectory {
                 return itemA.isDirectory
             }
@@ -688,7 +691,7 @@ public final class NavigationState {
                 let comp = itemA.permissionsString.localizedStandardCompare(itemB.permissionsString)
                 return ascending ? comp == .orderedAscending : comp == .orderedDescending
             }
-        }
+        }.map { unsorted[$0] }
 
         sortedItems = result
         refreshVisibleItems()
