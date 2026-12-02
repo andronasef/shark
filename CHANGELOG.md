@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Settings: six tabs became four (General, Browsing, Tags, Privacy). Browsing holds the folder, sidebar, tab and preview options, and each optional mouse action sits beside the feature it changes instead of on a separate Mouse tab. The About & Feedback links left Settings; the Help menu has them.
 
 ### Fixed
+- Folder icons: when a custom folder icon was missing, every folder drawn re-checked four paths on disk on the main thread. The miss is now remembered.
 - Recents: every 0.3 s update of the live Spotlight query converted every recently used file on the Mac (often thousands) on the main thread, then rebuilt the list even when nothing visible changed. Recents now reads only the newest 100, and an update that changes nothing is dropped.
 - Marquee selection: the 60 Hz auto-scroll timer re-ran the selection hit-test and redrew the box every tick of a drag, even with the pointer still. It now runs only when the grid actually scrolls, and an unchanged box is skipped.
 - Sidebar show/hide: each animation frame rebuilt the whole window and toolbar (the toolbar width was window state), rescanned every sidebar row for hover, and redrew the sidebar on any preferences write. Only the Location and Search items now follow the width, hover matching is skipped while the pointer is away, and the sidebar redraws only when a place is switched on or off.
