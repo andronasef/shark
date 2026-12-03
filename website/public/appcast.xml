@@ -3,18 +3,18 @@
   <channel>
     <title>Shark</title>
     <item>
-      <title>Shark 1.0.0-alpha.6</title>
-      <pubDate>Mon, 30 Nov 2026 08:34:00 +0000</pubDate>
-      <sparkle:version>1.0.0-alpha.6</sparkle:version>
-      <sparkle:shortVersionString>1.0.0-alpha.6</sparkle:shortVersionString>
+      <title>Shark 1.0.0-alpha.7</title>
+      <pubDate>Thu, 03 Dec 2026 00:13:35 +0000</pubDate>
+      <sparkle:version>1.0.0-alpha.7</sparkle:version>
+      <sparkle:shortVersionString>1.0.0-alpha.7</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <sparkle:fullReleaseNotesLink>https://github.com/andronasef/shark/releases/tag/v1.0.0-alpha.6</sparkle:fullReleaseNotesLink>
-      <description><![CDATA[<ul><li><b>Automatic Updates</b>: copies from the website or Homebrew now update themselves, after showing what's new and asking first.</li>
-<li><b>Search That Goes Deep</b>: search now covers this folder and everything inside it; one click switches to your whole Mac.</li>
-<li><b>Finder Tags</b>: add, remove and see your real Finder tags as colored dots, create and rename your own, and click one to find everything with it.</li>
-<li><b>AirDrop Without Leaving Shark</b>: click AirDrop in the sidebar for a page that sends dropped or selected files.</li>
-<li><b>Copy Progress &amp; Control</b>: long copies show speed and time left, and can be paused, resumed or cancelled safely.</li></ul>]]></description>
-      <enclosure url="https://github.com/andronasef/shark/releases/download/v1.0.0-alpha.6/Shark-1.0.0-alpha.6.dmg" type="application/octet-stream" sparkle:edSignature="iCnrEYCVnJmMt+ivmJjjFYttgNP6qbGCihWKTRX7FXL+xJ2F8OciJFSN1yoM8lG0oSNpWsi6AtguHxwhdbZzBg==" length="39368817"/>
+      <sparkle:fullReleaseNotesLink>https://github.com/andronasef/shark/releases/tag/v1.0.0-alpha.7</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<ul><li><b>Safer Copying</b>: a copy that can't read a file now stops with an error instead of quietly leaving it out.</li>
+<li><b>Smoother Renaming</b>: arrow keys and mouse selection now work inside the rename box, and clicking away saves the new name.</li>
+<li><b>Much Faster Shark</b>: huge folders open in seconds, and selecting, drag-selecting, Recents and hiding the sidebar stay smooth.</li>
+<li><b>Terminal Matches Your Theme</b>: the terminal drawer is light in light mode and dark in dark mode, so its header is readable.</li>
+<li><b>Your Own Shortcuts</b>: change the key for any menu command in Settings › Shortcuts; Settings is also simpler, with fewer tabs.</li></ul>]]></description>
+      <enclosure url="https://github.com/andronasef/shark/releases/download/v1.0.0-alpha.7/Shark-1.0.0-alpha.7.dmg" type="application/octet-stream" sparkle:edSignature="DKiL0/Y2RrNLE6j7YdqtXx2YnNhHXap3t5trdf9y564JlJgGOFEu+UJ1pi7BieAuA4AWX9gGxvjb0S79o2JLBQ==" length="39586393"/>
     </item>
   </channel>
 </rss>
