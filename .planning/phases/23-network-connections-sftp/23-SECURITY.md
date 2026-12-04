@@ -1,10 +1,10 @@
 ---
 phase: 23
 slug: network-connections-sftp
-status: OPEN_THREATS
+status: SECURED
 threats_total: 42
-threats_closed: 39
-threats_open: 1
+threats_closed: 40
+threats_open: 0
 threats_open_nonblocking: 2
 asvs_level: 1
 block_on: high
@@ -13,7 +13,7 @@ audited: 2026-12-04
 
 # Phase 23 Security Audit: Network Connections (SFTP)
 
-**Verdict: OPEN_THREATS.** One high-severity threat (T-23-02) is open and blocks, because the batch quoting control it declares has a defect. Two medium threats (T-23-12, T-23-30) are open and do not block under `block_on: high`.
+**Verdict: SECURED** (after 4063703 fixed T-23-02). Original audit verdict: OPEN_THREATS. One high-severity threat (T-23-02) is open and blocks, because the batch quoting control it declares has a defect. Two medium threats (T-23-12, T-23-30) are open and do not block under `block_on: high`.
 
 ## Method and counting
 
@@ -29,7 +29,7 @@ audited: 2026-12-04
 | Threat ID | Category | Severity | Disposition | Status | Evidence |
 |-----------|----------|----------|-------------|--------|----------|
 | T-23-01 | Elevation of Privilege | high | mitigate | CLOSED | `SFTPLocation.swift:180-196` (`isClean` rejects empty, leading "-", whitespace and control characters; user, host and alias validators), `:165` port 1...65535, `:172` URL path control characters; `SFTPService.swift:117` and `:166`, `:174`, `:188`, `:340` put `--` before the destination |
-| T-23-02 | Tampering | high | mitigate | **OPEN (blocking)** | `SFTPService.swift:16-20`: the guard compares each `Character` with "\n", "\r" and NUL. A CRLF pair is one Swift `Character` equal to none of them, so `"a\r\nrm x"` passes `quote`. See Open threats. |
+| T-23-02 | Tampering | high | mitigate | CLOSED (fixed in 4063703: guard checks unicodeScalars; CR LF case added to the quote test) | `SFTPService.swift:16-20`: the guard compares each `Character` with "\n", "\r" and NUL. A CRLF pair is one Swift `Character` equal to none of them, so `"a\r\nrm x"` passes `quote`. See Open threats. |
 | T-23-03 | Elevation of Privilege | high | mitigate | CLOSED | `SFTPService.swift:72-81` (per-launch folder, random name, `0o700`), `:93` `precondition` on path length; `SFTPLocation.swift:280` `maxLength = 86` |
 | T-23-04 | Spoofing | medium | mitigate | CLOSED | `LsParser.swift:11` splits on `isNewline`, `:65-66` keeps the last component and drops empty, "." and ".."; names are never given to a shell |
 | T-23-05 | Information Disclosure | high | mitigate | CLOSED | `SFTPLocation.swift:106-107` drops the password component; `SavedServers.swift:6-12` stores user, host, port and path only; `SavedServersTests.swift:49` asserts no password in the stored JSON |
