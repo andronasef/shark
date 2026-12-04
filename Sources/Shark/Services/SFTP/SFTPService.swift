@@ -6,6 +6,8 @@ enum SFTPError: Error, Equatable {
     case unsafePath
     case connectFailed(status: Int32, stderr: String)
     case batchFailed(status: Int32, output: String, stderr: String)
+    /// The user answered Cancel on a sign-in or host key sheet, or cancelled the connect.
+    case cancelledByUser
 }
 
 /// Turns a remote path into one safe argument of an sftp batch line.
