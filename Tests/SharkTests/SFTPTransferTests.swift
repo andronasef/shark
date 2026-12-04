@@ -167,6 +167,20 @@ final class SFTPTransferTests: XCTestCase {
         guard case .failed = row.phase else { return XCTFail("expected a failed row, got \(row.phase)") }
     }
 
+    /// A file already at the destination is not Shark's: it is neither overwritten nor removed on failure.
+    func testPromiseNeverTouchesAnExistingDestination() async throws {
+        let dir = try serverFolder("promise-existing")
+        try put("server", at: dir.appendingPathComponent("a.txt"))
+        let target = scratch.appendingPathComponent("a.txt")
+        try put("mine", at: target)
+
+        do {
+            try await SFTPTransfers.shared.fulfilPromise(location(dir.path + "/a.txt"), isDirectory: false, to: target)
+            XCTFail("an existing destination must be refused")
+        } catch {}
+        XCTAssertEqual(read(target), "mine")
+    }
+
     /// A drag from another app may only name a server the user already has (T-23-30).
     func testOnlyKnownServersAreAcceptedFromADrag() async throws {
         let stranger = SFTPServer(user: "x", host: "attacker.example", port: nil)

@@ -241,7 +241,11 @@ final class SFTPTransfers {
     /// Downloads one server item to exactly `destination`, the URL a drop target chose for a file promise
     /// (a drag out to Finder or another app). It shows the same Downloading row as any download, takes a
     /// turn under the per-server limit and can be cancelled. A failure or Cancel leaves nothing at `destination`.
+    /// `destination` must not exist yet: whatever is there on failure is Shark's to remove, never the user's.
     func fulfilPromise(_ location: SFTPLocation, isDirectory: Bool, to destination: URL, title customTitle: String? = nil) async throws {
+        guard !FileManager.default.fileExists(atPath: destination.path) else {
+            throw CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: destination.path])
+        }
         let name = (location.path as NSString).lastPathComponent
         let title = customTitle ?? L10n.format("Downloading “%@” from %@", L10n.literal(name), location.server.displayName)
         let operation = TransferOperation(control: TransferControl(title: title), kind: .download)
