@@ -82,7 +82,11 @@ final class SFTPConnections {
         if state(for: server) == .disconnected(byUser: true) { states[server] = .disconnected(byUser: false) }
     }
 
-    /// A pane found the connection dead while listing; the sidebar should say so too.
-    func noteDropped(_ server: SFTPServer) { states[server] = .failed(.connectionLost) }
+    /// A pane found the connection dead while listing; the sidebar should say so too. A listing the user's own
+    /// Disconnect cut short is not a drop.
+    func noteDropped(_ server: SFTPServer) {
+        guard state(for: server) != .disconnected(byUser: true) else { return }
+        states[server] = .failed(.connectionLost)
+    }
 }
 #endif

@@ -248,7 +248,8 @@ final class SFTPIntegrationTests: XCTestCase {
         try Data(count: 20 * 1024 * 1024).write(to: big)
         let dest = fixture.root.appendingPathComponent("up")
         try fm.createDirectory(at: dest, withIntermediateDirectories: true)
-        let partial = dest.appendingPathComponent("big.bin")
+        // The upload runs under a hidden temporary name until it is whole.
+        let uploading = { ((try? fm.contentsOfDirectory(atPath: dest.path)) ?? []).contains { $0.hasSuffix(".shark-partial") } }
         // About 5 MB/s, so the upload is still running when the disconnect lands.
         await SFTPService.shared.setBandwidthLimit(40_000)
 
@@ -256,11 +257,11 @@ final class SFTPIntegrationTests: XCTestCase {
         FileClipboardService.shared.copy([big])
         let nav = NavigationState(initialURL: location(dest.path).url)
         let paste = Task { await nav.paste() }
-        for _ in 0..<100 where !(transfers.hasRunning(on: fixture.server) && fm.fileExists(atPath: partial.path)) {
+        for _ in 0..<100 where !(transfers.hasRunning(on: fixture.server) && uploading()) {
             try await Task.sleep(for: .milliseconds(100))
         }
         XCTAssertTrue(transfers.hasRunning(on: fixture.server), "no upload was running")
-        XCTAssertTrue(fm.fileExists(atPath: partial.path), "nothing reached the server yet")
+        XCTAssertTrue(uploading(), "nothing reached the server yet")
 
         // Saying no leaves the upload and the connection alone.
         var asked = 0
@@ -276,7 +277,7 @@ final class SFTPIntegrationTests: XCTestCase {
         await paste.value
 
         XCTAssertFalse(transfers.hasRunning(on: fixture.server))
-        XCTAssertFalse(fm.fileExists(atPath: partial.path), "a half-written file was left on the server")
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: dest.path), [], "a half-written file was left on the server")
         XCTAssertEqual(SFTPConnections.shared.state(for: fixture.server), .disconnected(byUser: true))
         // With nothing running there is nothing to ask.
         let again = await SFTPConnections.shared.disconnect(fixture.server) { _ in asked += 1; return false }
