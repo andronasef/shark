@@ -5,17 +5,17 @@ milestone_name: Everyday Mac Workflows
 current_phase: 23
 current_phase_name: "Network Connections: SFTP"
 status: executing
-stopped_at: Completed 23-01-PLAN.md
-last_updated: "2026-12-04T08:14:46.789Z"
+stopped_at: Completed 23-02-PLAN.md
+last_updated: "2026-12-04T08:25:18.216Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 23 execution started
-state_head: e6f8ee72c5c96acf3778e70467674dab5d1b7b7d
+state_head: bb82c77d35b02b9108d242d01592fc3660657268
 progress:
   total_phases: 12
   completed_phases: 8
   total_plans: 16
-  completed_plans: 2
-  percent: 13
+  completed_plans: 3
+  percent: 19
 ---
 
 # Project State
@@ -30,11 +30,11 @@ See: .planning/PROJECT.md (updated 2026-11-06)
 ## Current Position
 
 Phase: 23 (Network Connections: SFTP) — EXECUTING
-Plan: 2 of 15
+Plan: 3 of 15
 Status: Ready to execute
 Last activity: 2026-12-04 — Phase 23 execution started
 
-Progress: [█░░░░░░░░░] 13% (0/20 phases complete)
+Progress: [██░░░░░░░░] 19% (0/20 phases complete)
 
 ## Accumulated Context
 
@@ -75,8 +75,8 @@ None at initialization. Human system privacy prompts, iCloud account states, net
 
 ## Session Continuity
 
-**Last session:** 2026-12-04T08:14:46.530Z
-**Stopped at:** Completed 23-01-PLAN.md
+**Last session:** 2026-12-04T08:25:17.887Z
+**Stopped at:** Completed 23-02-PLAN.md
 **Resume file:** None
 
 Resume with gsd-autonomous at Phase 12. The task is all three groups, not planning alone. Preserve phase context/plans/summaries/verification and update this state after each phase.
@@ -86,8 +86,11 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 23 P01 | 30 min | 3 tasks | 18 files |
+| Phase 23 P02 | 15 min | 3 tasks | 19 files |
 
 ## Decisions
 
 - [Phase 23]: SFTP batch quoting: double quotes with only backslash and double quote escaped; glob characters are never escaped (sftp treats quoted args literally, A2 probe)
 - [Phase 23]: isDirectory for remote symlinks compares pwd before and after a best-effort -cd
+- [Phase 23]: Suggestion rows filter on title or address so a click that fills the field keeps the row (double-click connects)
+- [Phase 23]: Return on a highlighted suggestion is handled in connect() by copying the selected row first

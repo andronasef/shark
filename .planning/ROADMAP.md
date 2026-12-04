@@ -250,10 +250,10 @@ After every phase passes, run the autonomous milestone lifecycle: audit all 47 r
   5. Recent servers persist without secrets; disconnect, dropped connections and auth failures are clear and recoverable; App Store build shows no SFTP entry points.
   6. PRODUCT.md, Help (MouseHelp.zones if mouse bindings change), features catalog, CHANGELOG and all 8 Localizable.strings are updated; swift test passes; verified against a real local sshd.
 
-**Plans**: 1/15 plans executed
+**Plans**: 2/15 plans executed
 Plans:
 - [x] 23-01-PLAN.md — SFTP service layer and a remote folder listed in a pane against a throwaway local sshd, plus the Wave 0 probes.
-- [ ] 23-02-PLAN.md — Connect to Server for sftp addresses, saved servers without secrets, ssh-config suggestions and remote session restore.
+- [x] 23-02-PLAN.md — Connect to Server for sftp addresses, saved servers without secrets, ssh-config suggestions and remote session restore.
 - [ ] 23-03-PLAN.md — Native ssh prompts: askpass over a token-checked socket, credential and host-key sheets, Keychain secrets.
 - [ ] 23-04-PLAN.md — Remote pane connection states, failure classification, Reconnect and silent reconnect.
 - [ ] 23-05-PLAN.md — Remote navigation: Back/Forward/Up, symlinked folders, server-rooted path bar, ⌘L, tab and window titles.
