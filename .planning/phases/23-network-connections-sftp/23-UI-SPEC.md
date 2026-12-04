@@ -1,7 +1,8 @@
 ---
 phase: "23"
 slug: "network-connections-sftp"
-status: draft
+status: approved
+reviewed_at: "2026-12-04"
 shadcn_initialized: false
 preset: none
 created: "2026-12-04"
