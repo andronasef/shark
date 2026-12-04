@@ -1042,15 +1042,12 @@
 "Reconnect" = "重新连接";
 "%@ — %@" = "%@ — %@";
 "Uploading “%@” to %@" = "正在将“%@”上传到 %@";
-"Uploading %d items to %@" = "正在将 %d 个项目上传到 %@";
 "Uploading…" = "正在上传…";
 "Waiting for other transfers" = "正在等待其他传输";
 "Retry" = "重试";
 "Dismiss" = "忽略";
 "Downloading “%@” from %@" = "正在下载“%@”（来自 %@）";
-"Downloading %d items from %@" = "正在下载 %d 个项目（来自 %@）";
 "Moving “%@” to %@" = "正在将“%@”移动到 %@";
-"Moving %d items to %@" = "正在将 %d 个项目移动到 %@";
 "Permission denied on the server." = "服务器上的权限被拒绝。";
 "The file no longer exists on the server." = "该文件已不在服务器上。";
 "Connection lost." = "连接已断开。";
@@ -1059,9 +1056,7 @@
 "The transfer couldn’t be completed." = "无法完成传输。";
 "Replacing a file on the server can’t be undone." = "替换服务器上的文件后无法撤销。";
 "Delete Permanently…" = "永久删除…";
-"Delete %d Items Permanently…" = "永久删除 %d 个项目…";
 "Delete “%@” permanently?" = "要永久删除“%@”吗？";
-"Delete %d items permanently?" = "要永久删除 %d 个项目吗？";
 "It will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "它将立即从服务器删除。服务器没有废纸篓,因此无法撤销。";
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "该文件夹及其中所有内容将立即从服务器删除。服务器没有废纸篓,因此无法撤销。";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "它们将立即从服务器删除。服务器没有废纸篓,因此无法撤销。";
@@ -1075,7 +1070,6 @@
 "Opening “%@”" = "正在打开“%@”";
 "Uploaded “%@”" = "已上传“%@”";
 "Not uploaded" = "未上传";
-"%d not uploaded" = "%d 个未上传";
 "Show Copy" = "显示副本";
 "Discard" = "放弃";
 "Overwrite" = "覆盖";
@@ -1086,7 +1080,6 @@
 "The edited copy on this Mac will be deleted. The file on the server stays as it is." = "这台 Mac 上已编辑的副本将被删除。服务器上的文件保持原样。";
 "Quit with unsent changes?" = "要在有未发送的更改时退出吗？";
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "你编辑的 1 个文件尚未上传到服务器。如果现在退出，该更改将会丢失。";
-"%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "你编辑的 %d 个文件尚未上传到服务器。如果现在退出，这些更改将会丢失。";
 "Quit Anyway" = "仍然退出";
 "Preparing preview of “%@”" = "正在准备“%@”的预览";
 "Too large to preview (over 50 MB). Open it to view." = "文件过大,无法预览(超过 50 MB)。请打开查看。";

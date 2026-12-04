@@ -1042,15 +1042,12 @@
 "Reconnect" = "Reconnect";
 "%@ — %@" = "%@ — %@";
 "Uploading “%@” to %@" = "Uploading “%@” to %@";
-"Uploading %d items to %@" = "Uploading %d items to %@";
 "Uploading…" = "Uploading…";
 "Waiting for other transfers" = "Waiting for other transfers";
 "Retry" = "Retry";
 "Dismiss" = "Dismiss";
 "Downloading “%@” from %@" = "Downloading “%@” from %@";
-"Downloading %d items from %@" = "Downloading %d items from %@";
 "Moving “%@” to %@" = "Moving “%@” to %@";
-"Moving %d items to %@" = "Moving %d items to %@";
 "Permission denied on the server." = "Permission denied on the server.";
 "The file no longer exists on the server." = "The file no longer exists on the server.";
 "Connection lost." = "Connection lost.";
@@ -1059,9 +1056,7 @@
 "The transfer couldn’t be completed." = "The transfer couldn’t be completed.";
 "Replacing a file on the server can’t be undone." = "Replacing a file on the server can’t be undone.";
 "Delete Permanently…" = "Delete Permanently…";
-"Delete %d Items Permanently…" = "Delete %d Items Permanently…";
 "Delete “%@” permanently?" = "Delete “%@” permanently?";
-"Delete %d items permanently?" = "Delete %d items permanently?";
 "It will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "It will be deleted from the server right away. The server has no Trash, so this can’t be undone.";
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone.";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "They will be deleted from the server right away. The server has no Trash, so this can’t be undone.";
@@ -1075,7 +1070,6 @@
 "Opening “%@”" = "Opening “%@”";
 "Uploaded “%@”" = "Uploaded “%@”";
 "Not uploaded" = "Not uploaded";
-"%d not uploaded" = "%d not uploaded";
 "Show Copy" = "Show Copy";
 "Discard" = "Discard";
 "Overwrite" = "Overwrite";
@@ -1086,7 +1080,6 @@
 "The edited copy on this Mac will be deleted. The file on the server stays as it is." = "The edited copy on this Mac will be deleted. The file on the server stays as it is.";
 "Quit with unsent changes?" = "Quit with unsent changes?";
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost.";
-"%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost.";
 "Quit Anyway" = "Quit Anyway";
 "Preparing preview of “%@”" = "Preparing preview of “%@”";
 "Too large to preview (over 50 MB). Open it to view." = "Too large to preview (over 50 MB). Open it to view.";

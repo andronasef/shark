@@ -1042,15 +1042,12 @@
 "Reconnect" = "再接続";
 "%@ — %@" = "%@ — %@";
 "Uploading “%@” to %@" = "「%@」を%@にアップロード中";
-"Uploading %d items to %@" = "%d項目を%@にアップロード中";
 "Uploading…" = "アップロード中…";
 "Waiting for other transfers" = "ほかの転送を待機中";
 "Retry" = "再試行";
 "Dismiss" = "閉じる";
 "Downloading “%@” from %@" = "「%@」を%@からダウンロード中";
-"Downloading %d items from %@" = "%d項目を%@からダウンロード中";
 "Moving “%@” to %@" = "「%@」を%@に移動中";
-"Moving %d items to %@" = "%d項目を%@に移動中";
 "Permission denied on the server." = "サーバ上で権限が拒否されました。";
 "The file no longer exists on the server." = "このファイルはサーバ上に存在しなくなりました。";
 "Connection lost." = "接続が切断されました。";
@@ -1059,9 +1056,7 @@
 "The transfer couldn’t be completed." = "転送を完了できませんでした。";
 "Replacing a file on the server can’t be undone." = "サーバ上のファイルを置き換えると、元に戻せません。";
 "Delete Permanently…" = "完全に削除…";
-"Delete %d Items Permanently…" = "%d 個の項目を完全に削除…";
 "Delete “%@” permanently?" = "“%@”を完全に削除しますか？";
-"Delete %d items permanently?" = "%d 個の項目を完全に削除しますか？";
 "It will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "サーバから今すぐ削除されます。サーバにはゴミ箱がないため、この操作は取り消せません。";
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "フォルダとその中身がサーバから今すぐ削除されます。サーバにはゴミ箱がないため、この操作は取り消せません。";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "サーバから今すぐ削除されます。サーバにはゴミ箱がないため、この操作は取り消せません。";
@@ -1075,7 +1070,6 @@
 "Opening “%@”" = "「%@」を開いています";
 "Uploaded “%@”" = "「%@」をアップロードしました";
 "Not uploaded" = "未アップロード";
-"%d not uploaded" = "%d件が未アップロード";
 "Show Copy" = "コピーを表示";
 "Discard" = "破棄";
 "Overwrite" = "上書き";
@@ -1086,7 +1080,6 @@
 "The edited copy on this Mac will be deleted. The file on the server stays as it is." = "このMac上の編集したコピーは削除されます。サーバ上のファイルはそのままです。";
 "Quit with unsent changes?" = "未送信の変更があるまま終了しますか？";
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "編集した1個のファイルがサーバにアップロードされていません。今終了すると、その変更は失われます。";
-"%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "編集した%d個のファイルがサーバにアップロードされていません。今終了すると、それらの変更は失われます。";
 "Quit Anyway" = "このまま終了";
 "Preparing preview of “%@”" = "「%@」のプレビューを準備しています";
 "Too large to preview (over 50 MB). Open it to view." = "プレビューするには大きすぎます(50 MB 超)。開いて表示してください。";

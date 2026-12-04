@@ -66,6 +66,60 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(L10n.text("General"), "Allgemein")
     }
 
+    /// Count-bearing strings from the SFTP phase; the English format string is the key.
+    private static let pluralKeys = [
+        "Uploading %d items to %@", "Downloading %d items from %@", "Moving %d items to %@",
+        "%d not uploaded",
+        "%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost.",
+        "Delete %d items permanently?", "Delete %d Items Permanently…",
+    ]
+
+    private func pluralTable(_ language: AppLanguage) throws -> [String: [String: Any]] {
+        let url = try XCTUnwrap(AppLocalization.bundle(for: language).url(forResource: "Localizable", withExtension: "stringsdict"), language.rawValue)
+        return try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: [String: Any]])
+    }
+
+    func testPluralKeysMatchAcrossLanguages() throws {
+        let english = try pluralTable(.en)
+        for key in Self.pluralKeys { XCTAssertNotNil(english[key], "en is missing \(key)") }
+        for language in AppLanguage.allCases where language != .system {
+            let table = try pluralTable(language)
+            XCTAssertEqual(Set(table.keys), Set(english.keys), language.rawValue)
+            let bundle = AppLocalization.bundle(for: language)
+            let locale = Locale(identifier: language.rawValue)
+            for key in Self.pluralKeys {
+                let value = try XCTUnwrap((table[key]?["value"]) as? [String: String], "\(language.rawValue): \(key)")
+                XCTAssertNotNil(value["other"], "\(language.rawValue) needs an other form: \(key)")
+                if language == .ar {
+                    for category in ["zero", "one", "two", "few", "many", "other"] { XCTAssertNotNil(value[category], "ar \(category): \(key)") }
+                }
+                let format = bundle.localizedString(forKey: key, value: key, table: nil)
+                for count in [1, 2, 5] {
+                    let result = key.contains("%@")
+                        ? String(format: format, locale: locale, count, "host")
+                        : String(format: format, locale: locale, count)
+                    XCTAssertFalse(result.isEmpty, "\(language.rawValue) \(count): \(key)")
+                    let digits = [String(count), NumberFormatter.localizedString(from: NSNumber(value: count), number: .none)]
+                    XCTAssertTrue(digits.contains { result.contains($0) }, "\(language.rawValue) \(count) lost its number: \(result)")
+                    if key.contains("%@") { XCTAssertTrue(result.contains("host"), "\(language.rawValue) lost its server: \(result)") }
+                    if language != .en { XCTAssertNotEqual(result, key, "\(language.rawValue) is untranslated: \(key)") }
+                }
+            }
+        }
+    }
+
+    func testPluralFormsFollowEachLanguagesRules() throws {
+        func text(_ key: String, _ count: Int, _ language: AppLanguage) -> String {
+            String(format: AppLocalization.bundle(for: language).localizedString(forKey: key, value: key, table: nil),
+                   locale: Locale(identifier: language.rawValue), count)
+        }
+        XCTAssertEqual(text("Delete %d items permanently?", 1, .en), "Delete 1 item permanently?")
+        XCTAssertEqual(text("Delete %d items permanently?", 3, .en), "Delete 3 items permanently?")
+        XCTAssertEqual(text("%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost.", 1, .en),
+                       "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost.")
+        XCTAssertEqual(text("%d not uploaded", 3, .en), "3 not uploaded")
+    }
+
     private func formatTokens(_ value: String) -> [String] {
         let expression = try! NSRegularExpression(pattern: "%[0-9$.*]*[d@fslu]")
         return expression.matches(in: value, range: NSRange(value.startIndex..., in: value)).map {

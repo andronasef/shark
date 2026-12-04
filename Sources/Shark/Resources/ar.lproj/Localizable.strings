@@ -1042,15 +1042,12 @@
 "Reconnect" = "إعادة الاتصال";
 "%@ — %@" = "%@ — %@";
 "Uploading “%@” to %@" = "رفع «%@» إلى %@";
-"Uploading %d items to %@" = "رفع %d عناصر إلى %@";
 "Uploading…" = "جارٍ الرفع…";
 "Waiting for other transfers" = "في انتظار عمليات النقل الأخرى";
 "Retry" = "إعادة المحاولة";
 "Dismiss" = "تجاهل";
 "Downloading “%@” from %@" = "تنزيل «%@» من %@";
-"Downloading %d items from %@" = "تنزيل %d عناصر من %@";
 "Moving “%@” to %@" = "نقل «%@» إلى %@";
-"Moving %d items to %@" = "نقل %d عناصر إلى %@";
 "Permission denied on the server." = "تم رفض الإذن على الخادم.";
 "The file no longer exists on the server." = "لم يعد الملف موجودًا على الخادم.";
 "Connection lost." = "انقطع الاتصال.";
@@ -1059,9 +1056,7 @@
 "The transfer couldn’t be completed." = "تعذر إكمال النقل.";
 "Replacing a file on the server can’t be undone." = "لا يمكن التراجع عن استبدال ملف على الخادم.";
 "Delete Permanently…" = "حذف نهائي…";
-"Delete %d Items Permanently…" = "حذف %d عناصر نهائيًا…";
 "Delete “%@” permanently?" = "هل تريد حذف “%@” نهائيًا؟";
-"Delete %d items permanently?" = "هل تريد حذف %d عناصر نهائيًا؟";
 "It will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "سيتم حذفه من الخادم فورًا. لا يحتوي الخادم على سلة محذوفات، لذا لا يمكن التراجع عن ذلك.";
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "سيتم حذف المجلد وكل ما فيه من الخادم فورًا. لا يحتوي الخادم على سلة محذوفات، لذا لا يمكن التراجع عن ذلك.";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "سيتم حذفها من الخادم فورًا. لا يحتوي الخادم على سلة محذوفات، لذا لا يمكن التراجع عن ذلك.";
@@ -1075,7 +1070,6 @@
 "Opening “%@”" = "فتح «%@»";
 "Uploaded “%@”" = "تم رفع «%@»";
 "Not uploaded" = "لم يتم الرفع";
-"%d not uploaded" = "%d لم يتم رفعها";
 "Show Copy" = "إظهار النسخة";
 "Discard" = "تجاهل التعديلات";
 "Overwrite" = "استبدال";
@@ -1086,7 +1080,6 @@
 "The edited copy on this Mac will be deleted. The file on the server stays as it is." = "سيتم حذف النسخة المعدّلة على هذا الـ Mac. يبقى الملف على الخادم كما هو.";
 "Quit with unsent changes?" = "هل تريد الإنهاء مع وجود تغييرات لم تُرسل؟";
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "لم يتم رفع ملف واحد قمت بتعديله إلى الخادم. إذا أنهيت الآن فسيضيع التغيير.";
-"%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "لم يتم رفع %d ملفات قمت بتعديلها إلى الخادم. إذا أنهيت الآن فستضيع التغييرات.";
 "Quit Anyway" = "إنهاء على أي حال";
 "Preparing preview of “%@”" = "جارٍ تجهيز المعاينة لـ «%@»";
 "Too large to preview (over 50 MB). Open it to view." = "كبير جدًا للمعاينة (أكثر من 50 ميغابايت). افتحه لعرضه.";

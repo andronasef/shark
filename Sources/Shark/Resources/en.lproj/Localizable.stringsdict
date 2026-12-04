@@ -50,5 +50,115 @@
 			<string>%d tabs</string>
 		</dict>
 	</dict>
+	<key>Uploading %d items to %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Uploading %1$d item to %2$@</string>
+			<key>other</key>
+			<string>Uploading %1$d items to %2$@</string>
+		</dict>
+	</dict>
+	<key>Downloading %d items from %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Downloading %1$d item from %2$@</string>
+			<key>other</key>
+			<string>Downloading %1$d items from %2$@</string>
+		</dict>
+	</dict>
+	<key>Moving %d items to %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Moving %1$d item to %2$@</string>
+			<key>other</key>
+			<string>Moving %1$d items to %2$@</string>
+		</dict>
+	</dict>
+	<key>%d not uploaded</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d not uploaded</string>
+		</dict>
+	</dict>
+	<key>%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d file you edited hasn’t been uploaded to the server. If you quit now, the change is lost.</string>
+			<key>other</key>
+			<string>%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost.</string>
+		</dict>
+	</dict>
+	<key>Delete %d items permanently?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Delete %d item permanently?</string>
+			<key>other</key>
+			<string>Delete %d items permanently?</string>
+		</dict>
+	</dict>
+	<key>Delete %d Items Permanently…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Delete %d Item Permanently…</string>
+			<key>other</key>
+			<string>Delete %d Items Permanently…</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

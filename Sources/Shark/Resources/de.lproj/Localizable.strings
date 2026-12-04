@@ -1042,15 +1042,12 @@
 "Reconnect" = "Erneut verbinden";
 "%@ — %@" = "%@ — %@";
 "Uploading “%@” to %@" = "„%@“ wird auf %@ hochgeladen";
-"Uploading %d items to %@" = "%d Objekte werden auf %@ hochgeladen";
 "Uploading…" = "Wird hochgeladen …";
 "Waiting for other transfers" = "Warten auf andere Übertragungen";
 "Retry" = "Erneut versuchen";
 "Dismiss" = "Ausblenden";
 "Downloading “%@” from %@" = "„%@“ wird von %@ heruntergeladen";
-"Downloading %d items from %@" = "%d Objekte werden von %@ heruntergeladen";
 "Moving “%@” to %@" = "„%@“ wird nach %@ verschoben";
-"Moving %d items to %@" = "%d Objekte werden nach %@ verschoben";
 "Permission denied on the server." = "Zugriff auf dem Server verweigert.";
 "The file no longer exists on the server." = "Die Datei existiert auf dem Server nicht mehr.";
 "Connection lost." = "Verbindung unterbrochen.";
@@ -1059,9 +1056,7 @@
 "The transfer couldn’t be completed." = "Die Übertragung konnte nicht abgeschlossen werden.";
 "Replacing a file on the server can’t be undone." = "Das Ersetzen einer Datei auf dem Server kann nicht rückgängig gemacht werden.";
 "Delete Permanently…" = "Endgültig löschen …";
-"Delete %d Items Permanently…" = "%d Objekte endgültig löschen …";
 "Delete “%@” permanently?" = "„%@“ endgültig löschen?";
-"Delete %d items permanently?" = "%d Objekte endgültig löschen?";
 "It will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Es wird sofort vom Server gelöscht. Der Server hat keinen Papierkorb, daher kann dies nicht rückgängig gemacht werden.";
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Der Ordner und alles darin wird sofort vom Server gelöscht. Der Server hat keinen Papierkorb, daher kann dies nicht rückgängig gemacht werden.";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Sie werden sofort vom Server gelöscht. Der Server hat keinen Papierkorb, daher kann dies nicht rückgängig gemacht werden.";
@@ -1075,7 +1070,6 @@
 "Opening “%@”" = "„%@“ wird geöffnet";
 "Uploaded “%@”" = "„%@“ hochgeladen";
 "Not uploaded" = "Nicht hochgeladen";
-"%d not uploaded" = "%d nicht hochgeladen";
 "Show Copy" = "Kopie anzeigen";
 "Discard" = "Verwerfen";
 "Overwrite" = "Überschreiben";
@@ -1086,7 +1080,6 @@
 "The edited copy on this Mac will be deleted. The file on the server stays as it is." = "Die bearbeitete Kopie auf diesem Mac wird gelöscht. Die Datei auf dem Server bleibt unverändert.";
 "Quit with unsent changes?" = "Mit nicht gesendeten Änderungen beenden?";
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "1 Datei, die du bearbeitet hast, wurde nicht auf den Server hochgeladen. Wenn du jetzt beendest, geht die Änderung verloren.";
-"%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "%d Dateien, die du bearbeitet hast, wurden nicht auf den Server hochgeladen. Wenn du jetzt beendest, gehen die Änderungen verloren.";
 "Quit Anyway" = "Trotzdem beenden";
 "Preparing preview of “%@”" = "Vorschau für „%@“ wird vorbereitet";
 "Too large to preview (over 50 MB). Open it to view." = "Zu groß für die Vorschau (über 50 MB). Öffnen Sie die Datei, um sie anzusehen.";

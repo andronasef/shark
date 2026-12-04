@@ -74,5 +74,173 @@
 			<string>%d علامة تبويب</string>
 		</dict>
 	</dict>
+	<key>Uploading %d items to %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>رفع %1$d عناصر إلى %2$@</string>
+			<key>one</key>
+			<string>رفع %1$d عنصر إلى %2$@</string>
+			<key>two</key>
+			<string>رفع %1$d عنصرين إلى %2$@</string>
+			<key>few</key>
+			<string>رفع %1$d عناصر إلى %2$@</string>
+			<key>many</key>
+			<string>رفع %1$d عنصرًا إلى %2$@</string>
+			<key>other</key>
+			<string>رفع %1$d عنصر إلى %2$@</string>
+		</dict>
+	</dict>
+	<key>Downloading %d items from %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>تنزيل %1$d عناصر من %2$@</string>
+			<key>one</key>
+			<string>تنزيل %1$d عنصر من %2$@</string>
+			<key>two</key>
+			<string>تنزيل %1$d عنصرين من %2$@</string>
+			<key>few</key>
+			<string>تنزيل %1$d عناصر من %2$@</string>
+			<key>many</key>
+			<string>تنزيل %1$d عنصرًا من %2$@</string>
+			<key>other</key>
+			<string>تنزيل %1$d عنصر من %2$@</string>
+		</dict>
+	</dict>
+	<key>Moving %d items to %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>نقل %1$d عناصر إلى %2$@</string>
+			<key>one</key>
+			<string>نقل %1$d عنصر إلى %2$@</string>
+			<key>two</key>
+			<string>نقل %1$d عنصرين إلى %2$@</string>
+			<key>few</key>
+			<string>نقل %1$d عناصر إلى %2$@</string>
+			<key>many</key>
+			<string>نقل %1$d عنصرًا إلى %2$@</string>
+			<key>other</key>
+			<string>نقل %1$d عنصر إلى %2$@</string>
+		</dict>
+	</dict>
+	<key>%d not uploaded</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>%d ملفات لم تُرفع</string>
+			<key>one</key>
+			<string>%d ملف لم يُرفع</string>
+			<key>two</key>
+			<string>%d ملفان لم يُرفعا</string>
+			<key>few</key>
+			<string>%d ملفات لم تُرفع</string>
+			<key>many</key>
+			<string>%d ملفًا لم تُرفع</string>
+			<key>other</key>
+			<string>%d ملف لم يُرفع</string>
+		</dict>
+	</dict>
+	<key>%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>لم يتم رفع %d ملفات قمت بتعديلها إلى الخادم. إذا أنهيت الآن فستضيع التغييرات.</string>
+			<key>one</key>
+			<string>لم يتم رفع %d ملف قمت بتعديله إلى الخادم. إذا أنهيت الآن فسيضيع التغيير.</string>
+			<key>two</key>
+			<string>لم يتم رفع %d ملفين قمت بتعديلهما إلى الخادم. إذا أنهيت الآن فستضيع التغييرات.</string>
+			<key>few</key>
+			<string>لم يتم رفع %d ملفات قمت بتعديلها إلى الخادم. إذا أنهيت الآن فستضيع التغييرات.</string>
+			<key>many</key>
+			<string>لم يتم رفع %d ملفًا قمت بتعديلها إلى الخادم. إذا أنهيت الآن فستضيع التغييرات.</string>
+			<key>other</key>
+			<string>لم يتم رفع %d ملف قمت بتعديلها إلى الخادم. إذا أنهيت الآن فستضيع التغييرات.</string>
+		</dict>
+	</dict>
+	<key>Delete %d items permanently?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>هل تريد حذف %d عناصر نهائيًا؟</string>
+			<key>one</key>
+			<string>هل تريد حذف %d عنصر نهائيًا؟</string>
+			<key>two</key>
+			<string>هل تريد حذف %d عنصرين نهائيًا؟</string>
+			<key>few</key>
+			<string>هل تريد حذف %d عناصر نهائيًا؟</string>
+			<key>many</key>
+			<string>هل تريد حذف %d عنصرًا نهائيًا؟</string>
+			<key>other</key>
+			<string>هل تريد حذف %d عنصر نهائيًا؟</string>
+		</dict>
+	</dict>
+	<key>Delete %d Items Permanently…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>حذف %d عناصر نهائيًا…</string>
+			<key>one</key>
+			<string>حذف %d عنصر نهائيًا…</string>
+			<key>two</key>
+			<string>حذف %d عنصرين نهائيًا…</string>
+			<key>few</key>
+			<string>حذف %d عناصر نهائيًا…</string>
+			<key>many</key>
+			<string>حذف %d عنصرًا نهائيًا…</string>
+			<key>other</key>
+			<string>حذف %d عنصر نهائيًا…</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

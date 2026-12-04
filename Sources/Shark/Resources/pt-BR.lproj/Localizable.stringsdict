@@ -50,5 +50,117 @@
 			<string>%d abas</string>
 		</dict>
 	</dict>
+	<key>Uploading %d items to %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Enviando %1$d item para %2$@</string>
+			<key>other</key>
+			<string>Enviando %1$d itens para %2$@</string>
+		</dict>
+	</dict>
+	<key>Downloading %d items from %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Baixando %1$d item de %2$@</string>
+			<key>other</key>
+			<string>Baixando %1$d itens de %2$@</string>
+		</dict>
+	</dict>
+	<key>Moving %d items to %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Movendo %1$d item para %2$@</string>
+			<key>other</key>
+			<string>Movendo %1$d itens para %2$@</string>
+		</dict>
+	</dict>
+	<key>%d not uploaded</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d não enviado</string>
+			<key>other</key>
+			<string>%d não enviados</string>
+		</dict>
+	</dict>
+	<key>%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d arquivo que você editou não foi enviado ao servidor. Se você sair agora, a alteração será perdida.</string>
+			<key>other</key>
+			<string>%d arquivos que você editou não foram enviados ao servidor. Se você sair agora, as alterações serão perdidas.</string>
+		</dict>
+	</dict>
+	<key>Delete %d items permanently?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Excluir %d item permanentemente?</string>
+			<key>other</key>
+			<string>Excluir %d itens permanentemente?</string>
+		</dict>
+	</dict>
+	<key>Delete %d Items Permanently…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Excluir %d item permanentemente…</string>
+			<key>other</key>
+			<string>Excluir %d itens permanentemente…</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

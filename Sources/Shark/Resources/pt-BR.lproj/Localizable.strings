@@ -1042,15 +1042,12 @@
 "Reconnect" = "Reconectar";
 "%@ — %@" = "%@ — %@";
 "Uploading “%@” to %@" = "Enviando “%@” para %@";
-"Uploading %d items to %@" = "Enviando %d itens para %@";
 "Uploading…" = "Enviando…";
 "Waiting for other transfers" = "Aguardando outras transferências";
 "Retry" = "Tentar novamente";
 "Dismiss" = "Dispensar";
 "Downloading “%@” from %@" = "Baixando “%@” de %@";
-"Downloading %d items from %@" = "Baixando %d itens de %@";
 "Moving “%@” to %@" = "Movendo “%@” para %@";
-"Moving %d items to %@" = "Movendo %d itens para %@";
 "Permission denied on the server." = "Permissão negada no servidor.";
 "The file no longer exists on the server." = "O arquivo não existe mais no servidor.";
 "Connection lost." = "Conexão perdida.";
@@ -1059,9 +1056,7 @@
 "The transfer couldn’t be completed." = "Não foi possível concluir a transferência.";
 "Replacing a file on the server can’t be undone." = "Substituir um arquivo no servidor não pode ser desfeito.";
 "Delete Permanently…" = "Excluir permanentemente…";
-"Delete %d Items Permanently…" = "Excluir %d itens permanentemente…";
 "Delete “%@” permanently?" = "Excluir “%@” permanentemente?";
-"Delete %d items permanently?" = "Excluir %d itens permanentemente?";
 "It will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Ele será excluído do servidor imediatamente. O servidor não tem lixeira, então isso não pode ser desfeito.";
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "A pasta e tudo o que há nela serão excluídos do servidor imediatamente. O servidor não tem lixeira, então isso não pode ser desfeito.";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Eles serão excluídos do servidor imediatamente. O servidor não tem lixeira, então isso não pode ser desfeito.";
@@ -1075,7 +1070,6 @@
 "Opening “%@”" = "Abrindo “%@”";
 "Uploaded “%@”" = "“%@” enviado";
 "Not uploaded" = "Não enviado";
-"%d not uploaded" = "%d não enviado(s)";
 "Show Copy" = "Mostrar cópia";
 "Discard" = "Descartar";
 "Overwrite" = "Substituir";
@@ -1086,7 +1080,6 @@
 "The edited copy on this Mac will be deleted. The file on the server stays as it is." = "A cópia editada neste Mac será excluída. O arquivo no servidor permanece como está.";
 "Quit with unsent changes?" = "Sair com alterações não enviadas?";
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "1 arquivo que você editou não foi enviado ao servidor. Se você sair agora, a alteração será perdida.";
-"%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "%d arquivos que você editou não foram enviados ao servidor. Se você sair agora, as alterações serão perdidas.";
 "Quit Anyway" = "Sair mesmo assim";
 "Preparing preview of “%@”" = "Preparando a pré-visualização de “%@”";
 "Too large to preview (over 50 MB). Open it to view." = "Grande demais para pré-visualizar (mais de 50 MB). Abra para ver.";
