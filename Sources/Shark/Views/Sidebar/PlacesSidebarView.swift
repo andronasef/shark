@@ -190,6 +190,10 @@ public struct PlacesSidebarView: View {
                 }
                 }
 
+                #if Sparkle
+                ServersSidebarSection(navigationState: navigationState, workspace: workspace, focus: $sidebarFocus)
+                #endif
+
                 SidebarSectionGroup("Tags", focus: $sidebarFocus) {
                     ForEach(TagLibrary.shared.tags, id: \.name) { tag in tagRow(tag) }
                 }
@@ -539,6 +543,13 @@ public struct PlacesSidebarView: View {
             order.append("Locations:header")
             if expanded("Locations") { order += visibleLocations.map { "Locations:" + $0.url.path } }
         }
+        #if Sparkle
+        let servers = SavedServers.shared.servers
+        if !servers.isEmpty {
+            order.append("Servers:header")
+            if expanded("Servers") { order += servers.map { ServerRowLabel.rowID($0.server) } }
+        }
+        #endif
         order.append("Tags:header")
         if expanded("Tags") { order += TagLibrary.shared.tags.map { "Tags:" + $0.name } }
         let current = sidebarFocus.flatMap { order.firstIndex(of: $0) } ?? (offset > 0 ? -1 : order.count)

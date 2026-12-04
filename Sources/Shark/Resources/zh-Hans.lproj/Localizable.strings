@@ -1090,3 +1090,4 @@
 "Quit Anyway" = "仍然退出";
 "Preparing preview of “%@”" = "正在准备“%@”的预览";
 "Too large to preview (over 50 MB). Open it to view." = "文件过大,无法预览(超过 50 MB)。请打开查看。";
+"Servers" = "服务器";

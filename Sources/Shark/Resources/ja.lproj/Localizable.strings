@@ -1090,3 +1090,4 @@
 "Quit Anyway" = "このまま終了";
 "Preparing preview of “%@”" = "「%@」のプレビューを準備しています";
 "Too large to preview (over 50 MB). Open it to view." = "プレビューするには大きすぎます(50 MB 超)。開いて表示してください。";
+"Servers" = "サーバ";
