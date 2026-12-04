@@ -1089,3 +1089,4 @@
 "%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "%d Dateien, die du bearbeitet hast, wurden nicht auf den Server hochgeladen. Wenn du jetzt beendest, gehen die Änderungen verloren.";
 "Quit Anyway" = "Trotzdem beenden";
 "Preparing preview of “%@”" = "Vorschau für „%@“ wird vorbereitet";
+"Too large to preview (over 50 MB). Open it to view." = "Zu groß für die Vorschau (über 50 MB). Öffnen Sie die Datei, um sie anzusehen.";

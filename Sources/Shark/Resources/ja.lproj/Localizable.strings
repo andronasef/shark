@@ -1089,3 +1089,4 @@
 "%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "編集した%d個のファイルがサーバにアップロードされていません。今終了すると、それらの変更は失われます。";
 "Quit Anyway" = "このまま終了";
 "Preparing preview of “%@”" = "「%@」のプレビューを準備しています";
+"Too large to preview (over 50 MB). Open it to view." = "プレビューするには大きすぎます(50 MB 超)。開いて表示してください。";

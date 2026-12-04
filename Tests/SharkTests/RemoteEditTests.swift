@@ -1,5 +1,6 @@
 #if Sparkle
 import AppKit
+import QuickLookUI
 import XCTest
 @testable import Shark
 
@@ -27,6 +28,17 @@ final class EditConflictTests: XCTestCase {
 
     func testMissingFileIsAConflict() {
         XCTAssertTrue(EditConflict.isConflict(recorded: EditBaseline(modified: base, size: 10), current: nil))
+    }
+
+    private func entry(isDirectory: Bool, size: Int64) -> FileItem {
+        FileItem(url: URL(fileURLWithPath: "/x"), name: "x", isDirectory: isDirectory, fileSize: size)
+    }
+
+    func testRemotePreviewDecision() {
+        XCTAssertEqual(RemotePreviewDecision.decide(nil), .ignore)
+        XCTAssertEqual(RemotePreviewDecision.decide(entry(isDirectory: true, size: 10)), .ignore)
+        XCTAssertEqual(RemotePreviewDecision.decide(entry(isDirectory: false, size: 50_000_000)), .download)
+        XCTAssertEqual(RemotePreviewDecision.decide(entry(isDirectory: false, size: 50_000_001)), .tooLarge)
     }
 
     func testQuitPromptNamesHowManyFilesAreUnsent() {
@@ -130,6 +142,64 @@ final class RemoteEditTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: copy, encoding: .utf8), "preview bytes\n")
         let folder = try RemoteEditCache.shared.previewFolder().deletingLastPathComponent().path
         XCTAssertTrue(copy.path.hasPrefix(folder))
+    }
+
+    func testPrepareRemoteSkipsFolders() async throws {
+        let (server, small) = try serverFile("small.txt", "0123456789")
+        let folder = SFTPLocation(server: fixture.server, path: server.deletingLastPathComponent().appendingPathComponent("sub").path)
+        try FileManager.default.createDirectory(atPath: folder.path, withIntermediateDirectories: true)
+        let copies = try await QuickLookCoordinator.shared.prepareRemote([folder.url, small.url])
+        XCTAssertEqual(copies.map(\.lastPathComponent), ["small.txt"])
+    }
+
+    func testPrepareRemoteRefusesBigFileAndSaysSo() async throws {
+        let (server, big) = try serverFile("big.bin", "")
+        let handle = try FileHandle(forWritingTo: server)
+        try handle.truncate(atOffset: 60_000_000)
+        try handle.close()
+        SFTPTransfers.shared.post(notice: "stale", seconds: 0.1)
+
+        let copies = try await QuickLookCoordinator.shared.prepareRemote([big.url])
+
+        XCTAssertTrue(copies.isEmpty)
+        XCTAssertEqual(SFTPTransfers.shared.notice, "Too large to preview (over 50 MB). Open it to view.")
+        XCTAssertFalse(SFTPTransfers.shared.operations.contains { $0.control.title.contains("big.bin") })
+    }
+
+    /// Fills the server's two transfer slots so a preview download waits in the queue, then runs `body`.
+    private func withQueuedPreview(_ location: SFTPLocation, _ body: () async throws -> Void) async throws {
+        let transfers = SFTPTransfers.shared
+        let key = "\(fixture.server.destination):\(fixture.server.effectivePort)"
+        try await transfers.limiter.acquire(key)
+        try await transfers.limiter.acquire(key)
+        defer { transfers.limiter.release(key); transfers.limiter.release(key) }
+
+        let title = L10n.format("Preparing preview of “%@”", L10n.literal(location.path.split(separator: "/").last.map(String.init) ?? ""))
+        QuickLookCoordinator.shared.toggleQuickLook(for: [location.url])
+        let queued = await waitUntil { transfers.operations.contains { $0.control.title == title } }
+        XCTAssertTrue(queued)
+        XCTAssertTrue(QuickLookCoordinator.shared.isPreparing)
+        try await body()
+        let stopped = await waitUntil { !QuickLookCoordinator.shared.isPreparing }
+        XCTAssertTrue(stopped)
+        XCTAssertFalse(transfers.operations.contains { $0.control.title == title })
+        XCTAssertTrue(QuickLookCoordinator.shared.previewURLs.isEmpty)
+        XCTAssertFalse(QLPreviewPanel.sharedPreviewPanelExists() && QLPreviewPanel.shared().isVisible)
+    }
+
+    func testSpaceAgainCancelsAPreviewDownload() async throws {
+        let (_, location) = try serverFile("wait.txt", "x")
+        try await withQueuedPreview(location) { QuickLookCoordinator.shared.toggleQuickLook(for: [location.url]) }
+    }
+
+    func testEscCancelsAPreviewDownload() async throws {
+        let (_, location) = try serverFile("esc.txt", "x")
+        try await withQueuedPreview(location) {
+            let esc = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                     windowNumber: 0, context: nil, characters: "\u{1b}",
+                                                     charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53))
+            NSApplication.shared.sendEvent(esc)
+        }
     }
 
     func testOpeningAgainFetchesTheServersCurrentBytes() async throws {

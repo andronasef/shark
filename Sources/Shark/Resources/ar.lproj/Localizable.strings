@@ -1089,3 +1089,4 @@
 "%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "لم يتم رفع %d ملفات قمت بتعديلها إلى الخادم. إذا أنهيت الآن فستضيع التغييرات.";
 "Quit Anyway" = "إنهاء على أي حال";
 "Preparing preview of “%@”" = "جارٍ تجهيز المعاينة لـ «%@»";
+"Too large to preview (over 50 MB). Open it to view." = "كبير جدًا للمعاينة (أكثر من 50 ميغابايت). افتحه لعرضه.";
