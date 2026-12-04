@@ -25,7 +25,33 @@ final class ThrowawaySSHD: @unchecked Sendable {
          "-o", "UserKnownHostsFile=\(knownHostsURL.path)"]
     }
 
-    static func start(seedKnownHosts: Bool = true) throws -> ThrowawaySSHD {
+    /// `SHA256:...` of the server's host key, as ssh shows it in the trust prompt.
+    var hostKeyFingerprint: String {
+        let p = Process()
+        let out = Pipe()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/ssh-keygen")
+        p.arguments = ["-lf", folder.appendingPathComponent("host_key.pub").path]
+        p.standardOutput = out
+        try? p.run()
+        let text = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        p.waitUntilExit()
+        return text.split(separator: " ").first { $0.hasPrefix("SHA256:") }.map(String.init) ?? ""
+    }
+
+    /// Makes known_hosts claim a different key for this server, as if the server's key had changed.
+    func poisonKnownHosts() throws {
+        let other = folder.appendingPathComponent("other_key")
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/ssh-keygen")
+        p.arguments = ["-q", "-t", "ed25519", "-N", "", "-f", other.path]
+        try p.run()
+        p.waitUntilExit()
+        let pub = try String(contentsOf: folder.appendingPathComponent("other_key.pub"), encoding: .utf8)
+        let keyFields = pub.split(separator: " ").prefix(2).joined(separator: " ")
+        try "[127.0.0.1]:\(port) \(keyFields)\n".write(to: knownHostsURL, atomically: true, encoding: .utf8)
+    }
+
+    static func start(seedKnownHosts: Bool = true, clientKeyPassphrase: String? = nil) throws -> ThrowawaySSHD {
         guard FileManager.default.isExecutableFile(atPath: "/usr/sbin/sshd") else {
             throw XCTSkip("/usr/sbin/sshd is not available")
         }
@@ -33,16 +59,16 @@ final class ThrowawaySSHD: @unchecked Sendable {
         let folder = fm.temporaryDirectory.appendingPathComponent("sk-sshd-\(UUID().uuidString.prefix(8))")
         try fm.createDirectory(at: folder.appendingPathComponent("served"), withIntermediateDirectories: true,
                                attributes: [.posixPermissions: 0o700])
-        func keygen(_ name: String) throws {
+        func keygen(_ name: String, passphrase: String = "") throws {
             let p = Process()
             p.executableURL = URL(fileURLWithPath: "/usr/bin/ssh-keygen")
-            p.arguments = ["-q", "-t", "ed25519", "-N", "", "-f", folder.appendingPathComponent(name).path]
+            p.arguments = ["-q", "-t", "ed25519", "-N", passphrase, "-f", folder.appendingPathComponent(name).path]
             try p.run()
             p.waitUntilExit()
             guard p.terminationStatus == 0 else { throw XCTSkip("ssh-keygen failed") }
         }
         try keygen("host_key")
-        try keygen("client_key")
+        try keygen("client_key", passphrase: clientKeyPassphrase ?? "")
         let clientPub = try String(contentsOf: folder.appendingPathComponent("client_key.pub"), encoding: .utf8)
         try clientPub.write(to: folder.appendingPathComponent("authorized_keys"), atomically: true, encoding: .utf8)
 

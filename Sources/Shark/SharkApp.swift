@@ -113,7 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     }
 }
 
-@main
+/// Started by `Launcher`, which is the process entry point.
 struct SharkApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @State private var onboarding = OnboardingState()

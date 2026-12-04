@@ -28,7 +28,36 @@ actor SFTPService {
     private var controlDirectory: String?
     private var connecting: [SFTPServer: Task<Void, Error>] = [:]
 
+    /// Answers ssh's prompts. Without one the master runs in BatchMode, so ssh never reaches for a terminal.
+    private(set) var askpassHandler: (any AskpassHandling)?
+    /// The binary ssh runs as SSH_ASKPASS: Shark itself. Tests point it at the built helper.
+    private(set) var askpassExecutable: String = Bundle.main.executablePath ?? ""
+    private var askpassServer: AskpassServer?
+
     func setExtraOptions(_ options: [String]) { extraOptions = options }
+
+    func setAskpassHandler(_ handler: (any AskpassHandling)?) {
+        askpassHandler = handler
+        askpassServer?.stop()
+        askpassServer = nil
+    }
+
+    func setAskpassExecutable(_ path: String) { askpassExecutable = path }
+
+    /// For the plan that tells a user's Cancel from a network failure.
+    func wasCancelled(attempt: String) -> Bool { askpassServer?.wasCancelled(attempt: attempt) ?? false }
+
+    private func askpassListener(for handler: any AskpassHandling) throws -> AskpassServer {
+        if let askpassServer { return askpassServer }
+        let server = try AskpassServer(path: try makeControlDirectory() + "/ap.sock", handler: handler)
+        askpassServer = server
+        return server
+    }
+
+    /// 32 random bytes as hex, fresh for every connect attempt.
+    private static func newToken() -> String {
+        (0..<32).map { _ in String(format: "%02x", UInt8.random(in: 0...255)) }.joined()
+    }
 
     // MARK: Control socket
 
@@ -45,6 +74,8 @@ actor SFTPService {
 
     /// Quit and tests: drop the control folder once every master is gone.
     func removeControlDirectory() {
+        askpassServer?.stop()
+        askpassServer = nil
         if let controlDirectory { try? FileManager.default.removeItem(atPath: controlDirectory) }
         controlDirectory = nil
     }
@@ -70,20 +101,51 @@ actor SFTPService {
     private func connect(_ server: SFTPServer) async throws {
         let path = try controlPath(for: server)
         if await isAlive(server) { return }
-        // The master is non-interactive for now; the askpass plan replaces BatchMode with its prompts.
         var args = ["-fNM", "-o", "ControlPath=\(path)", "-o", "ControlPersist=10m", "-o", "ConnectTimeout=15",
                     "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3",
-                    "-o", "StrictHostKeyChecking=ask", "-o", "BatchMode=yes"]
+                    "-o", "StrictHostKeyChecking=ask"]
         args += extraOptions
         if let port = server.port { args += ["-p", String(port)] }
         args += ["--", server.destination]
+
+        // These variables belong to this one ssh child, never to Shark's own environment.
+        var environment: [String: String]?
+        var registration: (listener: AskpassServer, token: String, attempt: String)?
+        if let handler = askpassHandler {
+            let listener = try askpassListener(for: handler)
+            let token = Self.newToken()
+            let attempt = UUID().uuidString
+            listener.register(token: token, attempt: attempt, server: server)
+            registration = (listener, token, attempt)
+            environment = ["SSH_ASKPASS": askpassExecutable, "SSH_ASKPASS_REQUIRE": "force",
+                           "SHARK_ASKPASS_SOCKET": listener.path, "SHARK_ASKPASS_TOKEN": token,
+                           "SHARK_ASKPASS_SERVER": "\(server.destination):\(server.effectivePort)",
+                           "SHARK_ASKPASS_ATTEMPT": attempt]
+        } else {
+            args += ["-o", "BatchMode=yes"]
+        }
+
         let output = try scratchFile()
         defer { try? FileManager.default.removeItem(at: output.url) }
-        let status = try await ProcessRunner.run("/usr/bin/ssh", args, standardOutput: .nullDevice,
-                                                 standardError: output.handle)
+        let status: Int32
+        do {
+            status = try await ProcessRunner.run("/usr/bin/ssh", args, standardOutput: .nullDevice,
+                                                 standardError: output.handle, environment: environment)
+        } catch {
+            if let registration { await finishAttempt(registration, server: server, succeeded: false) }
+            throw error
+        }
+        if let registration { await finishAttempt(registration, server: server, succeeded: status == 0) }
         if status != 0 {
             throw SFTPError.connectFailed(status: status, stderr: output.read())
         }
+    }
+
+    /// The token dies with its attempt, and the handler hears how it ended.
+    private func finishAttempt(_ registration: (listener: AskpassServer, token: String, attempt: String),
+                               server: SFTPServer, succeeded: Bool) async {
+        registration.listener.unregister(token: registration.token)
+        await askpassHandler?.finish(attempt: registration.attempt, server: server, succeeded: succeeded)
     }
 
     func isAlive(_ server: SFTPServer) async -> Bool {
