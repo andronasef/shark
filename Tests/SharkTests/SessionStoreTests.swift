@@ -105,6 +105,42 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertTrue(restoredURL.path.hasPrefix("/tmp") || restoredURL.path == FileManager.default.homeDirectoryForCurrentUser.path)
     }
 
+    #if Sparkle
+    private func paneSnapshot(_ url: URL) -> PaneSnapshot {
+        PaneSnapshot(url: url, viewMode: "details", sortField: "name", sortAscending: true, showHidden: false, iconSize: 80.0)
+    }
+
+    private func restore(primary: URL, secondary: URL, isSplit: Bool) throws -> WorkspaceState {
+        let tab = TabSnapshot(
+            id: UUID(), isPinned: false, isLocked: false, color: nil, isSplit: isSplit, activePane: .primary,
+            primary: paneSnapshot(primary), secondary: paneSnapshot(secondary)
+        )
+        let data = try JSONEncoder().encode(WorkspaceSnapshot(tabs: [tab], activeTabID: tab.id))
+        try data.write(to: tempFileURL)
+        return try XCTUnwrap(SessionStore(fileURL: tempFileURL).restore())
+    }
+
+    func testRemotePaneRestoresOnSameServerFolder() throws {
+        let remote = try XCTUnwrap(URL(string: "sftp://alice@example.com:2222/var/www"))
+        let restored = try restore(primary: remote, secondary: remote, isSplit: false)
+        let pane = restored.activeNavigationState
+        XCTAssertEqual(pane.currentURL, remote)
+        // Restoring never connects: nothing is listed or loading until a view shows the pane.
+        XCTAssertTrue(pane.items.isEmpty)
+        XCTAssertFalse(pane.isLoading)
+    }
+
+    func testSplitTabWithRemoteAndLocalPanes() throws {
+        let remote = try XCTUnwrap(URL(string: "sftp://alice@example.com/srv/data"))
+        let local = FileManager.default.temporaryDirectory.standardizedFileURL
+        let restored = try restore(primary: remote, secondary: local, isSplit: true)
+        let tab = try XCTUnwrap(restored.tabs.first)
+        XCTAssertTrue(tab.isSplit)
+        XCTAssertEqual(tab.primaryPane.currentURL, remote)
+        XCTAssertEqual(tab.secondaryPane.currentURL.standardizedFileURL, local)
+    }
+    #endif
+
     func testAutosaveDebounce() async throws {
         let store = SessionStore(fileURL: tempFileURL)
         let ws = WorkspaceState()

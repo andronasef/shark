@@ -1,6 +1,10 @@
 import Foundation
 
 public func existingAncestor(_ url: URL) -> URL {
+    #if Sparkle
+    // A server folder is not on this disk. Restoring keeps it as is and connects when the tab is shown.
+    if url.scheme == "sftp" { return url }
+    #endif
     var u = url.standardizedFileURL
     var isDir: ObjCBool = false
     while u.path != "/" {
