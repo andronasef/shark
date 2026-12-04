@@ -368,6 +368,15 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertTrue(names(dir).contains("new [dir]"))
         _ = try await batch(["rmdir \(try q(dir.appendingPathComponent("new [dir]")))"])
         XCTAssertFalse(names(dir).contains("new [dir]"))
+
+        // sftp unescapes "\\" to one backslash for every command, not only the globbing ones.
+        _ = try await batch(["rename \(try q(dir.appendingPathComponent("back\\slash"))) \(try q(dir.appendingPathComponent("new\\name")))",
+                             "mkdir \(try q(dir.appendingPathComponent("dir\\one")))"])
+        XCTAssertTrue(names(dir).contains("new\\name"))
+        XCTAssertTrue(names(dir).contains("dir\\one"))
+        _ = try await batch(["rm \(try q(dir.appendingPathComponent("new\\name")))",
+                             "rmdir \(try q(dir.appendingPathComponent("dir\\one")))"])
+        XCTAssertFalse(names(dir).contains { $0.contains("\\") })
     }
 
     func testNewlineInAPathNeverReachesTheBatch() async throws {
