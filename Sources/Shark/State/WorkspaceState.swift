@@ -9,6 +9,10 @@ public enum TabPlacement: Sendable {
 public struct EmbeddedTerminalRequest: Identifiable, Equatable {
     public let id = UUID()
     public let directory: URL
+    /// Set for a server folder: the ssh argv the embedded terminal runs instead of a local shell.
+    public var sshArguments: [String]? = nil
+    /// What "Started in" shows for a server folder.
+    public var remoteLabel: String? = nil
 }
 
 @Observable
@@ -34,6 +38,24 @@ public final class WorkspaceState {
         embeddedTerminalRequest = EmbeddedTerminalRequest(directory: directory)
         isTerminalVisible = true
     }
+
+    #if Sparkle
+    /// Open in Terminal on a server folder. Connects first, so any prompt goes through the sign-in sheets
+    /// and never into the terminal; a file opens its parent folder.
+    func openRemoteTerminal(at url: URL, isFolder: Bool = true, from source: NavigationState) async throws {
+        guard var location = SFTPLocation(url: url) else { throw CocoaError(.fileReadUnsupportedScheme) }
+        if !isFolder, let parent = location.parent { location = parent }
+        try await SFTPConnections.shared.ensureConnected(location.server)
+        let arguments = try await SFTPService.shared.terminalArguments(for: location)
+        if let owner = tabs.first(where: { $0.primaryPane === source || $0.secondaryPane === source }) {
+            activeTabID = owner.id
+            owner.activePane = owner.primaryPane === source ? .primary : .secondary
+        }
+        embeddedTerminalRequest = EmbeddedTerminalRequest(directory: location.url, sshArguments: arguments,
+                                                          remoteLabel: location.displayPath)
+        isTerminalVisible = true
+    }
+    #endif
 
     public init(initialURL: URL? = nil) {
         let firstTab = WorkspaceTab(initialURL: initialURL)

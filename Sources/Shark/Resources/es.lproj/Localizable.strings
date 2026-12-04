@@ -143,6 +143,8 @@
 "Copy a cd command for this folder to paste when you are ready? Your current input and running commands stay as they are." = "¿Copiar un comando cd para esta carpeta y pegarlo cuando quieras? Lo que has escrito y los comandos en ejecución no cambian.";
 "Copy a quoted cd command for the current folder" = "Copie un comando de cd citado para la carpeta actual";
 "Copy cd Command" = "Copiar comando cd";
+"Copy an ssh command for this folder to paste when you are ready? Your current input and running commands stay as they are." = "¿Copiar un comando ssh para esta carpeta y pegarlo cuando quieras? Lo que has escrito y los comandos en ejecución no cambian.";
+"Copy ssh Command" = "Copiar comando ssh";
 "Copy command: %@" = "Comando de copia: %@";
 "Copy one command, paste it into Terminal, and press Return. Restart your Mac, then check the current default in Shark’s General settings. To undo a manual change before restarting, run Restore Finder below—even if the current default still says Finder." = "Copie un comando, péguelo en la Terminal y presione Retorno. Reinicie su Mac, luego verifique el valor predeterminado actual en la configuración general de Shark. Para deshacer un cambio manual antes de reiniciar, ejecute Restaurar Finder a continuación, incluso si el valor predeterminado actual todavía dice Finder.";
 "Copy" = "Copiar";

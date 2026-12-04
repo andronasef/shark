@@ -143,6 +143,8 @@
 "Copy a cd command for this folder to paste when you are ready? Your current input and running commands stay as they are." = "このフォルダの cd コマンドをコピーして、準備ができたら貼り付けますか？入力中の内容と実行中のコマンドはそのままです。";
 "Copy a quoted cd command for the current folder" = "現在のフォルダーに引用符で囲まれた cd コマンドをコピーします。";
 "Copy cd Command" = "cd コマンドをコピー";
+"Copy an ssh command for this folder to paste when you are ready? Your current input and running commands stay as they are." = "このフォルダの ssh コマンドをコピーして、準備ができたら貼り付けますか？入力中の内容と実行中のコマンドはそのままです。";
+"Copy ssh Command" = "ssh コマンドをコピー";
 "Copy command: %@" = "コピーコマンド: %@";
 "Copy one command, paste it into Terminal, and press Return. Restart your Mac, then check the current default in Shark’s General settings. To undo a manual change before restarting, run Restore Finder below—even if the current default still says Finder." = "コマンドを 1 つコピーしてターミナルに貼り付け、Return キーを押します。 Mac を再起動し、Shark の一般設定で現在のデフォルトを確認します。再起動する前に手動による変更を元に戻すには、現在のデフォルトで Finder と表示されている場合でも、以下の Finder の復元を実行します。";
 "Copy" = "コピー";

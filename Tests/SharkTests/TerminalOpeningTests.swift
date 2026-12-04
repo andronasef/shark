@@ -87,4 +87,31 @@ final class TerminalOpeningTests: XCTestCase {
         try workspace.openEmbeddedTerminal(at: file, from: workspace.activeNavigationState)
         XCTAssertEqual(workspace.embeddedTerminalRequest?.directory, directory.standardizedFileURL)
     }
+    func testSSHCommandLineQuotesEveryArgument() {
+        XCTAssertEqual(PTYSession.sshCommandLine(["-t", "--", "a@h", "cd '/x y'; exec $SHELL -l"]),
+                       "ssh '-t' '--' 'a@h' 'cd '\\''/x y'\\''; exec $SHELL -l'")
+    }
+
+    #if Sparkle
+    private let server = SFTPServer(user: "alice", host: "example.com", port: nil)
+
+    /// T-23-19: quotes, spaces, `$` and `;` in a server path reach the remote shell as one literal word.
+    func testRemoteShellCommandQuotesHostilePaths() {
+        let path = "/srv/it's a $dir; rm -rf ~"
+        XCTAssertEqual(SFTPService.remoteShellCommand(for: SFTPLocation(server: server, path: path)),
+                       "cd '/srv/it'\\''s a $dir; rm -rf ~'; exec $SHELL -l")
+        XCTAssertEqual(SFTPService.remoteShellCommand(for: SFTPLocation(server: server, path: "/srv/it's a $dir")),
+                       "cd '/srv/it'\\''s a $dir'; exec $SHELL -l")
+    }
+
+    func testRemoteShellCommandForHomeHasNoCd() {
+        XCTAssertEqual(SFTPService.remoteShellCommand(for: SFTPLocation(server: server, path: "")), "exec $SHELL -l")
+    }
+
+    @MainActor
+    func testUseDirectoryOnSFTPURLNeedsNoLocalFile() throws {
+        let command = try PTYSession().useDirectory(SFTPLocation(server: server, path: "/var/www").url)
+        XCTAssertEqual(command, "cd -- '/var/www'")
+    }
+    #endif
 }

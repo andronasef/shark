@@ -143,6 +143,8 @@
 "Copy a cd command for this folder to paste when you are ready? Your current input and running commands stay as they are." = "要拷贝此文件夹的 cd 命令，以便准备好时粘贴吗？当前输入和正在运行的命令保持不变。";
 "Copy a quoted cd command for the current folder" = "复制当前文件夹的引用的 cd 命令";
 "Copy cd Command" = "拷贝 cd 命令";
+"Copy an ssh command for this folder to paste when you are ready? Your current input and running commands stay as they are." = "要拷贝此文件夹的 ssh 命令，以便准备好时粘贴吗？当前输入和正在运行的命令保持不变。";
+"Copy ssh Command" = "拷贝 ssh 命令";
 "Copy command: %@" = "复制命令：%@";
 "Copy one command, paste it into Terminal, and press Return. Restart your Mac, then check the current default in Shark’s General settings. To undo a manual change before restarting, run Restore Finder below—even if the current default still says Finder." = "复制一条命令，将其粘贴到终端中，然后按 Return 键。重新启动 Mac，然后检查 Shark 的常规设置中的当前默认值。要在重新启动之前撤消手动更改，请运行下面的“恢复 Finder”，即使当前默认值仍然显示“Finder”。";
 "Copy" = "复制";

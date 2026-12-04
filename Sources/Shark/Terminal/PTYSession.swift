@@ -16,6 +16,9 @@ public final class PTYSession: NSObject {
     public private(set) var exitCode: Int32?
     public private(set) var fontSize: Double
     public private(set) var terminalView: LocalProcessTerminalView?
+    /// Set for a server folder: shown in place of the local path, and the ssh argv `start()` runs.
+    public private(set) var remoteLabel: String?
+    @ObservationIgnored private var sshArguments: [String]?
     @ObservationIgnored private let preferences: UserDefaults
     @ObservationIgnored private var closeGuard: TerminalWindowCloseGuard?
     static let fontPreferenceKey = "terminalFontSize"
@@ -31,8 +34,25 @@ public final class PTYSession: NSObject {
 
     public func prepareInitialDirectory(_ directory: URL) {
         guard !hasStarted else { return }
+        sshArguments = nil
+        remoteLabel = nil
         currentWorkingDirectory = directory
     }
+
+    /// The terminal will run ssh with these arguments instead of a local shell. Ignored once started.
+    public func prepareRemoteSession(arguments: [String], label: String) {
+        guard !hasStarted else { return }
+        sshArguments = arguments
+        remoteLabel = label
+        currentWorkingDirectory = FileManager.default.homeDirectoryForCurrentUser
+    }
+
+    /// A command for the clipboard that reproduces the remote session.
+    nonisolated static func sshCommandLine(_ arguments: [String]) -> String {
+        "ssh " + arguments.map(\.shellQuoted).joined(separator: " ")
+    }
+
+    public var remoteCommandLine: String? { sshArguments.map(Self.sshCommandLine) }
 
     /// Browsing never sends shell input or pretends the shell changed directory.
     public func syncDirectory(to directory: URL) {}
@@ -41,6 +61,10 @@ public final class PTYSession: NSObject {
     /// Return a command for the clipboard, with no Enter, leaving live input untouched.
     @discardableResult
     public func useDirectory(_ directory: URL) throws -> String {
+        #if Sparkle
+        // The folder lives on the server: no local file checks.
+        if let location = SFTPLocation(url: directory) { return location.isHome ? "cd" : "cd -- " + location.path.shellQuoted }
+        #endif
         let resolved = try TerminalOpener.directory(for: directory)
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: directory.path, isDirectory: &isDirectory),
@@ -69,8 +93,12 @@ public final class PTYSession: NSObject {
         guard !hasStarted else { return }
         let view = makeTerminalView()
         hasStarted = true
-        view.startProcess(executable: ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh",
-                          args: ["-l"], currentDirectory: currentWorkingDirectory.path)
+        if let sshArguments {
+            view.startProcess(executable: "/usr/bin/ssh", args: sshArguments, currentDirectory: currentWorkingDirectory.path)
+        } else {
+            view.startProcess(executable: ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh",
+                              args: ["-l"], currentDirectory: currentWorkingDirectory.path)
+        }
         isRunning = view.process.running
     }
 

@@ -331,7 +331,7 @@ public struct ContentView: View {
                 if !terminalSession.hasStarted, let request = workspaceState.embeddedTerminalRequest {
                     lastHandledTerminalRequestID = request.id
                 }
-                terminalSession.prepareInitialDirectory(workspaceState.embeddedTerminalRequest?.directory ?? activeState.currentURL)
+                prepareTerminal(for: workspaceState.embeddedTerminalRequest, fallback: activeState.currentURL)
                 terminalSession.start()
                 DispatchQueue.main.async { terminalSession.focus() }
             } else {
@@ -346,13 +346,16 @@ public struct ContentView: View {
         .onChange(of: workspaceState.embeddedTerminalRequest) { _, request in
             if let request, request.id != lastHandledTerminalRequestID {
                 if !terminalSession.hasStarted {
-                    terminalSession.prepareInitialDirectory(request.directory)
-                } else if let command = try? terminalSession.useDirectory(request.directory) {
+                    prepareTerminal(for: request, fallback: request.directory)
+                } else if let command = request.sshArguments.map(PTYSession.sshCommandLine) ?? (try? terminalSession.useDirectory(request.directory)) {
                     // Never touch the shell's input or the clipboard without asking.
+                    let isRemote = request.sshArguments != nil
                     let alert = NSAlert()
                     alert.messageText = L10n.text("The terminal is already running")
-                    alert.informativeText = L10n.text("Copy a cd command for this folder to paste when you are ready? Your current input and running commands stay as they are.")
-                    alert.addButton(withTitle: L10n.text("Copy cd Command"))
+                    alert.informativeText = isRemote
+                        ? L10n.text("Copy an ssh command for this folder to paste when you are ready? Your current input and running commands stay as they are.")
+                        : L10n.text("Copy a cd command for this folder to paste when you are ready? Your current input and running commands stay as they are.")
+                    alert.addButton(withTitle: L10n.text(isRemote ? "Copy ssh Command" : "Copy cd Command"))
                     alert.addButton(withTitle: L10n.text("Cancel"))
                     if alert.runModal() == .alertFirstButtonReturn {
                         NSPasteboard.general.clearContents()
@@ -446,6 +449,17 @@ public struct ContentView: View {
             .allowsHitTesting(false)
         }
         .enableInjection()
+    }
+
+    /// Points a terminal that has not started at its request: an ssh session for a server folder, else a local
+    /// folder. The drawer is a local tool, so a remote pane with no request gets a shell in the home folder;
+    /// Open in Terminal is how to get a server shell.
+    private func prepareTerminal(for request: EmbeddedTerminalRequest?, fallback: URL) {
+        if let request, let arguments = request.sshArguments {
+            terminalSession.prepareRemoteSession(arguments: arguments, label: request.remoteLabel ?? request.directory.path)
+        } else {
+            terminalSession.prepareInitialDirectory(request?.directory ?? (fallback.isFileURL ? fallback : FileManager.default.homeDirectoryForCurrentUser))
+        }
     }
 
     private func toggleTerminalDrawer() {

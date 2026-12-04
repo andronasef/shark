@@ -92,7 +92,7 @@ public struct TerminalDrawerContainerView: View {
                 .font(.system(size: 11, weight: .semibold))
 
             // Working directory badge
-            Text((session.hasReportedDirectory ? "" : L10n.text("Started in: ")) + session.currentWorkingDirectory.path)
+            Text((session.hasReportedDirectory ? "" : L10n.text("Started in: ")) + (session.remoteLabel ?? session.currentWorkingDirectory.path))
                 .font(.system(size: 10, design: .monospaced))
                 .foregroundColor(.secondary)
                 .lineLimit(1)

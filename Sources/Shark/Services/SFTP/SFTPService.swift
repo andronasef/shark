@@ -230,6 +230,24 @@ actor SFTPService {
         return LsParser.parse(output, in: location, showHidden: showHidden)
     }
 
+    // MARK: Terminal
+
+    /// What the remote shell runs for Open in Terminal. The path is untrusted, so it goes through the one
+    /// tested `shellQuoted`. `$SHELL` stays unquoted on purpose: the remote shell expands it.
+    static func remoteShellCommand(for location: SFTPLocation) -> String {
+        location.isHome ? "exec $SHELL -l" : "cd " + location.path.shellQuoted + "; exec $SHELL -l"
+    }
+
+    /// The ssh argv for a terminal in this folder, over the server's open master (no second login).
+    /// No BatchMode: if the master died, ssh falls back to an ordinary login in the terminal itself.
+    func terminalArguments(for location: SFTPLocation) throws -> [String] {
+        var args = ["-t", "-o", "ControlPath=\(try controlPath(for: location.server))", "-o", "ControlMaster=no"]
+        args += extraOptions
+        if let port = location.server.port, port != 22 { args += ["-p", String(port)] }
+        args += ["--", location.server.destination, Self.remoteShellCommand(for: location)]
+        return args
+    }
+
     // MARK: Scratch files
 
     /// A file in the private control folder, for output that must not sit in a Pipe: the forked

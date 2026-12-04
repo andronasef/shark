@@ -656,7 +656,8 @@ public struct DirectoryView: View {
         cloudMenuItems(targets)
         tagMenuItems(targets)
         Divider()
-        TerminalMenuItems(url: isMultiple ? navigationState.currentURL : item.url, workspace: workspace, source: navigationState)
+        TerminalMenuItems(url: isMultiple ? navigationState.currentURL : item.url, workspace: workspace, source: navigationState,
+                          isFolder: isMultiple || item.isDirectory)
         Divider()
         Button(L10n.text("Cut"), systemImage: "scissors") { FileClipboardService.shared.cut(urls) }
         Button(L10n.text("Copy"), systemImage: "doc.on.doc") { FileClipboardService.shared.copy(urls) }

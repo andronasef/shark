@@ -46,6 +46,27 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertTrue(nav.items.map(\.name).contains("c.txt"))
     }
 
+    /// Open in Terminal: the ssh argv runs a shell in exactly the folder, over the open master, even for a
+    /// name with quotes, spaces and `$` (T-23-19).
+    func testTerminalArgumentsOpenShellInFolder() async throws {
+        let dir = fixture.root.appendingPathComponent("term dir 'q' $x")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try await SFTPService.shared.ensureConnected(fixture.server)
+
+        let arguments = try await SFTPService.shared.terminalArguments(for: location(dir.path))
+        let outURL = FileManager.default.temporaryDirectory.appendingPathComponent("term-\(UUID().uuidString)")
+        FileManager.default.createFile(atPath: outURL.path, contents: nil)
+        defer { try? FileManager.default.removeItem(at: outURL) }
+        let out = try FileHandle(forWritingTo: outURL)
+        // No tty: ssh warns about the pseudo-terminal, and the login shell reads `pwd` from stdin.
+        let status = try await ProcessRunner.run("/usr/bin/ssh", arguments, standardOutput: out,
+                                                 standardError: .nullDevice, standardInput: Data("pwd\n".utf8))
+        try out.close()
+        XCTAssertEqual(status, 0)
+        let printed = try String(contentsOf: outURL, encoding: .utf8)
+        XCTAssertTrue(printed.contains("term dir 'q' $x"), printed)
+    }
+
     /// SFTP-02: a link to a folder opens on the server, and Up, Back and Forward land on the same URLs as before.
     func testSymlinkedFolderOpensAndUpReturns() async throws {
         let fm = FileManager.default
