@@ -6,7 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### User Changelog
+- **Connect to SFTP Servers**: open a server with your existing SSH keys and settings (DMG and Homebrew only).
+- **Servers Work Like Folders**: browse, copy, drag, rename and delete on a server in tabs and split panes.
+- **Edit Server Files Directly**: open a server file in its app, and every save goes back to the server.
+- **Servers in the Sidebar**: saved servers sit in the sidebar with their status and one-click disconnect.
+
+### Added
+- SFTP servers (DMG and Homebrew versions only; the Mac App Store build compiles none of it). Shark drives the OpenSSH that ships with macOS (`ssh -M` with one ControlMaster per server, and `sftp` batches over it), so keys, ssh-agent and `~/.ssh/config` work and no protocol library is bundled.
+- Connect to Server: accepts `sftp://user@host:port/path`, `user@host` and Host names from `~/.ssh/config`. The window is 480 pt wide with a filtered list of Recent Servers and SSH Config Hosts (wildcard hosts are skipped). A server opens in a new tab on its real home folder; a password typed into the address is dropped with a note. Saved servers keep only user, host, port and path, and remote tabs restore on the same folder without connecting until they are shown.
+- Sign-in: passwords, key passphrases and verification codes are asked in native sheets through Shark's own SSH_ASKPASS helper (an owner-only, token-checked socket). Remember in Keychain saves a password or passphrase only after the connection worked, and is not offered for one-time codes. An unknown host shows its SHA256 fingerprint (Return and Esc both cancel); a changed host key is refused with an `ssh-keygen -R` command to copy, never a prompt to accept.
+- Browsing: a server pane works in tabs, split panes and all four views, with sorting, the filter, the path bar (rooted at the server, with a subfolder menu), Back, Forward, Up, ⌘L with remote paths and addresses, and `folder — host` tab titles. Every open and reload reads the folder fresh from the server; there is no live refresh and no thumbnails, hover previews, tags or free-space figure. Eleven connection states (connecting, disconnected, connection lost, sign-in failed, timeout, not found, refused, host key changed, permission denied, folder missing, unknown) each name one next step, and an idle connection reconnects silently.
+- Transfers: copy, cut and paste, and drag, between this Mac and servers and inside a server, folders included, keeping dates and permissions. Command-drag or cut moves, Option-drag copies, and dragging server items onto Finder downloads a copy. The Transfers list shows progress with Cancel and Retry, runs two jobs at a time per server, and the collision sheet reads a fresh listing and says that replacing on a server can't be undone.
+- Open and edit: opening a server file downloads a copy into its default app and each save uploads it back. A server copy changed meanwhile raises a conflict alert (Keep Server Copy by default, or Overwrite). Failed saves stay as Not uploaded rows with Retry, Show Copy and Discard, retry on reconnect, appear as a count in the status bar, and quitting warns first.
+- Quick Look: Space on a server file previews a downloaded copy up to 50 MB, behind a cancellable Preparing preview row; Space again or Esc cancels. A larger file shows a 5 second status-bar note instead.
+- Servers sidebar section between Locations and Tags with a spinner, failed triangle and eject button per row; click, ⌘-click or middle-click opens, and the context menu offers Open in New Tab, Connect, Disconnect and Remove from Servers (which also deletes the saved password). Disconnecting during a transfer asks first. Go › Disconnect from Server has no default shortcut.
+- Open in Terminal on a server folder starts an ssh session there over the open connection, and Copy ssh Command is offered. The Inspector shows name, kind, size, date and permissions, and search filters the folder on screen.
+- Rename and New Folder on servers. Servers have no Trash, so Delete Permanently… (⌘⌫) always asks first with Cancel as the default, and links are removed without touching their targets. Actions that cannot work on a server are hidden, not disabled. None of these are added to Undo.
+- Help › Shark Help lists the server drag and sidebar mouse bindings, and the Features page has a Servers (SFTP) group.
+- Transfer counts, the quit warning and permanent-delete texts are plural-aware in all 8 languages.
+
+### Changed
+- Connect to Server accepts sftp:// and ssh-config hosts in the DMG and Homebrew versions; smb://, afp:// and nfs:// are still handed to macOS. The website, `llms.txt` and the product docs now describe server support instead of saying Shark has no remote client.
+- Remote locations are never recorded in Recents or recent folders.
+
 ### Fixed
+- Settings › Folder integration: two labels were missing from every translation and now follow the app language.
 - Check for Updates… in DMG and Homebrew copies said alpha.6 was up to date when alpha.7 was out: releases now carry an increasing build number, which Sparkle compares.
 
 ## [1.0.0-alpha.7] - 2026-12-03

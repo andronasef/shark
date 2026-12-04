@@ -22,14 +22,18 @@ Finder hides things and Explorer has no taste. Shark is dense and fast like a po
 
 ## Operating Context
 
-Long sessions in a window that stays open all day, often beside an editor and a terminal. Keyboard-heavy, but mouse users must never hit a dead end. Directories range from empty to 100k+ entries. Local disks and mounted volumes only.
+Long sessions in a window that stays open all day, often beside an editor and a terminal. Keyboard-heavy, but mouse users must never hit a dead end. Directories range from empty to 100k+ entries. Local disks, mounted volumes and SFTP servers (DMG and Homebrew versions).
 
 ## Capabilities and Constraints
 
-- Shipped: pro tabs with session restore, dual pane, four view modes, instant filter, Quick Look, PTY terminal drawer (SwiftTerm), inspector with checksums, async file ops, batch rename, FSEvents, drag and drop, cascading subfolder menus, hover previews, command palette, Cut/Paste and undo, copy path, calculated folder sizes, and a rich status bar. The website feature catalog is the complete public inventory.
+- Shipped: pro tabs with session restore, dual pane, four view modes, instant filter, Quick Look, PTY terminal drawer (SwiftTerm), inspector with checksums, async file ops, batch rename, FSEvents, drag and drop, cascading subfolder menus, hover previews, command palette, Cut/Paste and undo, copy path, calculated folder sizes, and a rich status bar, and SFTP servers in the DMG and Homebrew versions (browse, transfer, edit in place, Quick Look, Servers sidebar). The website feature catalog is the complete public inventory.
 - In scope next: all three groups in `ROADMAP.md`: everyday essentials (safe collision choices, extraction, Trash, extension warnings, iCloud, search and real Finder tags); expected Mac workflows (Recents, places, transfer controls, aliases, spring loading, Get Info, server mounting); and Quick Actions, grouping, saved searches, AirDrop, Print and Services. Planned features become public claims only after implementation and verification.
-- Constraints: pure Swift/SwiftUI/AppKit, no Qt/C++, trash before delete, never block the main thread.
-- Remote connections are mounted by macOS and then browsed as ordinary mounted volumes. Connect to Server hands supported addresses to macOS; Shark does not implement SMB, AFP, NFS, SFTP, or other remote protocol stacks.
+- Constraints: pure Swift/SwiftUI/AppKit, no Qt/C++, trash before delete, never block the main thread. Servers have no Trash, so deleting there is permanent and always confirmed.
+- Remote connections:
+  - SMB, AFP and NFS connections are mounted by macOS and browsed as ordinary mounted volumes. Connect to Server hands those addresses to macOS.
+  - SFTP is built into the DMG and Homebrew versions. It runs through the system OpenSSH (`ssh` and `sftp`, one ControlMaster connection per server), never a bundled protocol library.
+  - The Mac App Store version has no SFTP, because its sandbox cannot run ssh.
+  - Other remote protocols are not implemented.
 - Out of scope: proprietary cloud provider APIs and replacing other applications' system Open/Save dialogs. Native iCloud file metadata and download APIs are in scope.
 
 ## Brand Commitments
