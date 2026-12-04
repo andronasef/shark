@@ -1084,3 +1084,7 @@
 "It was changed on the server after you opened it. Overwrite it with your version, or keep the server’s copy? Your version stays on this Mac until you quit." = "该文件在你打开后已在服务器上更改。要用你的版本覆盖它，还是保留服务器上的副本？你的版本会保留在这台 Mac 上，直到你退出。";
 "Discard your changes to “%@”?" = "要放弃对“%@”的更改吗？";
 "The edited copy on this Mac will be deleted. The file on the server stays as it is." = "这台 Mac 上已编辑的副本将被删除。服务器上的文件保持原样。";
+"Quit with unsent changes?" = "要在有未发送的更改时退出吗？";
+"1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "你编辑的 1 个文件尚未上传到服务器。如果现在退出，该更改将会丢失。";
+"%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "你编辑的 %d 个文件尚未上传到服务器。如果现在退出，这些更改将会丢失。";
+"Quit Anyway" = "仍然退出";

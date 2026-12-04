@@ -4,6 +4,7 @@ import XCTest
 @testable import Shark
 
 /// Whether the server's copy moved on: minute resolution and size, nothing else.
+@MainActor
 final class EditConflictTests: XCTestCase {
     private let base = Date(timeIntervalSince1970: 1_700_000_040) // a whole minute
 
@@ -26,6 +27,15 @@ final class EditConflictTests: XCTestCase {
 
     func testMissingFileIsAConflict() {
         XCTAssertTrue(EditConflict.isConflict(recorded: EditBaseline(modified: base, size: 10), current: nil))
+    }
+
+    func testQuitPromptNamesHowManyFilesAreUnsent() {
+        XCTAssertNil(RemoteEditCache.quitPrompt(pending: 0))
+        let one = RemoteEditCache.quitPrompt(pending: 1)
+        XCTAssertEqual(one?.title, L10n.text("Quit with unsent changes?"))
+        XCTAssertEqual(one?.body, "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost.")
+        XCTAssertEqual(RemoteEditCache.quitPrompt(pending: 3)?.body,
+                       "3 files you edited haven’t been uploaded to the server. If you quit now, the changes are lost.")
     }
 }
 
@@ -198,6 +208,17 @@ final class RemoteEditTests: XCTestCase {
         XCTAssertTrue(notUploadedRows.isEmpty)
         XCTAssertEqual(RemoteEditCache.shared.pendingCount, 0)
         XCTAssertEqual(try String(contentsOf: server, encoding: .utf8), "server bytes\n")
+    }
+
+    func testClearRemovesCache() async throws {
+        let (_, location) = try serverFile("z.txt", "bytes\n")
+        let copy = try await open(location)
+        let root = copy.deletingLastPathComponent().deletingLastPathComponent()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.path))
+
+        RemoteEditCache.shared.clear()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.path))
+        XCTAssertEqual(RemoteEditCache.shared.pendingCount, 0)
     }
 }
 #endif

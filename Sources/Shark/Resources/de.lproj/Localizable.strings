@@ -1084,3 +1084,7 @@
 "It was changed on the server after you opened it. Overwrite it with your version, or keep the server’s copy? Your version stays on this Mac until you quit." = "Die Datei wurde auf dem Server geändert, nachdem du sie geöffnet hast. Mit deiner Version überschreiben oder die Serverkopie behalten? Deine Version bleibt auf diesem Mac, bis du das Programm beendest.";
 "Discard your changes to “%@”?" = "Änderungen an „%@“ verwerfen?";
 "The edited copy on this Mac will be deleted. The file on the server stays as it is." = "Die bearbeitete Kopie auf diesem Mac wird gelöscht. Die Datei auf dem Server bleibt unverändert.";
+"Quit with unsent changes?" = "Mit nicht gesendeten Änderungen beenden?";
+"1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "1 Datei, die du bearbeitet hast, wurde nicht auf den Server hochgeladen. Wenn du jetzt beendest, geht die Änderung verloren.";
+"%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "%d Dateien, die du bearbeitet hast, wurden nicht auf den Server hochgeladen. Wenn du jetzt beendest, gehen die Änderungen verloren.";
+"Quit Anyway" = "Trotzdem beenden";

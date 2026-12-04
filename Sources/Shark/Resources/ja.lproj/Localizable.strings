@@ -1084,3 +1084,7 @@
 "It was changed on the server after you opened it. Overwrite it with your version, or keep the server’s copy? Your version stays on this Mac until you quit." = "このファイルは開いた後にサーバ上で変更されました。自分のバージョンで上書きしますか、それともサーバのコピーを残しますか？自分のバージョンは、終了するまでこのMacに残ります。";
 "Discard your changes to “%@”?" = "「%@」への変更を破棄しますか？";
 "The edited copy on this Mac will be deleted. The file on the server stays as it is." = "このMac上の編集したコピーは削除されます。サーバ上のファイルはそのままです。";
+"Quit with unsent changes?" = "未送信の変更があるまま終了しますか？";
+"1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "編集した1個のファイルがサーバにアップロードされていません。今終了すると、その変更は失われます。";
+"%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "編集した%d個のファイルがサーバにアップロードされていません。今終了すると、それらの変更は失われます。";
+"Quit Anyway" = "このまま終了";

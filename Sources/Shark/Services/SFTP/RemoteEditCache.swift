@@ -268,6 +268,17 @@ final class RemoteEditCache {
         return EditBaseline(modified: modified, size: size.int64Value)
     }
 
+    // MARK: Quitting
+
+    /// What the quit alert says while `pending` edits have not reached the server; nil when there is nothing to warn about.
+    static func quitPrompt(pending: Int) -> (title: String, body: String)? {
+        guard pending > 0 else { return nil }
+        let body = pending == 1
+            ? L10n.text("1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost.")
+            : L10n.format("%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost.", pending)
+        return (L10n.text("Quit with unsent changes?"), body)
+    }
+
     // MARK: Clearing
 
     /// Stops every watcher and removes the session folder with every copy in it.

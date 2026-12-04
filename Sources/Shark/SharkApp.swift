@@ -89,6 +89,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         #endif
     }
 
+    #if Sparkle
+    /// Edits still on their way to a server are the only thing quitting can lose, so it asks first (UI-SPEC section 10).
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if let prompt = RemoteEditCache.quitPrompt(pending: RemoteEditCache.shared.pendingCount) {
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = prompt.title
+            alert.informativeText = prompt.body
+            // Cancel is first, so it is the default and answers Esc.
+            alert.addButton(withTitle: L10n.text("Cancel"))
+            alert.addButton(withTitle: L10n.text("Quit Anyway")).hasDestructiveAction = true
+            if alert.runModal() != .alertSecondButtonReturn { return .terminateCancel }
+        }
+        SFTPTransfers.shared.cancelDownloads()
+        RemoteEditCache.shared.clear()
+        return .terminateNow
+    }
+    #endif
+
     func applicationWillTerminate(_ notification: Notification) {
         // Flush final snapshot immediately
         sessionStore?.saveNow(workspace)
@@ -343,6 +362,20 @@ struct ExplorerCommands: Commands {
 
             Button("Open Selected") {
                 if let first = nav.selectedItems.first {
+                    #if Sparkle
+                    // A file on a server is fetched and edited through the cache; it is not a path on this Mac.
+                    if first.isRemote, !first.isDirectory, let location = SFTPLocation(url: first.url) {
+                        Task {
+                            // A link to a folder opens as that folder.
+                            if first.isSymlink, await nav.openRemoteSymlink(first) { return }
+                            guard nav.remoteFailure == nil else { return }
+                            do { try await RemoteEditCache.shared.open(location) } catch {
+                                nav.operationError = RemoteFailure.transferReason(error)
+                            }
+                        }
+                        return
+                    }
+                    #endif
                     if first.isDirectory {
                         nav.navigateTo(first.url)
                     } else if let folder = first.aliasedFolder {

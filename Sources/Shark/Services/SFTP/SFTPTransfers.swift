@@ -82,6 +82,13 @@ final class SFTPTransfers {
         }
     }
 
+    /// Stops every download that is running or waiting; quitting does this, and nothing of theirs is worth keeping.
+    func cancelDownloads() {
+        for operation in operations where operation.kind == .download && (operation.phase == .running || operation.phase == .queued) {
+            operation.cancel()
+        }
+    }
+
     /// A row owned by another engine (an edited file's upload) that Transfers should show.
     func adopt(_ operation: TransferOperation) { operations.append(operation) }
     func drop(_ operation: TransferOperation) { operations.removeAll { $0.id == operation.id } }
