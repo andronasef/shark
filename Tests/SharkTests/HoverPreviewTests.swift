@@ -56,6 +56,14 @@ final class HoverPreviewTests: XCTestCase {
         }
     }
 
+    func testServerFilesNeverPreview() {
+        let service = HoverPreviewService.shared
+        for name in ["notes.txt", "photo.png"] {
+            XCTAssertFalse(service.supportsPreview(for: URL(string: "sftp://alice@example.com/\(name)")!), name)
+            XCTAssertTrue(service.supportsPreview(for: URL(fileURLWithPath: "/tmp/\(name)")), name)
+        }
+    }
+
     func testTextCutMidCharacterStillPreviews() async throws {
         // 1 + 2n bytes puts the 32 KiB read boundary inside a two-byte character.
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("hover-\(UUID().uuidString).txt")

@@ -122,6 +122,8 @@ public struct TabItemView: View {
                 pinnedIcon = nil
             } else if let title = nav.locationTitle {
                 pinnedIcon = NSImage(systemSymbolName: nav.locationSymbol, accessibilityDescription: title)
+            } else if !nav.currentURL.isFileURL {
+                pinnedIcon = NSWorkspace.shared.icon(for: .folder)
             } else {
                 pinnedIcon = NSWorkspace.shared.icon(forFile: nav.currentURL.path)
             }

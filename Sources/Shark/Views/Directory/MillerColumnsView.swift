@@ -196,6 +196,12 @@ public struct MillerColumnsView: View {
                 Text(item.kindDescription.isEmpty ? (item.isDirectory ? L10n.text("Folder") : L10n.text("Document")) : item.kindDescription)
                     .font(.system(size: 11))
                     .foregroundColor(.secondary)
+
+                if item.isRemote && !item.isDirectory {
+                    Text(L10n.text("Press Space to preview"))
+                        .font(.system(size: 13))
+                        .foregroundColor(.secondary)
+                }
             }
             .padding(.horizontal, 16)
 
@@ -206,9 +212,10 @@ public struct MillerColumnsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 metadataRow(label: L10n.text("Size"), value: item.formattedSize)
                 metadataRow(label: L10n.text("Modified"), value: formatDate(item.dateModified))
-                metadataRow(label: L10n.text("Created"), value: formatDate(item.dateCreated))
+                // ls gives no creation date for a server file.
+                if !item.isRemote { metadataRow(label: L10n.text("Created"), value: formatDate(item.dateCreated)) }
                 metadataRow(label: L10n.text("Permissions"), value: String(format: "%o", item.posixPermissions))
-                metadataRow(label: L10n.text("Where"), value: item.url.deletingLastPathComponent().path)
+                metadataRow(label: L10n.text("Where"), value: whereText(for: item))
             }
             .font(.system(size: 11))
             .padding(.horizontal, 16)
@@ -237,6 +244,14 @@ public struct MillerColumnsView: View {
         }
         .frame(width: 280)
         .background(Color(NSColor.windowBackgroundColor).opacity(0.5))
+    }
+
+    /// A server item shows its folder on the server, not the sftp URL's path.
+    private func whereText(for item: FileItem) -> String {
+        #if Sparkle
+        if let location = SFTPLocation(url: item.url) { return location.parent?.path ?? "/" }
+        #endif
+        return item.url.deletingLastPathComponent().path
     }
 
     private func metadataRow(label: String, value: String) -> some View {

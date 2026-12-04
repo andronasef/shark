@@ -46,8 +46,9 @@ public final class HoverPreviewService {
 
     private init() {}
 
+    /// Server files have no local bytes, so they never preview on hover.
     public func supportsPreview(for url: URL) -> Bool {
-        kind(of: url) != nil
+        url.isFileURL && kind(of: url) != nil
     }
 
     private func kind(of url: URL) -> Kind? {

@@ -50,6 +50,12 @@ public struct DirectoryView: View {
             let url = navigationState.currentURL
             await navigationState.reloadCurrentDirectory()
             guard !Task.isCancelled, navigationState.currentURL == url else { return }
+            // A server folder has no FSEvents and no free-space figure; it is re-read on reload instead.
+            guard url.isFileURL else {
+                fseventsWatcher.stop()
+                diskSpaceSummary = nil
+                return
+            }
             setupFSEventsWatcher()
             // Volume capacity can block on network volumes, so it is read once per folder, off main.
             let summary = await Task.detached { DiskSpaceService.shared.getDiskSpace(for: url)?.summary }.value
@@ -464,11 +470,16 @@ public struct DirectoryView: View {
                     Text(item.name)
                         .font(.headline)
                         .lineLimit(1)
-                    TagDots(tags: item.tags)
+                    if !item.isRemote { TagDots(tags: item.tags) }
 
                     Text("\(item.kindDescription) • \(item.formattedSize)")
                         .font(.caption)
                         .foregroundColor(.secondary)
+                    if item.isRemote && !item.isDirectory {
+                        Text(L10n.text("Press Space to preview"))
+                            .font(.system(size: 13))
+                            .foregroundColor(.secondary)
+                    }
                     Spacer()
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
