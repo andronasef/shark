@@ -252,10 +252,12 @@ final class RemoteEditTests: XCTestCase {
         try Data("my first edit\n".utf8).write(to: copy)
         let firstAsk = await waitUntil { asked.count == 1 }
         XCTAssertTrue(firstAsk)
-        let settled = await waitUntil { RemoteEditCache.shared.pendingCount == 0 }
+        let settled = await waitUntil { !SFTPTransfers.shared.operations.contains { $0.kind == .upload } }
         XCTAssertTrue(settled)
         XCTAssertEqual(try String(contentsOf: server, encoding: .utf8), "theirs, and longer\n")
         XCTAssertTrue(notUploadedRows.isEmpty)
+        // The kept edit exists only on this Mac, so quitting would lose it: the quit alert counts it.
+        XCTAssertEqual(RemoteEditCache.shared.pendingCount, 1)
 
         try Data("my second edit, kept\n".utf8).write(to: copy)
         let secondAsk = await waitUntil { asked.count == 2 }
@@ -293,6 +295,53 @@ final class RemoteEditTests: XCTestCase {
         XCTAssertTrue(sent)
         let cleared = await waitUntil { notUploadedRows.isEmpty && RemoteEditCache.shared.pendingCount == 0 }
         XCTAssertTrue(cleared)
+    }
+
+    /// A stopped save leaves the server file whole (no truncated copy), and Retry is not taken for someone
+    /// else's change, so it uploads without a conflict alert.
+    func testStoppedSaveKeepsTheServerFileAndRetriesWithoutAConflict() async throws {
+        let (server, location) = try serverFile("big.txt", "server\n")
+        let copy = try await open(location)
+        var asked = 0
+        RemoteEditCache.shared.confirmConflict = { _ in asked += 1; return false }
+        await SFTPService.shared.setBandwidthLimit(40_000)
+        defer { Task { await SFTPService.shared.setBandwidthLimit(nil) } }
+
+        let edit = Data(repeating: 0x61, count: 4 * 1024 * 1024)
+        try edit.write(to: copy)
+        let dir = server.deletingLastPathComponent()
+        let partial = await waitUntil(10) {
+            ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).contains { $0.hasSuffix(".shark-partial") }
+        }
+        XCTAssertTrue(partial)
+        XCTAssertEqual(try String(contentsOf: server, encoding: .utf8), "server\n")
+        let row = try XCTUnwrap(SFTPTransfers.shared.operations.first { $0.kind == .upload && $0.phase == .running })
+        row.cancel()
+
+        let stopped = await waitUntil(10) { !notUploadedRows.isEmpty }
+        XCTAssertTrue(stopped)
+        let cleaned = await waitUntil { (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) == ["big.txt"] }
+        XCTAssertTrue(cleaned)
+        XCTAssertEqual(try String(contentsOf: server, encoding: .utf8), "server\n")
+
+        await SFTPService.shared.setBandwidthLimit(nil)
+        notUploadedRows.first?.retry?()
+        let sent = await waitUntil(10) { (try? Data(contentsOf: server)) == edit }
+        XCTAssertTrue(sent)
+        XCTAssertEqual(asked, 0)
+    }
+
+    /// Saving a file opened through a server link writes through the link, which stays a link.
+    func testSavingThroughALinkKeepsTheLink() async throws {
+        let (target, _) = try serverFile("target.txt", "before\n")
+        let link = target.deletingLastPathComponent().appendingPathComponent("link.txt")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
+        let copy = try await open(SFTPLocation(server: fixture.server, path: link.path))
+
+        try Data("after\n".utf8).write(to: copy)
+        let sent = await waitUntil { (try? String(contentsOf: target, encoding: .utf8)) == "after\n" }
+        XCTAssertTrue(sent)
+        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: link.path), target.path)
     }
 
     /// Discard asks first; once answered it removes the copy and the row, and never touches the server.

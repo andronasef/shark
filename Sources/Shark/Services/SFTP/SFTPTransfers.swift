@@ -467,8 +467,7 @@ final class SFTPTransfers {
     /// whole, so a failed or stopped upload never leaves a partial item under the real name, and a Replace
     /// keeps the old item until then. A Mac item uploads; a server item relays through this Mac.
     private func send(_ item: FileItem, from: SFTPLocation?, to: SFTPLocation, replacing existing: FileItem?, run: Run) async throws {
-        guard let parent = to.parent else { throw SFTPError.invalidLocation }
-        let temp = parent.appending(".\(UUID().uuidString.prefix(8)).shark-partial")
+        guard let temp = to.partialSibling else { throw SFTPError.invalidLocation }
         var removedExisting = false
         do {
             if let from { try await relay(from, to: temp, run: run) } else { try await SFTPService.shared.upload(item.url, to: temp) }

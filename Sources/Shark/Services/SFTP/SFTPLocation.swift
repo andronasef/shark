@@ -71,6 +71,9 @@ struct SFTPLocation: Hashable, Sendable {
         SFTPLocation(server: server, path: path == "/" ? "/" + name : path + "/" + name)
     }
 
+    /// A fresh hidden name beside this item, where an upload lands until it is whole.
+    var partialSibling: SFTPLocation? { parent?.appending(".\(UUID().uuidString.prefix(8)).shark-partial") }
+
     /// "/" down to this folder, inclusive. The home location has no known path and is its own chain.
     var ancestors: [SFTPLocation] {
         guard !path.isEmpty else { return [self] }

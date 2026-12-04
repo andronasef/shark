@@ -256,6 +256,22 @@ actor SFTPService {
                                on: remote.server)
     }
 
+    /// Writes a Mac file over the server file `remote` without ever leaving it partial: the bytes go to a hidden
+    /// sibling that posix-rename puts in place only once whole. A failed or stopped upload removes the sibling.
+    /// ponytail: the rename makes a new file, so the server copy ends up owned by the login user; write in place
+    /// if editing other users' group-writable files ever matters.
+    func replaceFile(_ remote: SFTPLocation, with local: URL) async throws {
+        guard let temp = remote.partialSibling else { throw SFTPError.invalidLocation }
+        do {
+            try await upload(local, to: temp)
+            try await rename(temp, to: remote, replacing: true)
+        } catch {
+            // A stopped task cannot run sftp, so the cleanup runs detached.
+            await Task.detached { try? await SFTPService.shared.remove(temp, isDirectory: false) }.value
+            throw error
+        }
+    }
+
     /// Copies a server file or folder to the exact Mac path `local` (which must not exist yet).
     func download(_ remote: SFTPLocation, to local: URL) async throws {
         _ = try await runBatch(["get -r -p " + (try SFTPBatch.quote(remote.path)) + " " + (try SFTPBatch.quote(local.path))],

@@ -41,6 +41,8 @@ final class RemoteEditCache {
         var synced: EditBaseline
         var uploading = false
         var queued = false
+        /// A save waits out the debounce before its upload starts.
+        var saving = false
         /// The copy holds an edit the server does not have (Keep Server Copy, or an upload that could not run).
         var holdsEdit = false
         /// The Not uploaded row, shown until the edit is uploaded or discarded.
@@ -62,7 +64,7 @@ final class RemoteEditCache {
     @ObservationIgnored private var entries: [String: Entry] = [:]
     @ObservationIgnored private var rootURL: URL?
 
-    /// Edits whose upload is running or could not run.
+    /// Edits the server does not have yet: saved and waiting, uploading, not uploaded, or kept back by Keep Server Copy.
     private(set) var pendingCount = 0
 
     /// Asks whether to overwrite a server copy that changed after the file was opened; true is Overwrite.
@@ -146,9 +148,12 @@ final class RemoteEditCache {
     /// Editors save in bursts (a temp file, a rename, a touch), so one upload follows 400 ms of quiet (T-23-34).
     private func changed(_ entry: Entry) {
         entry.debounce?.cancel()
+        entry.saving = true
+        updatePending()
         entry.debounce = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled else { return }
+            entry.saving = false
             await self?.sync(entry)
         }
     }
@@ -177,16 +182,23 @@ final class RemoteEditCache {
         transfers.adopt(row)
         do {
             // The server's copy may have moved on since this one was opened (T-23-32).
-            let current = try await serverState(of: entry.location)
+            let item = try await serverItem(of: entry.location)
+            let current = item.map(Self.state)
             if EditConflict.isConflict(recorded: entry.baseline, current: current), !(await overwritesServer(entry.name)) {
-                // Keep Server Copy: nothing is sent, no row nags at quit, and the baseline stays so the next save asks again.
+                // Keep Server Copy: nothing is sent and the baseline stays, so the next save asks again. Quit still warns.
                 row.finish()
                 transfers.drop(row)
                 entry.synced = now
                 entry.holdsEdit = true
                 return
             }
-            let work = Task { @MainActor in try await SFTPService.shared.upload(entry.file, to: entry.location) }
+            // The server copy is replaced in one step, so a failed or stopped upload leaves it whole and a retry
+            // finds no change to call a conflict. A link is written through instead, so it stays a link.
+            let throughLink = item?.isSymlink == true
+            let work = Task { @MainActor in
+                if throughLink { try await SFTPService.shared.upload(entry.file, to: entry.location) }
+                else { try await SFTPService.shared.replaceFile(entry.location, with: entry.file) }
+            }
             row.onCancel = { work.cancel() }
             try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
             row.finish()
@@ -207,9 +219,8 @@ final class RemoteEditCache {
         }
     }
 
-    /// Edits whose upload is running or could not run.
     private func updatePending() {
-        pendingCount = entries.values.filter { $0.uploading || $0.notUploaded != nil }.count
+        pendingCount = entries.values.filter { $0.saving || $0.uploading || $0.notUploaded != nil || $0.holdsEdit }.count
     }
 
     /// Tries every Not uploaded edit on `server` again, conflict check included. Called once the server is reachable.
@@ -267,11 +278,16 @@ final class RemoteEditCache {
 
     /// The file as the server lists it now, or nil when it is not there. A server that cannot be reached throws.
     private func serverState(of location: SFTPLocation) async throws -> EditBaseline? {
+        try await serverItem(of: location).map(Self.state)
+    }
+
+    private func serverItem(of location: SFTPLocation) async throws -> FileItem? {
         guard let parent = location.parent else { throw SFTPError.invalidLocation }
         let name = (location.path as NSString).lastPathComponent
-        let item = try await SFTPService.shared.list(parent.url, showHidden: true).first { $0.name == name }
-        return item.map { EditBaseline(modified: $0.dateModified, size: $0.fileSize) }
+        return try await SFTPService.shared.list(parent.url, showHidden: true).first { $0.name == name }
     }
+
+    private static func state(_ item: FileItem) -> EditBaseline { EditBaseline(modified: item.dateModified, size: item.fileSize) }
 
     private static func localState(_ url: URL) -> EditBaseline? {
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
