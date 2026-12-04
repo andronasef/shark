@@ -379,12 +379,11 @@ final class SFTPTransfers {
         }
     }
 
-    /// Puts `item` where `existing` is. On a server the old item is deleted for good (the sheet says so);
-    /// on the Mac it goes to the Trash, and comes back if the transfer then fails.
+    /// Puts `item` where `existing` is. On a server the old item is deleted for good (the sheet says so), but
+    /// only once the new one has arrived whole; on the Mac it goes to the Trash, and comes back if the transfer fails.
     private func replace(_ existing: FileItem, with item: FileItem, in directory: URL, run: Run) async throws {
-        if let location = SFTPLocation(url: existing.url) {
-            try await SFTPService.shared.remove(location, isDirectory: existing.isDirectory && !existing.isSymlink)
-            return try await put(item, into: directory, named: item.name, run: run)
+        if SFTPLocation(url: existing.url) != nil {
+            return try await put(item, into: directory, named: item.name, replacing: existing, run: run)
         }
         var trashed: NSURL?
         try FileManager.default.trashItem(at: existing.url, resultingItemURL: &trashed)
@@ -405,8 +404,9 @@ final class SFTPTransfers {
     }
 
     /// Copies `item` into `directory` under `name` and notes the name as taken.
-    private func put(_ item: FileItem, into directory: URL, named name: String, run: Run) async throws {
-        try await transferOne(item, to: Self.child(directory, name), run: run)
+    private func put(_ item: FileItem, into directory: URL, named name: String, replacing existing: FileItem? = nil,
+                     run: Run) async throws {
+        try await transferOne(item, to: Self.child(directory, name), replacing: existing, run: run)
         if let location = SFTPLocation(url: directory) { run.listings[location]?[name] = item }
     }
 
@@ -441,31 +441,56 @@ final class SFTPTransfers {
         return run.listings[location]?[name]
     }
 
-    /// Copies one item to `target`, a path that does not exist yet (sftp would otherwise put it inside).
-    private func transferOne(_ item: FileItem, to target: URL, run: Run) async throws {
+    /// Copies one item to `target`, a path that does not exist yet (sftp would otherwise put it inside), or
+    /// that holds `existing`, which the copy replaces.
+    private func transferOne(_ item: FileItem, to target: URL, replacing existing: FileItem? = nil, run: Run) async throws {
         switch (SFTPLocation(url: item.url), SFTPLocation(url: target)) {
-        case (nil, let to?):
-            do {
-                try await SFTPService.shared.upload(item.url, to: to)
-            } catch {
-                // A stopped single-file upload leaves a half-written file; a folder is left for the user to judge.
-                if error is CancellationError, !item.isDirectory {
-                    await Task.detached { try? await SFTPService.shared.remove(to, isDirectory: false) }.value
-                }
-                throw error
-            }
+        case (let from?, let to?) where from.server == to.server && run.mode == .move:
+            if let existing { try await removeBeforeRename(existing, for: item) }
+            try await SFTPService.shared.rename(from, to: to, replacing: existing != nil)
+            return
+        case (let from, let to?):
+            try await send(item, from: from, to: to, replacing: existing, run: run)
         case (let from?, nil):
             try await download(from, to: target, run: run)
-        case (let from?, let to?):
-            if from.server == to.server, run.mode == .move {
-                try await SFTPService.shared.rename(from, to: to)
-                return
-            }
-            try await relay(from, to: to, run: run)
         default:
             throw SFTPError.invalidLocation
         }
         run.copied.append(item)
+    }
+
+    /// Onto a server: the item goes up under a hidden temporary name beside `to` and takes its name only once
+    /// whole, so a failed or stopped upload never leaves a partial item under the real name, and a Replace
+    /// keeps the old item until then. A Mac item uploads; a server item relays through this Mac.
+    private func send(_ item: FileItem, from: SFTPLocation?, to: SFTPLocation, replacing existing: FileItem?, run: Run) async throws {
+        guard let parent = to.parent else { throw SFTPError.invalidLocation }
+        let temp = parent.appending(".\(UUID().uuidString.prefix(8)).shark-partial")
+        var removedExisting = false
+        do {
+            if let from { try await relay(from, to: temp, run: run) } else { try await SFTPService.shared.upload(item.url, to: temp) }
+            if let existing { removedExisting = try await removeBeforeRename(existing, for: item) }
+            try await SFTPService.shared.rename(temp, to: to, replacing: existing != nil)
+        } catch {
+            // Once the old item is gone the finished copy is all there is, so it stays under its hidden name.
+            // A stopped task cannot run sftp, so the cleanup runs detached.
+            if !removedExisting {
+                await Task.detached {
+                    let isDirectory = (try? await SFTPService.shared.isDirectory(temp)) ?? item.isDirectory
+                    try? await SFTPService.shared.remove(temp, isDirectory: isDirectory)
+                }.value
+            }
+            throw error
+        }
+    }
+
+    /// posix-rename replaces a file in one step but not a folder, nor a file with a folder: those go first.
+    /// Returns whether `existing` was removed.
+    @discardableResult
+    private func removeBeforeRename(_ existing: FileItem, for item: FileItem) async throws -> Bool {
+        let existingIsFolder = existing.isDirectory && !existing.isSymlink
+        guard existingIsFolder || item.isDirectory, let location = SFTPLocation(url: existing.url) else { return false }
+        try await SFTPService.shared.remove(location, isDirectory: existingIsFolder)
+        return true
     }
 
     /// Download with a bar: the destination grows while sftp runs, so its size is the progress (RESEARCH A4).

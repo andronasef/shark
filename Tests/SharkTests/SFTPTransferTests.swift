@@ -451,6 +451,71 @@ final class SFTPTransferTests: XCTestCase {
         XCTAssertFalse(SFTPTransfers.shared.operations.contains { $0.id == running.id })
     }
 
+    /// Starts an upload of `items` slow enough to stop mid-way, waits until its hidden partial is on the server,
+    /// checks `whileRunning`, then presses Stop on the row.
+    private func stopUploadMidway(_ items: [URL], into dest: URL, resolve: @escaping CollisionHandler,
+                                  whileRunning: () throws -> Void = {}) async throws {
+        let fm = FileManager.default
+        await SFTPService.shared.setBandwidthLimit(40_000)
+        let earlier = Set(SFTPTransfers.shared.operations.map(\.id))
+        let job = Task { await SFTPTransfers.shared.run(items, to: location(dest.path).url, mode: .copy, resolve: resolve) }
+        var partial = false
+        for _ in 0..<100 where !partial {
+            try await Task.sleep(for: .milliseconds(100))
+            partial = ((try? fm.contentsOfDirectory(atPath: dest.path)) ?? []).contains { $0.hasSuffix(".shark-partial") }
+        }
+        XCTAssertTrue(partial, "the upload goes to a hidden temporary name")
+        try whileRunning()
+        let row = try XCTUnwrap(SFTPTransfers.shared.operations.first { $0.kind == .upload && !earlier.contains($0.id) })
+        row.cancel()
+        let result = await job.value
+        XCTAssertTrue(result.stopped)
+    }
+
+    /// Replace keeps the server's item until the new one has arrived whole: a stopped upload loses neither.
+    func testStoppedReplaceKeepsTheServerItem() async throws {
+        let dest = try serverFolder("replace-stop")
+        try put("old", at: dest.appendingPathComponent("a.txt"))
+        let local = scratch.appendingPathComponent("a.txt")
+        try Data(count: 20 * 1024 * 1024).write(to: local)
+
+        try await stopUploadMidway([local], into: dest, resolve: Script([(.replace, false)]).handler) {
+            XCTAssertEqual(read(dest.appendingPathComponent("a.txt")), "old")
+        }
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dest.path), ["a.txt"])
+        XCTAssertEqual(read(dest.appendingPathComponent("a.txt")), "old")
+    }
+
+    /// A stopped folder upload leaves nothing under the folder's name, and no hidden partial either.
+    func testStoppedFolderUploadLeavesNothing() async throws {
+        let dest = try serverFolder("folder-stop")
+        let folder = scratch.appendingPathComponent("tree")
+        try put("small", at: folder.appendingPathComponent("a.txt"))
+        try FileManager.default.createDirectory(at: folder.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        try Data(count: 20 * 1024 * 1024).write(to: folder.appendingPathComponent("sub/big.bin"))
+
+        try await stopUploadMidway([folder], into: dest, resolve: Script([]).handler)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dest.path), [])
+    }
+
+    /// Replacing a folder with a file, and a file with a folder, still ends with just the new item.
+    func testReplaceAcrossKinds() async throws {
+        let dest = try serverFolder("replace-kinds")
+        try put("inside", at: dest.appendingPathComponent("x/inner.txt"))
+        try put("plain", at: dest.appendingPathComponent("y"))
+        let file = scratch.appendingPathComponent("x")
+        try put("now a file", at: file)
+        let folder = scratch.appendingPathComponent("y")
+        try put("now a folder", at: folder.appendingPathComponent("f.txt"))
+
+        let result = await SFTPTransfers.shared.run([file, folder], to: location(dest.path).url, mode: .copy,
+                                                    resolve: Script([(.replace, true)]).handler)
+        XCTAssertNil(result.error)
+        XCTAssertEqual(read(dest.appendingPathComponent("x")), "now a file")
+        XCTAssertEqual(read(dest.appendingPathComponent("y/f.txt")), "now a folder")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dest.path).sorted(), ["x", "y"])
+    }
+
     func testPermissionDeniedShowsAFailedRowThatRetryCompletes() async throws {
         let fm = FileManager.default
         let dest = try serverFolder("locked")
