@@ -401,6 +401,8 @@ struct ExplorerCommands: Commands {
             if nav.isRemote {
                 // No Trash on a server: the same shortcut slot deletes for good, after asking.
                 Button(L10n.text("Delete Permanently…")) {
+                    // In a rename or filter field ⌘⌫ edits the text, as it does on the Mac.
+                    if forwardToTextEditor(#selector(NSResponder.deleteToBeginningOfLine(_:))) { return }
                     Task { await nav.deleteSelectedPermanently() }
                 }
                 .shortcut(.moveToTrash)
