@@ -67,7 +67,13 @@ final class CollisionTransferTests: XCTestCase {
         XCTAssertEqual(text(a), "new", "a copy leaves the source")
     }
 
-    func testFolderNamesWithADotAreNotSplitIntoAnExtension() async throws {
+    func testKeepBothNameAgainstAnyListing() {
+    let taken: Set<String> = ["a.txt", "a 2.txt", "v1.2 release"]
+    XCTAssertEqual(FileOperationsService.keepBothName(for: "a.txt", isFolder: false, isTaken: { taken.contains($0) }), "a 3.txt")
+    XCTAssertEqual(FileOperationsService.keepBothName(for: "v1.2 release", isFolder: true, isTaken: { taken.contains($0) }), "v1.2 release 2")
+}
+
+func testFolderNamesWithADotAreNotSplitIntoAnExtension() async throws {
         let folder = source.appendingPathComponent("v1.2 release")
         try write("n", "f.txt", in: folder)
         try write("o", "f.txt", in: dest.appendingPathComponent("v1.2 release"))

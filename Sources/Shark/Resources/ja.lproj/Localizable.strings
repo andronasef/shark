@@ -1057,3 +1057,4 @@
 "The server didn’t answer in time." = "サーバが時間内に応答しませんでした。";
 "The server is out of space." = "サーバの空き容量がありません。";
 "The transfer couldn’t be completed." = "転送を完了できませんでした。";
+"Replacing a file on the server can’t be undone." = "サーバ上のファイルを置き換えると、元に戻せません。";

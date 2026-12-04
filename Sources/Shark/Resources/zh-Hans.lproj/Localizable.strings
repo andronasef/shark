@@ -1057,3 +1057,4 @@
 "The server didn’t answer in time." = "服务器未能及时响应。";
 "The server is out of space." = "服务器空间不足。";
 "The transfer couldn’t be completed." = "无法完成传输。";
+"Replacing a file on the server can’t be undone." = "替换服务器上的文件后无法撤销。";

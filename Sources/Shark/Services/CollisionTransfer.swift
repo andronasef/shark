@@ -152,13 +152,18 @@ extension FileOperationsService {
     /// The name Keep Both gives an incoming item: "name 2", "name 3", keeping the extension.
     /// A folder has no extension: the dot in "v1.2 release" is part of its name.
     func keepBothName(for filename: String, in directory: URL, isFolder: Bool = false) -> URL {
+        let name = Self.keepBothName(for: filename, isFolder: isFolder) { exists(directory.appendingPathComponent($0)) }
+        return directory.appendingPathComponent(name)
+    }
+
+    /// The same naming against any listing (a server folder, say): `isTaken` says whether a name is in use.
+    static func keepBothName(for filename: String, isFolder: Bool, isTaken: (String) -> Bool) -> String {
         let ext = isFolder ? "" : (filename as NSString).pathExtension
         let base = isFolder ? filename : (filename as NSString).deletingPathExtension
         var counter = 2
         while true {
             let name = ext.isEmpty ? "\(base) \(counter)" : "\(base) \(counter).\(ext)"
-            let candidate = directory.appendingPathComponent(name)
-            if !exists(candidate) { return candidate }
+            if !isTaken(name) { return name }
             counter += 1
         }
     }

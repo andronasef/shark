@@ -43,6 +43,12 @@ struct CollisionSheet: View {
                 Toggle(L10n.text("Apply to all"), isOn: $applyToAll)
             }
 
+            if prompt.existing.isRemote {
+                Text(L10n.text("Replacing a file on the server can’t be undone."))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+
             HStack {
                 Button(L10n.text("Stop")) { answer(.stop, false) }
                     .keyboardShortcut(.cancelAction)

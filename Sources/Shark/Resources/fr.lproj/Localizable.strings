@@ -1057,3 +1057,4 @@
 "The server didn’t answer in time." = "Le serveur n’a pas répondu à temps.";
 "The server is out of space." = "Le serveur n’a plus d’espace disponible.";
 "The transfer couldn’t be completed." = "Le transfert n’a pas pu être terminé.";
+"Replacing a file on the server can’t be undone." = "Le remplacement d’un fichier sur le serveur ne peut pas être annulé.";

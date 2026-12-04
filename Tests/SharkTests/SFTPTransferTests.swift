@@ -103,6 +103,152 @@ final class SFTPTransferTests: XCTestCase {
         XCTAssertTrue(fm.fileExists(atPath: file.path), "a copy leaves the server file")
     }
 
+    // MARK: Name clashes
+
+    /// Answers the collision sheet from a script and keeps the prompts it was shown.
+    private final class Script: @unchecked Sendable {
+        private let lock = NSLock()
+        private var answers: [(CollisionChoice, Bool)]
+        private var seen: [CollisionPrompt] = []
+        init(_ answers: [(CollisionChoice, Bool)]) { self.answers = answers }
+        var prompts: [CollisionPrompt] { lock.withLock { seen } }
+        var handler: CollisionHandler { { prompt in
+            let answer: (CollisionChoice, Bool) = self.lock.withLock {
+                self.seen.append(prompt)
+                return self.answers.isEmpty ? (.stop, false) : self.answers.removeFirst()
+            }
+            return (answer.0, answer.1)
+        } }
+    }
+
+    private func put(_ text: String, at url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: url)
+    }
+
+    private func read(_ url: URL) -> String? { try? String(contentsOf: url, encoding: .utf8) }
+
+    func testUploadClashAsksOnceAndShowsTheServerItem() async throws {
+        let dest = try serverFolder("clash-ask")
+        try put("old", at: dest.appendingPathComponent("a.txt"))
+        let local = scratch.appendingPathComponent("a.txt")
+        try put("new text", at: local)
+
+        let script = Script([(.skip, false)])
+        let result = await SFTPTransfers.shared.run([local], to: location(dest.path).url, mode: .copy, resolve: script.handler)
+
+        XCTAssertNil(result.error)
+        XCTAssertEqual(script.prompts.count, 1)
+        let prompt = try XCTUnwrap(script.prompts.first)
+        XCTAssertTrue(prompt.existing.isRemote)
+        XCTAssertEqual(prompt.existing.fileSize, 3, "the existing item is read from a fresh listing")
+        XCTAssertFalse(prompt.incoming.isRemote)
+        XCTAssertEqual(read(dest.appendingPathComponent("a.txt")), "old", "Skip leaves the server file")
+    }
+
+    func testUploadReplaceOverwritesAndKeepBothNumbers() async throws {
+        let dest = try serverFolder("clash-choices")
+        try put("old", at: dest.appendingPathComponent("a.txt"))
+        let local = scratch.appendingPathComponent("a.txt")
+        try put("replaced", at: local)
+
+        var result = await SFTPTransfers.shared.run([local], to: location(dest.path).url, mode: .copy,
+                                                    resolve: Script([(.replace, false)]).handler)
+        XCTAssertNil(result.error)
+        XCTAssertEqual(read(dest.appendingPathComponent("a.txt")), "replaced")
+
+        try put("both", at: local)
+        result = await SFTPTransfers.shared.run([local], to: location(dest.path).url, mode: .copy,
+                                                resolve: Script([(.keepBoth, false)]).handler)
+        XCTAssertNil(result.error)
+        XCTAssertEqual(read(dest.appendingPathComponent("a.txt")), "replaced")
+        XCTAssertEqual(read(dest.appendingPathComponent("a 2.txt")), "both")
+    }
+
+    func testStopUploadsNothingFurther() async throws {
+        let dest = try serverFolder("clash-stop")
+        try put("old", at: dest.appendingPathComponent("a.txt"))
+        let a = scratch.appendingPathComponent("a.txt"), b = scratch.appendingPathComponent("b.txt")
+        try put("A", at: a)
+        try put("B", at: b)
+
+        let result = await SFTPTransfers.shared.run([a, b], to: location(dest.path).url, mode: .copy,
+                                                    resolve: Script([(.stop, false)]).handler)
+        XCTAssertTrue(result.stopped)
+        XCTAssertEqual(read(dest.appendingPathComponent("a.txt")), "old")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dest.appendingPathComponent("b.txt").path))
+    }
+
+    func testReplaceWithApplyToAllAsksOnce() async throws {
+        let dest = try serverFolder("clash-all")
+        try put("old", at: dest.appendingPathComponent("a.txt"))
+        try put("old", at: dest.appendingPathComponent("b.txt"))
+        let a = scratch.appendingPathComponent("a.txt"), b = scratch.appendingPathComponent("b.txt")
+        try put("A", at: a)
+        try put("B", at: b)
+
+        let script = Script([(.replace, true)])
+        let result = await SFTPTransfers.shared.run([a, b], to: location(dest.path).url, mode: .copy, resolve: script.handler)
+        XCTAssertNil(result.error)
+        XCTAssertEqual(script.prompts.count, 1)
+        XCTAssertTrue(script.prompts[0].mayRepeat)
+        XCTAssertEqual(read(dest.appendingPathComponent("a.txt")), "A")
+        XCTAssertEqual(read(dest.appendingPathComponent("b.txt")), "B")
+    }
+
+    func testMergeCombinesFoldersAndAsksAboutTheClashingChild() async throws {
+        let dest = try serverFolder("clash-merge")
+        try put("old x", at: dest.appendingPathComponent("f/x.txt"))
+        let folder = scratch.appendingPathComponent("f")
+        try put("new x", at: folder.appendingPathComponent("x.txt"))
+        try put("new y", at: folder.appendingPathComponent("y.txt"))
+
+        let script = Script([(.merge, false), (.replace, false)])
+        let result = await SFTPTransfers.shared.run([folder], to: location(dest.path).url, mode: .copy, resolve: script.handler)
+        XCTAssertNil(result.error)
+        XCTAssertEqual(script.prompts.map(\.canMerge), [true, false])
+        XCTAssertEqual(read(dest.appendingPathComponent("f/x.txt")), "new x")
+        XCTAssertEqual(read(dest.appendingPathComponent("f/y.txt")), "new y")
+    }
+
+    func testMovingAMergedFolderLeavesNothingBehind() async throws {
+        let dest = try serverFolder("clash-merge-move")
+        try put("old", at: dest.appendingPathComponent("f/x.txt"))
+        let source = try serverFolder("clash-merge-from")
+        try put("n1", at: source.appendingPathComponent("f/x.txt"))
+        try put("n2", at: source.appendingPathComponent("f/y.txt"))
+
+        let script = Script([(.merge, false), (.replace, false)])
+        let result = await SFTPTransfers.shared.run([location(source.appendingPathComponent("f").path).url],
+                                                    to: location(dest.path).url, mode: .move, resolve: script.handler)
+        XCTAssertNil(result.error)
+        XCTAssertEqual(read(dest.appendingPathComponent("f/x.txt")), "n1")
+        XCTAssertEqual(read(dest.appendingPathComponent("f/y.txt")), "n2")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: source.appendingPathComponent("f").path))
+    }
+
+    func testDownloadReplaceSendsTheMacItemToTheTrashFirst() async throws {
+        let fm = FileManager.default
+        let name = "sk-rep-\(UUID().uuidString.prefix(8)).txt"
+        let source = try serverFolder("clash-down")
+        try put("from server", at: source.appendingPathComponent(name))
+        let into = scratch.appendingPathComponent("into")
+        try put("local", at: into.appendingPathComponent(name))
+        defer {
+            if let trash = fm.urls(for: .trashDirectory, in: .userDomainMask).first {
+                try? fm.removeItem(at: trash.appendingPathComponent(name))
+            }
+        }
+
+        let script = Script([(.replace, false)])
+        let result = await SFTPTransfers.shared.run([location(source.appendingPathComponent(name).path).url], to: into,
+                                                    mode: .copy, resolve: script.handler)
+        XCTAssertNil(result.error)
+        XCTAssertFalse(script.prompts[0].existing.isRemote)
+        XCTAssertTrue(script.prompts[0].incoming.isRemote)
+        XCTAssertEqual(read(into.appendingPathComponent(name)), "from server")
+    }
+
     func testCutRemoteToLocalRemovesTheServerSource() async throws {
         let fm = FileManager.default
         let source = try serverFolder("cut-down")

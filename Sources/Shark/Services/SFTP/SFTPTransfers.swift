@@ -114,14 +114,23 @@ final class SFTPTransfers {
         let mode: TransferMode
         let control: TransferControl
         let resolve: CollisionHandler
+        let purpose: TransferPurpose
+        let mayRepeat: Bool
         var stopped = false
+        /// Apply to all: one answer for folders (it may be Merge) and one for files.
+        var folderSticky: CollisionChoice?
+        var fileSticky: CollisionChoice?
+        /// Folders whose contents were merged into another, to be removed from a move's source once empty.
+        var merged: [FileItem] = []
         /// Items copied across, to be removed from their source once the whole run has succeeded (a move).
         var copied: [FileItem] = []
         /// Fresh listings of server folders, read once per folder per run.
         var listings: [SFTPLocation: [String: FileItem]] = [:]
 
-        init(mode: TransferMode, control: TransferControl, resolve: @escaping CollisionHandler) {
+        init(mode: TransferMode, mayRepeat: Bool, control: TransferControl, resolve: @escaping CollisionHandler) {
             self.mode = mode
+            self.purpose = TransferPurpose(mode)
+            self.mayRepeat = mayRepeat
             self.control = control
             self.resolve = resolve
         }
@@ -199,7 +208,7 @@ final class SFTPTransfers {
         if plan.kind == .download, !sources.contains(where: \.isDirectory) {
             operation.control.addTotal(sources.reduce(0) { $0 + $1.fileSize })
         }
-        let run = Run(mode: plan.mode, control: operation.control, resolve: resolve)
+        let run = Run(mode: plan.mode, mayRepeat: sources.count > 1, control: operation.control, resolve: resolve)
         for item in sources where !run.stopped { try await place(item, into: directory, run: run) }
         try await removeMovedSources(run)
         var result = TransferResult()
@@ -233,18 +242,94 @@ final class SFTPTransfers {
     // MARK: Placing
 
     private func place(_ item: FileItem, into directory: URL, run: Run) async throws {
-        let target = Self.child(directory, item.name)
+        let name = item.name
         if Self.parent(of: item.url) == Self.key(directory) {
-            // Already here: a move does nothing.
+            // Already here: a move does nothing, a copy is a duplicate named like Keep Both.
             if run.mode == .move { return }
-            throw SFTPError.invalidLocation
+            return try await put(item, into: directory, named: try await freeName(for: item, in: directory, run: run), run: run)
         }
-        if Self.isSelfOrDescendant(directory, of: item.url) { throw FileOperationError.intoItself(item.name) }
-        if try await existingItem(item.name, in: directory, run: run) != nil {
-            throw FileOperationError.alreadyExists(item.name)
+        if Self.isSelfOrDescendant(directory, of: item.url) { throw FileOperationError.intoItself(name) }
+        guard let existing = try await existingItem(name, in: directory, run: run) else {
+            return try await put(item, into: directory, named: name, run: run)
         }
-        try await transferOne(item, to: target, run: run)
-        if let location = SFTPLocation(url: directory) { run.listings[location]?[item.name] = item }
+
+        let canMerge = Self.isPlainFolder(item) && Self.isPlainFolder(existing)
+        var choice = canMerge ? run.folderSticky : run.fileSticky
+        if choice == nil {
+            let prompt = CollisionPrompt(incoming: item, existing: existing, purpose: run.purpose,
+                                         canMerge: canMerge, mayRepeat: run.mayRepeat || canMerge)
+            let answer = await run.resolve(prompt)
+            choice = answer.choice
+            if answer.applyToAll {
+                // Merge only makes sense for folders, so it must not decide the file conflicts.
+                if answer.choice == .merge { run.folderSticky = .merge } else { run.folderSticky = answer.choice; run.fileSticky = answer.choice }
+            }
+        }
+        switch choice ?? .stop {
+        case .stop:
+            run.stopped = true
+        case .skip:
+            break
+        case .keepBoth:
+            try await put(item, into: directory, named: try await freeName(for: item, in: directory, run: run), run: run)
+        case .replace:
+            // Replacing an item that holds the source would delete the very thing being moved.
+            if Self.isSelfOrDescendant(Self.parentURL(of: item.url), of: existing.url) { throw FileOperationError.intoItself(name) }
+            try await replace(existing, with: item, in: directory, run: run)
+        case .merge:
+            guard canMerge else { return }
+            let target = Self.child(directory, name)
+            for child in try await contents(of: item) where !run.stopped { try await place(child, into: target, run: run) }
+            if run.mode == .move { run.merged.append(item) }
+        }
+    }
+
+    /// Puts `item` where `existing` is. On a server the old item is deleted for good (the sheet says so);
+    /// on the Mac it goes to the Trash, and comes back if the transfer then fails.
+    private func replace(_ existing: FileItem, with item: FileItem, in directory: URL, run: Run) async throws {
+        if let location = SFTPLocation(url: existing.url) {
+            try await SFTPService.shared.remove(location, isDirectory: existing.isDirectory && !existing.isSymlink)
+            return try await put(item, into: directory, named: item.name, run: run)
+        }
+        var trashed: NSURL?
+        try FileManager.default.trashItem(at: existing.url, resultingItemURL: &trashed)
+        let inTrash = trashed as URL?
+        if let inTrash { TrashRecordStore.shared.add([(existing.url, inTrash)]) }
+        do {
+            try await put(item, into: directory, named: item.name, run: run)
+        } catch {
+            guard let inTrash else { throw error }
+            do {
+                try FileManager.default.moveItem(at: inTrash, to: existing.url)
+            } catch {
+                throw ReplaceRollbackError(underlying: error, original: inTrash)
+            }
+            TrashRecordStore.shared.remove(trashed: [inTrash])
+            throw error
+        }
+    }
+
+    /// Copies `item` into `directory` under `name` and notes the name as taken.
+    private func put(_ item: FileItem, into directory: URL, named name: String, run: Run) async throws {
+        try await transferOne(item, to: Self.child(directory, name), run: run)
+        if let location = SFTPLocation(url: directory) { run.listings[location]?[name] = item }
+    }
+
+    /// The Keep Both name for `item` in `directory`, against a fresh listing.
+    private func freeName(for item: FileItem, in directory: URL, run: Run) async throws -> String {
+        _ = try await existingItem(item.name, in: directory, run: run)
+        let location = SFTPLocation(url: directory)
+        return FileOperationsService.keepBothName(for: item.name, isFolder: Self.isPlainFolder(item)) { name in
+            if let location { return run.listings[location]?[name] != nil }
+            return (try? FileManager.default.attributesOfItem(atPath: directory.appendingPathComponent(name).path)) != nil
+        }
+    }
+
+    /// What a folder holds now, for Merge.
+    private func contents(of folder: FileItem) async throws -> [FileItem] {
+        if SFTPLocation(url: folder.url) != nil { return try await SFTPService.shared.list(folder.url, showHidden: true) }
+        return try FileManager.default.contentsOfDirectory(at: folder.url, includingPropertiesForKeys: nil, options: [])
+            .map { .describing($0) }
     }
 
     /// What already sits under `name` in `directory`, read now. The Mac is asked directly; a server folder is
@@ -333,6 +418,16 @@ final class SFTPTransfers {
                 try FileManager.default.trashItem(at: item.url, resultingItemURL: nil)
             }
         }
+        // A folder merged into another is left empty once its contents have moved: remove it too.
+        for folder in run.merged {
+            if let location = SFTPLocation(url: folder.url) {
+                if try await SFTPService.shared.list(folder.url, showHidden: true).isEmpty {
+                    try await SFTPService.shared.remove(location, isDirectory: true)
+                }
+            } else if (try? FileManager.default.contentsOfDirectory(atPath: folder.url.path))?.isEmpty == true {
+                try FileManager.default.trashItem(at: folder.url, resultingItemURL: nil)
+            }
+        }
     }
 
     // MARK: Paths
@@ -345,6 +440,15 @@ final class SFTPTransfers {
     /// A comparable form of a folder: a server location or a standardized Mac path.
     private static func key(_ url: URL) -> String {
         SFTPLocation(url: url).map { "\($0.server.destination):\($0.server.effectivePort)\($0.path)" } ?? url.standardizedFileURL.path
+    }
+
+    private static func parentURL(of url: URL) -> URL {
+        SFTPLocation(url: url)?.parent?.url ?? url.deletingLastPathComponent()
+    }
+
+    /// A real folder that Merge may open: not a link, not a package.
+    private static func isPlainFolder(_ item: FileItem) -> Bool {
+        item.isDirectory && !item.isSymlink && !item.isPackage
     }
 
     private static func parent(of url: URL) -> String {
