@@ -122,6 +122,13 @@ public final class WorkspaceState {
         return rejected
     }
 
+    #if Sparkle
+    /// Opens a server folder in a new selected tab. No path means the user's home folder on the server.
+    func openServer(_ server: SFTPServer, path: String?) {
+        newTab(url: SFTPLocation(server: server, path: path ?? "").url)
+    }
+    #endif
+
     /// Opens each item's folder and selects the item, like Finder's Reveal. Returns URLs that do not exist.
     @discardableResult
     func reveal(_ urls: [URL]) -> [URL] {

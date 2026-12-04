@@ -618,6 +618,17 @@ public final class NavigationState {
         isLoading = true
         errorMessage = nil
         isPermissionError = false
+        #if Sparkle
+        // A server's home folder is shown by its real path. If the lookup fails, listing reports the same error.
+        if let home = SFTPLocation(url: currentURL), home.isHome,
+           let path = try? await SFTPService.shared.homePath(home.server) {
+            guard reloadID == id else { return }
+            if SFTPLocation(url: currentURL) == home {
+                currentURL = SFTPLocation(server: home.server, path: path).url
+                pathInputText = path
+            }
+        }
+        #endif
         let url = currentURL
         let hidden = showHiddenFiles
         if url.isFileURL { SecurityScopedBookmarkManager.shared.ensureAccess(to: url) }

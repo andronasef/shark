@@ -146,7 +146,7 @@ struct SharkApp: App {
         }
 
         Window(L10n.text("Connect to Server"), id: "connect-server") {
-            ConnectToServerView()
+            ConnectToServerView(workspace: appDelegate.workspace)
                 .environment(\.locale, AppLocalization.locale)
                 .environment(\.layoutDirection, AppLocalization.layoutDirection)
         }

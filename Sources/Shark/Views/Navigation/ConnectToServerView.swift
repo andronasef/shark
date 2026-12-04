@@ -4,6 +4,7 @@ import AppKit
 /// Go › Connect to Server…: an address field plus recent servers. macOS does the connecting and
 /// asks for credentials itself, so none are stored here.
 struct ConnectToServerView: View {
+    let workspace: WorkspaceState
     @State private var address = ""
     @State private var error: String?
     @State private var recents = RecentServers.all
@@ -44,6 +45,20 @@ struct ConnectToServerView: View {
     }
 
     private func connect() {
+        #if Sparkle
+        let text = address.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if text.hasPrefix("sftp://") || !text.contains("://") {
+            switch SFTPAddress.parse(address) {
+            case .failure(let failure):
+                error = failure.message
+            case .success(let parsed):
+                SavedServers.shared.remember(parsed.server, path: parsed.path ?? "")
+                workspace.openServer(parsed.server, path: parsed.path)
+                dismiss()
+            }
+            return
+        }
+        #endif
         switch ServerAddress.parse(address) {
         case .failure(let failure):
             error = failure.message

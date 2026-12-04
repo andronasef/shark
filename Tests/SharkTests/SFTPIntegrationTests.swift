@@ -46,6 +46,23 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertTrue(nav.items.map(\.name).contains("c.txt"))
     }
 
+    func testOpenServerListsHome() async throws {
+        let workspace = WorkspaceState()
+        let before = workspace.tabs.count
+        workspace.openServer(fixture.server, path: nil)
+        XCTAssertEqual(workspace.tabs.count, before + 1)
+        let nav = workspace.activeNavigationState
+        XCTAssertEqual(nav.currentURL.scheme, "sftp")
+        XCTAssertTrue(try XCTUnwrap(SFTPLocation(url: nav.currentURL)).isHome)
+
+        await nav.reloadCurrentDirectory()
+        XCTAssertNil(nav.errorMessage)
+        let home = try await SFTPService.shared.homePath(fixture.server)
+        XCTAssertEqual(SFTPLocation(url: nav.currentURL)?.path, home)
+        XCTAssertEqual(nav.pathInputText, home)
+        XCTAssertTrue(nav.backStack.isEmpty)
+    }
+
     // MARK: Helpers
 
     private let fm = FileManager.default
