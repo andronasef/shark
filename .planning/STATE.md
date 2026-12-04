@@ -5,17 +5,17 @@ milestone_name: Everyday Mac Workflows
 current_phase: 23
 current_phase_name: "Network Connections: SFTP"
 status: executing
-stopped_at: Completed 23-03-PLAN.md
-last_updated: "2026-12-04T08:47:14.489Z"
+stopped_at: Completed 23-04-PLAN.md
+last_updated: "2026-12-04T09:07:04.867Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 23 execution started
-state_head: 626d14d34e3d1e1838ac3f2cd16d58d9e4b45c44
+state_head: 55d4ffcca1c12b15e45705a4a524bbdb13da0a9d
 progress:
   total_phases: 12
   completed_phases: 8
   total_plans: 16
-  completed_plans: 4
-  percent: 25
+  completed_plans: 5
+  percent: 31
 ---
 
 # Project State
@@ -30,11 +30,11 @@ See: .planning/PROJECT.md (updated 2026-11-06)
 ## Current Position
 
 Phase: 23 (Network Connections: SFTP) — EXECUTING
-Plan: 4 of 15
+Plan: 5 of 15
 Status: Ready to execute
 Last activity: 2026-12-04 — Phase 23 execution started
 
-Progress: [███░░░░░░░] 25% (0/20 phases complete)
+Progress: [███░░░░░░░] 31% (0/20 phases complete)
 
 ## Accumulated Context
 
@@ -75,8 +75,8 @@ None at initialization. Human system privacy prompts, iCloud account states, net
 
 ## Session Continuity
 
-**Last session:** 2026-12-04T08:47:13.995Z
-**Stopped at:** Completed 23-03-PLAN.md
+**Last session:** 2026-12-04T09:07:04.642Z
+**Stopped at:** Completed 23-04-PLAN.md
 **Resume file:** None
 
 Resume with gsd-autonomous at Phase 12. The task is all three groups, not planning alone. Preserve phase context/plans/summaries/verification and update this state after each phase.
@@ -88,6 +88,7 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 | Phase 23 P01 | 30 min | 3 tasks | 18 files |
 | Phase 23 P02 | 15 min | 3 tasks | 19 files |
 | Phase 23 P03 | 50 min | 3 tasks | 21 files |
+| Phase 23 P04 | 16min | 3 tasks | 18 files |
 
 ## Decisions
 
@@ -98,3 +99,5 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 - [Phase 23]: 23-03: Launcher @main calls SharkApp.main(); askpass helper is Shark's own binary, no second target
 - [Phase 23]: 23-03: after a cancelled prompt the rest of that ssh attempt is cancelled without a sheet (ssh retries passwords 3 times on non-zero exit)
 - [Phase 23]: 23-03: askpass server trusts the registered attempt and server, never the helper claim; Keychain write only after a successful connect, codes never stored
+- [Phase 23]: 23-04: Host Key Changed offers Copy Command and Try Again but no Reconnect; the ssh-keygen -R command is built from the server and shell quoted, never from ssh text
+- [Phase 23]: 23-04: RemoteFailure and NavigationState.isRemote are declared outside #if Sparkle because @Observable does not instrument properties inside #if
