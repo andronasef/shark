@@ -1240,7 +1240,8 @@ public final class NavigationState {
     /// nothing is declined, so AppKit slides the drag image back instead of dropping it in place.
     func acceptDrop(_ urls: [URL], into directory: URL) -> Bool {
         let modifiers = NSEvent.modifierFlags
-        guard !FileDragSelection.changesNothing(urls, into: directory, copying: modifiers.contains(.option)) else { return false }
+        guard !FileDragSelection.changesNothing(urls, into: directory, copying: modifiers.contains(.option)),
+              !FileDragSelection.dropsIntoItself(urls, into: directory) else { return false }
         Task { await drop(urls, into: directory, modifiers: modifiers) }
         return true
     }
@@ -1248,10 +1249,10 @@ public final class NavigationState {
     public func drop(_ urls: [URL], into directory: URL, modifiers: NSEvent.ModifierFlags) async {
         let urls = FileDragSelection.normalized(urls)
         guard !urls.isEmpty else { return }
-        let crossesVolume = urls.contains { !FileOperationsService.isSameVolume($0, directory) }
-        let copies = modifiers.contains(.option) || (crossesVolume && !modifiers.contains(.command))
-        await transfer(urls, to: directory, mode: copies ? .copy : .move,
-                       failureTitle: copies ? "Copy" : "Move")
+        let mode = FileDragSelection.dropMode(urls, into: directory, option: modifiers.contains(.option),
+                                              command: modifiers.contains(.command),
+                                              sameVolume: FileOperationsService.isSameVolume)
+        await transfer(urls, to: directory, mode: mode, failureTitle: mode == .copy ? "Copy" : "Move")
         await refreshAfterMutation()
     }
 

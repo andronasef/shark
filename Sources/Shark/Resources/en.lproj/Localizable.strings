@@ -1066,3 +1066,9 @@
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone.";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "They will be deleted from the server right away. The server has no Trash, so this can’t be undone.";
 "Delete" = "Delete";
+"Drag to or from a server" = "Drag to or from a server";
+"Upload or download a copy. Hold ⌘ to move instead." = "Upload or download a copy. Hold ⌘ to move instead.";
+"Drag inside a server" = "Drag inside a server";
+"Move it on the server. Hold ⌥ to copy." = "Move it on the server. Hold ⌥ to copy.";
+"Drag server items to Finder or another app" = "Drag server items to Finder or another app";
+"Download a copy there when you let go. The originals stay on the server." = "Download a copy there when you let go. The originals stay on the server.";

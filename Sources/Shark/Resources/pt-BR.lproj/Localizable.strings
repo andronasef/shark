@@ -1066,3 +1066,9 @@
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "A pasta e tudo o que há nela serão excluídos do servidor imediatamente. O servidor não tem lixeira, então isso não pode ser desfeito.";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Eles serão excluídos do servidor imediatamente. O servidor não tem lixeira, então isso não pode ser desfeito.";
 "Delete" = "Excluir";
+"Drag to or from a server" = "Arraste de ou para um servidor";
+"Upload or download a copy. Hold ⌘ to move instead." = "Envia ou baixa uma cópia. Segure ⌘ para mover em vez disso.";
+"Drag inside a server" = "Arraste dentro de um servidor";
+"Move it on the server. Hold ⌥ to copy." = "Move no servidor. Segure ⌥ para copiar.";
+"Drag server items to Finder or another app" = "Arraste itens do servidor para o Finder ou outro app";
+"Download a copy there when you let go. The originals stay on the server." = "Baixa uma cópia lá ao soltar. Os originais continuam no servidor.";

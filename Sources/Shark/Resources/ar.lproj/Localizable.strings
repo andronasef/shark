@@ -1066,3 +1066,9 @@
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "سيتم حذف المجلد وكل ما فيه من الخادم فورًا. لا يحتوي الخادم على سلة محذوفات، لذا لا يمكن التراجع عن ذلك.";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "سيتم حذفها من الخادم فورًا. لا يحتوي الخادم على سلة محذوفات، لذا لا يمكن التراجع عن ذلك.";
 "Delete" = "حذف";
+"Drag to or from a server" = "اسحب إلى خادم أو منه";
+"Upload or download a copy. Hold ⌘ to move instead." = "يرفع نسخة أو ينزّلها. اضغط مع الاستمرار على ⌘ للنقل بدلًا من ذلك.";
+"Drag inside a server" = "اسحب داخل خادم";
+"Move it on the server. Hold ⌥ to copy." = "ينقله على الخادم. اضغط مع الاستمرار على ⌥ للنسخ.";
+"Drag server items to Finder or another app" = "اسحب عناصر الخادم إلى Finder أو تطبيق آخر";
+"Download a copy there when you let go. The originals stay on the server." = "ينزّل نسخة هناك عند الإفلات. تبقى الأصول على الخادم.";

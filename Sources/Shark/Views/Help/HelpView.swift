@@ -17,6 +17,19 @@ struct HelpZone: Identifiable {
 
 /// The single source of truth for what the mouse does. Update this whenever a binding changes.
 enum MouseHelp {
+    /// Dragging to, from and inside a server. SFTP is only in the direct download, so the App Store build lists none.
+    static let serverDragBindings: [HelpBinding] = {
+#if Sparkle
+        [
+            HelpBinding(gesture: L10n.text("Drag to or from a server"), action: L10n.text("Upload or download a copy. Hold ⌘ to move instead.")),
+            HelpBinding(gesture: L10n.text("Drag inside a server"), action: L10n.text("Move it on the server. Hold ⌥ to copy.")),
+            HelpBinding(gesture: L10n.text("Drag server items to Finder or another app"), action: L10n.text("Download a copy there when you let go. The originals stay on the server.")),
+        ]
+#else
+        []
+#endif
+    }()
+
     static let zones: [HelpZone] = [
         HelpZone(
             title: L10n.text("Empty space in a folder"),
@@ -41,6 +54,7 @@ enum MouseHelp {
                 HelpBinding(gesture: L10n.text("Hover a file"), action: L10n.text("After a short delay, a preview appears: images, text, video and audio with a seek bar, documents.")),
                 HelpBinding(gesture: L10n.text("Hover + Shift"), action: L10n.text("Preview only while Shift is held (turn on in Settings › Browsing).")),
                 HelpBinding(gesture: L10n.text("Drag onto a folder"), action: L10n.text("Move it there, or copy it if the folder is on another disk. Hold ⌥ to copy, ⌘ to move.")),
+            ] + serverDragBindings + [
                 HelpBinding(gesture: L10n.text("Hold a dragged item over a folder"), action: L10n.text("Opens it after the system spring-loading delay. Moving away or letting go cancels it.")),
                 HelpBinding(gesture: L10n.text("Drop onto a name that exists"), action: L10n.text("A sheet asks whether to Replace, Keep Both, Skip or Stop. Replace sends the old item to the Trash, and Undo brings it back.")),
                 HelpBinding(gesture: L10n.text("Drag a selected item"), action: L10n.text("Carry the whole selection. Dragging an item that is not selected moves only that item.")),

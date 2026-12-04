@@ -1066,3 +1066,9 @@
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "フォルダとその中身がサーバから今すぐ削除されます。サーバにはゴミ箱がないため、この操作は取り消せません。";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "サーバから今すぐ削除されます。サーバにはゴミ箱がないため、この操作は取り消せません。";
 "Delete" = "削除";
+"Drag to or from a server" = "サーバへ、またはサーバからドラッグ";
+"Upload or download a copy. Hold ⌘ to move instead." = "コピーをアップロードまたはダウンロードします。⌘ を押したままにすると移動します。";
+"Drag inside a server" = "サーバ内でドラッグ";
+"Move it on the server. Hold ⌥ to copy." = "サーバ上で移動します。⌥ を押したままにするとコピーします。";
+"Drag server items to Finder or another app" = "サーバの項目を Finder や他のアプリへドラッグ";
+"Download a copy there when you let go. The originals stay on the server." = "放すとそこにコピーをダウンロードします。元の項目はサーバに残ります。";

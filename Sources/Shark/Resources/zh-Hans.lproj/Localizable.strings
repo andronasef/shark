@@ -1066,3 +1066,9 @@
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "该文件夹及其中所有内容将立即从服务器删除。服务器没有废纸篓,因此无法撤销。";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "它们将立即从服务器删除。服务器没有废纸篓,因此无法撤销。";
 "Delete" = "删除";
+"Drag to or from a server" = "拖到服务器或从服务器拖出";
+"Upload or download a copy. Hold ⌘ to move instead." = "上传或下载一份副本。按住 ⌘ 改为移动。";
+"Drag inside a server" = "在服务器内拖移";
+"Move it on the server. Hold ⌥ to copy." = "在服务器上移动。按住 ⌥ 改为拷贝。";
+"Drag server items to Finder or another app" = "将服务器项目拖到访达或其他 App";
+"Download a copy there when you let go. The originals stay on the server." = "松开时在那里下载一份副本。原件仍留在服务器上。";

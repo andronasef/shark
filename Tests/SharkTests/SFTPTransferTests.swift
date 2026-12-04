@@ -75,6 +75,39 @@ final class SFTPTransferTests: XCTestCase {
         XCTAssertNil(FileClipboardService.shared.getPasteableURLs())
     }
 
+    /// Tracer for drag and drop: the one drop path that every pane, row and path segment uses.
+    func testDropUploadsIntoRemotePane() async throws {
+        let bytes = Data((0..<4000).map { UInt8($0 % 241) })
+        let local = scratch.appendingPathComponent("dropped.txt")
+        try bytes.write(to: local)
+        let dest = try serverFolder("drop-dest")
+        let nav = NavigationState(initialURL: location(dest.path).url)
+        await nav.reloadCurrentDirectory()
+
+        await nav.drop([local], into: location(dest.path).url, modifiers: [])
+
+        XCTAssertNil(nav.operationError)
+        XCTAssertEqual(try Data(contentsOf: dest.appendingPathComponent("dropped.txt")), bytes)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: local.path), "A drop copies by default")
+    }
+
+    func testDropInsideServerMoves() async throws {
+        let dir = try serverFolder("m")
+        let sub = try serverFolder("m/sub")
+        try "moved".write(to: dir.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
+        let nav = NavigationState(initialURL: location(dir.path).url)
+        await nav.reloadCurrentDirectory()
+
+        await nav.drop([location(dir.path + "/a.txt").url], into: location(sub.path).url, modifiers: [])
+
+        XCTAssertNil(nav.operationError)
+        XCTAssertEqual(try String(contentsOf: sub.appendingPathComponent("a.txt"), encoding: .utf8), "moved")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent("a.txt").path))
+        // Dropping back into its own folder, or a folder into itself, is declined.
+        XCTAssertFalse(nav.acceptDrop([location(sub.path + "/a.txt").url], into: location(sub.path).url))
+        XCTAssertFalse(nav.acceptDrop([location(dir.path).url], into: location(sub.path).url))
+    }
+
     // MARK: Directions
 
     func testDownloadsAFileAndAFolderKeepingModifiedTime() async throws {

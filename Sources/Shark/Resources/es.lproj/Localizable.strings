@@ -1066,3 +1066,9 @@
 "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "La carpeta y todo su contenido se eliminarán del servidor de inmediato. El servidor no tiene papelera, así que no se puede deshacer.";
 "They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Se eliminarán del servidor de inmediato. El servidor no tiene papelera, así que no se puede deshacer.";
 "Delete" = "Eliminar";
+"Drag to or from a server" = "Arrastrar hacia o desde un servidor";
+"Upload or download a copy. Hold ⌘ to move instead." = "Sube o descarga una copia. Mantén ⌘ para mover en su lugar.";
+"Drag inside a server" = "Arrastrar dentro de un servidor";
+"Move it on the server. Hold ⌥ to copy." = "Lo mueve en el servidor. Mantén ⌥ para copiar.";
+"Drag server items to Finder or another app" = "Arrastrar elementos del servidor al Finder u otra app";
+"Download a copy there when you let go. The originals stay on the server." = "Descarga allí una copia al soltar. Los originales se quedan en el servidor.";
