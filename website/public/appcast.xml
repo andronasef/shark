@@ -3,18 +3,17 @@
   <channel>
     <title>Shark</title>
     <item>
-      <title>Shark 1.0.0-alpha.7</title>
-      <pubDate>Thu, 03 Dec 2026 00:13:35 +0000</pubDate>
-      <sparkle:version>1.0.0-alpha.7</sparkle:version>
-      <sparkle:shortVersionString>1.0.0-alpha.7</sparkle:shortVersionString>
+      <title>Shark 1.1.0</title>
+      <pubDate>Fri, 04 Dec 2026 13:05:35 +0000</pubDate>
+      <sparkle:version>25</sparkle:version>
+      <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <sparkle:fullReleaseNotesLink>https://github.com/andronasef/shark/releases/tag/v1.0.0-alpha.7</sparkle:fullReleaseNotesLink>
-      <description><![CDATA[<ul><li><b>Safer Copying</b>: a copy that can't read a file now stops with an error instead of quietly leaving it out.</li>
-<li><b>Smoother Renaming</b>: arrow keys and mouse selection now work inside the rename box, and clicking away saves the new name.</li>
-<li><b>Much Faster Shark</b>: huge folders open in seconds, and selecting, drag-selecting, Recents and hiding the sidebar stay smooth.</li>
-<li><b>Terminal Matches Your Theme</b>: the terminal drawer is light in light mode and dark in dark mode, so its header is readable.</li>
-<li><b>Your Own Shortcuts</b>: change the key for any menu command in Settings › Shortcuts; Settings is also simpler, with fewer tabs.</li></ul>]]></description>
-      <enclosure url="https://github.com/andronasef/shark/releases/download/v1.0.0-alpha.7/Shark-1.0.0-alpha.7.dmg" type="application/octet-stream" sparkle:edSignature="DKiL0/Y2RrNLE6j7YdqtXx2YnNhHXap3t5trdf9y564JlJgGOFEu+UJ1pi7BieAuA4AWX9gGxvjb0S79o2JLBQ==" length="39586393"/>
+      <sparkle:fullReleaseNotesLink>https://github.com/andronasef/shark/releases/tag/v1.1.0</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<ul><li><b>Connect to SFTP Servers</b>: open a server with your existing SSH keys and settings (DMG and Homebrew only).</li>
+<li><b>Servers Work Like Folders</b>: browse, copy, drag, rename and delete on a server in tabs and split panes.</li>
+<li><b>Edit Server Files Directly</b>: open a server file in its app, and every save goes back to the server.</li>
+<li><b>Servers in the Sidebar</b>: saved servers sit in the sidebar with their status and one-click disconnect.</li></ul>]]></description>
+      <enclosure url="https://github.com/andronasef/shark/releases/download/v1.1.0/Shark-1.1.0.dmg" type="application/octet-stream" sparkle:edSignature="g5MOrH22RytuPnF8L6wqaDEAveflhOpHXGeu/E8mpY2g4xQ/R0fVxiLeWaG/p4Hg4A3QYiMQngU0Zj1fBMlGBw==" length="40951420"/>
     </item>
   </channel>
 </rss>
