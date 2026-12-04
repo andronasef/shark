@@ -52,6 +52,8 @@ Every install outside the Mac App Store, from the DMG or Homebrew, updates itsel
 
 `scripts/package.sh` embeds `Sparkle.framework`, signs its helpers, signs the DMG with `sign_update` and writes `dist/appcast.xml`. The release action commits that file to `website/public/appcast.xml` on `main`, and Cloudflare Pages serves it. The Homebrew cask is marked `auto_updates true` so `brew upgrade` leaves Sparkle's updates alone. The App Store build is compiled without Sparkle (`--disable-default-traits`) and drops the two `SU` keys.
 
+Sparkle compares `CFBundleVersion`, not the marketing version, and ignores everything after a `-`. Public builds therefore need an integer `BUILD_NUMBER` higher than every earlier release (CI uses the workflow run number).
+
 ## Package locally
 
 ```sh
@@ -63,7 +65,7 @@ This creates an **ad hoc signed development package** in `dist/`, without notari
 For a public package, first import your Developer ID certificate into your keychain, set `SIGN_IDENTITY` and the three `NOTARY_*` environment variables listed above, then run:
 
 ```sh
-REQUIRE_NOTARIZATION=1 scripts/package.sh 1.0.0-alpha
+REQUIRE_NOTARIZATION=1 BUILD_NUMBER=100 scripts/package.sh 1.0.0-alpha
 ```
 
 The script stops when credentials are missing, notarization is rejected, stapling fails, or Gatekeeper rejects the app. Never publish the local ad hoc build in place of a signed release.

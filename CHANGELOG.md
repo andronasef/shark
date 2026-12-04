@@ -4,6 +4,11 @@ All notable changes to the Shark file manager project are documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Check for Updates… in DMG and Homebrew copies said alpha.6 was up to date when alpha.7 was out: releases now carry an increasing build number, which Sparkle compares.
+
 ## [1.0.0-alpha.7] - 2026-12-03
 
 ### User Changelog

@@ -14,6 +14,8 @@ if [[ "${REQUIRE_NOTARIZATION:-0}" == 1 || -n "${NOTARY_APPLE_ID:-}${NOTARY_TEAM
   : "${NOTARY_APPLE_ID:?Set NOTARY_APPLE_ID}"
   : "${NOTARY_TEAM_ID:?Set NOTARY_TEAM_ID}"
   : "${NOTARY_PASSWORD:?Set NOTARY_PASSWORD}"
+  # Sparkle ignores everything after "-", so alpha.6 and alpha.7 look equal without a build number.
+  [[ "${BUILD_NUMBER:-}" =~ ^[0-9]+$ ]] || { echo "Set BUILD_NUMBER to an increasing integer." >&2; exit 1; }
   notarize=1
 fi
 

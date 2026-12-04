@@ -117,6 +117,8 @@ jobs:
           NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
           REQUIRE_NOTARIZATION: "1"
+          # Sparkle compares CFBundleVersion to find updates; it must increase on every release.
+          BUILD_NUMBER: ${{ github.run_number }}
         run: |
           scripts/package.sh "${RELEASE_TAG#v}"
           test -s dist/appcast.xml

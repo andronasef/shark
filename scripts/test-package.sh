@@ -13,7 +13,7 @@ STUB
 chmod +x "$test_dir/bin/swift"
 export PACKAGE_TEST_BUILD_MARKER="$test_dir/build-invoked"
 export PATH="$test_dir/bin:$PATH"
-unset SIGN_IDENTITY NOTARY_APPLE_ID NOTARY_TEAM_ID NOTARY_PASSWORD REQUIRE_NOTARIZATION
+unset SIGN_IDENTITY NOTARY_APPLE_ID NOTARY_TEAM_ID NOTARY_PASSWORD REQUIRE_NOTARIZATION BUILD_NUMBER
 
 expect_rejection() {
   local expected=$1
@@ -34,4 +34,5 @@ expect_rejection 'Version must' bash scripts/package.sh 1.0
 expect_rejection 'requires SIGN_IDENTITY' env REQUIRE_NOTARIZATION=1 bash scripts/package.sh 1.0.0
 expect_rejection 'Set NOTARY_TEAM_ID' env SIGN_IDENTITY=test NOTARY_APPLE_ID=test@example.com bash scripts/package.sh 1.0.0
 expect_rejection 'Set NOTARY_PASSWORD' env SIGN_IDENTITY=test NOTARY_APPLE_ID=test@example.com NOTARY_TEAM_ID=TEAM bash scripts/package.sh 1.0.0
-echo 'Packaging guardrails: 5 checks passed.'
+expect_rejection 'Set BUILD_NUMBER' env SIGN_IDENTITY=test NOTARY_APPLE_ID=test@example.com NOTARY_TEAM_ID=TEAM NOTARY_PASSWORD=x bash scripts/package.sh 1.0.0
+echo 'Packaging guardrails: 6 checks passed.'
