@@ -4,17 +4,17 @@ milestone: v2.1
 milestone_name: Everyday Mac Workflows
 current_phase: 23
 current_phase_name: "Network Connections: SFTP"
-status: executing
-stopped_at: Completed 23-14-PLAN.md
-last_updated: "2026-12-04T10:46:57.487Z"
+status: verifying
+stopped_at: Completed 23-15-PLAN.md
+last_updated: "2026-12-04T10:54:56.578Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 23 execution started
-state_head: da9b543d1efd623d3bcfd45a98ec154e3741565c
+state_head: 2d3ad8d3bdc193af50c6fc00cd41a087c8751ea2
 progress:
   total_phases: 12
   completed_phases: 8
   total_plans: 16
-  completed_plans: 15
+  completed_plans: 16
   percent: 67
 ---
 
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-11-06)
 
 Phase: 23 (Network Connections: SFTP) — EXECUTING
 Plan: 15 of 15
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-04 — Phase 23 execution started
 
 Progress: [███████░░░] 67% (0/20 phases complete)
@@ -75,8 +75,8 @@ None at initialization. Human system privacy prompts, iCloud account states, net
 
 ## Session Continuity
 
-**Last session:** 2026-12-04T10:46:57.262Z
-**Stopped at:** Completed 23-14-PLAN.md
+**Last session:** 2026-12-04T10:54:56.353Z
+**Stopped at:** Completed 23-15-PLAN.md
 **Resume file:** None
 
 Resume with gsd-autonomous at Phase 12. The task is all three groups, not planning alone. Preserve phase context/plans/summaries/verification and update this state after each phase.
@@ -99,6 +99,7 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 | Phase 23 P12 | 14 min | 2 tasks | 11 files |
 | Phase 23 P13 | 40 min | 3 tasks | 21 files |
 | Phase 23 P14 | 11 min | 2 tasks | 17 files |
+| Phase 23 P15 | 15 min | 3 tasks | 7 files |
 
 ## Decisions
 
@@ -129,3 +130,5 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 - [Phase 23]: 23-13: Disconnect asks only while transfers run (Cancel default) and awaits cancelAll before closing so partial files are cleaned; Remove from Servers always deletes Keychain secrets, no confirmation
 - [Phase 23]: 23-13: Go > Disconnect from Server has no default shortcut and lives inside #if Sparkle with its Help bindings
 - [Phase 23]: 23-14: plural count strings live only in the .stringsdict (removed from .strings); testSourceKeysAreInCatalog guards shown literals
+- [Phase 23]: 23-15: Features page and CHANGELOG claim SFTP as DMG and Homebrew only; WhatsNew, version bump and tag stay with the release step
+- [Phase 23]: 23-15: 100k-entry server listing passes (45 s debug, parse 2 s); large backstop is env-gated by SHARK_LARGE_SFTP=1
