@@ -27,7 +27,7 @@ public struct BreadcrumbBarView: View {
                         }
                         .onExitCommand {
                             navigationState.isEditingPath = false
-                            navigationState.pathInputText = navigationState.currentURL.path
+                            navigationState.pathInputText = navigationState.editablePathText
                         }
 
                     Button(action: {
@@ -40,7 +40,7 @@ public struct BreadcrumbBarView: View {
 
                     Button(action: {
                         navigationState.isEditingPath = false
-                        navigationState.pathInputText = navigationState.currentURL.path
+                        navigationState.pathInputText = navigationState.editablePathText
                     }) {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundColor(.secondary)
@@ -69,8 +69,9 @@ public struct BreadcrumbBarView: View {
                             }) {
                                 HStack(spacing: 2) {
                                     if segment.isRoot {
-                                        Image(systemName: "internaldrive")
-                                            .font(.caption)
+                                        Image(systemName: segment.isServer ? "server.rack" : "internaldrive")
+                                            .font(segment.isServer ? .system(size: 12) : .caption)
+                                            .foregroundStyle(segment.isServer ? .secondary : .primary)
                                     }
                                     Text(segment.title)
                                         .lineLimit(1)
@@ -86,7 +87,7 @@ public struct BreadcrumbBarView: View {
                                     )
                             }
                             .buttonStyle(.plain)
-                            .help(segment.url.path)
+                            .help(segment.url.pathBarTooltip)
                             .dropDestination(for: URL.self) { urls, _ in
                                 navigationState.acceptDrop(urls, into: segment.url)
                             } isTargeted: { targeted in
@@ -118,12 +119,12 @@ public struct BreadcrumbBarView: View {
                 )
                 .clipped()
                 .onTapGesture(count: 2) {
-                    navigationState.pathInputText = navigationState.currentURL.path
+                    navigationState.pathInputText = navigationState.editablePathText
                     navigationState.isEditingPath = true
                 }
 
                 Button(action: {
-                    navigationState.pathInputText = navigationState.currentURL.path
+                    navigationState.pathInputText = navigationState.editablePathText
                     navigationState.isEditingPath = true
                 }) {
                     Image(systemName: "pencil")
@@ -151,6 +152,8 @@ public struct BreadcrumbBarView: View {
         let url: URL
         let isRoot: Bool
         let isLast: Bool
+        /// The first segment of a server folder: the server stands for "/".
+        var isServer = false
     }
 
     private var pathSegments: [PathSegment] {
@@ -162,7 +165,9 @@ public struct BreadcrumbBarView: View {
             let isLast = index == hierarchy.count - 1
 
             let title: String
-            if url.path == "/" {
+            if let server = url.remoteServerName {
+                title = isRoot ? server : url.lastPathComponent
+            } else if url.path == "/" {
                 title = "Macintosh HD"
             } else if url.path == FileManager.default.homeDirectoryForCurrentUser.path {
                 title = FileManager.default.homeDirectoryForCurrentUser.lastPathComponent
@@ -170,7 +175,8 @@ public struct BreadcrumbBarView: View {
                 title = url.lastPathComponent
             }
 
-            segments.append(PathSegment(title: title, url: url, isRoot: isRoot, isLast: isLast))
+            segments.append(PathSegment(title: title, url: url, isRoot: isRoot, isLast: isLast,
+                                        isServer: isRoot && url.remoteServerName != nil))
         }
 
         return segments

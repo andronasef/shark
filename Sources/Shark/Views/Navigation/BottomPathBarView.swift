@@ -84,12 +84,12 @@ public struct BottomPathBarView: View {
             }
             .contextMenu {
                 Button(L10n.text("Edit Path (⌘L)"), systemImage: "pencil") {
-                    navigationState.pathInputText = navigationState.currentURL.path
+                    navigationState.pathInputText = navigationState.editablePathText
                     navigationState.isEditingPath = true
                 }
                 Button(L10n.text("Copy Path"), systemImage: "link") {
                     NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(navigationState.currentURL.path, forType: .string)
+                    NSPasteboard.general.setString(navigationState.currentURL.copyablePath, forType: .string)
                 }
             }
         }
@@ -97,7 +97,7 @@ public struct BottomPathBarView: View {
 
     private func cancelEditing() {
         navigationState.isEditingPath = false
-        navigationState.pathInputText = navigationState.currentURL.path
+        navigationState.pathInputText = navigationState.editablePathText
     }
 
     private var breadcrumbs: some View {
@@ -116,7 +116,7 @@ public struct BottomPathBarView: View {
                         }) {
                             HStack(spacing: 3) {
                                 if !inToolbar || seg.isRoot {
-                                    Image(systemName: seg.isRoot ? "internaldrive" : (seg.isLast ? "folder.fill" : "folder"))
+                                    Image(systemName: seg.isServer ? "server.rack" : (seg.isRoot ? "internaldrive" : (seg.isLast ? "folder.fill" : "folder")))
                                         .font(.system(size: 11))
                                         .frame(width: 14)
                                         .foregroundStyle(inToolbar ? (colorScheme == .dark ? Color.white.opacity(0.8) : Color.secondary) : (seg.isLast ? Color.accentColor : Color.secondary))
@@ -141,7 +141,7 @@ public struct BottomPathBarView: View {
                             }
                         }
                         .buttonStyle(.plain)
-                        .help(seg.url.path)
+                        .help(seg.url.pathBarTooltip)
                         .onMiddleClick {
                             workspace?.open(seg.url, from: navigationState, newTab: true)
                         }
@@ -151,7 +151,7 @@ public struct BottomPathBarView: View {
                             }
                             Button(L10n.text("Copy Path"), systemImage: "link") {
                                 NSPasteboard.general.clearContents()
-                                NSPasteboard.general.setString(seg.url.path, forType: .string)
+                                NSPasteboard.general.setString(seg.url.copyablePath, forType: .string)
                             }
                             TerminalMenuItems(url: seg.url, workspace: workspace, source: navigationState)
                         }
@@ -189,6 +189,8 @@ public struct BottomPathBarView: View {
         let url: URL
         let isRoot: Bool
         let isLast: Bool
+        /// The first segment of a server folder: the server stands for "/".
+        var isServer = false
     }
 
     private var segments: [PathSeg] {
@@ -198,14 +200,17 @@ public struct BottomPathBarView: View {
             let isRoot = index == 0
             let isLast = index == ancestry.count - 1
             let title: String
-            if url.path == "/" {
+            if let server = url.remoteServerName {
+                title = isRoot ? server : url.lastPathComponent
+            } else if url.path == "/" {
                 title = "Macintosh HD"
             } else if url.path == FileManager.default.homeDirectoryForCurrentUser.path {
                 title = FileManager.default.homeDirectoryForCurrentUser.lastPathComponent
             } else {
                 title = url.lastPathComponent
             }
-            return PathSeg(title: title, url: url, isRoot: isRoot, isLast: isLast)
+            return PathSeg(title: title, url: url, isRoot: isRoot, isLast: isLast,
+                           isServer: isRoot && url.remoteServerName != nil)
         }
     }
 }

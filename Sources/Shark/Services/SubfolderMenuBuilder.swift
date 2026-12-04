@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import UniformTypeIdentifiers
 
 @MainActor
 public final class SubfolderMenuBuilder: NSObject, NSMenuDelegate {
@@ -69,6 +70,14 @@ public final class SubfolderMenuBuilder: NSObject, NSMenuDelegate {
     }
 
     @concurrent private static func readEntries(at url: URL, showHidden: Bool) async -> [Entry]? {
+        #if Sparkle
+        if url.scheme == "sftp" {
+            // A server folder reads the server and lists folders only; an error leaves the "(Unable to read)" item.
+            guard !Task.isCancelled, let items = try? await SFTPService.shared.list(url, showHidden: showHidden) else { return nil }
+            return items.filter(\.isDirectory).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+                .map { Entry(url: $0.url, isDirectory: true) }
+        }
+        #endif
         guard !Task.isCancelled,
               let contents = try? FileManager.default.contentsOfDirectory(at: url,
                 includingPropertiesForKeys: [.isDirectoryKey], options: showHidden ? [] : [.skipsHiddenFiles]) else { return nil }
@@ -108,12 +117,12 @@ public final class SubfolderMenuBuilder: NSObject, NSMenuDelegate {
             )
             menuItem.target = self
             menuItem.representedObject = itemURL
-            menuItem.toolTip = itemURL.path + "\n" + (isDir
+            menuItem.toolTip = itemURL.pathBarTooltip + "\n" + (isDir
                 ? "Click to open · ⌘-click opens in a new tab · ⌥-click copies"
                 : "Click to open · ⌥-click copies")
 
             // Icon
-            let icon = NSWorkspace.shared.icon(forFile: itemURL.path)
+            let icon = itemURL.scheme == "sftp" ? NSWorkspace.shared.icon(for: .folder) : NSWorkspace.shared.icon(forFile: itemURL.path)
             icon.size = NSSize(width: 16, height: 16)
             menuItem.image = icon
 
@@ -156,6 +165,11 @@ public final class SubfolderMenuBuilder: NSObject, NSMenuDelegate {
     /// ⌥ copies the item to the file clipboard (⌘V in any pane pastes it), ⌘ opens a folder in a
     /// new tab, and a plain click opens it.
     func activate(_ url: URL, modifiers: NSEvent.ModifierFlags) {
+        // Only folders are listed from a server, and its items are not on the file clipboard yet.
+        if url.scheme == "sftp" {
+            navigationHandler(url, modifiers.contains(.command))
+            return
+        }
         if modifiers.contains(.option) {
             FileClipboardService.shared.copy([url])
             return

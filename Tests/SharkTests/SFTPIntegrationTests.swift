@@ -85,6 +85,24 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertEqual(nav.currentURL, start)
     }
 
+    /// The path bar chevron on a server folder lists the server's folders, and only folders.
+    func testSubfolderMenuListsRemoteFolders() async throws {
+        let fm = FileManager.default
+        let dir = fixture.root.appendingPathComponent("menu")
+        try fm.createDirectory(at: dir.appendingPathComponent("b dir"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: dir.appendingPathComponent("a dir"), withIntermediateDirectories: true)
+        try "x".write(to: dir.appendingPathComponent("file.txt"), atomically: true, encoding: .utf8)
+
+        var opened: URL?
+        let builder = SubfolderMenuBuilder { url, _ in opened = url }
+        let menu = builder.buildMenu(for: location(dir.path).url)
+        await builder.loadContents(of: menu)
+        XCTAssertEqual(menu.items.map(\.title), ["a dir", "b dir"])
+        let item = try XCTUnwrap(menu.items.first)
+        builder.activate(try XCTUnwrap(item.representedObject as? URL), modifiers: [])
+        XCTAssertEqual(opened, location(dir.path).appending("a dir").url)
+    }
+
     func testOpenServerListsHome() async throws {
         let workspace = WorkspaceState()
         let before = workspace.tabs.count
