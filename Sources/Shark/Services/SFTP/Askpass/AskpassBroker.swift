@@ -129,7 +129,11 @@ final class AskpassBroker: AskpassHandling {
     private func present(_ model: AskpassSheetModel) async -> AskpassSheetAnswer {
         if let presenter { return await presenter(model) }
         while current != nil { await withCheckedContinuation { waiters.append($0) } }
-        guard attempts[model.attempt] != nil else { return .cancel }
+        guard attempts[model.attempt] != nil else {
+            // This waiter was handed the turn but its attempt is over: pass the turn on, or the rest wait forever.
+            if current == nil, !waiters.isEmpty { waiters.removeFirst().resume() }
+            return .cancel
+        }
         current = model
         return await withCheckedContinuation { currentContinuation = $0 }
     }

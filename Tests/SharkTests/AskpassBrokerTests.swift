@@ -149,6 +149,32 @@ final class AskpassBrokerTests: XCTestCase {
         XCTAssertNil(broker.current)
     }
 
+    /// A waiting prompt whose attempt ended hands its turn on, so the prompt behind it still gets a sheet.
+    func testEndedWaiterPassesTheTurnOn() async {
+        let broker = AskpassBroker(store: MemoryStore())
+        let server = SFTPServer(user: "alice", host: "example.com", port: nil)
+        func waitFor(_ attempt: String) async {
+            for _ in 0..<100 where broker.current?.attempt != attempt { try? await Task.sleep(nanoseconds: 10_000_000) }
+        }
+        let first = Task { await broker.answer(request(passwordPrompt, attempt: "a1")) }
+        await waitFor("a1")
+        let second = Task { await broker.answer(request(passwordPrompt, attempt: "a2")) }
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        let third = Task { await broker.answer(request(passwordPrompt, attempt: "a3")) }
+        try? await Task.sleep(nanoseconds: 50_000_000)
+
+        await broker.finish(attempt: "a2", server: server, succeeded: false)
+        broker.resolveCurrent(.cancel)
+        _ = await first.value
+        let secondReply = await second.value
+        XCTAssertTrue(secondReply.cancel)
+        await waitFor("a3")
+        guard broker.current?.attempt == "a3" else { return XCTFail("the third prompt was stranded") }
+        broker.resolveCurrent(AskpassSheetAnswer(text: "pw"))
+        let thirdReply = await third.value
+        XCTAssertEqual(thirdReply.reply, "pw")
+    }
+
     func testKeychainRoundTripUsesATestServiceName() throws {
         let store = KeychainStore(service: "Shark SFTP unit test \(UUID().uuidString)")
         let account = AskpassAccount.password(server: "alice@example.com:22")
