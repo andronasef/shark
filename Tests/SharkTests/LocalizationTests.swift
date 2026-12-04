@@ -120,6 +120,37 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(text("%d not uploaded", 3, .en), "3 not uploaded")
     }
 
+    /// Fails when a string literal shown to users has no entry in the English catalog, so a new
+    /// feature cannot ship untranslated. Literals with interpolation or no letters are skipped.
+    func testSourceKeysAreInCatalog() throws {
+        // Debug-only menu, a proper noun and a key-cap: deliberately not translated.
+        let exempt: Set<String> = [
+            "Debug", "Show Welcome", "Show What’s New", "Show What’s New on Next Launch",
+            "Show Rating Prompt", "Show Share Prompt", "Open Features Page", "SHA-256", "esc",
+        ]
+        var known = Set(try AppLocalization.catalog(for: .en).keys)
+        known.formUnion(try pluralTable(.en).keys)
+
+        let call = try NSRegularExpression(
+            pattern: #"(?:L10n\.text|L10n\.format|\bText|\bButton|\bLabel|\bToggle|\bMenu|\bSection|\bCommandMenu|\bSidebarSectionGroup|\.help)\(\s*"((?:[^"\\\n]|\\.)*)""#)
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let sources = root.appendingPathComponent("Sources/Shark")
+        let files = try XCTUnwrap(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        var missing: [String] = []
+        for case let url as URL in files where url.pathExtension == "swift" {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            for match in call.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                var literal = String(text[Range(match.range(at: 1), in: text)!])
+                if literal.contains("\\(") || !literal.contains(where: \.isLetter) { continue }
+                literal = literal.replacingOccurrences(of: "\\\"", with: "\"").replacingOccurrences(of: "\\n", with: "\n")
+                    .replacingOccurrences(of: "\\\\", with: "\\")
+                if exempt.contains(literal) || known.contains(literal) { continue }
+                missing.append("\(url.lastPathComponent): \(literal)")
+            }
+        }
+        XCTAssertTrue(missing.isEmpty, "Add these to every Localizable.strings:\n" + missing.sorted().joined(separator: "\n"))
+    }
+
     private func formatTokens(_ value: String) -> [String] {
         let expression = try! NSRegularExpression(pattern: "%[0-9$.*]*[d@fslu]")
         return expression.matches(in: value, range: NSRange(value.startIndex..., in: value)).map {

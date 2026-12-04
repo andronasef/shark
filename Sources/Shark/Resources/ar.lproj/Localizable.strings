@@ -1097,3 +1097,7 @@
 "Disconnect. If files are still copying, Shark asks first." = "قطع الاتصال. إذا كانت الملفات لا تزال تُنسخ، يسأل Shark أولاً.";
 "Right-click a server" = "انقر بزر الماوس الأيمن على خادم";
 "Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password)." = "فتح في علامة تبويب جديدة، أو اتصال، أو قطع الاتصال، أو إزالة من الخوادم (ينسى أيضًا كلمة المرور المحفوظة).";
+
+/* Settings › Folder integration */
+"Alternative: use Shark as the file viewer" = "بديل: استخدم Shark كعارض للملفات";
+"If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "إذا لم تعمل الأوامر أعلاه، فإن هذا يجعل «إظهار في المجلد» و«إظهار» من التطبيقات الأخرى تفتح Shark على المجلد الصحيح مع تحديد العنصر. يسري مفعوله عند تسجيل الدخول مرة أخرى أو إعادة تشغيل التطبيقات.";

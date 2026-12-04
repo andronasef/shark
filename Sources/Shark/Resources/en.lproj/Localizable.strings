@@ -1097,3 +1097,7 @@
 "Disconnect. If files are still copying, Shark asks first." = "Disconnect. If files are still copying, Shark asks first.";
 "Right-click a server" = "Right-click a server";
 "Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password)." = "Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password).";
+
+/* Settings › Folder integration */
+"Alternative: use Shark as the file viewer" = "Alternative: use Shark as the file viewer";
+"If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps.";

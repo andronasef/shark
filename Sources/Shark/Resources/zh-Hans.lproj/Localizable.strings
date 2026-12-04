@@ -1097,3 +1097,7 @@
 "Disconnect. If files are still copying, Shark asks first." = "断开连接。如果文件仍在拷贝，Shark 会先询问。";
 "Right-click a server" = "右键点按服务器";
 "Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password)." = "在新标签页中打开、连接、断开连接，或从服务器中移除(同时忘记其已存储的密码)。";
+
+/* Settings › Folder integration */
+"Alternative: use Shark as the file viewer" = "替代方案：将 Shark 用作文件查看器";
+"If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "如果上述命令无效，这会让其他应用中的“在文件夹中显示”和“显示”在正确的文件夹中打开 Shark，并选中该项目。下次登录或重新启动应用后生效。";

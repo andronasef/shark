@@ -1097,3 +1097,7 @@
 "Disconnect. If files are still copying, Shark asks first." = "接続を解除します。ファイルをコピー中の場合は、先に確認します。";
 "Right-click a server" = "サーバを右クリック";
 "Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password)." = "新しいタブで開く、接続、接続を解除、サーバから削除(保存したパスワードも削除されます)。";
+
+/* Settings › Folder integration */
+"Alternative: use Shark as the file viewer" = "代替方法：Shark をファイルビューアとして使用";
+"If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "上記のコマンドが機能しない場合、他のアプリの「フォルダで表示」や「表示」で、Shark が正しいフォルダを開き、項目を選択した状態になります。次回サインインするかアプリを再起動したときに有効になります。";

@@ -1097,3 +1097,7 @@
 "Disconnect. If files are still copying, Shark asks first." = "Trennt die Verbindung. Werden noch Dateien kopiert, fragt Shark zuerst.";
 "Right-click a server" = "Rechtsklick auf einen Server";
 "Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password)." = "In neuem Tab öffnen, Verbinden, Trennen oder Aus „Server“ entfernen (vergisst auch das gesicherte Passwort).";
+
+/* Settings › Folder integration */
+"Alternative: use Shark as the file viewer" = "Alternative: Shark als Dateibetrachter verwenden";
+"If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "Wenn die obigen Befehle nicht funktionieren, öffnen „In Ordner anzeigen“ und „Anzeigen“ aus anderen Apps Shark im richtigen Ordner mit ausgewähltem Objekt. Wirksam ab der nächsten Anmeldung oder dem nächsten Neustart der Apps.";
