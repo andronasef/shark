@@ -1,6 +1,6 @@
 ---
 phase: 23-network-connections-sftp
-verified: 2026-12-04T12:30:00Z
+verified: 2026-12-04T13:00:00Z
 status: human_needed
 score: 6/11 must-haves verified
 covered_files:
@@ -125,7 +125,7 @@ covered_files:
   - "Tests/SharkTests/ThrowawaySSHD.swift"
   - "website/src/data/features.ts"
   - "website/src/pages/llms.txt.ts"
-covered_digest: "v4:sha256:9e0b48f053d7cfd0c17917735fdd96c069940f6b2ab7f866856a0d535060414f"
+covered_digest: "v4:sha256:0e54a5c5616d12226ec902a509896f1b8dc5c469909c9e019a39f81d79b614a7"
 behavior_unverified: 5
 overrides_applied: 0
 behavior_unverified_items:
@@ -182,7 +182,7 @@ human_verification:
 # Phase 23: Network Connections: SFTP Verification Report
 
 **Phase Goal:** Users can open an SFTP server in a tab or split pane, move files both ways and edit remote files in their usual apps, using their existing SSH setup. Last feature before 1.1.0 (GitHub #1).
-**Verified:** 2026-12-04T12:30:00Z
+**Verified:** 2026-12-04T13:00:00Z
 **Status:** human_needed
 **Re-verification:** No, initial verification
 
@@ -191,6 +191,7 @@ human_verification:
 - Read every PLAN's `must_haves`, the ROADMAP success criteria, REQUIREMENTS.md, 23-CONTEXT.md, 23-REVIEW.md, 23-REVIEW-FIX.md and 23-15-SUMMARY.md. Checked claims against source, not against SUMMARY text.
 - `gsd-tools verify.artifacts` and `verify.key-links` were run on all 15 plans. All artifacts pass. Two key links reported "pattern is not valid RE2" (23-02 SharkApp to ConnectToServerView, 23-07 InspectorPanelView to FileMetadata). I checked both by hand: `SharkApp.swift:177` calls `ConnectToServerView(workspace: appDelegate.workspace)` and `InspectorPanelView.swift:314` calls `FileMetadata(remote: item)`. Both are wired.
 - Per instruction I did not run `scripts/run.sh` or any `sshd`, and did not touch `~/.ssh` or the keychain. The SFTP integration tests start a throwaway `sshd`, so I did not re-run them. For behaviour-dependent truths I relied on the orchestrator's report that `swift test` is green (569 XCTest, 5 skipped, 76 Swift Testing) and `swift build --disable-default-traits` builds, and I confirmed by name that the covering tests exist and test the stated invariant.
+- Refreshed after commit 4063703 (`fix(sftp): reject CR LF pairs in batch paths`): `SFTPBatch.quote` now checks `unicodeScalars` (`SFTPService.swift:17`), `testQuoteIsExactlyDoubleQuotesWithBackslashAndQuoteEscaped` has a CR LF case, and the security audit finding T-23-02 is closed (23-SECURITY.md is now SECURED). I confirmed the guard in source; I did not re-run the test. Status stays human_needed.
 - No `probe-*.sh` scripts exist and no plan declares one, so Step 7c does not apply.
 
 ## Goal Achievement
@@ -308,5 +309,5 @@ None of these contradicts a roadmap success criterion. Consider W1 and W2 for a 
 
 ---
 
-_Verified: 2026-12-04T12:30:00Z_
+_Verified: 2026-12-04T13:00:00Z_
 _Verifier: Claude (gsd-verifier)_
