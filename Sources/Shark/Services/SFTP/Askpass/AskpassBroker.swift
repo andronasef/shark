@@ -48,6 +48,9 @@ final class AskpassBroker: AskpassHandling {
     private struct Attempt {
         enum Source { case keychain, typed }
         var prompts = 0
+        /// The user cancelled a prompt. ssh retries a refused password up to 3 times, so later prompts of
+        /// this attempt are cancelled without a sheet.
+        var cancelled = false
         var answered: [String: Source] = [:]
         /// Secrets to store once the connection succeeds, by account.
         var pending: [String: String] = [:]
@@ -65,7 +68,7 @@ final class AskpassBroker: AskpassHandling {
     func answer(_ request: AskpassRequest) async -> AskpassReply {
         var attempt = attempts[request.attempt] ?? Attempt()
         attempt.prompts += 1
-        guard attempt.prompts <= Self.maxPromptsPerAttempt else {
+        guard attempt.prompts <= Self.maxPromptsPerAttempt, !attempt.cancelled else {
             attempts[request.attempt] = attempt
             return .cancelled
         }
@@ -99,7 +102,11 @@ final class AskpassBroker: AskpassHandling {
 
         let result = await present(model)
         // The attempt may have ended while the sheet was open.
-        guard attempts[request.attempt] != nil, let text = result.text else { return .cancelled }
+        guard attempts[request.attempt] != nil else { return .cancelled }
+        guard let text = result.text else {
+            attempts[request.attempt]?.cancelled = true
+            return .cancelled
+        }
         if let account {
             attempts[request.attempt]?.answered[account] = .typed
             attempts[request.attempt]?.remember[account] = result.remember

@@ -114,6 +114,20 @@ final class AskpassBrokerTests: XCTestCase {
         XCTAssertEqual(shown.models.last?.kind, .hostKey(keyType: "ED25519", fingerprint: "SHA256:abc"))
     }
 
+    func testAfterACancelLaterPromptsOfTheAttemptShowNoSheet() async {
+        let shown = ShownSheets()
+        let broker = broker(store: MemoryStore(), answers: [.cancel, AskpassSheetAnswer(text: "late")], shown: shown)
+        let first = await broker.answer(request(passwordPrompt))
+        XCTAssertTrue(first.cancel)
+        // ssh asks again after a refused password; the user already cancelled.
+        let second = await broker.answer(request(passwordPrompt))
+        XCTAssertTrue(second.cancel)
+        XCTAssertEqual(shown.models.count, 1)
+        // A new attempt starts clean.
+        let other = await broker.answer(request(passwordPrompt, attempt: "a2"))
+        XCTAssertEqual(other.reply, "late")
+    }
+
     func testPassphraseIsBoundToItsServer() async {
         let store = MemoryStore()
         try? store.save("pp", account: AskpassAccount.passphrase(keyPath: "/k", server: "alice@other.com:22"))
