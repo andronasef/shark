@@ -219,6 +219,18 @@ actor SFTPService {
         return dirs[0] != dirs[1] || dirs[0] == location.path
     }
 
+    /// The file a link leads to, as the server lists it (sftp's `ls -l` follows a link it is given), named
+    /// like the link. Nil for a link to a folder, a dangling link, or a server that cannot be reached.
+    func linkTarget(_ location: SFTPLocation) async -> FileItem? {
+        let name = (location.path as NSString).lastPathComponent
+        guard let parent = location.parent, (try? await isDirectory(location)) == false,
+              let quoted = try? SFTPBatch.quote(location.path),
+              let output = try? await runBatch(["ls -l " + quoted], on: location.server) else { return nil }
+        let items = LsParser.parse(output, in: parent, showHidden: true)
+        guard items.count == 1, let item = items.first, item.name == name, !item.isSymlink, !item.isDirectory else { return nil }
+        return item
+    }
+
     /// The paths printed by `pwd` ("Remote working directory: /path"), in order.
     private static func workingDirectories(in output: String) -> [String] {
         let marker = "Remote working directory: "

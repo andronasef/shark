@@ -35,7 +35,10 @@ public final class QuickLookCoordinator: NSObject, Sendable {
                 let listed = try await SFTPService.shared.list(parent.url, showHidden: true)
                 listings[parent] = Dictionary(listed.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
             }
-            switch RemotePreviewDecision.decide(listings[parent]?[(location.path as NSString).lastPathComponent]) {
+            var entry = listings[parent]?[(location.path as NSString).lastPathComponent]
+            // A link's own size says nothing about what `get` would fetch: judge its target.
+            if entry?.isSymlink == true { entry = await SFTPService.shared.linkTarget(location) }
+            switch RemotePreviewDecision.decide(entry) {
             case .download: plan.append((url, location))
             case .tooLarge: tooLarge = true
             case .ignore: break

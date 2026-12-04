@@ -166,6 +166,30 @@ final class RemoteEditTests: XCTestCase {
         XCTAssertFalse(SFTPTransfers.shared.operations.contains { $0.control.title.contains("big.bin") })
     }
 
+    /// A link is judged by its target: one to a big file or a folder is not fetched, one to a small file is.
+    func testPrepareRemoteJudgesLinksByTheirTarget() async throws {
+        let (server, _) = try serverFile("huge.bin", "")
+        let handle = try FileHandle(forWritingTo: server)
+        try handle.truncate(atOffset: 60_000_000)
+        try handle.close()
+        let dir = server.deletingLastPathComponent()
+        try Data("small\n".utf8).write(to: dir.appendingPathComponent("small.txt"))
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("folder"), withIntermediateDirectories: true)
+        let fm = FileManager.default
+        try fm.createSymbolicLink(atPath: dir.appendingPathComponent("to-huge").path, withDestinationPath: "huge.bin")
+        try fm.createSymbolicLink(atPath: dir.appendingPathComponent("to-folder").path, withDestinationPath: "folder")
+        try fm.createSymbolicLink(atPath: dir.appendingPathComponent("to-small").path, withDestinationPath: "small.txt")
+        func link(_ name: String) -> URL { SFTPLocation(server: fixture.server, path: dir.appendingPathComponent(name).path).url }
+
+        let refused = try await QuickLookCoordinator.shared.prepareRemote([link("to-huge"), link("to-folder")])
+        XCTAssertTrue(refused.isEmpty)
+        XCTAssertEqual(SFTPTransfers.shared.notice, "Too large to preview (over 50 MB). Open it to view.")
+
+        let copies = try await QuickLookCoordinator.shared.prepareRemote([link("to-small")])
+        XCTAssertEqual(copies.count, 1)
+        XCTAssertEqual(try String(contentsOf: try XCTUnwrap(copies.first), encoding: .utf8), "small\n")
+    }
+
     /// Fills the server's two transfer slots so a preview download waits in the queue, then runs `body`.
     private func withQueuedPreview(_ location: SFTPLocation, _ body: () async throws -> Void) async throws {
         let transfers = SFTPTransfers.shared
