@@ -186,6 +186,8 @@ public final class NavigationState {
     @ObservationIgnored private var loadedURL: URL?
     /// Set when the folder itself could not be listed; replaces the folder contents with an error page.
     public var errorMessage: String? = nil
+    /// Set when a server folder could not be shown; the pane replaces its listing with the matching state.
+    public var remoteFailure: RemoteFailure? = nil
     /// Set when a file operation (paste, drop, rename, trash, undo…) fails; shown as an alert.
     public var operationError: String? = nil
     /// The name conflict waiting for an answer; shown as a sheet by the folder view.
@@ -618,7 +620,21 @@ public final class NavigationState {
         isLoading = true
         errorMessage = nil
         isPermissionError = false
+        remoteFailure = nil
         #if Sparkle
+        if let remote = SFTPLocation(url: currentURL) {
+            let wasConnected = SFTPConnections.shared.state(for: remote.server) == .connected
+            do {
+                try await SFTPConnections.shared.ensureConnected(remote.server)
+            } catch {
+                guard reloadID == id, !(error is CancellationError) else { return }
+                isLoading = false
+                remoteFailure = RemoteFailure.classify(error, server: remote.server, wasConnected: wasConnected)
+                items = []
+                loadedURL = currentURL
+                return
+            }
+        }
         // A server's home folder is shown by its real path. If the lookup fails, listing reports the same error.
         if let home = SFTPLocation(url: currentURL), home.isHome,
            let path = try? await SFTPService.shared.homePath(home.server) {
@@ -670,12 +686,27 @@ public final class NavigationState {
             }
         } catch {
             guard reloadID == id, url == currentURL, !Task.isCancelled, !(error is CancellationError) else { return }
-            errorMessage = error.localizedDescription
-            isPermissionError = FileSystemService.isPermissionDenied(error)
             items = []
             loadedURL = url
+            #if Sparkle
+            if let remote = SFTPLocation(url: url) {
+                // The server answered a moment ago, so a connection error now means it dropped.
+                remoteFailure = RemoteFailure.classify(error, server: remote.server, wasConnected: true)
+                return
+            }
+            #endif
+            errorMessage = error.localizedDescription
+            isPermissionError = FileSystemService.isPermissionDenied(error)
         }
     }
+
+    #if Sparkle
+    /// Runs the connection again from the pane and lists the folder the pane was already in.
+    func reconnect() {
+        remoteFailure = nil
+        Task { await reloadCurrentDirectory() }
+    }
+    #endif
 
     /// Requests user authorization to browse the current directory via NSOpenPanel.
     /// Under App Sandbox, this allows the user to grant read-write access and persists a security-scoped bookmark.

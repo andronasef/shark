@@ -9,7 +9,7 @@ import XCTest
 final class ThrowawaySSHD: @unchecked Sendable {
     let folder: URL
     let port: Int
-    private let process: Process
+    private var process: Process
     private let lock = NSLock()
     private var stopped = false
 
@@ -93,27 +93,59 @@ final class ThrowawaySSHD: @unchecked Sendable {
                                                            atomically: true, encoding: .utf8)
         }
 
+        let process = try launch(in: folder)
+        let fixture = ThrowawaySSHD(folder: folder, port: port, process: process)
+
+        try fixture.waitUntilListening()
+        return fixture
+    }
+
+    /// Starts sshd on the folder's config. It appends to the log, so a restart keeps the earlier lines.
+    private static func launch(in folder: URL) throws -> Process {
         let log = folder.appendingPathComponent("sshd.log")
-        fm.createFile(atPath: log.path, contents: nil)
+        if !FileManager.default.fileExists(atPath: log.path) { FileManager.default.createFile(atPath: log.path, contents: nil) }
+        let handle = try FileHandle(forWritingTo: log)
+        try handle.seekToEnd()
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/sbin/sshd")
         process.arguments = ["-D", "-e", "-f", folder.appendingPathComponent("sshd_config").path]
-        process.standardError = try FileHandle(forWritingTo: log)
+        process.standardError = handle
         process.standardOutput = FileHandle.nullDevice
         try process.run()
-        let fixture = ThrowawaySSHD(folder: folder, port: port, process: process)
+        return process
+    }
 
+    private func waitUntilListening() throws {
         let deadline = Date().addingTimeInterval(5)
-        while !canConnect(port: port) {
+        while !Self.canConnect(port: port) {
             if Date() > deadline || !process.isRunning {
+                let log = folder.appendingPathComponent("sshd.log")
                 let tail = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
-                fixture.stop()
+                stop()
                 throw NSError(domain: "ThrowawaySSHD", code: 1,
                               userInfo: [NSLocalizedDescriptionKey: "sshd did not accept connections: \(tail.suffix(400))"])
             }
             Thread.sleep(forTimeInterval: 0.05)
         }
-        return fixture
+    }
+
+    /// The listener goes away and the folder stays, as if the server went offline. Connections already open are untouched.
+    func stopListening() {
+        lock.lock()
+        defer { lock.unlock() }
+        if process.isRunning {
+            process.terminate()
+            process.waitUntilExit()
+        }
+    }
+
+    /// Brings the server back on the same port with the same keys.
+    func restart() throws {
+        stopListening()
+        lock.lock()
+        process = try Self.launch(in: folder)
+        lock.unlock()
+        try waitUntilListening()
     }
 
     private init(folder: URL, port: Int, process: Process) {

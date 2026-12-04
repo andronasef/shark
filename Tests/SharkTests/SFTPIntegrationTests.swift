@@ -63,6 +63,36 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertTrue(nav.backStack.isEmpty)
     }
 
+    /// SFTP-05: a server that stops answering shows Connection Lost in the pane, and Reconnect lists the same folder again.
+    func testDroppedServerShowsStateAndReconnects() async throws {
+        let dir = fixture.root.appendingPathComponent("drop")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try "a".write(to: dir.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
+
+        let nav = NavigationState(initialURL: location(dir.path).url)
+        await nav.reloadCurrentDirectory()
+        XCTAssertNil(nav.remoteFailure)
+        XCTAssertEqual(nav.items.map(\.name), ["a.txt"])
+        XCTAssertEqual(SFTPConnections.shared.state(for: fixture.server), .connected)
+
+        await SFTPService.shared.disconnect(fixture.server)
+        fixture.stopListening()
+        await nav.reloadCurrentDirectory()
+        XCTAssertEqual(nav.remoteFailure, .connectionLost)
+        XCTAssertNil(nav.errorMessage)
+        XCTAssertTrue(nav.items.isEmpty)
+        XCTAssertEqual(SFTPConnections.shared.state(for: fixture.server), .failed(.connectionLost))
+
+        try fixture.restart()
+        nav.reconnect()
+        let deadline = Date().addingTimeInterval(10)
+        while nav.items.isEmpty, Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertNil(nav.remoteFailure)
+        XCTAssertEqual(nav.items.map(\.name), ["a.txt"])
+        XCTAssertEqual(SFTPLocation(url: nav.currentURL)?.path, dir.path)
+        XCTAssertEqual(SFTPConnections.shared.state(for: fixture.server), .connected)
+    }
+
     // MARK: Helpers
 
     private let fm = FileManager.default

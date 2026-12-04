@@ -278,6 +278,23 @@ public struct DirectoryView: View {
     // MARK: - Main Content Area
     @ViewBuilder
     private var contentArea: some View {
+        #if Sparkle
+        if let failure = navigationState.remoteFailure, let server = SFTPLocation(url: navigationState.currentURL)?.server {
+            RemoteConnectionStateView(presentation: RemoteStatePresentation(failure: failure, serverName: server.displayName)) { action in
+                switch action {
+                case .reconnect: navigationState.reconnect()
+                }
+            }
+        } else {
+            listingArea
+        }
+        #else
+        listingArea
+        #endif
+    }
+
+    @ViewBuilder
+    private var listingArea: some View {
         // Recents, tags and searches list results, not the folder they came from: its load state and
         // errors are not theirs to show.
         let showsResults = navigationState.isShowingSearchResults
