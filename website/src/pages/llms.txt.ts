@@ -10,7 +10,7 @@ export const GET: APIRoute = async ({ site }) => {
 
 > Shark is a free, open source (Apache 2.0) native file manager and Finder alternative for macOS 14 or later, on Apple silicon and Intel. It keeps Finder's look and adds folder tabs, side-by-side split panes, a built-in terminal drawer, hover previews, cut and paste, an editable path bar, a command palette and an optional File Explorer style folder tree. It is made by Andrew Nasef and is currently in alpha.
 
-Install with Homebrew: \`brew install --cask andronasef/shark/shark\`, or download the DMG from GitHub Releases. Shark browses local folders and volumes mounted in macOS; it has no built-in remote-server or cloud-account client.
+Install with Homebrew: \`brew install --cask andronasef/shark/shark\`, or download the DMG from GitHub Releases. Shark browses local folders, volumes mounted in macOS and, in the DMG and Homebrew versions, SFTP servers through the system OpenSSH; it has no cloud-account client.
 
 ## Main pages
 
