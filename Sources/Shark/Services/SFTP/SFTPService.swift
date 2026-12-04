@@ -119,7 +119,7 @@ actor SFTPService {
             registration = (listener, token, attempt)
             environment = ["SSH_ASKPASS": askpassExecutable, "SSH_ASKPASS_REQUIRE": "force",
                            "SHARK_ASKPASS_SOCKET": listener.path, "SHARK_ASKPASS_TOKEN": token,
-                           "SHARK_ASKPASS_SERVER": "\(server.destination):\(server.effectivePort)",
+                           "SHARK_ASKPASS_SERVER": server.askpassLabel,
                            "SHARK_ASKPASS_ATTEMPT": attempt]
         } else {
             args += ["-o", "BatchMode=yes"]

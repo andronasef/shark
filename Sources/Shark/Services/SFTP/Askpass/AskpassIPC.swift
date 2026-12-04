@@ -16,6 +16,11 @@ struct AskpassReply: Codable, Sendable {
     static let cancelled = AskpassReply(reply: nil, cancel: true)
 }
 
+extension SFTPServer {
+    /// `user@host:port`: names the server in askpass requests and Keychain accounts.
+    var askpassLabel: String { "\(destination):\(effectivePort)" }
+}
+
 /// Answers prompts for the connect attempts the service starts. The broker is the production one.
 protocol AskpassHandling: Sendable {
     func answer(_ request: AskpassRequest) async -> AskpassReply
@@ -150,8 +155,8 @@ final class AskpassServer: @unchecked Sendable {
                 close(client)
                 return
             }
-            // The registered attempt and server are authoritative; the request's copies are only labels.
-            let verified = AskpassRequest(token: request.token, server: request.server,
+            // The registered attempt and server are authoritative; what the helper claims is ignored.
+            let verified = AskpassRequest(token: request.token, server: registered.server.askpassLabel,
                                           attempt: registered.attempt, prompt: request.prompt)
             Task {
                 let reply = await handler.answer(verified)

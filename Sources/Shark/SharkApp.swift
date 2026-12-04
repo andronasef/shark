@@ -69,6 +69,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         TelemetryService.shared.initialize()
         UpdateChecker.checkAutomatically()
         NameIndex.shared.start()
+        #if Sparkle
+        // ssh prompts (password, passphrase, host key) are answered through Shark's own sheets.
+        Task { await SFTPService.shared.setAskpassHandler(AskpassBroker.shared) }
+        #endif
         // Forget Put Back records for items that left the Trash while Shark was closed.
         Task.detached(priority: .utility) { TrashRecordStore.shared.prune(trashFolder: TrashLocation.userTrash) }
         #if DEBUG
