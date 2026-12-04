@@ -90,7 +90,7 @@ Every requirement below is authorized current scope, including Group 3. Details 
 Engine decision (user, 2026-12-04): run macOS's own OpenSSH (`/usr/bin/sftp`/`ssh`), no SSH library. SFTP is available in DMG/Homebrew builds; the sandboxed App Store build hides it honestly. This replaces SERVER-02's "no network protocol stack" for SFTP only; SMB/AFP/NFS stay delegated to macOS.
 
 - [ ] **SFTP-01**: Connect to Server accepts `sftp://[user@]host[:port][/path]` and ~/.ssh/config Host aliases; connections use the system OpenSSH so ssh config, keys, ssh-agent and known_hosts apply; password/passphrase and new/changed host-key prompts are shown natively and never stored in plain text.
-- [ ] **SFTP-02**: A tab or split pane browses a remote folder like a local one (listing, sort, navigation, path bar, tabs); opening or refreshing a remote folder always reads the server's current state, with no stale listing cache.
+- [x] **SFTP-02**: A tab or split pane browses a remote folder like a local one (listing, sort, navigation, path bar, tabs); opening or refreshing a remote folder always reads the server's current state, with no stale listing cache.
 - [ ] **SFTP-03**: Files and folders copy and move between local and remote panes in both directions by drag and by copy/paste, with progress, cancel and the shared collision choices; remote rename, new folder and delete (permanent, confirmed) work.
 - [ ] **SFTP-04**: Opening a remote file opens it in its default macOS app without extra prompts; saving it there uploads the change back automatically, and each open fetches a fresh copy.
 - [ ] **SFTP-05**: Recent/saved SFTP servers appear in Connect to Server and the sidebar and can be disconnected; authentication failures, host-key mismatches and dropped connections get clear messages and a reconnect path.
@@ -195,7 +195,7 @@ No capability from the three authorized groups is deferred. Git badges and an in
 | SERVICE-01 | Phase 22 | Done |
 | SERVICE-02 | Phase 22 | Done |
 | SFTP-01 | Phase 23 | Pending |
-| SFTP-02 | Phase 23 | Pending |
+| SFTP-02 | Phase 23 | Complete |
 | SFTP-03 | Phase 23 | Pending |
 | SFTP-04 | Phase 23 | Pending |
 | SFTP-05 | Phase 23 | Pending |

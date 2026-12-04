@@ -5,17 +5,17 @@ milestone_name: Everyday Mac Workflows
 current_phase: 23
 current_phase_name: "Network Connections: SFTP"
 status: executing
-stopped_at: Completed 23-04-PLAN.md
-last_updated: "2026-12-04T09:07:04.867Z"
+stopped_at: Completed 23-05-PLAN.md
+last_updated: "2026-12-04T09:19:33.652Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 23 execution started
-state_head: 55d4ffcca1c12b15e45705a4a524bbdb13da0a9d
+state_head: b6005fa3eb2e73ffbf4c6632c92356bb60f022d1
 progress:
   total_phases: 12
   completed_phases: 8
   total_plans: 16
-  completed_plans: 5
-  percent: 31
+  completed_plans: 6
+  percent: 38
 ---
 
 # Project State
@@ -30,11 +30,11 @@ See: .planning/PROJECT.md (updated 2026-11-06)
 ## Current Position
 
 Phase: 23 (Network Connections: SFTP) — EXECUTING
-Plan: 5 of 15
+Plan: 6 of 15
 Status: Ready to execute
 Last activity: 2026-12-04 — Phase 23 execution started
 
-Progress: [███░░░░░░░] 31% (0/20 phases complete)
+Progress: [████░░░░░░] 38% (0/20 phases complete)
 
 ## Accumulated Context
 
@@ -75,8 +75,8 @@ None at initialization. Human system privacy prompts, iCloud account states, net
 
 ## Session Continuity
 
-**Last session:** 2026-12-04T09:07:04.642Z
-**Stopped at:** Completed 23-04-PLAN.md
+**Last session:** 2026-12-04T09:19:33.404Z
+**Stopped at:** Completed 23-05-PLAN.md
 **Resume file:** None
 
 Resume with gsd-autonomous at Phase 12. The task is all three groups, not planning alone. Preserve phase context/plans/summaries/verification and update this state after each phase.
@@ -89,6 +89,7 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 | Phase 23 P02 | 15 min | 3 tasks | 19 files |
 | Phase 23 P03 | 50 min | 3 tasks | 21 files |
 | Phase 23 P04 | 16min | 3 tasks | 18 files |
+| Phase 23 P05 | 12min | 3 tasks | 23 files |
 
 ## Decisions
 
@@ -101,3 +102,4 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 - [Phase 23]: 23-03: askpass server trusts the registered attempt and server, never the helper claim; Keychain write only after a successful connect, codes never stored
 - [Phase 23]: 23-04: Host Key Changed offers Copy Command and Try Again but no Reconnect; the ssh-keygen -R command is built from the server and shell quoted, never from ssh text
 - [Phase 23]: 23-04: RemoteFailure and NavigationState.isRemote are declared outside #if Sparkle because @Observable does not instrument properties inside #if
+- [Phase 23]: 23-05: Cmd+L text that looks like user@host:/path but fails SFTPAddress validation is refused, never read as a relative path; control characters are refused before trimming
