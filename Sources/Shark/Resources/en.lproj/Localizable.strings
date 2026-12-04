@@ -1081,6 +1081,7 @@
 "Quit with unsent changes?" = "Quit with unsent changes?";
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost.";
 "Quit Anyway" = "Quit Anyway";
+"Quit while transfers are running?" = "Quit while transfers are running?";
 "Preparing preview of “%@”" = "Preparing preview of “%@”";
 "Too large to preview (over 50 MB). Open it to view." = "Too large to preview (over 50 MB). Open it to view.";
 "Servers" = "Servers";

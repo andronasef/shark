@@ -160,5 +160,21 @@
 			<string>Delete %d Items Permanently…</string>
 		</dict>
 	</dict>
+	<key>%d transfers haven’t finished. If you quit now, they stop before they’re done.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d transfer hasn’t finished. If you quit now, it stops before it’s done.</string>
+			<key>other</key>
+			<string>%d transfers haven’t finished. If you quit now, they stop before they’re done.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

@@ -90,9 +90,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     }
 
     #if Sparkle
-    /// Edits still on their way to a server are the only thing quitting can lose, so it asks first (UI-SPEC section 10).
+    /// Unsent edits and unfinished transfers would be cut short, so quitting asks first (UI-SPEC section 10).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        if let prompt = RemoteEditCache.quitPrompt(pending: RemoteEditCache.shared.pendingCount) {
+        if let prompt = RemoteEditCache.quitPrompt(pending: RemoteEditCache.shared.pendingCount,
+                                                   transfers: SFTPTransfers.shared.unfinishedCount) {
             let alert = NSAlert()
             alert.alertStyle = .warning
             alert.messageText = prompt.title
@@ -102,9 +103,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             alert.addButton(withTitle: L10n.text("Quit Anyway")).hasDestructiveAction = true
             if alert.runModal() != .alertSecondButtonReturn { return .terminateCancel }
         }
-        SFTPTransfers.shared.cancelDownloads()
-        RemoteEditCache.shared.clear()
-        return .terminateNow
+        // Stopped jobs clean up over their connections, so the app waits for them before it goes.
+        Task { @MainActor in
+            await SFTPConnections.shared.shutDown()
+            RemoteEditCache.shared.clear()
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
     }
     #endif
 

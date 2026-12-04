@@ -160,5 +160,21 @@
 			<string>%d Objekte endgültig löschen …</string>
 		</dict>
 	</dict>
+	<key>%d transfers haven’t finished. If you quit now, they stop before they’re done.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d Übertragung ist noch nicht fertig. Wenn du jetzt beendest, wird sie abgebrochen.</string>
+			<key>other</key>
+			<string>%d Übertragungen sind noch nicht fertig. Wenn du jetzt beendest, werden sie abgebrochen.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

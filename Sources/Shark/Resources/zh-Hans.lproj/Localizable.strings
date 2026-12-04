@@ -1081,6 +1081,7 @@
 "Quit with unsent changes?" = "要在有未发送的更改时退出吗？";
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "你编辑的 1 个文件尚未上传到服务器。如果现在退出，该更改将会丢失。";
 "Quit Anyway" = "仍然退出";
+"Quit while transfers are running?" = "要在传输进行时退出吗？";
 "Preparing preview of “%@”" = "正在准备“%@”的预览";
 "Too large to preview (over 50 MB). Open it to view." = "文件过大,无法预览(超过 50 MB)。请打开查看。";
 "Servers" = "服务器";

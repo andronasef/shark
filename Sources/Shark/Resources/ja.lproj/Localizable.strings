@@ -1081,6 +1081,7 @@
 "Quit with unsent changes?" = "未送信の変更があるまま終了しますか？";
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "編集した1個のファイルがサーバにアップロードされていません。今終了すると、その変更は失われます。";
 "Quit Anyway" = "このまま終了";
+"Quit while transfers are running?" = "転送中に終了しますか？";
 "Preparing preview of “%@”" = "「%@」のプレビューを準備しています";
 "Too large to preview (over 50 MB). Open it to view." = "プレビューするには大きすぎます(50 MB 超)。開いて表示してください。";
 "Servers" = "サーバ";

@@ -45,7 +45,9 @@ public final class TransferOperation: Identifiable {
 
     var isNotUploaded: Bool { if case .notUploaded = phase { true } else { false } }
 
-    func finish() { poll?.cancel() }
+    /// The job is over, though a finished row stays on screen for a moment with its last phase.
+    private(set) var isFinished = false
+    func finish() { isFinished = true; poll?.cancel() }
     /// Set by the engine that owns a failed row; removes it.
     @ObservationIgnored var onDismiss: (() -> Void)?
     func dismiss() { onDismiss?() }

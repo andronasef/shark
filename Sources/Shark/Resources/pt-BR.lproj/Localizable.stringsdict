@@ -162,5 +162,21 @@
 			<string>Excluir %d itens permanentemente…</string>
 		</dict>
 	</dict>
+	<key>%d transfers haven’t finished. If you quit now, they stop before they’re done.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d transferência não terminou. Se você sair agora, ela será interrompida antes de concluir.</string>
+			<key>other</key>
+			<string>%d transferências não terminaram. Se você sair agora, elas serão interrompidas antes de concluir.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

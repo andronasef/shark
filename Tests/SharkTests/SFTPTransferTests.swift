@@ -468,7 +468,7 @@ final class SFTPTransferTests: XCTestCase {
     /// Starts an upload of `items` slow enough to stop mid-way, waits until its hidden partial is on the server,
     /// checks `whileRunning`, then presses Stop on the row.
     private func stopUploadMidway(_ items: [URL], into dest: URL, resolve: @escaping CollisionHandler,
-                                  whileRunning: () throws -> Void = {}) async throws {
+                                  whileRunning: () throws -> Void = {}, stop: (() async -> Void)? = nil) async throws {
         let fm = FileManager.default
         await SFTPService.shared.setBandwidthLimit(40_000)
         let earlier = Set(SFTPTransfers.shared.operations.map(\.id))
@@ -481,7 +481,7 @@ final class SFTPTransferTests: XCTestCase {
         XCTAssertTrue(partial, "the upload goes to a hidden temporary name")
         try whileRunning()
         let row = try XCTUnwrap(SFTPTransfers.shared.operations.first { $0.kind == .upload && !earlier.contains($0.id) })
-        row.cancel()
+        if let stop { await stop() } else { row.cancel() }
         let result = await job.value
         XCTAssertTrue(result.stopped)
     }
@@ -510,6 +510,24 @@ final class SFTPTransferTests: XCTestCase {
 
         try await stopUploadMidway([folder], into: dest, resolve: Script([]).handler)
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dest.path), [])
+    }
+
+    /// Quitting stops a running upload, waits for it to remove its partial, then closes the connection.
+    func testShutDownStopsTransfersAndClosesTheMaster() async throws {
+        let dest = try serverFolder("quit")
+        let local = scratch.appendingPathComponent("big.bin")
+        try Data(count: 20 * 1024 * 1024).write(to: local)
+        SFTPConnections.shared.states[fixture.server] = .connected
+        defer { SFTPConnections.shared.states[fixture.server] = nil }
+
+        try await stopUploadMidway([local], into: dest, resolve: Script([]).handler, stop: {
+            XCTAssertGreaterThan(SFTPTransfers.shared.unfinishedCount, 0)
+            await SFTPConnections.shared.shutDown()
+        })
+        XCTAssertEqual(SFTPTransfers.shared.unfinishedCount, 0)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dest.path), [])
+        let alive = await SFTPService.shared.isAlive(fixture.server)
+        XCTAssertFalse(alive)
     }
 
     /// Replacing a folder with a file, and a file with a folder, still ends with just the new item.

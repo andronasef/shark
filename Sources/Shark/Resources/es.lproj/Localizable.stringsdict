@@ -160,5 +160,21 @@
 			<string>Eliminar %d elementos permanentemente…</string>
 		</dict>
 	</dict>
+	<key>%d transfers haven’t finished. If you quit now, they stop before they’re done.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d transferencia no ha terminado. Si sales ahora, se detendrá antes de completarse.</string>
+			<key>other</key>
+			<string>%d transferencias no han terminado. Si sales ahora, se detendrán antes de completarse.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

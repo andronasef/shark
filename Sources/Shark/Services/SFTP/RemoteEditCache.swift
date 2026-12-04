@@ -314,9 +314,15 @@ final class RemoteEditCache {
 
     // MARK: Quitting
 
-    /// What the quit alert says while `pending` edits have not reached the server; nil when there is nothing to warn about.
-    static func quitPrompt(pending: Int) -> (title: String, body: String)? {
-        guard pending > 0 else { return nil }
+    /// What the quit alert says while `pending` edits have not reached the server, or else while `transfers` jobs
+    /// are running or waiting; nil when there is nothing to warn about. An edit's own upload is one of the jobs,
+    /// so edits come first and are not counted twice.
+    static func quitPrompt(pending: Int, transfers: Int = 0) -> (title: String, body: String)? {
+        guard pending > 0 else {
+            guard transfers > 0 else { return nil }
+            return (L10n.text("Quit while transfers are running?"),
+                    L10n.format("%d transfers haven’t finished. If you quit now, they stop before they’re done.", transfers))
+        }
         let body = pending == 1
             ? L10n.text("1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost.")
             : L10n.format("%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost.", pending)

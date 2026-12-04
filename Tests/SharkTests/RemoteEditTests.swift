@@ -49,6 +49,16 @@ final class EditConflictTests: XCTestCase {
         XCTAssertEqual(RemoteEditCache.quitPrompt(pending: 3)?.body,
                        "3 files you edited haven’t been uploaded to the server. If you quit now, the changes are lost.")
     }
+
+    /// Running transfers ask too; unsent edits come first, since an edit's upload is itself a transfer.
+    func testQuitPromptNamesRunningTransfers() {
+        let one = RemoteEditCache.quitPrompt(pending: 0, transfers: 1)
+        XCTAssertEqual(one?.title, "Quit while transfers are running?")
+        XCTAssertEqual(one?.body, "1 transfer hasn’t finished. If you quit now, it stops before it’s done.")
+        XCTAssertEqual(RemoteEditCache.quitPrompt(pending: 0, transfers: 2)?.body,
+                       "2 transfers haven’t finished. If you quit now, they stop before they’re done.")
+        XCTAssertEqual(RemoteEditCache.quitPrompt(pending: 1, transfers: 1)?.title, "Quit with unsent changes?")
+    }
 }
 
 /// Opening a file on a throwaway local sshd, saving it, and what the server then has.

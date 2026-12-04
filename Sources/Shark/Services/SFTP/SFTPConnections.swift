@@ -60,6 +60,14 @@ final class SFTPConnections {
         return true
     }
 
+    /// Quitting: stops every job (each removes its partial items over its connection), then closes every master
+    /// and removes the control and askpass sockets, so no authenticated connection outlives Shark.
+    func shutDown() async {
+        await SFTPTransfers.shared.cancelAll()
+        for server in states.keys { await SFTPService.shared.disconnect(server) }
+        await SFTPService.shared.removeControlDirectory()
+    }
+
     /// Cancel is the default and Esc; Disconnect is the destructive choice.
     static func askToDisconnect(_ server: SFTPServer) -> Bool {
         let alert = NSAlert()

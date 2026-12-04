@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Remote locations are never recorded in Recents or recent folders.
 
 ### Fixed
+- Quitting while server transfers run now asks first, stops them cleanly and closes every server connection instead of leaving it open for up to 10 minutes.
 - Settings › Folder integration: two labels were missing from every translation and now follow the app language.
 - Check for Updates… in DMG and Homebrew copies said alpha.6 was up to date when alpha.7 was out: releases now carry an increasing build number, which Sparkle compares.
 

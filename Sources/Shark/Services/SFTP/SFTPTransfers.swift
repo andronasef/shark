@@ -82,30 +82,28 @@ final class SFTPTransfers {
         }
     }
 
-    /// Stops every download that is running or waiting; quitting does this, and nothing of theirs is worth keeping.
-    func cancelDownloads() {
-        for operation in operations where operation.kind == .download && (operation.phase == .running || operation.phase == .queued) {
-            operation.cancel()
-        }
-    }
-
     /// How a job names its server: the limiter's key, and what `hasRunning(on:)` and `cancelAll(on:)` match.
     nonisolated static func key(for server: SFTPServer) -> String { "\(server.destination):\(server.effectivePort)" }
 
-    private func active(on server: SFTPServer) -> [TransferOperation] {
-        let key = Self.key(for: server)
-        return operations.filter { $0.serverKey == key && ($0.phase == .running || $0.phase == .queued) }
+    /// Running and waiting jobs, on `server` or on any server.
+    private func active(on server: SFTPServer? = nil) -> [TransferOperation] {
+        let key = server.map(Self.key)
+        return operations.filter { (key == nil || $0.serverKey == key) && !$0.isFinished && ($0.phase == .running || $0.phase == .queued) }
     }
+
+    /// Jobs that quitting would stop.
+    var unfinishedCount: Int { active().count }
 
     /// A job to or from `server` is running or waiting.
     func hasRunning(on server: SFTPServer) -> Bool { !active(on: server).isEmpty }
 
-    /// Cancels every running and waiting job on `server`, and returns once each has cleaned up after itself.
-    /// A stopped upload removes its half-written file over the connection, so this must finish before it closes.
-    func cancelAll(on server: SFTPServer) async {
+    /// Cancels every running and waiting job on `server` (on every server when nil), and returns once each has
+    /// cleaned up after itself. A stopped upload removes its half-written file over the connection, so this must
+    /// finish before it closes.
+    func cancelAll(on server: SFTPServer? = nil) async {
         for operation in active(on: server) { operation.cancel() }
         // ponytail: polls every 20 ms for up to 5 s; the jobs are not awaitable from here, add a task list if that is ever too slow.
-        for _ in 0..<250 where hasRunning(on: server) { try? await Task.sleep(for: .milliseconds(20)) }
+        for _ in 0..<250 where !active(on: server).isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
     }
 
     /// A row owned by another engine (an edited file's upload) that Transfers should show.

@@ -1081,6 +1081,7 @@
 "Quit with unsent changes?" = "Quitter avec des modifications non envoyées ?";
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "1 fichier que vous avez modifié n’a pas été envoyé au serveur. Si vous quittez maintenant, la modification sera perdue.";
 "Quit Anyway" = "Quitter quand même";
+"Quit while transfers are running?" = "Quitter pendant des transferts en cours ?";
 "Preparing preview of “%@”" = "Préparation de l’aperçu de « %@ »";
 "Too large to preview (over 50 MB). Open it to view." = "Trop volumineux pour l’aperçu (plus de 50 Mo). Ouvrez-le pour le voir.";
 "Servers" = "Serveurs";
