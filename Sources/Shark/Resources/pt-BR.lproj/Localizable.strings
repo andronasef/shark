@@ -1058,3 +1058,11 @@
 "The server is out of space." = "O servidor está sem espaço.";
 "The transfer couldn’t be completed." = "Não foi possível concluir a transferência.";
 "Replacing a file on the server can’t be undone." = "Substituir um arquivo no servidor não pode ser desfeito.";
+"Delete Permanently…" = "Excluir permanentemente…";
+"Delete %d Items Permanently…" = "Excluir %d itens permanentemente…";
+"Delete “%@” permanently?" = "Excluir “%@” permanentemente?";
+"Delete %d items permanently?" = "Excluir %d itens permanentemente?";
+"It will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Ele será excluído do servidor imediatamente. O servidor não tem lixeira, então isso não pode ser desfeito.";
+"The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "A pasta e tudo o que há nela serão excluídos do servidor imediatamente. O servidor não tem lixeira, então isso não pode ser desfeito.";
+"They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Eles serão excluídos do servidor imediatamente. O servidor não tem lixeira, então isso não pode ser desfeito.";
+"Delete" = "Excluir";

@@ -1058,3 +1058,11 @@
 "The server is out of space." = "服务器空间不足。";
 "The transfer couldn’t be completed." = "无法完成传输。";
 "Replacing a file on the server can’t be undone." = "替换服务器上的文件后无法撤销。";
+"Delete Permanently…" = "永久删除…";
+"Delete %d Items Permanently…" = "永久删除 %d 个项目…";
+"Delete “%@” permanently?" = "要永久删除“%@”吗？";
+"Delete %d items permanently?" = "要永久删除 %d 个项目吗？";
+"It will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "它将立即从服务器删除。服务器没有废纸篓,因此无法撤销。";
+"The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "该文件夹及其中所有内容将立即从服务器删除。服务器没有废纸篓,因此无法撤销。";
+"They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "它们将立即从服务器删除。服务器没有废纸篓,因此无法撤销。";
+"Delete" = "删除";

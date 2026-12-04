@@ -643,6 +643,18 @@ public struct DirectoryView: View {
             Button(L10n.text("Relative Path")) { copyContextText(targets.map(\.name).joined(separator: "\n")) }
             Button(L10n.text("POSIX Quoted Path")) { copyContextText(urls.map { $0.path.shellQuoted }.joined(separator: " ")) }
         }
+        Divider()
+        deletePermanentlyButton(targets)
+    }
+
+    /// A server has no Trash: Delete Permanently… replaces Move to Trash and asks first (UI-SPEC section 8).
+    private func deletePermanentlyButton(_ targets: [FileItem]) -> some View {
+        Button(targets.count > 1 ? L10n.format("Delete %d Items Permanently…", targets.count) : L10n.text("Delete Permanently…"),
+               systemImage: "xmark.bin", role: .destructive) {
+            // The menu may have been opened on an item outside the selection.
+            navigationState.selectedItemIDs = Set(targets.map(\.id))
+            Task { await navigationState.deleteSelectedPermanently() }
+        }
     }
 
     @ViewBuilder
@@ -975,6 +987,10 @@ public struct DirectoryView: View {
                 Button(count == 1 ? L10n.text("Move to Trash") : L10n.format("Move %d Items to Trash", count), systemImage: "trash", role: .destructive) {
                     performContextOperation(.trash, urls: urls)
                 }
+            }
+            if remote {
+                Divider()
+                deletePermanentlyButton(selected)
             }
             Divider()
         }

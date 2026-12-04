@@ -1058,3 +1058,11 @@
 "The server is out of space." = "The server is out of space.";
 "The transfer couldn’t be completed." = "The transfer couldn’t be completed.";
 "Replacing a file on the server can’t be undone." = "Replacing a file on the server can’t be undone.";
+"Delete Permanently…" = "Delete Permanently…";
+"Delete %d Items Permanently…" = "Delete %d Items Permanently…";
+"Delete “%@” permanently?" = "Delete “%@” permanently?";
+"Delete %d items permanently?" = "Delete %d items permanently?";
+"It will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "It will be deleted from the server right away. The server has no Trash, so this can’t be undone.";
+"The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone.";
+"They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "They will be deleted from the server right away. The server has no Trash, so this can’t be undone.";
+"Delete" = "Delete";

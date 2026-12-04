@@ -422,5 +422,32 @@ final class NavigationStateTests: XCTestCase {
         XCTAssertEqual(pane.searchScope, .thisMac)
     }
 
+    // MARK: Delete Permanently wording (UI-SPEC section 10)
+
+    private func remoteItem(_ name: String, folder: Bool = false, link: Bool = false) -> FileItem {
+        FileItem(url: SFTPLocation(server: wwwServer, path: "/var/" + name).url, name: name, isDirectory: folder, isSymlink: link)
+    }
+
+    /// `L10n.literal` wraps names in invisible isolation marks, so wording is compared without them.
+    private func plain(_ text: String) -> String { text.filter { $0 != "\u{2068}" && $0 != "\u{2069}" } }
+
+    func testDeleteConfirmationForOneFile() {
+        let text = RemoteDeleteConfirmation.text(for: [remoteItem("a.txt")])
+        XCTAssertEqual(plain(text.title), "Delete “a.txt” permanently?")
+        XCTAssertEqual(text.body, "It will be deleted from the server right away. The server has no Trash, so this can’t be undone.")
+    }
+
+    func testDeleteConfirmationForOneFolder() {
+        let text = RemoteDeleteConfirmation.text(for: [remoteItem("docs", folder: true)])
+        XCTAssertEqual(plain(text.title), "Delete “docs” permanently?")
+        XCTAssertEqual(text.body, "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone.")
+    }
+
+    func testDeleteConfirmationForSeveralItems() {
+        let text = RemoteDeleteConfirmation.text(for: [remoteItem("a"), remoteItem("b", folder: true), remoteItem("c")])
+        XCTAssertEqual(text.title, "Delete 3 items permanently?")
+        XCTAssertEqual(text.body, "They will be deleted from the server right away. The server has no Trash, so this can’t be undone.")
+    }
+
     #endif
 }

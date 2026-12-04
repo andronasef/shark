@@ -544,5 +544,37 @@ final class SFTPIntegrationTests: XCTestCase {
         await nav.reloadCurrentDirectory()
         XCTAssertTrue(nav.items.map(\.name).contains("new 1"))
     }
+
+    func testDeletePermanentlyNeverFollowsLinks() async throws {
+        let fm = FileManager.default
+        let outside = fixture.root.appendingPathComponent("outside")
+        try fm.createDirectory(at: outside, withIntermediateDirectories: true)
+        try "keep".write(to: outside.appendingPathComponent("precious.txt"), atomically: true, encoding: .utf8)
+        let folder = fixture.root.appendingPathComponent("del/f")
+        try fm.createDirectory(at: folder.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        try "x".write(to: folder.appendingPathComponent("file.txt"), atomically: true, encoding: .utf8)
+        try "y".write(to: folder.appendingPathComponent("sub/inner.txt"), atomically: true, encoding: .utf8)
+        try fm.createSymbolicLink(at: folder.appendingPathComponent("link"), withDestinationURL: outside)
+        FileUndoService.shared.clear()
+
+        let nav = NavigationState(initialURL: location(fixture.root.appendingPathComponent("del").path).url)
+        await nav.reloadCurrentDirectory()
+        nav.selectedItemIDs = [try XCTUnwrap(nav.items.first { $0.name == "f" }).url]
+
+        // Cancel is the default: nothing happens.
+        var asked: (String, String)?
+        await nav.deleteSelectedPermanently(confirm: { asked = ($0, $1); return false })
+        XCTAssertEqual(try XCTUnwrap(asked).0.filter { $0 != "\u{2068}" && $0 != "\u{2069}" }, "Delete “f” permanently?")
+        XCTAssertTrue(fm.fileExists(atPath: folder.appendingPathComponent("sub/inner.txt").path))
+        XCTAssertTrue(nav.items.map(\.name).contains("f"))
+
+        await nav.deleteSelectedPermanently(confirm: { _, _ in true })
+        XCTAssertNil(nav.operationError)
+        XCTAssertFalse(fm.fileExists(atPath: folder.path))
+        XCTAssertFalse(nav.items.map(\.name).contains("f"))
+        // The folder the link pointed at is untouched.
+        XCTAssertEqual(try String(contentsOf: outside.appendingPathComponent("precious.txt"), encoding: .utf8), "keep")
+        XCTAssertFalse(FileUndoService.shared.canUndo)
+    }
 }
 #endif

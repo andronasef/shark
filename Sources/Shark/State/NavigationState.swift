@@ -1395,6 +1395,29 @@ public final class NavigationState {
         }
     }
 
+    /// Asks, then deletes the selected server items for good: the server has no Trash and Undo cannot reach it.
+    /// `confirm` takes the title and body and answers true for Delete; it is the test seam.
+    func deleteSelectedPermanently(confirm: ((String, String) -> Bool)? = nil) async {
+#if Sparkle
+        guard isRemote else { return }
+        let items = selectedItems
+        guard !items.isEmpty else { return }
+        let text = RemoteDeleteConfirmation.text(for: items)
+        guard (confirm ?? Self.presentDeleteAlert)(text.title, text.body) else { return }
+        do {
+            for item in items {
+                guard let location = SFTPLocation(url: item.url) else { continue }
+                // A link is `rm`'d like a file: only a real folder is walked (T-23-28).
+                try await SFTPService.shared.remove(location, isDirectory: item.isDirectory && !item.isSymlink)
+            }
+        } catch {
+            operationError = L10n.format("%@ failed: %@", L10n.text("Delete"), RemoteFailure.transferReason(error))
+        }
+        selectedItemIDs.removeAll()
+        await refreshAfterMutation()
+#endif
+    }
+
 #if Sparkle
     /// Renames on the server. A server change is never added to Undo (UI-SPEC section 8).
     private func commitRemoteRename(url: URL, newName: String) async {
@@ -1433,6 +1456,17 @@ public final class NavigationState {
         let folder = parent.appending(free)
         try await SFTPService.shared.makeDirectory(folder)
         return folder.url
+    }
+
+    /// Warning style with Cancel first, so it is the default (Return) and answers Esc; Delete is never the default.
+    private static func presentDeleteAlert(title: String, body: String) -> Bool {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = title
+        alert.informativeText = body
+        alert.addButton(withTitle: L10n.text("Cancel"))
+        alert.addButton(withTitle: L10n.text("Delete")).hasDestructiveAction = true
+        return alert.runModal() == .alertSecondButtonReturn
     }
 #endif
 
@@ -1784,3 +1818,21 @@ public struct ArchiveFallback: Identifiable, Sendable {
     public let archive: URL
     public let message: String
 }
+
+#if Sparkle
+/// The wording of the permanent-delete alert (UI-SPEC section 10). Pure, so it can be tested.
+enum RemoteDeleteConfirmation {
+    static func text(for items: [FileItem]) -> (title: String, body: String) {
+        if items.count == 1, let item = items.first {
+            let title = L10n.format("Delete “%@” permanently?", L10n.literal(item.name))
+            // A link is deleted as a file, never walked.
+            let isFolder = item.isDirectory && !item.isSymlink
+            return (title, L10n.text(isFolder
+                ? "The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone."
+                : "It will be deleted from the server right away. The server has no Trash, so this can’t be undone."))
+        }
+        return (L10n.format("Delete %d items permanently?", items.count),
+                L10n.text("They will be deleted from the server right away. The server has no Trash, so this can’t be undone."))
+    }
+}
+#endif

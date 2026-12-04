@@ -1058,3 +1058,11 @@
 "The server is out of space." = "Auf dem Server ist kein Speicherplatz mehr frei.";
 "The transfer couldn’t be completed." = "Die Übertragung konnte nicht abgeschlossen werden.";
 "Replacing a file on the server can’t be undone." = "Das Ersetzen einer Datei auf dem Server kann nicht rückgängig gemacht werden.";
+"Delete Permanently…" = "Endgültig löschen …";
+"Delete %d Items Permanently…" = "%d Objekte endgültig löschen …";
+"Delete “%@” permanently?" = "„%@“ endgültig löschen?";
+"Delete %d items permanently?" = "%d Objekte endgültig löschen?";
+"It will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Es wird sofort vom Server gelöscht. Der Server hat keinen Papierkorb, daher kann dies nicht rückgängig gemacht werden.";
+"The folder and everything in it will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Der Ordner und alles darin wird sofort vom Server gelöscht. Der Server hat keinen Papierkorb, daher kann dies nicht rückgängig gemacht werden.";
+"They will be deleted from the server right away. The server has no Trash, so this can’t be undone." = "Sie werden sofort vom Server gelöscht. Der Server hat keinen Papierkorb, daher kann dies nicht rückgängig gemacht werden.";
+"Delete" = "Löschen";

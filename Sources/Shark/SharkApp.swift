@@ -356,7 +356,14 @@ struct ExplorerCommands: Commands {
             .shortcut(.openSelected)
             .disabled(nav.selectedItemIDs.isEmpty)
 
-            if !nav.isRemote {
+            if nav.isRemote {
+                // No Trash on a server: the same shortcut slot deletes for good, after asking.
+                Button(L10n.text("Delete Permanently…")) {
+                    Task { await nav.deleteSelectedPermanently() }
+                }
+                .shortcut(.moveToTrash)
+                .disabled(nav.selectedItemIDs.isEmpty)
+            } else {
                 Button("Move to Trash") {
                     if forwardToTextEditor(#selector(NSResponder.deleteToBeginningOfLine(_:))) { return }
                     Task { await nav.trashSelected() }

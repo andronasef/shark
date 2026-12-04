@@ -475,7 +475,9 @@ public struct ContentView: View {
     }
 
     private func trashSelectedItems() {
-        Task { await activeState.trashSelected() }
+        Task {
+            if activeState.isRemote { await activeState.deleteSelectedPermanently() } else { await activeState.trashSelected() }
+        }
     }
 
     private func duplicateSelected() {
