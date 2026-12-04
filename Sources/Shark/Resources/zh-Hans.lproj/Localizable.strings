@@ -1072,3 +1072,5 @@
 "Move it on the server. Hold ⌥ to copy." = "在服务器上移动。按住 ⌥ 改为拷贝。";
 "Drag server items to Finder or another app" = "将服务器项目拖到访达或其他 App";
 "Download a copy there when you let go. The originals stay on the server." = "松开时在那里下载一份副本。原件仍留在服务器上。";
+"Opening “%@”" = "正在打开“%@”";
+"Uploaded “%@”" = "已上传“%@”";

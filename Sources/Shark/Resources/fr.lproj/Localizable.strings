@@ -1072,3 +1072,5 @@
 "Move it on the server. Hold ⌥ to copy." = "Le déplace sur le serveur. Maintenez ⌥ pour copier.";
 "Drag server items to Finder or another app" = "Faire glisser des éléments du serveur vers le Finder ou une autre app";
 "Download a copy there when you let go. The originals stay on the server." = "Une copie y est téléchargée au relâchement. Les originaux restent sur le serveur.";
+"Opening “%@”" = "Ouverture de « %@ »";
+"Uploaded “%@”" = "« %@ » envoyé";

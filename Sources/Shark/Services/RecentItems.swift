@@ -25,6 +25,8 @@ public enum RecentItems {
     }
 
     public static func record(_ url: URL, at date: Date = Date(), defaults: UserDefaults = .standard) {
+        // A file on a server is not on this Mac, so there is nothing to list or reopen later.
+        guard url.isFileURL else { return }
         let path = url.standardizedFileURL.path
         let entries = [Entry(path: path, used: date)] + history(defaults).filter { $0.path != path }
         defaults.set(try? JSONEncoder().encode(Array(entries.prefix(limit))), forKey: defaultsKey)

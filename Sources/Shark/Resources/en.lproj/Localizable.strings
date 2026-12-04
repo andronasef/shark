@@ -1072,3 +1072,5 @@
 "Move it on the server. Hold ⌥ to copy." = "Move it on the server. Hold ⌥ to copy.";
 "Drag server items to Finder or another app" = "Drag server items to Finder or another app";
 "Download a copy there when you let go. The originals stay on the server." = "Download a copy there when you let go. The originals stay on the server.";
+"Opening “%@”" = "Opening “%@”";
+"Uploaded “%@”" = "Uploaded “%@”";

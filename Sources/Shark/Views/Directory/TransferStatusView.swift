@@ -73,6 +73,12 @@ struct TransferStatusView: View {
     @State private var showingList = false
 
     var body: some View {
+        #if Sparkle
+        if let notice = SFTPTransfers.shared.notice {
+            // No icon, no sound: a saved edit reached the server and that is all (UI-SPEC section 9).
+            Text(notice).font(.system(size: 11)).foregroundColor(.secondary)
+        }
+        #endif
         // A waiting or failed remote row is news at once; a running copy only after a moment.
         if let first = transfers.first(where: { $0.snapshot.elapsed >= 1 || $0.phase != .running }) {
             Button { showingList.toggle() } label: {

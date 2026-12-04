@@ -17,6 +17,15 @@ final class RecentItemsTests: XCTestCase {
         XCTAssertEqual(history[1].path, "/f\(RecentItems.limit + 4)")
     }
 
+    func testServerFilesAreNotRecorded() {
+        let defaults = UserDefaults(suiteName: "RecentItemsTests.remote")!
+        defaults.removePersistentDomain(forName: "RecentItemsTests.remote")
+        RecentItems.record(URL(string: "sftp://me@host/a/b.txt")!, defaults: defaults)
+        XCTAssertTrue(RecentItems.history(defaults).isEmpty)
+        RecentItems.record(URL(fileURLWithPath: "/a/b.txt"), defaults: defaults)
+        XCTAssertEqual(RecentItems.history(defaults).map(\.path), ["/a/b.txt"])
+    }
+
     func testMergeDedupesByNewestDateAndLimits() {
         let d = { (s: Double) in Date(timeIntervalSince1970: s) }
         let shark = [RecentItems.Entry(path: "/a", used: d(30)), RecentItems.Entry(path: "/b", used: d(10))]

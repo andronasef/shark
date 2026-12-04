@@ -578,8 +578,14 @@ public struct DirectoryView: View {
                 let opened = await navigationState.openRemoteSymlink(item) { folder in
                     if let workspace { workspace.open(folder, from: navigationState, newTab: isCmd) } else { navigationState.navigateTo(folder) }
                 }
-                if !opened, navigationState.remoteFailure == nil { openFile(item) }
+                if !opened, navigationState.remoteFailure == nil { openRemoteFile(item) }
             }
+            return
+        }
+        // A file on a server is fetched, opened in its own app and uploaded again on every save. No Shark Photo Viewer
+        // and no Recents: neither works on a copy that is not on this Mac (UI-SPEC sections 7 and 8).
+        if item.isRemote, !item.isNavigableDirectory {
+            openRemoteFile(item)
             return
         }
         #endif
@@ -594,6 +600,17 @@ public struct DirectoryView: View {
             openFile(item)
         }
     }
+
+    #if Sparkle
+    private func openRemoteFile(_ item: FileItem) {
+        guard let location = SFTPLocation(url: item.url) else { return }
+        Task {
+            do { try await RemoteEditCache.shared.open(location) } catch {
+                navigationState.operationError = RemoteFailure.transferReason(error)
+            }
+        }
+    }
+    #endif
 
     private func openFile(_ item: FileItem) {
         if UserDefaults.standard.bool(forKey: "openImagesInShark"), PhotoViewerWindowController.supports(url: item.url) {

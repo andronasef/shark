@@ -1072,3 +1072,5 @@
 "Move it on the server. Hold ⌥ to copy." = "ينقله على الخادم. اضغط مع الاستمرار على ⌥ للنسخ.";
 "Drag server items to Finder or another app" = "اسحب عناصر الخادم إلى Finder أو تطبيق آخر";
 "Download a copy there when you let go. The originals stay on the server." = "ينزّل نسخة هناك عند الإفلات. تبقى الأصول على الخادم.";
+"Opening “%@”" = "فتح «%@»";
+"Uploaded “%@”" = "تم رفع «%@»";

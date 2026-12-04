@@ -1,4 +1,5 @@
 #if Sparkle
+import AppKit
 import Foundation
 import Observation
 
@@ -61,6 +62,29 @@ final class SFTPTransfers {
     /// Rows for remote transfers, shown next to the pane's own copies.
     private(set) var operations: [TransferOperation] = []
     @ObservationIgnored let limiter = SFTPTransferLimiter()
+
+    /// One line the status bar shows for a few seconds, e.g. after a saved edit was uploaded.
+    private(set) var notice: String?
+    @ObservationIgnored private var noticeID = UUID()
+
+    /// Shows `notice` for `seconds` and tells VoiceOver. A newer notice replaces it and keeps its own time.
+    func post(notice: String, seconds: Double) {
+        let id = UUID()
+        noticeID = id
+        self.notice = notice
+        if let app = NSApp {
+            NSAccessibility.post(element: app, notification: .announcementRequested,
+                                 userInfo: [.announcement: notice, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+        }
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            if self?.noticeID == id { self?.notice = nil }
+        }
+    }
+
+    /// A row owned by another engine (an edited file's upload) that Transfers should show.
+    func adopt(_ operation: TransferOperation) { operations.append(operation) }
+    func drop(_ operation: TransferOperation) { operations.removeAll { $0.id == operation.id } }
 
     /// What a job does, worked out once from where its items come from and go to.
     private struct Plan {
@@ -190,9 +214,9 @@ final class SFTPTransfers {
     /// Downloads one server item to exactly `destination`, the URL a drop target chose for a file promise
     /// (a drag out to Finder or another app). It shows the same Downloading row as any download, takes a
     /// turn under the per-server limit and can be cancelled. A failure or Cancel leaves nothing at `destination`.
-    func fulfilPromise(_ location: SFTPLocation, isDirectory: Bool, to destination: URL) async throws {
+    func fulfilPromise(_ location: SFTPLocation, isDirectory: Bool, to destination: URL, title customTitle: String? = nil) async throws {
         let name = (location.path as NSString).lastPathComponent
-        let title = L10n.format("Downloading “%@” from %@", L10n.literal(name), location.server.displayName)
+        let title = customTitle ?? L10n.format("Downloading “%@” from %@", L10n.literal(name), location.server.displayName)
         let operation = TransferOperation(control: TransferControl(title: title), kind: .download)
         operation.phase = .queued
         operations.append(operation)
