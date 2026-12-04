@@ -979,3 +979,6 @@
 "Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself." = "Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself.";
 "The command palette shows the right keys for Desktop, Split View and Copy Path." = "The command palette shows the right keys for Desktop, Split View and Copy Path.";
 "The gallery filmstrip selects on the first click, without a delay." = "The gallery filmstrip selects on the first click, without a delay.";
+"Enter a server address." = "Enter a server address.";
+"That SFTP address isn’t valid. Use sftp://user@host/folder or user@host." = "That SFTP address isn’t valid. Use sftp://user@host/folder or user@host.";
+"The port must be a number from 1 to 65535." = "The port must be a number from 1 to 65535.";

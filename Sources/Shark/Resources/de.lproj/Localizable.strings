@@ -979,3 +979,6 @@
 "Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself." = "Einfügen in einen über einen symbolischen Link geöffneten Ordner fragt nicht mehr, ob eine Datei sich selbst ersetzen soll.";
 "The command palette shows the right keys for Desktop, Split View and Copy Path." = "Die Befehlspalette zeigt die richtigen Tasten für Desktop, geteilte Ansicht und Pfad kopieren.";
 "The gallery filmstrip selects on the first click, without a delay." = "Der Filmstreifen der Galerie wählt beim ersten Klick ohne Verzögerung aus.";
+"Enter a server address." = "Gib eine Serveradresse ein.";
+"That SFTP address isn’t valid. Use sftp://user@host/folder or user@host." = "Diese SFTP-Adresse ist ungültig. Verwende sftp://benutzer@host/ordner oder benutzer@host.";
+"The port must be a number from 1 to 65535." = "Der Port muss eine Zahl von 1 bis 65535 sein.";

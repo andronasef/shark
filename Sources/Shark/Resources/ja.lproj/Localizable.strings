@@ -979,3 +979,6 @@
 "Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself." = "シンボリックリンク経由で開いたフォルダにペーストしても、ファイルをそれ自身で置き換えるか尋ねなくなりました。";
 "The command palette shows the right keys for Desktop, Split View and Copy Path." = "コマンドパレットに、デスクトップ、分割表示、パスのコピーの正しいキーが表示されます。";
 "The gallery filmstrip selects on the first click, without a delay." = "ギャラリーのフィルムストリップが最初のクリックで遅れなく選択します。";
+"Enter a server address." = "サーバアドレスを入力してください。";
+"That SFTP address isn’t valid. Use sftp://user@host/folder or user@host." = "この SFTP アドレスは無効です。sftp://user@host/folder または user@host の形式で入力してください。";
+"The port must be a number from 1 to 65535." = "ポートは 1 から 65535 までの数字で指定してください。";

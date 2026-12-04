@@ -979,3 +979,6 @@
 "Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself." = "اللصق في مجلد مفتوح عبر رابط رمزي لم يعد يطلب استبدال ملف بنفسه.";
 "The command palette shows the right keys for Desktop, Split View and Copy Path." = "تعرض لوحة الأوامر المفاتيح الصحيحة لسطح المكتب والعرض المقسوم ونسخ المسار.";
 "The gallery filmstrip selects on the first click, without a delay." = "يحدّد شريط المعرض من النقرة الأولى دون تأخير.";
+"Enter a server address." = "أدخل عنوان خادم.";
+"That SFTP address isn’t valid. Use sftp://user@host/folder or user@host." = "عنوان SFTP هذا غير صالح. استخدم sftp://user@host/folder أو user@host.";
+"The port must be a number from 1 to 65535." = "يجب أن يكون المنفذ رقمًا من 1 إلى 65535.";

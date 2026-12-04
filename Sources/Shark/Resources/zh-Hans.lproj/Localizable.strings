@@ -979,3 +979,6 @@
 "Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself." = "粘贴到通过符号链接打开的文件夹时，不再询问是否用文件替换它自己。";
 "The command palette shows the right keys for Desktop, Split View and Copy Path." = "命令面板显示“桌面”“分栏视图”和“复制路径”的正确按键。";
 "The gallery filmstrip selects on the first click, without a delay." = "图库胶片栏在第一次点按时即可选中，没有延迟。";
+"Enter a server address." = "请输入服务器地址。";
+"That SFTP address isn’t valid. Use sftp://user@host/folder or user@host." = "此 SFTP 地址无效。请使用 sftp://user@host/folder 或 user@host。";
+"The port must be a number from 1 to 65535." = "端口必须是 1 到 65535 之间的数字。";

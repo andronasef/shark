@@ -60,6 +60,99 @@ struct SFTPLocation: Hashable, Sendable {
     }
 }
 
+/// Parses what the user types in Connect to Server for SFTP: `sftp://[user[:password]@]host[:port][/path]`,
+/// `user@host`, or a bare ssh-config alias. Pure, no I/O. A password is dropped, never stored.
+enum SFTPAddress {
+    enum Failure: Error, Equatable {
+        case empty, invalid, badPort
+        var message: String {
+            switch self {
+            case .empty: L10n.text("Enter a server address.")
+            case .invalid: L10n.text("That SFTP address isn’t valid. Use sftp://user@host/folder or user@host.")
+            case .badPort: L10n.text("The port must be a number from 1 to 65535.")
+            }
+        }
+    }
+
+    struct Parsed: Equatable {
+        var server: SFTPServer
+        /// nil when the address names no folder: the user's home.
+        var path: String?
+        var droppedPassword: Bool
+    }
+
+    static func parse(_ input: String) -> Result<Parsed, Failure> {
+        let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty { return .failure(.empty) }
+        if text.lowercased().hasPrefix("sftp://") { return parseURL(String(text.dropFirst("sftp://".count))) }
+        // Without a scheme there is no port or path: a colon or slash means this is some other address.
+        guard !text.contains(where: { $0 == ":" || $0 == "/" }) else { return .failure(.invalid) }
+        if let at = text.lastIndex(of: "@") {
+            let user = String(text[..<at]), host = String(text[text.index(after: at)...])
+            guard isValidUser(user), isValidHost(host) else { return .failure(.invalid) }
+            return .success(Parsed(server: SFTPServer(user: user, host: host, port: nil), path: nil, droppedPassword: false))
+        }
+        guard isValidAlias(text) else { return .failure(.invalid) }
+        return .success(Parsed(server: SFTPServer(user: nil, host: text, port: nil), path: nil, droppedPassword: false))
+    }
+
+    /// `rest` is everything after `sftp://`.
+    private static func parseURL(_ rest: String) -> Result<Parsed, Failure> {
+        let slash = rest.firstIndex(of: "/") ?? rest.endIndex
+        let authority = rest[..<slash]
+        let rawPath = String(rest[slash...])
+        var user: String?
+        var dropped = false
+        var hostPort = authority
+        if let at = authority.lastIndex(of: "@") {
+            let info = authority[..<at]
+            hostPort = authority[authority.index(after: at)...]
+            if let colon = info.firstIndex(of: ":") {
+                dropped = colon != info.index(before: info.endIndex)
+                user = String(info[..<colon])
+            } else {
+                user = String(info)
+            }
+            guard let name = user, isValidUser(name) else { return .failure(.invalid) }
+        }
+        var host = String(hostPort)
+        var port: Int?
+        if let colon = hostPort.lastIndex(of: ":") {
+            host = String(hostPort[..<colon])
+            guard let number = Int(hostPort[hostPort.index(after: colon)...]), (1...65535).contains(number) else {
+                return .failure(.badPort)
+            }
+            port = number
+        }
+        guard isValidHost(host) else { return .failure(.invalid) }
+        let path = rawPath.removingPercentEncoding ?? rawPath
+        guard !path.contains(where: { $0.isNewline || $0.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) } }) else {
+            return .failure(.invalid)
+        }
+        return .success(Parsed(server: SFTPServer(user: user, host: host, port: port),
+                               path: path.isEmpty ? nil : path, droppedPassword: dropped))
+    }
+
+    /// Anything starting with "-" would be read by ssh as an option.
+    private static func isClean(_ text: String) -> Bool {
+        !text.isEmpty && !text.hasPrefix("-") && !text.contains {
+            $0.isWhitespace || $0.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) }
+        }
+    }
+
+    private static func isValidUser(_ user: String) -> Bool {
+        isClean(user) && !user.contains("@") && !user.contains(":") && !user.contains("/")
+    }
+
+    private static func isValidHost(_ host: String) -> Bool {
+        isClean(host) && !host.contains(where: { "@:/[]".contains($0) })
+    }
+
+    private static func isValidAlias(_ alias: String) -> Bool {
+        isClean(alias) && alias.unicodeScalars.allSatisfy { $0.isASCII && ($0.properties.isAlphabetic || ("0"..."9").contains($0) || ".-_".unicodeScalars.contains($0)) }
+    }
+}
+
 /// Where a server's ssh ControlMaster socket lives. A Unix socket path holds 104 bytes and ssh adds a
 /// 17-byte temporary suffix while binding, so the path may use 86.
 enum SFTPControlPath {
