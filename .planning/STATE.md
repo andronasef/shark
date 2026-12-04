@@ -5,17 +5,17 @@ milestone_name: Everyday Mac Workflows
 current_phase: 23
 current_phase_name: "Network Connections: SFTP"
 status: executing
-stopped_at: Completed 23-06-PLAN.md
-last_updated: "2026-12-04T09:26:15.346Z"
+stopped_at: Completed 23-07-PLAN.md
+last_updated: "2026-12-04T09:34:16.755Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 23 execution started
-state_head: ada1f82dcb141d5766517e3dd713506166aefc9e
+state_head: 16f812b6d2a405a41731e6e73e2a01b7712fceb5
 progress:
   total_phases: 12
   completed_phases: 8
   total_plans: 16
-  completed_plans: 6
-  percent: 38
+  completed_plans: 8
+  percent: 50
 ---
 
 # Project State
@@ -30,11 +30,11 @@ See: .planning/PROJECT.md (updated 2026-11-06)
 ## Current Position
 
 Phase: 23 (Network Connections: SFTP) — EXECUTING
-Plan: 7 of 15
+Plan: 8 of 15
 Status: Ready to execute
 Last activity: 2026-12-04 — Phase 23 execution started
 
-Progress: [████░░░░░░] 38% (0/20 phases complete)
+Progress: [█████░░░░░] 50% (0/20 phases complete)
 
 ## Accumulated Context
 
@@ -75,8 +75,8 @@ None at initialization. Human system privacy prompts, iCloud account states, net
 
 ## Session Continuity
 
-**Last session:** 2026-12-04T09:26:15.132Z
-**Stopped at:** Completed 23-06-PLAN.md
+**Last session:** 2026-12-04T09:34:16.529Z
+**Stopped at:** Completed 23-07-PLAN.md
 **Resume file:** None
 
 Resume with gsd-autonomous at Phase 12. The task is all three groups, not planning alone. Preserve phase context/plans/summaries/verification and update this state after each phase.
@@ -91,6 +91,7 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 | Phase 23 P04 | 16min | 3 tasks | 18 files |
 | Phase 23 P05 | 12min | 3 tasks | 23 files |
 | Phase 23 P06 | 15 min | 2 tasks | 25 files |
+| Phase 23 P07 | 25 min | 3 tasks | 12 files |
 
 ## Decisions
 
@@ -107,3 +108,6 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 - [Phase 23]: Open in Terminal on a server folder connects through SFTPConnections.ensureConnected (not SFTPService directly) so the sidebar state and sign-in sheets stay accurate; the terminal runs /usr/bin/ssh -t over the master with no BatchMode.
 - [Phase 23]: Remote shell command is cd <shellQuoted path>; exec $SHELL -l. The drawer toggled on a remote pane starts a local shell in the home folder (reversible, one branch in ContentView.prepareTerminal).
 - [Phase 23]: Hover preview is gated once in HoverPreviewService.supportsPreview (isFileURL); remote panes stop FSEvents and skip DiskSpaceService in the folder task.
+- [Phase 23]: Search scope is pinned to This Folder in searchScope.didSet and currentURL.didSet, so every navigation path is covered
+- [Phase 23]: Leaving a server clears the typed filter so it does not start a local Spotlight search
+- [Phase 23]: Remote item menu is a separate remoteContextMenu; empty-space menu is gated inline
