@@ -481,16 +481,19 @@ Line numbers above for rows marked `~` come from reading earlier in this session
 | A9 | Year inference rule for `ls -la` dates (older than ~6 months show year) | Pitfall 4 | Wrong mtime year on edge dates |
 | A10 | Cancel via non-zero helper exit behaves identically for every prompt kind | Askpass | Possible re-prompt on some kinds |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Upload progress granularity**
    - Known: batch mode prints no meter; pty+`progress` works; polling suffices for downloads.
    - Unclear: whether indeterminate uploads are acceptable.
    - Recommendation: ship polling for downloads and indeterminate-until-done for uploads; revisit with pty if users complain.
+   - **RESOLVED:** downloads show polled destination size; uploads are indeterminate until done (23-08, 23-11).
 2. **Askpass helper vs separate executable**
    - Recommendation: try the `Launcher` approach first (A5); if it needs NSApplication, ship a minimal second executable in `Contents/MacOS`.
+   - **RESOLVED:** same binary, prompt mode dispatched from the `Launcher` @main before NSApplication starts (23-03).
 3. **Where saved servers live** (UserDefaults vs JSON next to `SessionStore`)
    - Recommendation: follow `SessionStore` precedent; no credentials.
+   - **RESOLVED:** follow the `SessionStore`/`RecentServers` precedent, no credentials stored (23-02).
 
 ## Environment Availability
 
