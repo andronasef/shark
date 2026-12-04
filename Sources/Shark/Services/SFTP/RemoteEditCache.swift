@@ -41,6 +41,10 @@ final class RemoteEditCache {
         var synced: EditBaseline
         var uploading = false
         var queued = false
+        /// The copy holds an edit the server does not have (Keep Server Copy, or an upload that could not run).
+        var holdsEdit = false
+        /// The Not uploaded row, shown until the edit is uploaded or discarded.
+        var notUploaded: TransferOperation?
         @ObservationIgnored var watcher: FSEventsWatcher?
         @ObservationIgnored var debounce: Task<Void, Never>?
 
@@ -61,6 +65,14 @@ final class RemoteEditCache {
     /// Edits whose upload is running or could not run.
     private(set) var pendingCount = 0
 
+    /// Asks whether to overwrite a server copy that changed after the file was opened; true is Overwrite.
+    /// A property so tests can answer without an alert.
+    @ObservationIgnored var confirmConflict: @MainActor (String) async -> Bool = { name in await RemoteEditCache.askConflict(name) }
+    /// Asks before an edited copy is thrown away; true is Discard.
+    @ObservationIgnored var confirmDiscard: @MainActor (String) -> Bool = { name in RemoteEditCache.askDiscard(name) }
+    /// Alerts of one save burst wait for each other, so they show one at a time.
+    @ObservationIgnored private var lastAlert: Task<Bool, Never>?
+
     // MARK: Open
 
     /// Fetches the file's current bytes, then hands the local copy to `launch`. A copy holding an edit that
@@ -69,7 +81,7 @@ final class RemoteEditCache {
         let name = (location.path as NSString).lastPathComponent
         guard !name.isEmpty, name != ".", name != ".." else { throw SFTPError.invalidLocation }
         let entry = try entries[location.url.absoluteString] ?? makeEntry(location, name: name)
-        if entry.uploading { return launch(entry.file) }
+        if entry.uploading || entry.holdsEdit { return launch(entry.file) }
 
         guard let server = try await serverState(of: location) else {
             throw SFTPError.batchFailed(status: 1, output: "", stderr: "No such file or directory")
@@ -146,27 +158,97 @@ final class RemoteEditCache {
     private func uploadOnce(_ entry: Entry) async {
         guard let now = Self.localState(entry.file), now != entry.synced else { return }
         let transfers = SFTPTransfers.shared
+        // A retry replaces the Not uploaded row.
+        if let old = entry.notUploaded { transfers.drop(old); entry.notUploaded = nil }
         let title = L10n.format("Uploading “%@” to %@", L10n.literal(entry.name), entry.location.server.displayName)
         let row = TransferOperation(control: TransferControl(title: title), kind: .upload)
         transfers.adopt(row)
-        let work = Task { @MainActor in try await SFTPService.shared.upload(entry.file, to: entry.location) }
-        row.onCancel = { work.cancel() }
         do {
+            // The server's copy may have moved on since this one was opened (T-23-32).
+            let current = try await serverState(of: entry.location)
+            if EditConflict.isConflict(recorded: entry.baseline, current: current), !(await overwritesServer(entry.name)) {
+                // Keep Server Copy: nothing is sent, no row nags at quit, and the baseline stays so the next save asks again.
+                row.finish()
+                transfers.drop(row)
+                entry.synced = now
+                entry.holdsEdit = true
+                return
+            }
+            let work = Task { @MainActor in try await SFTPService.shared.upload(entry.file, to: entry.location) }
+            row.onCancel = { work.cancel() }
             try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
             row.finish()
             transfers.drop(row)
             entry.synced = now
+            entry.holdsEdit = false
             entry.baseline = (try? await serverState(of: entry.location)) ?? now
             transfers.post(notice: L10n.format("Uploaded “%@”", L10n.literal(entry.name)), seconds: 3)
         } catch {
             row.finish()
-            row.phase = .failed(RemoteFailure.transferReason(error))
-            row.onDismiss = { transfers.drop(row) }
+            row.phase = .notUploaded(RemoteFailure.transferReason(error))
+            row.onCancel = nil
+            row.retry = { [weak self] in Task { await self?.sync(entry) } }
+            row.showCopy = { NSWorkspace.shared.activateFileViewerSelecting([entry.file]) }
+            row.discard = { [weak self] in self?.discard(entry) }
+            entry.holdsEdit = true
+            entry.notUploaded = row
         }
     }
 
+    /// Edits whose upload is running or could not run.
     private func updatePending() {
-        pendingCount = entries.values.filter(\.uploading).count
+        pendingCount = entries.values.filter { $0.uploading || $0.notUploaded != nil }.count
+    }
+
+    /// Tries every Not uploaded edit on `server` again, conflict check included. Called once the server is reachable.
+    func retryPending(for server: SFTPServer) {
+        for entry in entries.values where entry.notUploaded != nil && entry.location.server == server {
+            Task { await sync(entry) }
+        }
+    }
+
+    /// Throws the edited copy away after asking; the server file is never touched.
+    private func discard(_ entry: Entry) {
+        guard confirmDiscard(entry.name) else { return }
+        entry.debounce?.cancel()
+        entry.watcher?.stop()
+        if let row = entry.notUploaded { SFTPTransfers.shared.drop(row) }
+        try? FileManager.default.removeItem(at: entry.folder)
+        entries[entry.key] = nil
+        updatePending()
+    }
+
+    // MARK: Alerts
+
+    private func overwritesServer(_ name: String) async -> Bool {
+        let previous = lastAlert
+        let answer = Task { @MainActor in
+            _ = await previous?.value
+            return await confirmConflict(name)
+        }
+        lastAlert = answer
+        return await answer.value
+    }
+
+    private static func askConflict(_ name: String) -> Bool {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.format("“%@” changed on the server", L10n.literal(name))
+        alert.informativeText = L10n.text("It was changed on the server after you opened it. Overwrite it with your version, or keep the server’s copy? Your version stays on this Mac until you quit.")
+        // The safe choice comes first, so it is the default.
+        alert.addButton(withTitle: L10n.text("Keep Server Copy"))
+        alert.addButton(withTitle: L10n.text("Overwrite")).hasDestructiveAction = true
+        return alert.runModal() == .alertSecondButtonReturn
+    }
+
+    private static func askDiscard(_ name: String) -> Bool {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.format("Discard your changes to “%@”?", L10n.literal(name))
+        alert.informativeText = L10n.text("The edited copy on this Mac will be deleted. The file on the server stays as it is.")
+        alert.addButton(withTitle: L10n.text("Cancel"))
+        alert.addButton(withTitle: L10n.text("Discard")).hasDestructiveAction = true
+        return alert.runModal() == .alertSecondButtonReturn
     }
 
     // MARK: Servers and the Mac

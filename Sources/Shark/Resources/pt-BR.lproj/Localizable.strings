@@ -1074,3 +1074,13 @@
 "Download a copy there when you let go. The originals stay on the server." = "Baixa uma cópia lá ao soltar. Os originais continuam no servidor.";
 "Opening “%@”" = "Abrindo “%@”";
 "Uploaded “%@”" = "“%@” enviado";
+"Not uploaded" = "Não enviado";
+"%d not uploaded" = "%d não enviado(s)";
+"Show Copy" = "Mostrar cópia";
+"Discard" = "Descartar";
+"Overwrite" = "Substituir";
+"Keep Server Copy" = "Manter cópia do servidor";
+"“%@” changed on the server" = "“%@” foi alterado no servidor";
+"It was changed on the server after you opened it. Overwrite it with your version, or keep the server’s copy? Your version stays on this Mac until you quit." = "Ele foi alterado no servidor depois que você o abriu. Substituir pela sua versão ou manter a cópia do servidor? Sua versão fica neste Mac até você sair.";
+"Discard your changes to “%@”?" = "Descartar suas alterações em “%@”?";
+"The edited copy on this Mac will be deleted. The file on the server stays as it is." = "A cópia editada neste Mac será excluída. O arquivo no servidor permanece como está.";

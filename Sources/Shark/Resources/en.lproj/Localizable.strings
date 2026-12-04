@@ -1074,3 +1074,13 @@
 "Download a copy there when you let go. The originals stay on the server." = "Download a copy there when you let go. The originals stay on the server.";
 "Opening “%@”" = "Opening “%@”";
 "Uploaded “%@”" = "Uploaded “%@”";
+"Not uploaded" = "Not uploaded";
+"%d not uploaded" = "%d not uploaded";
+"Show Copy" = "Show Copy";
+"Discard" = "Discard";
+"Overwrite" = "Overwrite";
+"Keep Server Copy" = "Keep Server Copy";
+"“%@” changed on the server" = "“%@” changed on the server";
+"It was changed on the server after you opened it. Overwrite it with your version, or keep the server’s copy? Your version stays on this Mac until you quit." = "It was changed on the server after you opened it. Overwrite it with your version, or keep the server’s copy? Your version stays on this Mac until you quit.";
+"Discard your changes to “%@”?" = "Discard your changes to “%@”?";
+"The edited copy on this Mac will be deleted. The file on the server stays as it is." = "The edited copy on this Mac will be deleted. The file on the server stays as it is.";

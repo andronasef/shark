@@ -1074,3 +1074,13 @@
 "Download a copy there when you let go. The originals stay on the server." = "放すとそこにコピーをダウンロードします。元の項目はサーバに残ります。";
 "Opening “%@”" = "「%@」を開いています";
 "Uploaded “%@”" = "「%@」をアップロードしました";
+"Not uploaded" = "未アップロード";
+"%d not uploaded" = "%d件が未アップロード";
+"Show Copy" = "コピーを表示";
+"Discard" = "破棄";
+"Overwrite" = "上書き";
+"Keep Server Copy" = "サーバのコピーを残す";
+"“%@” changed on the server" = "「%@」がサーバ上で変更されました";
+"It was changed on the server after you opened it. Overwrite it with your version, or keep the server’s copy? Your version stays on this Mac until you quit." = "このファイルは開いた後にサーバ上で変更されました。自分のバージョンで上書きしますか、それともサーバのコピーを残しますか？自分のバージョンは、終了するまでこのMacに残ります。";
+"Discard your changes to “%@”?" = "「%@」への変更を破棄しますか？";
+"The edited copy on this Mac will be deleted. The file on the server stays as it is." = "このMac上の編集したコピーは削除されます。サーバ上のファイルはそのままです。";

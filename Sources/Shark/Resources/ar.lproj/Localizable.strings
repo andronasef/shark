@@ -1074,3 +1074,13 @@
 "Download a copy there when you let go. The originals stay on the server." = "ينزّل نسخة هناك عند الإفلات. تبقى الأصول على الخادم.";
 "Opening “%@”" = "فتح «%@»";
 "Uploaded “%@”" = "تم رفع «%@»";
+"Not uploaded" = "لم يتم الرفع";
+"%d not uploaded" = "%d لم يتم رفعها";
+"Show Copy" = "إظهار النسخة";
+"Discard" = "تجاهل التعديلات";
+"Overwrite" = "استبدال";
+"Keep Server Copy" = "الإبقاء على نسخة الخادم";
+"“%@” changed on the server" = "تم تغيير «%@» على الخادم";
+"It was changed on the server after you opened it. Overwrite it with your version, or keep the server’s copy? Your version stays on this Mac until you quit." = "تم تغييره على الخادم بعد أن فتحته. هل تريد استبداله بنسختك أم الإبقاء على نسخة الخادم؟ تبقى نسختك على هذا الـ Mac حتى تغلق التطبيق.";
+"Discard your changes to “%@”?" = "هل تريد تجاهل تعديلاتك على «%@»؟";
+"The edited copy on this Mac will be deleted. The file on the server stays as it is." = "سيتم حذف النسخة المعدّلة على هذا الـ Mac. يبقى الملف على الخادم كما هو.";

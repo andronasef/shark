@@ -30,12 +30,15 @@ final class SFTPConnections {
         let wasConnected = state(for: server) == .connected
         if await SFTPService.shared.isAlive(server) {
             states[server] = .connected
+            // Coming back from anything but a live connection is a reconnect: edits waiting for it go now.
+            if !wasConnected { RemoteEditCache.shared.retryPending(for: server) }
             return
         }
         states[server] = .connecting
         do {
             try await SFTPService.shared.ensureConnected(server)
             states[server] = .connected
+            RemoteEditCache.shared.retryPending(for: server)
         } catch {
             let failure = RemoteFailure.classify(error, server: server, wasConnected: wasConnected)
             // A Cancel is the user's own choice, not a server problem the sidebar should flag.

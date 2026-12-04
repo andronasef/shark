@@ -1074,3 +1074,13 @@
 "Download a copy there when you let go. The originals stay on the server." = "松开时在那里下载一份副本。原件仍留在服务器上。";
 "Opening “%@”" = "正在打开“%@”";
 "Uploaded “%@”" = "已上传“%@”";
+"Not uploaded" = "未上传";
+"%d not uploaded" = "%d 个未上传";
+"Show Copy" = "显示副本";
+"Discard" = "放弃";
+"Overwrite" = "覆盖";
+"Keep Server Copy" = "保留服务器副本";
+"“%@” changed on the server" = "“%@”已在服务器上更改";
+"It was changed on the server after you opened it. Overwrite it with your version, or keep the server’s copy? Your version stays on this Mac until you quit." = "该文件在你打开后已在服务器上更改。要用你的版本覆盖它，还是保留服务器上的副本？你的版本会保留在这台 Mac 上，直到你退出。";
+"Discard your changes to “%@”?" = "要放弃对“%@”的更改吗？";
+"The edited copy on this Mac will be deleted. The file on the server stays as it is." = "这台 Mac 上已编辑的副本将被删除。服务器上的文件保持原样。";

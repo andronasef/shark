@@ -5,7 +5,11 @@ import SwiftUI
 public final class TransferOperation: Identifiable {
     /// Where the bytes go: a copy on this Mac, or to, from or inside a server.
     enum Kind { case local, upload, download, move }
-    enum Phase: Equatable { case running, queued, failed(String) }
+    enum Phase: Equatable {
+        case running, queued, failed(String)
+        /// An edited file whose upload could not run; it waits here until it is uploaded or discarded.
+        case notUploaded(String)
+    }
 
     public let id = UUID()
     let control: TransferControl
@@ -14,6 +18,9 @@ public final class TransferOperation: Identifiable {
     var snapshot: TransferControl.Snapshot
     /// A failed row's Retry runs the same job again.
     @ObservationIgnored var retry: (() -> Void)?
+    /// A Not uploaded row can reveal the edited copy and throw it away.
+    @ObservationIgnored var showCopy: (() -> Void)?
+    @ObservationIgnored var discard: (() -> Void)?
     /// Stops the job behind a remote row; local copies stop through `control` alone.
     @ObservationIgnored var onCancel: (() -> Void)?
     @ObservationIgnored private var poll: Task<Void, Never>?
@@ -34,6 +41,8 @@ public final class TransferOperation: Identifiable {
         }
     }
 
+    var isNotUploaded: Bool { if case .notUploaded = phase { true } else { false } }
+
     func finish() { poll?.cancel() }
     /// Set by the engine that owns a failed row; removes it.
     @ObservationIgnored var onDismiss: (() -> Void)?
@@ -46,6 +55,7 @@ public final class TransferOperation: Identifiable {
         switch phase {
         case .queued: return L10n.text("Waiting for other transfers")
         case .failed(let reason): return reason
+        case .notUploaded(let reason): return L10n.text("Not uploaded") + " · " + reason
         case .running: break
         }
         if kind == .upload { return L10n.text("Uploading…") }
@@ -80,19 +90,28 @@ struct TransferStatusView: View {
         }
         #endif
         // A waiting or failed remote row is news at once; a running copy only after a moment.
-        if let first = transfers.first(where: { $0.snapshot.elapsed >= 1 || $0.phase != .running }) {
+        // Edits that could not be uploaded are shown at once and kept, since their count is what matters.
+        let first = transfers.first { !$0.isNotUploaded && ($0.snapshot.elapsed >= 1 || $0.phase != .running) }
+        let unsent = transfers.filter(\.isNotUploaded).count
+        if first != nil || unsent > 0 {
             Button { showingList.toggle() } label: {
                 HStack(spacing: 6) {
-                    if case .failed = first.phase {
-                        Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 12)).foregroundStyle(.orange)
-                    } else if first.phase == .running {
-                        ProgressView(value: first.snapshot.total > 0 ? first.snapshot.fraction : nil).progressViewStyle(.linear).frame(width: 70).controlSize(.mini)
+                    if let first {
+                        if case .failed = first.phase {
+                            Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 12)).foregroundStyle(.orange)
+                        } else if first.phase == .running {
+                            ProgressView(value: first.snapshot.total > 0 ? first.snapshot.fraction : nil).progressViewStyle(.linear).frame(width: 70).controlSize(.mini)
+                        }
+                        Text(first.detail).font(.system(size: 11)).foregroundColor(.secondary)
                     }
-                    Text(first.detail).font(.system(size: 11)).foregroundColor(.secondary)
+                    if unsent > 0 {
+                        Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 12)).foregroundStyle(.orange)
+                        Text(L10n.format("%d not uploaded", unsent)).font(.system(size: 11)).foregroundColor(.secondary)
+                    }
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(L10n.format("Copy in progress: %@", first.detail))
+            .accessibilityLabel(first.map { L10n.format("Copy in progress: %@", $0.detail) } ?? L10n.format("%d not uploaded", unsent))
             .popover(isPresented: $showingList) {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(transfers) { op in
@@ -104,10 +123,16 @@ struct TransferStatusView: View {
                             HStack {
                                 if case .failed = op.phase {
                                     Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(.orange)
+                                } else if op.isNotUploaded {
+                                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(.orange)
                                 }
                                 Text(op.detail).font(.system(size: 11)).foregroundColor(.secondary)
                                 Spacer()
-                                if case .failed = op.phase {
+                                if op.isNotUploaded {
+                                    if let retry = op.retry { Button(L10n.text("Retry")) { retry() } }
+                                    if let showCopy = op.showCopy { Button(L10n.text("Show Copy")) { showCopy() } }
+                                    if let discard = op.discard { Button(L10n.text("Discard")) { discard() } }
+                                } else if case .failed = op.phase {
                                     if let retry = op.retry { Button(L10n.text("Retry")) { retry() } }
                                     Button(L10n.text("Dismiss")) { op.dismiss() }
                                 } else {

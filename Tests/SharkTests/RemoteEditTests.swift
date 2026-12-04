@@ -41,8 +41,10 @@ final class RemoteEditTests: XCTestCase {
 
     override func tearDown() async throws {
         RemoteEditCache.shared.clear()
+        RemoteEditCache.shared.confirmConflict = { _ in false }
         for row in SFTPTransfers.shared.operations { row.dismiss() }
         if let fixture {
+            SFTPConnections.shared.states[fixture.server] = nil
             await SFTPService.shared.disconnect(fixture.server)
             await SFTPService.shared.setExtraOptions([])
             await SFTPService.shared.removeControlDirectory()
@@ -94,15 +96,15 @@ final class RemoteEditTests: XCTestCase {
 
         // The fetch wrote the copy, and writing it is not a save.
         try await Task.sleep(for: .milliseconds(1500))
-        XCTAssertNil(SFTPTransfers.shared.notice)
+        let uploadedNotice = L10n.format("Uploaded “%@”", L10n.literal("note.txt"))
+        XCTAssertNotEqual(SFTPTransfers.shared.notice, uploadedNotice)
         XCTAssertEqual(try String(contentsOf: server, encoding: .utf8), "old bytes\n")
 
         try Data("new bytes, a little longer\n".utf8).write(to: copy)
         let uploaded = await waitUntil { (try? String(contentsOf: server, encoding: .utf8)) == "new bytes, a little longer\n" }
         XCTAssertTrue(uploaded)
-        let notice = await waitUntil { SFTPTransfers.shared.notice != nil }
+        let notice = await waitUntil { SFTPTransfers.shared.notice == uploadedNotice }
         XCTAssertTrue(notice)
-        XCTAssertEqual(SFTPTransfers.shared.notice, L10n.format("Uploaded “%@”", L10n.literal("note.txt")))
     }
 
     func testOpeningAgainFetchesTheServersCurrentBytes() async throws {
@@ -113,6 +115,89 @@ final class RemoteEditTests: XCTestCase {
         try Data("two, changed elsewhere\n".utf8).write(to: server)
         let second = try await open(location)
         XCTAssertEqual(try String(contentsOf: second, encoding: .utf8), "two, changed elsewhere\n")
+    }
+
+    private var notUploadedRows: [TransferOperation] { SFTPTransfers.shared.operations.filter(\.isNotUploaded) }
+
+    /// Keep Server Copy leaves the server alone and asks again at the next save; Overwrite uploads, then stops asking.
+    func testConflictKeepAndOverwrite() async throws {
+        let (server, location) = try serverFile("c.txt", "mine\n")
+        let copy = try await open(location)
+        // Someone else changes it (a different size) after it was opened.
+        try Data("theirs, and longer\n".utf8).write(to: server)
+
+        var asked: [String] = []
+        var answers = [false, true]
+        RemoteEditCache.shared.confirmConflict = { name in asked.append(name); return answers.removeFirst() }
+
+        try Data("my first edit\n".utf8).write(to: copy)
+        let firstAsk = await waitUntil { asked.count == 1 }
+        XCTAssertTrue(firstAsk)
+        let settled = await waitUntil { RemoteEditCache.shared.pendingCount == 0 }
+        XCTAssertTrue(settled)
+        XCTAssertEqual(try String(contentsOf: server, encoding: .utf8), "theirs, and longer\n")
+        XCTAssertTrue(notUploadedRows.isEmpty)
+
+        try Data("my second edit, kept\n".utf8).write(to: copy)
+        let secondAsk = await waitUntil { asked.count == 2 }
+        XCTAssertTrue(secondAsk)
+        let overwritten = await waitUntil { (try? String(contentsOf: server, encoding: .utf8)) == "my second edit, kept\n" }
+        XCTAssertTrue(overwritten)
+        XCTAssertEqual(asked, ["c.txt", "c.txt"])
+
+        // The baseline moved with the upload, so the next save goes straight through.
+        let done = await waitUntil { RemoteEditCache.shared.pendingCount == 0 }
+        XCTAssertTrue(done)
+        try Data("a third edit\n".utf8).write(to: copy)
+        let third = await waitUntil { (try? String(contentsOf: server, encoding: .utf8)) == "a third edit\n" }
+        XCTAssertTrue(third)
+        XCTAssertEqual(asked.count, 2)
+    }
+
+    /// An upload that cannot run waits as a Not uploaded row and goes by itself once the server is back.
+    func testNotUploadedRetriesOnReconnect() async throws {
+        let (server, location) = try serverFile("r.txt", "before\n")
+        let copy = try await open(location)
+        await SFTPService.shared.disconnect(fixture.server)
+        fixture.stopListening()
+
+        try Data("edited offline\n".utf8).write(to: copy)
+        let shown = await waitUntil(10) { !notUploadedRows.isEmpty }
+        XCTAssertTrue(shown)
+        XCTAssertEqual(notUploadedRows.first?.phase, .notUploaded(L10n.text("Connection lost.")))
+        XCTAssertEqual(RemoteEditCache.shared.pendingCount, 1)
+        XCTAssertEqual(try String(contentsOf: server, encoding: .utf8), "before\n")
+
+        try fixture.restart()
+        try await SFTPConnections.shared.ensureConnected(fixture.server)
+        let sent = await waitUntil(10) { (try? String(contentsOf: server, encoding: .utf8)) == "edited offline\n" }
+        XCTAssertTrue(sent)
+        let cleared = await waitUntil { notUploadedRows.isEmpty && RemoteEditCache.shared.pendingCount == 0 }
+        XCTAssertTrue(cleared)
+    }
+
+    /// Discard asks first; once answered it removes the copy and the row, and never touches the server.
+    func testDiscardRemovesCopy() async throws {
+        let (server, location) = try serverFile("d.txt", "server bytes\n")
+        let copy = try await open(location)
+        await SFTPService.shared.disconnect(fixture.server)
+        fixture.stopListening()
+        try Data("local edit\n".utf8).write(to: copy)
+        let shown = await waitUntil(10) { !notUploadedRows.isEmpty }
+        XCTAssertTrue(shown)
+        let row = try XCTUnwrap(notUploadedRows.first)
+
+        RemoteEditCache.shared.confirmDiscard = { _ in false }
+        row.discard?()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: copy.path))
+        XCTAssertEqual(notUploadedRows.count, 1)
+
+        RemoteEditCache.shared.confirmDiscard = { _ in true }
+        row.discard?()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: copy.path))
+        XCTAssertTrue(notUploadedRows.isEmpty)
+        XCTAssertEqual(RemoteEditCache.shared.pendingCount, 0)
+        XCTAssertEqual(try String(contentsOf: server, encoding: .utf8), "server bytes\n")
     }
 }
 #endif
