@@ -1570,6 +1570,8 @@ public final class NavigationState {
     }
 
     public func trashSelected() async {
+        // A server item has no Trash: an sftp URL must never reach FileOperationsService.trash (T-23-21).
+        guard !isRemote else { return }
         let urls = selectedItems.map(\.url)
         guard !urls.isEmpty else { return }
         do {

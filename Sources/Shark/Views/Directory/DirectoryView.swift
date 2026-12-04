@@ -603,8 +603,49 @@ public struct DirectoryView: View {
         }
     }
 
+    /// A server item gets only what works there; the rest is left out rather than disabled (UI-SPEC section 8).
     @ViewBuilder
     private func contextMenu(for item: FileItem) -> some View {
+        if navigationState.isRemote { remoteContextMenu(for: item) } else { localContextMenu(for: item) }
+    }
+
+    @ViewBuilder
+    private func remoteContextMenu(for item: FileItem) -> some View {
+        let targets = navigationState.contextItems(for: item)
+        let urls = targets.map(\.url)
+        let isMultiple = targets.count > 1
+        Button(isMultiple ? L10n.format("Open %d Items", targets.count) : L10n.text("Open"), systemImage: "arrow.up.forward.app") {
+            openContextItems(targets)
+        }
+        if !isMultiple && item.isNavigableDirectory {
+            Button(L10n.text("Open in New Tab"), systemImage: "plus.rectangle.on.rectangle") { workspace?.newTab(url: item.url) }
+        }
+        Button(L10n.text("Quick Look"), systemImage: "eye") { QuickLookCoordinator.shared.toggleQuickLook(for: urls) }
+        Divider()
+        TerminalMenuItems(url: isMultiple ? navigationState.currentURL : item.url, workspace: workspace, source: navigationState,
+                          isFolder: isMultiple || item.isDirectory)
+        Divider()
+        Button(L10n.text("Cut"), systemImage: "scissors") { FileClipboardService.shared.cut(urls) }
+        Button(L10n.text("Copy"), systemImage: "doc.on.doc") { FileClipboardService.shared.copy(urls) }
+        if !isMultiple && item.isNavigableDirectory && FileClipboardService.shared.hasItemsToPaste {
+            Button(L10n.text("Paste into Folder"), systemImage: "doc.on.clipboard") {
+                Task { await navigationState.paste(into: item.url) }
+            }
+        }
+        if !isMultiple {
+            Divider()
+            Button(L10n.text("Rename"), systemImage: "pencil") { navigationState.startRenaming(url: item.url) }
+        }
+        // A server path, not the sftp address: `url.path` is the path on the server.
+        Menu(L10n.text("Copy Path"), systemImage: "link") {
+            Button(L10n.text("Full Path")) { copyContextText(urls.map(\.path).joined(separator: "\n")) }
+            Button(L10n.text("Relative Path")) { copyContextText(targets.map(\.name).joined(separator: "\n")) }
+            Button(L10n.text("POSIX Quoted Path")) { copyContextText(urls.map { $0.path.shellQuoted }.joined(separator: " ")) }
+        }
+    }
+
+    @ViewBuilder
+    private func localContextMenu(for item: FileItem) -> some View {
         let targets = navigationState.contextItems(for: item)
         let urls = targets.map(\.url)
         let isMultiple = targets.count > 1
@@ -903,35 +944,43 @@ public struct DirectoryView: View {
         let selected = navigationState.selectedItems
         let urls = selected.map(\.url)
         let count = selected.count
+        // On a server only what works there is offered (UI-SPEC section 8).
+        let remote = navigationState.isRemote
 
         if count > 0 {
             Button(count == 1 ? L10n.text("Open") : L10n.format("Open %d Items", count), systemImage: "arrow.up.forward.app") {
                 openContextItems(selected)
             }
             Button(L10n.text("Quick Look"), systemImage: "eye") { QuickLookCoordinator.shared.toggleQuickLook(for: urls) }
-            Button(L10n.text("Show in Finder"), systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting(urls) }
-            if navigationState.isTrashFolder { trashMenuItems(urls) }
-            cloudMenuItems(selected)
-            tagMenuItems(selected)
+            if !remote {
+                Button(L10n.text("Show in Finder"), systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting(urls) }
+                if navigationState.isTrashFolder { trashMenuItems(urls) }
+                cloudMenuItems(selected)
+                tagMenuItems(selected)
+            }
             Divider()
             Button(L10n.text("Cut"), systemImage: "scissors") { FileClipboardService.shared.cut(urls) }
             Button(L10n.text("Copy"), systemImage: "doc.on.doc") { FileClipboardService.shared.copy(urls) }
-            Divider()
-            Button(count == 1 ? L10n.text("Rename") : L10n.text("Batch Rename…"), systemImage: "pencil") {
-                if count == 1, let only = selected.first { navigationState.startRenaming(url: only.url) }
-                else { contextRenameItems = selected; showingBatchRenameSheet = true }
+            if !remote || count == 1 {
+                Divider()
+                Button(count == 1 ? L10n.text("Rename") : L10n.text("Batch Rename…"), systemImage: "pencil") {
+                    if count == 1, let only = selected.first { navigationState.startRenaming(url: only.url) }
+                    else { contextRenameItems = selected; showingBatchRenameSheet = true }
+                }
             }
-            fileActionItems(urls)
-            Divider()
-            Button(count == 1 ? L10n.text("Move to Trash") : L10n.format("Move %d Items to Trash", count), systemImage: "trash", role: .destructive) {
-                performContextOperation(.trash, urls: urls)
+            if !remote {
+                fileActionItems(urls)
+                Divider()
+                Button(count == 1 ? L10n.text("Move to Trash") : L10n.format("Move %d Items to Trash", count), systemImage: "trash", role: .destructive) {
+                    performContextOperation(.trash, urls: urls)
+                }
             }
             Divider()
         }
 
         if navigationState.isTrashFolder && count == 0 { trashMenuItems([]) }
         Button(L10n.text("New Folder"), systemImage: "folder.badge.plus") { showingNewItemSheet = .folder }
-        Button(L10n.text("New File"), systemImage: "doc.badge.plus") { showingNewItemSheet = .file }
+        if !remote { Button(L10n.text("New File"), systemImage: "doc.badge.plus") { showingNewItemSheet = .file } }
         if FileClipboardService.shared.hasItemsToPaste {
             Button(L10n.text("Paste"), systemImage: "doc.on.clipboard") { Task { await navigationState.paste() } }
         }

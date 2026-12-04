@@ -301,7 +301,8 @@ struct ExplorerCommands: Commands {
     /// Focuses the toolbar filter; if the user removed it from the toolbar, asks for the text instead.
     private func findInCurrentFolder(scope: SearchScope = .standard) {
         // This Mac starts from the folder; it replaces a tag or Recents view instead of being ignored by it.
-        if scope != .standard { nav.endSearch(); nav.searchScope = scope }
+        // A server folder only filters by name, so a wider scope is ignored there.
+        if scope != .standard, !nav.isRemote { nav.endSearch(); nav.searchScope = scope }
         let window = NSApp.keyWindow ?? NSApp.mainWindow
         if window?.toolbar?.items.contains(where: { $0.itemIdentifier.rawValue == "search" }) == true {
             workspace.searchFocusRequest += 1
@@ -330,10 +331,13 @@ struct ExplorerCommands: Commands {
             }
             .shortcut(.newFolder)
 
-            Button("New File") {
-                nav.requestedNewItemType = .file
+            // Menu items a server cannot honour are left out, not disabled; a hidden item gives up its shortcut.
+            if !nav.isRemote {
+                Button("New File") {
+                    nav.requestedNewItemType = .file
+                }
+                .shortcut(.newFile)
             }
-            .shortcut(.newFile)
 
             Divider()
 
@@ -352,11 +356,13 @@ struct ExplorerCommands: Commands {
             .shortcut(.openSelected)
             .disabled(nav.selectedItemIDs.isEmpty)
 
-            Button("Move to Trash") {
-                if forwardToTextEditor(#selector(NSResponder.deleteToBeginningOfLine(_:))) { return }
-                Task { await nav.trashSelected() }
+            if !nav.isRemote {
+                Button("Move to Trash") {
+                    if forwardToTextEditor(#selector(NSResponder.deleteToBeginningOfLine(_:))) { return }
+                    Task { await nav.trashSelected() }
+                }
+                .shortcut(.moveToTrash)
             }
-            .shortcut(.moveToTrash)
         }
 
         CommandGroup(after: .toolbar) {
@@ -368,23 +374,25 @@ struct ExplorerCommands: Commands {
                 Divider()
                 Toggle(L10n.text("Ascending"), isOn: Binding(get: { nav.sortAscending }, set: { nav.sortAscending = $0 }))
             }
-            Button(L10n.text("Share…")) {
-                let urls = nav.selectedItems.map(\.url)
-                guard !urls.isEmpty, let view = (NSApp.keyWindow ?? NSApp.mainWindow)?.contentView else { return }
-                NSSharingServicePicker(items: urls).show(relativeTo: CGRect(x: view.bounds.midX, y: view.bounds.maxY - 40, width: 1, height: 1), of: view, preferredEdge: .minY)
-            }
-            .shortcut(.share)
-            .disabled(nav.selectedItemIDs.isEmpty)
-            Button(L10n.text("AirDrop…")) { SystemFileActions.airDrop(nav.selectedItems.map(\.url)) }
-                .shortcut(.airDrop)
-                .disabled(!SystemFileActions.canAirDrop(nav.selectedItems.map(\.url)))
-            Button(L10n.text("Save Search as Smart Folder…")) {
-                if let name = SmartFolderStore.askName(title: L10n.text("Smart Folder Name"), initial: nav.filterText) {
-                    nav.saveSmartFolder(named: name)
+            if !nav.isRemote {
+                Button(L10n.text("Share…")) {
+                    let urls = nav.selectedItems.map(\.url)
+                    guard !urls.isEmpty, let view = (NSApp.keyWindow ?? NSApp.mainWindow)?.contentView else { return }
+                    NSSharingServicePicker(items: urls).show(relativeTo: CGRect(x: view.bounds.midX, y: view.bounds.maxY - 40, width: 1, height: 1), of: view, preferredEdge: .minY)
                 }
+                .shortcut(.share)
+                .disabled(nav.selectedItemIDs.isEmpty)
+                Button(L10n.text("AirDrop…")) { SystemFileActions.airDrop(nav.selectedItems.map(\.url)) }
+                    .shortcut(.airDrop)
+                    .disabled(!SystemFileActions.canAirDrop(nav.selectedItems.map(\.url)))
+                Button(L10n.text("Save Search as Smart Folder…")) {
+                    if let name = SmartFolderStore.askName(title: L10n.text("Smart Folder Name"), initial: nav.filterText) {
+                        nav.saveSmartFolder(named: name)
+                    }
+                }
+                .shortcut(.saveSmartFolder)
+                .disabled(!nav.canSaveSmartFolder)
             }
-            .shortcut(.saveSmartFolder)
-            .disabled(!nav.canSaveSmartFolder)
             Button(L10n.text("Customize Toolbar…")) {
                 (NSApp.keyWindow ?? NSApp.mainWindow)?.toolbar?.runCustomizationPalette(nil)
             }
@@ -394,8 +402,10 @@ struct ExplorerCommands: Commands {
         CommandGroup(after: .textEditing) {
             Button(L10n.text("Find…")) { findInCurrentFolder() }
                 .shortcut(.find)
-            Button(L10n.text("Search This Mac…")) { findInCurrentFolder(scope: .thisMac) }
-                .shortcut(.searchThisMac)
+            if !nav.isRemote {
+                Button(L10n.text("Search This Mac…")) { findInCurrentFolder(scope: .thisMac) }
+                    .shortcut(.searchThisMac)
+            }
         }
 
         CommandGroup(replacing: .undoRedo) {

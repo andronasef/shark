@@ -293,18 +293,21 @@ public final class CommandPaletteService {
             }
         ))
 
-        items.append(CommandPaletteItem(
-            id: "action-calculate-sizes",
-            title: L10n.text("Calculate All Folder Sizes"),
-            subtitle: L10n.text("Compute recursive directory sizes in background"),
-            iconName: "scalemass",
-            category: .actions,
-            action: {
-                for item in nav.items where item.isDirectory {
-                    FolderSizeCalculator.shared.requestSize(for: item.url)
+        // A server folder has no recursive sizes and no empty-file creation: left out, not disabled.
+        if !nav.isRemote {
+            items.append(CommandPaletteItem(
+                id: "action-calculate-sizes",
+                title: L10n.text("Calculate All Folder Sizes"),
+                subtitle: L10n.text("Compute recursive directory sizes in background"),
+                iconName: "scalemass",
+                category: .actions,
+                action: {
+                    for item in nav.items where item.isDirectory {
+                        FolderSizeCalculator.shared.requestSize(for: item.url)
+                    }
                 }
-            }
-        ))
+            ))
+        }
 
         items.append(CommandPaletteItem(
             id: "action-new-folder",
@@ -316,14 +319,16 @@ public final class CommandPaletteService {
             action: { nav.requestedNewItemType = .folder }
         ))
 
-        items.append(CommandPaletteItem(
-            id: "action-new-file",
-            title: L10n.text("New File"),
-            subtitle: L10n.text("Create an empty file in current directory"),
-            iconName: "doc.badge.plus",
-            category: .actions,
-            action: { nav.requestedNewItemType = .file }
-        ))
+        if !nav.isRemote {
+            items.append(CommandPaletteItem(
+                id: "action-new-file",
+                title: L10n.text("New File"),
+                subtitle: L10n.text("Create an empty file in current directory"),
+                iconName: "doc.badge.plus",
+                category: .actions,
+                action: { nav.requestedNewItemType = .file }
+            ))
+        }
 
         // MARK: - Places / Navigation
         let home = FileManager.default.homeDirectoryForCurrentUser

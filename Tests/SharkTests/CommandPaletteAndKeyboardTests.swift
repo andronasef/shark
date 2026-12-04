@@ -35,6 +35,21 @@ final class CommandPaletteAndKeyboardTests: XCTestCase {
         XCTAssertTrue(actions.contains(where: { $0.id == "action-show-hidden" }))
     }
 
+    func testPaletteOffersLocalOnlyActionsInALocalPane() {
+        let ids = Set(CommandPaletteService.shared.allItems(for: workspace).map(\.id))
+        XCTAssertTrue(ids.contains("action-calculate-sizes"))
+        XCTAssertTrue(ids.contains("action-new-file"))
+    }
+
+    func testPaletteHidesLocalOnlyActionsInARemotePane() {
+        workspace.activeNavigationState.navigateTo(URL(string: "sftp://alice@example.com/var")!)
+        let ids = Set(CommandPaletteService.shared.allItems(for: workspace).map(\.id))
+        XCTAssertFalse(ids.contains("action-calculate-sizes"))
+        XCTAssertFalse(ids.contains("action-new-file"))
+        XCTAssertTrue(ids.contains("action-new-folder"))
+        XCTAssertTrue(ids.contains("action-copy-path"))
+    }
+
     func testCommandPaletteFuzzySearch() {
         // Search "split"
         let splitResults = CommandPaletteService.shared.filter(query: "split", for: workspace)
