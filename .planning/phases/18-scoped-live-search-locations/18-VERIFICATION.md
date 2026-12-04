@@ -1,5 +1,5 @@
 ---
-status: partial
+status: human_needed
 ---
 # Phase 18 Verification (executor self-check, no verifier agent)
 Verified: build, 281 tests, scope menu and ⌥⌘F switch the field to "Search This Mac" in the running app.

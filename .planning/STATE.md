@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.1
 milestone_name: Everyday Mac Workflows
-current_phase: 12
-current_phase_name: Honest Sidebar and System Boundaries
-status: planning
+current_phase: 23
+current_phase_name: "Network Connections: SFTP"
+status: executing
 stopped_at: Completed 12-01-PLAN.md; Phase 12 verified
-last_updated: "2026-11-08T14:48:18.519Z"
-last_activity: 2026-11-06
-last_activity_desc: Milestone v2.1 initialized with 47 mapped requirements and phases 12–31
-state_head: 1960e0319c739d054a5022e2c26e06de01f99ac0
+last_updated: "2026-12-04T02:51:38.400Z"
+last_activity: 2026-12-04
+last_activity_desc: Phase 23 execution started
+state_head: bb987f02d9128b74cf63ef2c3c570c326346a8e8
 progress:
-  total_phases: 11
+  total_phases: 12
   completed_phases: 8
-  total_plans: 1
+  total_plans: 16
   completed_plans: 1
-  percent: 5
+  percent: 6
 ---
 
 # Project State
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-06)
 
 **Core value:** Native Finder familiarity with safe, fast daily file work reachable by mouse and keyboard.
-**Current focus:** v2.1 Everyday Mac Workflows — all three groups authorized; Phase 12 ready for context and planning.
+**Current focus:** Phase 23 — Network Connections: SFTP
 
 ## Current Position
 
-Phase: 12 of 31 (Honest Sidebar and System Boundaries); milestone position 1 of 20
-Plan: —
-Status: Ready to plan
-Last activity: 2026-11-06 — Milestone v2.1 initialized with 47 mapped requirements and phases 12–31
+Phase: 23 (Network Connections: SFTP) — EXECUTING
+Plan: 1 of 15
+Status: Executing Phase 23
+Last activity: 2026-12-04 — Phase 23 execution started
 
-Progress: [█░░░░░░░░░] 5% (0/20 phases complete)
+Progress: [█░░░░░░░░░] 6% (0/20 phases complete)
 
 ## Accumulated Context
 
