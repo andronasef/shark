@@ -155,7 +155,7 @@ public struct MillerColumnsView: View {
                             .onRightClickSelect {
                                 navigationState.selectedItemIDs = [item.url]
                             }
-                            .dropDestination(for: URL.self) { urls, _ in
+                            .fileDropDestination { urls, _ in
                                 guard item.isNavigableDirectory else { return false }
                                 return navigationState.acceptDrop(urls, into: item.url)
                             } isTargeted: { targeted in

@@ -88,7 +88,7 @@ public struct BreadcrumbBarView: View {
                             }
                             .buttonStyle(.plain)
                             .help(segment.url.pathBarTooltip)
-                            .dropDestination(for: URL.self) { urls, _ in
+                            .fileDropDestination { urls, _ in
                                 navigationState.acceptDrop(urls, into: segment.url)
                             } isTargeted: { targeted in
                                 SpringLoader.shared.target(targeted, id: segment.url) { navigationState.navigateTo(segment.url) }

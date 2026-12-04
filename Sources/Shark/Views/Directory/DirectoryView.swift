@@ -37,7 +37,8 @@ public struct DirectoryView: View {
         VStack(spacing: 0) {
             contentArea
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .dropDestination(for: URL.self) { urls, _ in
+                // Accepts DroppedURL: files from anywhere and server items dragged inside Shark.
+                .fileDropDestination { urls, _ in
                     navigationState.acceptDrop(urls, into: navigationState.currentURL)
                 }
                 .onCommandScrollZoom { delta in
@@ -529,7 +530,7 @@ public struct DirectoryView: View {
                                 navigationState.selectedItemIDs = [item.url]
                             }
                         }
-                        .dropDestination(for: URL.self) { urls, _ in
+                        .fileDropDestination { urls, _ in
                             guard item.isNavigableDirectory else { return false }
                             return navigationState.acceptDrop(urls, into: item.url)
                         } isTargeted: { targeted in

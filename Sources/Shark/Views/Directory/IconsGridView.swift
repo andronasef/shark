@@ -156,7 +156,7 @@ public struct IconsGridView: View {
         }
         .contentShape(Rectangle())
         .fileDragSource(item: item, navigationState: navigationState)
-        .dropDestination(for: URL.self) { droppedURLs, _ in
+        .fileDropDestination { droppedURLs, _ in
             guard item.isNavigableDirectory else { return false }
             return navigationState.acceptDrop(droppedURLs, into: item.url)
         } isTargeted: { targeted in
