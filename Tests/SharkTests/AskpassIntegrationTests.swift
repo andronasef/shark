@@ -119,4 +119,44 @@ final class AskpassIntegrationTests: XCTestCase {
         XCTAssertTrue(handler.prompts.isEmpty, "ssh refused before asking anything: \(handler.prompts)")
     }
 }
+/// The socket itself, without ssh: a helper that is slow to write still gets its answer.
+final class AskpassServerSocketTests: XCTestCase {
+    func testSlowWriterIsAnswered() throws {
+        let path = SFTPControlPath.userTempDirectory() + "/ap-\(UUID().uuidString.prefix(8)).sock"
+        let handler = StubAskpassHandler { _ in AskpassReply(reply: "ok", cancel: false) }
+        let server = try AskpassServer(path: path, handler: handler)
+        defer { server.stop() }
+        server.register(token: "tok", attempt: "a1", server: SFTPServer(user: nil, host: "h", port: nil))
+
+        let fd = socket(AF_UNIX, SOCK_STREAM, 0)
+        defer { close(fd) }
+        var noSigPipe: Int32 = 1
+        setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
+        var address = sockaddr_un()
+        address.sun_family = sa_family_t(AF_UNIX)
+        withUnsafeMutableBytes(of: &address.sun_path) { raw in
+            Array(path.utf8CString).withUnsafeBytes { raw.copyMemory(from: $0) }
+        }
+        let connected = withUnsafePointer(to: &address) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) }
+        }
+        XCTAssertEqual(connected, 0)
+        // The server reads before anything has arrived.
+        Thread.sleep(forTimeInterval: 0.1)
+        var payload = try JSONEncoder().encode(AskpassRequest(token: "tok", server: "", attempt: "", prompt: "Password: "))
+        payload.append(0x0A)
+        XCTAssertEqual(payload.withUnsafeBytes { write(fd, $0.baseAddress!, $0.count) }, payload.count)
+
+        var reply = Data()
+        var buffer = [UInt8](repeating: 0, count: 1024)
+        while !reply.contains(0x0A) {
+            let count = read(fd, &buffer, buffer.count)
+            if count <= 0 { break }
+            reply.append(contentsOf: buffer[0..<count])
+        }
+        let decoded = try JSONDecoder().decode(AskpassReply.self, from: reply.prefix { $0 != 0x0A })
+        XCTAssertFalse(decoded.cancel)
+        XCTAssertEqual(decoded.reply, "ok")
+    }
+}
 #endif

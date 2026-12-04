@@ -143,6 +143,9 @@ final class AskpassServer: @unchecked Sendable {
 
     private func serve(_ client: Int32) {
         DispatchQueue.global(qos: .userInitiated).async { [self] in
+            // accept() hands down the listener's O_NONBLOCK on macOS; a read before the helper writes would
+            // then fail with EAGAIN. Blocking, the read waits for the request, up to SO_RCVTIMEO.
+            _ = fcntl(client, F_SETFL, fcntl(client, F_GETFL) & ~O_NONBLOCK)
             var noSigPipe: Int32 = 1
             setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
             var timeout = timeval(tv_sec: Self.readTimeoutSeconds, tv_usec: 0)
