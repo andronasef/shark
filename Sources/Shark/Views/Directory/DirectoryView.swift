@@ -20,6 +20,10 @@ public struct DirectoryView: View {
     private var canNavigateByKeyboard: Bool { !navigationState.isEditingPath && navigationState.renamingItemURL == nil }
     @State private var typeToSelectMonitor: Any? = nil
     @State private var diskSpaceSummary: String? = nil
+    #if Sparkle
+    /// True once the server has been connecting for 200 ms, so a warm master never flashes the Connecting state.
+    @State private var connectingDelayElapsed = false
+    #endif
 
     public init(
         navigationState: NavigationState,
@@ -52,6 +56,14 @@ public struct DirectoryView: View {
             guard !Task.isCancelled, navigationState.currentURL == url else { return }
             diskSpaceSummary = summary
         }
+        #if Sparkle
+        .task(id: remoteIsConnecting) {
+            connectingDelayElapsed = false
+            guard remoteIsConnecting else { return }
+            try? await Task.sleep(for: .milliseconds(200))
+            if !Task.isCancelled { connectingDelayElapsed = true }
+        }
+        #endif
         .alert(
             "The operation couldn’t be completed",
             isPresented: Binding(
@@ -279,8 +291,8 @@ public struct DirectoryView: View {
     @ViewBuilder
     private var contentArea: some View {
         #if Sparkle
-        if let failure = navigationState.remoteFailure, let server = SFTPLocation(url: navigationState.currentURL)?.server {
-            RemoteConnectionStateView(presentation: RemoteStatePresentation(failure: failure, serverName: server.displayName)) { action in
+        if let presentation = remotePresentation {
+            RemoteConnectionStateView(presentation: presentation) { action in
                 switch action {
                 case .reconnect, .tryAgain: navigationState.reconnect()
                 case .goBack: navigationState.canGoBack ? navigationState.goBack() : navigationState.goUp()
@@ -289,6 +301,7 @@ public struct DirectoryView: View {
                 case .copyCommand, .showDetails: break // the state view handles these itself
                 }
             }
+            .id(presentation.title)
         } else {
             listingArea
         }
@@ -296,6 +309,26 @@ public struct DirectoryView: View {
         listingArea
         #endif
     }
+
+    #if Sparkle
+    private var remoteServer: SFTPServer? { SFTPLocation(url: navigationState.currentURL)?.server }
+
+    private var remoteIsConnecting: Bool {
+        guard let server = remoteServer else { return false }
+        return SFTPConnections.shared.state(for: server) == .connecting
+    }
+
+    /// The state that replaces a remote pane's listing, if any. A pane that already has a listing keeps it
+    /// while the server reconnects (the status bar says so), so Connecting only shows over an empty pane.
+    private var remotePresentation: RemoteStatePresentation? {
+        guard let server = remoteServer else { return nil }
+        let name = server.displayName
+        if let failure = navigationState.remoteFailure { return RemoteStatePresentation(failure: failure, serverName: name) }
+        if navigationState.remoteDisconnected { return .disconnected(serverName: name) }
+        if connectingDelayElapsed, remoteIsConnecting, navigationState.items.isEmpty { return .connecting(serverName: name) }
+        return nil
+    }
+    #endif
 
     @ViewBuilder
     private var listingArea: some View {
@@ -307,7 +340,8 @@ public struct DirectoryView: View {
         } else if !showsResults && navigationState.isLoading && navigationState.items.isEmpty {
             VStack(spacing: 12) {
                 ProgressView()
-                Text(navigationState.isTrashFolder ? L10n.text("Loading Trash…") : L10n.text("Loading directory..."))
+                Text(navigationState.isTrashFolder ? L10n.text("Loading Trash…")
+                     : navigationState.isRemote ? L10n.text("Loading folder contents…") : L10n.text("Loading directory..."))
                     .foregroundColor(.secondary)
                     .font(.callout)
                 if navigationState.isTrashFolder {
@@ -377,6 +411,7 @@ public struct DirectoryView: View {
         } else if navigationState.filteredAndSortedItems.isEmpty {
             DirectoryEmptyStateView(
                 isFilterActive: !navigationState.filterText.isEmpty,
+                isRemote: navigationState.isRemote,
                 onClearFilter: { navigationState.filterText = "" },
                 onNewFolder: { showingNewItemSheet = .folder }
             )
@@ -936,6 +971,18 @@ private struct DirectoryStatusBar: View {
     let diskSpaceSummary: String?
     @AppStorage("statusBarTipsEnabled") private var statusBarTipsEnabled = true
 
+    /// What a remote pane is waiting for, if anything.
+    private var remoteStatus: String? {
+        #if Sparkle
+        guard let server = SFTPLocation(url: navigationState.currentURL)?.server else { return nil }
+        if SFTPConnections.shared.state(for: server) == .connecting, !navigationState.items.isEmpty {
+            return L10n.text("Reconnecting…")
+        }
+        if navigationState.isLoading { return L10n.text("Reading folder from the server…") }
+        #endif
+        return nil
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             let total = navigationState.items.count
@@ -962,7 +1009,8 @@ private struct DirectoryStatusBar: View {
                         .foregroundColor(.primary)
                 }
 
-                if let diskSpaceSummary {
+                // A server reports no free space.
+                if let diskSpaceSummary, !navigationState.isRemote {
                     Text("• \(diskSpaceSummary)")
                         .foregroundColor(.secondary)
                 }
@@ -979,6 +1027,15 @@ private struct DirectoryStatusBar: View {
                     Text(navigationState.items.count < total
                          ? L10n.format("Loading %d of %d…", navigationState.items.count, total)
                          : L10n.text("Updating…"))
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                }
+            }
+
+            if let status = remoteStatus {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.mini)
+                    Text(status)
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
                 }

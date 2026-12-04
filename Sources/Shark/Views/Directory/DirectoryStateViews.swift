@@ -4,15 +4,18 @@ import AppKit
 // MARK: - Empty State View
 public struct DirectoryEmptyStateView: View {
     let isFilterActive: Bool
+    let isRemote: Bool
     let onClearFilter: () -> Void
     let onNewFolder: () -> Void
 
     public init(
         isFilterActive: Bool,
+        isRemote: Bool = false,
         onClearFilter: @escaping () -> Void,
         onNewFolder: @escaping () -> Void
     ) {
         self.isFilterActive = isFilterActive
+        self.isRemote = isRemote
         self.onClearFilter = onClearFilter
         self.onNewFolder = onNewFolder
     }
@@ -29,6 +32,7 @@ public struct DirectoryEmptyStateView: View {
 
             Text(isFilterActive
                  ? "No items match your active filter."
+                 : isRemote ? L10n.text("Drag files here to upload them, or create a new folder.")
                  : "Drag files here to move them, or create a new folder."
             )
             .font(.system(size: 12))

@@ -186,6 +186,8 @@ public final class NavigationState {
     @ObservationIgnored private var loadedURL: URL?
     /// Set when the folder itself could not be listed; replaces the folder contents with an error page.
     public var errorMessage: String? = nil
+    /// Whether this pane shows a folder on a server. No server exists in the App Store build, so it is always false there.
+    public var isRemote: Bool { currentURL.scheme == "sftp" }
     /// Set when a server folder could not be shown; the pane replaces its listing with the matching state.
     public var remoteFailure: RemoteFailure? = nil
     /// Set when a file operation (paste, drop, rename, trash, undo…) fails; shown as an alert.
