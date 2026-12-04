@@ -16,7 +16,7 @@ final class SFTPConnections {
         case failed(RemoteFailure)
     }
 
-    private(set) var states: [SFTPServer: ConnectionState] = [:]
+    var states: [SFTPServer: ConnectionState] = [:]
 
     func state(for server: SFTPServer) -> ConnectionState { states[server] ?? .disconnected(byUser: false) }
 

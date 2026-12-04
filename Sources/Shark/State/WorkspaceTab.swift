@@ -55,11 +55,11 @@ public final class WorkspaceTab: Identifiable {
 
     /// The pane's place: a virtual one (Recents, a tag, a Smart Folder) or its folder.
     private func name(of pane: NavigationState) -> String {
-        pane.locationTitle ?? (pane.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : pane.currentURL.lastPathComponent)
+        pane.locationTitle ?? pane.remoteTitle ?? (pane.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : pane.currentURL.lastPathComponent)
     }
 
     private func place(of pane: NavigationState) -> String {
-        pane.locationTitle ?? pane.currentURL.path
+        pane.locationTitle ?? pane.editablePathText
     }
 
     public var title: String {

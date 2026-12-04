@@ -278,4 +278,106 @@ final class NavigationStateTests: XCTestCase {
         XCTAssertEqual(AirDropReceiving.label(forMode: "Everyone"), "Everyone")
         XCTAssertNil(AirDropReceiving.label(forMode: nil))
     }
+
+    #if Sparkle
+    private let wwwServer = SFTPServer(user: "alice", host: "example.com", port: nil)
+
+    private func remotePane(_ path: String = "/var/www") -> NavigationState {
+        NavigationState(initialURL: SFTPLocation(server: wwwServer, path: path).url, readDirectory: { _, _ in [] })
+    }
+
+    private func resolve(_ text: String, home: String? = nil) -> SFTPLocation? {
+        RemotePathInput.resolve(text, from: SFTPLocation(server: wwwServer, path: "/var/www"), home: home)
+    }
+
+    func testRemoteInputResolvesAbsoluteRelativeAndDotDot() {
+        XCTAssertEqual(resolve("/etc")?.path, "/etc")
+        XCTAssertEqual(resolve("/etc")?.server, wwwServer)
+        XCTAssertEqual(resolve("logs")?.path, "/var/www/logs")
+        XCTAssertEqual(resolve("../tmp")?.path, "/var/tmp")
+        XCTAssertEqual(resolve("./a/../b")?.path, "/var/www/b")
+        XCTAssertEqual(resolve("../../../../..")?.path, "/")
+        XCTAssertEqual(resolve("  /etc/  ")?.path, "/etc")
+    }
+
+    func testRemoteInputTildeIsRelativeToTheServersHome() {
+        XCTAssertEqual(resolve("~", home: "/home/alice")?.path, "/home/alice")
+        XCTAssertEqual(resolve("~/x", home: "/home/alice")?.path, "/home/alice/x")
+        XCTAssertEqual(resolve("~/x/../y", home: "/home/alice")?.path, "/home/alice/y")
+        XCTAssertEqual(resolve("alice@example.com:~/x", home: "/home/alice")?.path, "/home/alice/x")
+        // Without a known home, `~` is the home location (the pane resolves it) and `~/x` cannot be placed.
+        XCTAssertEqual(resolve("~")?.isHome, true)
+        XCTAssertNil(resolve("~/x"))
+        XCTAssertTrue(RemotePathInput.needsHome("~"))
+        XCTAssertTrue(RemotePathInput.needsHome("~/x"))
+        XCTAssertFalse(RemotePathInput.needsHome("/x"))
+    }
+
+    func testRemoteInputAcceptsAddressesAndTheDisplayedForm() {
+        XCTAssertEqual(resolve("alice@example.com:/srv")?.path, "/srv")
+        XCTAssertEqual(resolve("alice@example.com:/srv")?.server, wwwServer)
+        let other = resolve("sftp://bob@other.org/data")
+        XCTAssertEqual(other?.server, SFTPServer(user: "bob", host: "other.org", port: nil))
+        XCTAssertEqual(other?.path, "/data")
+        XCTAssertEqual(resolve("sftp://bob@other.org")?.isHome, true)
+        // What ⌘L shows for a server on another port comes back as the same server.
+        let shown = SFTPLocation(server: SFTPServer(user: "alice", host: "example.com", port: 2222), path: "/var/www")
+        XCTAssertEqual(resolve(shown.displayPath), shown)
+        XCTAssertEqual(RemotePathInput.resolve(shown.displayPath, from: shown), shown)
+    }
+
+    func testRemoteInputRejectsControlCharactersAndOptionLikeHosts() {
+        XCTAssertNil(resolve("/etc\nrm -rf /"))
+        XCTAssertNil(resolve("/etc\r"))
+        XCTAssertNil(resolve("/a\0b"))
+        XCTAssertNil(resolve(""))
+        XCTAssertNil(resolve("   "))
+        XCTAssertNil(resolve("-oProxyCommand=x@h:/p"))
+        XCTAssertNil(resolve("sftp://-oProxyCommand=x/p"))
+    }
+
+    func testCommittingRemoteInputNavigatesThisPane() async {
+        let pane = remotePane()
+        await pane.commitRemotePathInput("/etc")
+        XCTAssertEqual(SFTPLocation(url: pane.currentURL)?.path, "/etc")
+        await pane.commitRemotePathInput("../tmp")
+        XCTAssertEqual(SFTPLocation(url: pane.currentURL)?.path, "/tmp")
+        XCTAssertEqual(pane.pathInputText, "alice@example.com:/tmp")
+
+        await pane.commitRemotePathInput("sftp://bob@other.org/data")
+        XCTAssertEqual(SFTPLocation(url: pane.currentURL)?.server, SFTPServer(user: "bob", host: "other.org", port: nil))
+        XCTAssertEqual(SFTPLocation(url: pane.currentURL)?.path, "/data")
+        XCTAssertNil(pane.errorMessage)
+    }
+
+    func testCommittingBadRemoteInputKeepsTheFolderAndSaysSo() async {
+        let pane = remotePane()
+        let before = pane.currentURL
+        await pane.commitRemotePathInput("/etc\nrm")
+        XCTAssertEqual(pane.currentURL, before)
+        XCTAssertNotNil(pane.errorMessage)
+    }
+
+    func testRemoteTitleIsFolderThenHostAndLocationTitleStaysNil() {
+        let pane = remotePane()
+        XCTAssertEqual(pane.remoteTitle, "www — example.com")
+        XCTAssertNil(pane.locationTitle)
+        XCTAssertEqual(remotePane("/").remoteTitle, "example.com")
+        XCTAssertNil(NavigationState(initialURL: homeURL, readDirectory: { _, _ in [] }).remoteTitle)
+    }
+
+    func testRemoteTitleWhileConnectingIsTheHostWithAnEllipsis() {
+        let pane = remotePane()
+        SFTPConnections.shared.states[wwwServer] = .connecting
+        defer { SFTPConnections.shared.states[wwwServer] = nil }
+        XCTAssertEqual(pane.remoteTitle, "example.com…")
+        XCTAssertNil(pane.locationTitle)
+    }
+
+    func testTabNameUsesTheRemoteTitleAndThePathTooltipUsesTheServerForm() {
+        let tab = WorkspaceTab(initialURL: SFTPLocation(server: wwwServer, path: "/var/www").url)
+        XCTAssertEqual(tab.title, "www — example.com")
+        XCTAssertTrue(tab.tooltipText.contains("alice@example.com:/var/www"))
+    }
+    #endif
 }

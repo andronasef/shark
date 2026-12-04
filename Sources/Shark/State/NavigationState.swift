@@ -281,6 +281,21 @@ public final class NavigationState {
         return nil
     }
 
+    /// `folder — host` for the tab and the window when this pane is on a server; nil for a local pane.
+    /// While the server connects and nothing is listed yet it is the host with an ellipsis. `locationTitle`
+    /// stays nil for a remote pane, because a non-nil value switches the path bars to their virtual-place look.
+    public var remoteTitle: String? {
+        #if Sparkle
+        guard let remote = SFTPLocation(url: currentURL) else { return nil }
+        if items.isEmpty, SFTPConnections.shared.state(for: remote.server) == .connecting {
+            return remote.server.displayName + "…"
+        }
+        return remote.title
+        #else
+        return nil
+        #endif
+    }
+
     public var locationSymbol: String {
         if showsAirDrop { return "dot.radiowaves.left.and.right" }
         if showsRecents { return "clock" }
@@ -738,6 +753,19 @@ public final class NavigationState {
     }
 
     #if Sparkle
+    /// ⌘L on a server folder: a path on this server, `~`, a relative path, or an address, which opens that server in
+    /// this pane (the new server's own connect states take over from there).
+    func commitRemotePathInput(_ text: String) async {
+        guard let current = SFTPLocation(url: currentURL) else { return }
+        // Only `~` needs the server: it asks where home is, and a failed lookup falls back to the home location.
+        let home = RemotePathInput.needsHome(text) ? try? await SFTPService.shared.homePath(current.server) : nil
+        guard let target = RemotePathInput.resolve(text, from: current, home: home) else {
+            errorMessage = L10n.format("Path not found: %@", L10n.literal(text))
+            return
+        }
+        navigateTo(target.url)
+    }
+
     /// Runs the connection again from the pane and lists the folder the pane was already in.
     func reconnect() {
         remoteFailure = nil
@@ -788,6 +816,13 @@ public final class NavigationState {
 
     public func commitPathInput() {
         isEditingPath = false
+        #if Sparkle
+        if isRemote {
+            let text = pathInputText
+            Task { await commitRemotePathInput(text) }
+            return
+        }
+        #endif
         if let resolved = fileSystemService.resolvePath(pathInputText) {
             navigateTo(resolved)
         } else {

@@ -78,7 +78,7 @@ public struct ContentView: View {
                             if activeState.isBottomPathBarVisible || activeState.isEditingPath {
                                 BottomPathBarView(navigationState: activeState, workspace: workspaceState, inToolbar: true)
                             } else {
-                                Text(activeState.locationTitle ?? (activeState.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : activeState.currentURL.lastPathComponent))
+                                Text(activeState.locationTitle ?? activeState.remoteTitle ?? (activeState.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : activeState.currentURL.lastPathComponent))
                                     .font(.system(size: 13, weight: .semibold))
                                     .foregroundStyle(colorScheme == .dark ? Color.white.opacity(0.95) : Color.primary)
                                     .lineLimit(1)

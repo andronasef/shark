@@ -45,7 +45,7 @@ public struct DualPaneContainerView: View {
                     .fill(isActive ? Color.accentColor : Color.secondary.opacity(0.4))
                     .frame(width: 8, height: 8)
 
-                Text(state.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : state.currentURL.lastPathComponent)
+                Text(state.remoteTitle ?? (state.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : state.currentURL.lastPathComponent))
                     .font(.system(size: 11, weight: isActive ? .semibold : .regular))
                     .lineLimit(1)
 
