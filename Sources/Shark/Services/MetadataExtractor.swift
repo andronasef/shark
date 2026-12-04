@@ -23,7 +23,7 @@ public actor MetadataExtractor {
         // POSIX Permissions
         let mode = statBuf.st_mode
         let octalString = String(format: "%04o", mode & 0o777)
-        let symbolic = formatSymbolicPermissions(mode: mode, isDir: isDir)
+        let symbolic = Self.symbolicPermissions(mode: mode, isDir: isDir)
 
         // Owner & Group
         let ownerName: String
@@ -104,7 +104,8 @@ public actor MetadataExtractor {
         return nil
     }
 
-    private func formatSymbolicPermissions(mode: mode_t, isDir: Bool) -> String {
+    /// `rwxr-xr-x` form of a mode, shared with the Inspector for items listed from a server.
+    static func symbolicPermissions(mode: mode_t, isDir: Bool) -> String {
         var str = isDir ? "d" : "-"
 
         // User

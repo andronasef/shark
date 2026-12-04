@@ -7,6 +7,8 @@ public struct InspectorPanelView: View {
     var navigationState: NavigationState?
 
     @State private var metadata: FileMetadata?
+    /// The listed row for a server target, drawn with its type icon.
+    @State private var remoteItem: FileItem?
     @State private var thumbnail: NSImage?
     @State private var sha256: String?
     @State private var isCalculatingHash = false
@@ -34,11 +36,13 @@ public struct InspectorPanelView: View {
                     Divider()
 
                     if let meta = metadata {
-                        GetInfoExtras(urls: infoURLs, navigationState: navigationState)
+                        if !isRemote {
+                            GetInfoExtras(urls: infoURLs, navigationState: navigationState)
 
-                        Divider()
+                            Divider()
+                        }
 
-                        if infoURLs.count > 1 {
+                        if infoURLs.count > 1 && !isRemote {
                             // The details below belong to one file; with several selected only the shared Tags apply.
                             tagsRow
                         } else {
@@ -56,7 +60,7 @@ public struct InspectorPanelView: View {
                                 mediaSection(dimensions)
                             }
 
-                            if !meta.isDirectory {
+                            if !meta.isDirectory && !isRemote {
                                 Divider()
                                 checksumSection
                             }
@@ -76,6 +80,9 @@ public struct InspectorPanelView: View {
         }
         .onDisappear { cancelHash() }
     }
+
+    /// A server item: read-only details from the listing, with no tags, Open with, Locked or checksum.
+    private var isRemote: Bool { targetURL.scheme == "sftp" }
 
     /// The whole selection when several items are selected, otherwise the one shown.
     private var infoURLs: [URL] {
@@ -107,7 +114,10 @@ public struct InspectorPanelView: View {
 
     private var previewSection: some View {
         VStack(spacing: 8) {
-            if let thumb = thumbnail {
+            if let remoteItem {
+                FileItemIconView(item: remoteItem, size: 64)
+                    .frame(width: 96, height: 96)
+            } else if let thumb = thumbnail {
                 Image(nsImage: thumb)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
@@ -164,11 +174,12 @@ public struct InspectorPanelView: View {
                 .help(L10n.text("Copy Path"))
             }
 
-            tagsRow
+            if !isRemote { tagsRow }
 
             if let mod = meta.dateModified {
                 metadataRow(L10n.text("Modified"), mod.formatted(date: .abbreviated, time: .shortened))
             }
+            // A server listing carries neither; they are nil there.
             if let crt = meta.dateCreated {
                 metadataRow(L10n.text("Created"), crt.formatted(date: .abbreviated, time: .shortened))
             }
@@ -294,13 +305,28 @@ public struct InspectorPanelView: View {
         sha256 = nil
         metadata = nil
         thumbnail = nil
+        remoteItem = nil
         let url = targetURL
+        if isRemote {
+            // Straight from the listing: nothing is read from the server and nothing downloaded.
+            let item = remoteListedItem(for: url)
+            remoteItem = item
+            metadata = FileMetadata(remote: item)
+            return
+        }
         let meta = await MetadataExtractor.shared.extractMetadata(for: url)
         guard !Task.isCancelled else { return }
         metadata = meta
         let thumb = await ThumbnailService.shared.thumbnail(for: url, size: CGSize(width: 192, height: 192))
         guard !Task.isCancelled else { return }
         thumbnail = thumb
+    }
+
+    /// The row the pane listed for `url`; the folder the pane is on is not in its own listing, so it is described as a folder.
+    private func remoteListedItem(for url: URL) -> FileItem {
+        if let listed = navigationState?.items.first(where: { $0.url == url }) { return listed }
+        let name = url.lastPathComponent.isEmpty ? (url.host ?? "") : url.lastPathComponent
+        return FileItem(url: url, name: name, isDirectory: true)
     }
 
     private func cancelHash() {

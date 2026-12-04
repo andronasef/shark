@@ -46,6 +46,32 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertTrue(nav.items.map(\.name).contains("c.txt"))
     }
 
+    /// SFTP-02: the Inspector describes a server item from its listing alone (name, size, mode, modified).
+    func testInspectorMetadataFromListing() async throws {
+        let fm = FileManager.default
+        let dir = fixture.root.appendingPathComponent("meta")
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        let file = dir.appendingPathComponent("a.txt")
+        try Data(repeating: 0x61, count: 1234).write(to: file)
+        try fm.setAttributes([.posixPermissions: 0o640], ofItemAtPath: file.path)
+
+        let nav = NavigationState(initialURL: location(dir.path).url)
+        await nav.reloadCurrentDirectory()
+        let item = try XCTUnwrap(nav.items.first { $0.name == "a.txt" })
+        let meta = FileMetadata(remote: item)
+
+        XCTAssertEqual(meta.name, "a.txt")
+        XCTAssertEqual(meta.fileSize, 1234)
+        XCTAssertEqual(meta.octalPermissions, "0640")
+        XCTAssertEqual(meta.symbolicPermissions, "-rw-r-----")
+        XCTAssertFalse(meta.isDirectory)
+        XCTAssertNil(meta.dateCreated)
+        XCTAssertNil(meta.dateAccessed)
+        // The listing has minute resolution.
+        let realMTime = try XCTUnwrap(fm.attributesOfItem(atPath: file.path)[.modificationDate] as? Date)
+        XCTAssertLessThan(abs(try XCTUnwrap(meta.dateModified).timeIntervalSince(realMTime)), 120)
+    }
+
     /// Open in Terminal: the ssh argv runs a shell in exactly the folder, over the open master, even for a
     /// name with quotes, spaces and `$` (T-23-19).
     func testTerminalArgumentsOpenShellInFolder() async throws {

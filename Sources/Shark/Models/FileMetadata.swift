@@ -58,4 +58,29 @@ public struct FileMetadata: Sendable, Identifiable {
         self.imageDimensions = imageDimensions
         self.sha256Hash = sha256Hash
     }
+
+    /// What the Inspector shows for an item listed from a server: only what the listing carries, with no
+    /// file system access. Creation and access times are not listed, so they stay nil.
+    public init(remote item: FileItem) {
+        let mode = mode_t(item.posixPermissions & 0o7777)
+        let utType = UTType(filenameExtension: (item.name as NSString).pathExtension)
+        self.init(
+            url: item.url,
+            name: item.name,
+            fileSize: item.isDirectory ? 0 : item.fileSize,
+            formattedSize: ByteCountFormatter.string(fromByteCount: item.isDirectory ? 0 : item.fileSize, countStyle: .file),
+            isDirectory: item.isDirectory,
+            kindDescription: item.isDirectory ? "Folder" : (utType?.localizedDescription ?? "Document"),
+            contentTypeIdentifier: item.isDirectory ? UTType.folder.identifier : (utType?.identifier ?? UTType.data.identifier),
+            dateCreated: nil,
+            dateModified: item.dateModified,
+            dateAccessed: nil,
+            posixPermissions: mode,
+            symbolicPermissions: MetadataExtractor.symbolicPermissions(mode: mode, isDir: item.isDirectory),
+            octalPermissions: String(format: "%04o", mode & 0o777),
+            ownerName: item.ownerName,
+            groupName: item.groupName,
+            imageDimensions: nil
+        )
+    }
 }
