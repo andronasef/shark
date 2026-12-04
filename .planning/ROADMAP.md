@@ -250,7 +250,7 @@ After every phase passes, run the autonomous milestone lifecycle: audit all 47 r
   5. Recent servers persist without secrets; disconnect, dropped connections and auth failures are clear and recoverable; App Store build shows no SFTP entry points.
   6. PRODUCT.md, Help (MouseHelp.zones if mouse bindings change), features catalog, CHANGELOG and all 8 Localizable.strings are updated; swift test passes; verified against a real local sshd.
 
-**Plans**: 9/15 plans executed
+**Plans**: 10/15 plans executed
 Plans:
 - [x] 23-01-PLAN.md — SFTP service layer and a remote folder listed in a pane against a throwaway local sshd, plus the Wave 0 probes.
 - [x] 23-02-PLAN.md — Connect to Server for sftp addresses, saved servers without secrets, ssh-config suggestions and remote session restore.
@@ -261,7 +261,7 @@ Plans:
 - [x] 23-07-PLAN.md — Read-only remote Inspector, folder-only search, and menus that show only actions that work on a server.
 - [x] 23-08-PLAN.md — Copy/Cut/Paste transfers both ways with progress, cancel, two-per-server limit, collisions and Retry.
 - [x] 23-09-PLAN.md — Remote rename, New Folder and confirmed permanent delete.
-- [ ] 23-10-PLAN.md — Drag and drop to, from and within servers, including drag out to Finder.
+- [x] 23-10-PLAN.md — Drag and drop to, from and within servers, including drag out to Finder.
 - [ ] 23-11-PLAN.md — Open remote files in their default app, upload every save, conflict prompt, unsent changes and quit warning.
 - [ ] 23-12-PLAN.md — Quick Look for remote files with the 50 MB limit and cancel.
 - [ ] 23-13-PLAN.md — Servers sidebar section and Go › Disconnect from Server.

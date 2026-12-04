@@ -5,17 +5,17 @@ milestone_name: Everyday Mac Workflows
 current_phase: 23
 current_phase_name: "Network Connections: SFTP"
 status: executing
-stopped_at: Completed 23-09-PLAN.md
-last_updated: "2026-12-04T09:58:36.193Z"
+stopped_at: Completed 23-10-PLAN.md
+last_updated: "2026-12-04T10:09:50.855Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 23 execution started
-state_head: e178e0c7da5f3600c6c23cf0d7c09b2800c4e598
+state_head: 6b81799aa77cce259a29bdd73c030bc32184ae77
 progress:
   total_phases: 12
   completed_phases: 8
   total_plans: 16
-  completed_plans: 10
-  percent: 63
+  completed_plans: 11
+  percent: 67
 ---
 
 # Project State
@@ -30,11 +30,11 @@ See: .planning/PROJECT.md (updated 2026-11-06)
 ## Current Position
 
 Phase: 23 (Network Connections: SFTP) — EXECUTING
-Plan: 10 of 15
+Plan: 11 of 15
 Status: Ready to execute
 Last activity: 2026-12-04 — Phase 23 execution started
 
-Progress: [██████░░░░] 63% (0/20 phases complete)
+Progress: [███████░░░] 67% (0/20 phases complete)
 
 ## Accumulated Context
 
@@ -75,8 +75,8 @@ None at initialization. Human system privacy prompts, iCloud account states, net
 
 ## Session Continuity
 
-**Last session:** 2026-12-04T09:58:35.986Z
-**Stopped at:** Completed 23-09-PLAN.md
+**Last session:** 2026-12-04T10:09:50.630Z
+**Stopped at:** Completed 23-10-PLAN.md
 **Resume file:** None
 
 Resume with gsd-autonomous at Phase 12. The task is all three groups, not planning alone. Preserve phase context/plans/summaries/verification and update this state after each phase.
@@ -94,6 +94,7 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 | Phase 23 P07 | 25 min | 3 tasks | 12 files |
 | Phase 23 P08 | 25min | 3 tasks | 19 files |
 | Phase 23 P09 | 8 min | 3 tasks | 16 files |
+| Phase 23 P10 | 15 min | 3 tasks | 23 files |
 
 ## Decisions
 
@@ -115,3 +116,6 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 - [Phase 23]: Remote item menu is a separate remoteContextMenu; empty-space menu is gated inline
 - [Phase 23]: 23-08: Replace on a server deletes permanently (sheet says so); Replace on the Mac trashes and restores on failure; remote transfers record no undo
 - [Phase 23]: Remote rename checks the exact new name against a fresh listing (OpenSSH rename can overwrite); Delete Permanently… reuses the moveToTrash shortcut slot; server edits record no Undo
+- [Phase 23]: Drop mode lives in FileDragSelection.dropMode: Mac and server copy, inside one server move, option copies, command moves
+- [Phase 23]: A server drag outside the app offers copy only; in-app server items travel as org.shark.remote-item and are accepted only for known servers
+- [Phase 23]: RemoteFilePromiseProvider needs a convenience init because NSFilePromiseProvider calls init() on the subclass
