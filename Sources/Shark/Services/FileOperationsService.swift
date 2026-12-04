@@ -141,6 +141,8 @@ public actor FileOperationsService {
     }
 
     public func createFile(named name: String, at parent: URL, content: Data? = nil) throws -> URL {
+        // A server URL's path would name a folder on this Mac.
+        guard parent.isFileURL else { throw CocoaError(.fileWriteUnsupportedScheme) }
         try Self.validateName(name)
         let ext = (name as NSString).pathExtension
         let base = (name as NSString).deletingPathExtension
@@ -190,6 +192,7 @@ public actor FileOperationsService {
     }
 
     private func copy(_ requests: [(item: URL, directory: URL)], control: TransferControl?) async throws -> [URL] {
+        guard requests.allSatisfy({ $0.item.isFileURL && $0.directory.isFileURL }) else { throw CocoaError(.fileWriteUnsupportedScheme) }
         for request in requests where Self.isSelfOrDescendant(request.directory, of: request.item) {
             throw FileOperationError.intoItself(request.item.lastPathComponent)
         }

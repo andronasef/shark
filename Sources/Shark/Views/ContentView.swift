@@ -666,18 +666,23 @@ private struct ActionPopoverView: View {
                 isPresented = false
                 onNewFolder()
             }
-            popoverItem("New File", icon: "doc.badge.plus") {
-                isPresented = false
-                onNewFile()
+            // A server has no New File or Duplicate; the menus leave them out too.
+            if !activeState.isRemote {
+                popoverItem("New File", icon: "doc.badge.plus") {
+                    isPresented = false
+                    onNewFile()
+                }
             }
             Divider()
             popoverItem("Get Info (⌘I)", icon: "info.circle") {
                 isPresented = false
                 onGetInfo()
             }
-            popoverItem("Duplicate (⌘D)", icon: "plus.square.on.square") {
-                isPresented = false
-                onDuplicate()
+            if !activeState.isRemote {
+                popoverItem("Duplicate (⌘D)", icon: "plus.square.on.square") {
+                    isPresented = false
+                    onDuplicate()
+                }
             }
             popoverItem("Rename...", icon: "pencil") {
                 isPresented = false

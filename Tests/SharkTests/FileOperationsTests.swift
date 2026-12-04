@@ -35,6 +35,27 @@ final class FileOperationsTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: duplicatePath))
     }
 
+    /// A server URL's path mirrors a Mac path; New File and Duplicate must not act on this disk.
+    func testServerURLsNeverReachTheLocalDisk() async throws {
+        let existing = try await FileOperationsService.shared.createFile(named: "here.txt", at: tempDirectory)
+        var server = URLComponents()
+        server.scheme = "sftp"
+        server.host = "example.com"
+        server.path = tempDirectory.path
+        let remoteFolder = try XCTUnwrap(server.url)
+        do {
+            _ = try await FileOperationsService.shared.createFile(named: "new.txt", at: remoteFolder)
+            XCTFail("a server folder must be refused")
+        } catch {}
+        server.path = existing.path
+        do {
+            _ = try await FileOperationsService.shared.duplicate(items: [try XCTUnwrap(server.url)])
+            XCTFail("a server item must be refused")
+        } catch {}
+        let names = try FileManager.default.contentsOfDirectory(atPath: tempDirectory.path)
+        XCTAssertEqual(names, ["here.txt"])
+    }
+
     func testBatchRename() async throws {
         let fileA = try await FileOperationsService.shared.createFile(named: "photo_sample_a.jpg", at: tempDirectory)
         let fileB = try await FileOperationsService.shared.createFile(named: "photo_sample_b.jpg", at: tempDirectory)
