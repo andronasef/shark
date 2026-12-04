@@ -46,8 +46,10 @@ actor SFTPService {
 
     func setAskpassExecutable(_ path: String) { askpassExecutable = path }
 
-    /// For the plan that tells a user's Cancel from a network failure.
     func wasCancelled(attempt: String) -> Bool { askpassServer?.wasCancelled(attempt: attempt) ?? false }
+
+    /// Stops a connect that is still waiting on ssh (or on the user's sign-in); its callers get `cancelledByUser`.
+    func cancelConnect(_ server: SFTPServer) { connecting[server]?.cancel() }
 
     private func askpassListener(for handler: any AskpassHandling) throws -> AskpassServer {
         if let askpassServer { return askpassServer }
@@ -135,10 +137,15 @@ actor SFTPService {
                                                  standardError: output.handle, environment: environment)
         } catch {
             if let registration { await finishAttempt(registration, server: server, succeeded: false) }
-            throw error
+            // Only `cancelConnect` cancels this task, and ProcessRunner has already signalled ssh.
+            throw error is CancellationError ? SFTPError.cancelledByUser : error
         }
         if let registration { await finishAttempt(registration, server: server, succeeded: status == 0) }
         if status != 0 {
+            // A Cancel on a sheet makes ssh fail like any rejected login; the broker knows which it was.
+            if let registration, registration.listener.wasCancelled(attempt: registration.attempt) {
+                throw SFTPError.cancelledByUser
+            }
             throw SFTPError.connectFailed(status: status, stderr: output.read())
         }
     }

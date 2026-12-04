@@ -623,6 +623,13 @@ public final class NavigationState {
         remoteFailure = nil
         #if Sparkle
         if let remote = SFTPLocation(url: currentURL) {
+            // After Disconnect the pane stays on its Disconnected state; only Reconnect brings the server back.
+            if remoteDisconnected {
+                isLoading = false
+                items = []
+                loadedURL = currentURL
+                return
+            }
             let wasConnected = SFTPConnections.shared.state(for: remote.server) == .connected
             do {
                 try await SFTPConnections.shared.ensureConnected(remote.server)
@@ -691,7 +698,9 @@ public final class NavigationState {
             #if Sparkle
             if let remote = SFTPLocation(url: url) {
                 // The server answered a moment ago, so a connection error now means it dropped.
-                remoteFailure = RemoteFailure.classify(error, server: remote.server, wasConnected: true)
+                let failure = RemoteFailure.classify(error, server: remote.server, wasConnected: true)
+                remoteFailure = failure
+                if failure == .connectionLost { SFTPConnections.shared.noteDropped(remote.server) }
                 return
             }
             #endif
@@ -704,7 +713,21 @@ public final class NavigationState {
     /// Runs the connection again from the pane and lists the folder the pane was already in.
     func reconnect() {
         remoteFailure = nil
+        if let remote = SFTPLocation(url: currentURL) { SFTPConnections.shared.allowReconnect(remote.server) }
         Task { await reloadCurrentDirectory() }
+    }
+
+    /// The Cancel button of the Connecting state: ssh is stopped and the pane says it is not connected.
+    func cancelConnecting() {
+        guard let remote = SFTPLocation(url: currentURL) else { return }
+        remoteFailure = .notConnected
+        Task { await SFTPConnections.shared.cancel(remote.server) }
+    }
+
+    /// The user disconnected this pane's server; the pane shows Disconnected instead of reconnecting by itself.
+    var remoteDisconnected: Bool {
+        guard let remote = SFTPLocation(url: currentURL) else { return false }
+        return SFTPConnections.shared.state(for: remote.server) == .disconnected(byUser: true)
     }
     #endif
 

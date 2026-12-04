@@ -32,9 +32,31 @@ final class SFTPConnections {
             try await SFTPService.shared.ensureConnected(server)
             states[server] = .connected
         } catch {
-            states[server] = .failed(RemoteFailure.classify(error, server: server, wasConnected: wasConnected))
+            let failure = RemoteFailure.classify(error, server: server, wasConnected: wasConnected)
+            // A Cancel is the user's own choice, not a server problem the sidebar should flag.
+            states[server] = failure == .notConnected ? .disconnected(byUser: false) : .failed(failure)
             throw error
         }
     }
+
+    /// The user chose Disconnect: ssh exits, and panes on this server show Disconnected until they reconnect.
+    func disconnect(_ server: SFTPServer) async {
+        await SFTPService.shared.disconnect(server)
+        states[server] = .disconnected(byUser: true)
+    }
+
+    /// The Cancel button of the Connecting state.
+    func cancel(_ server: SFTPServer) async {
+        states[server] = .disconnected(byUser: false)
+        await SFTPService.shared.cancelConnect(server)
+    }
+
+    /// A pane's Reconnect is a new request: it overrides an earlier Disconnect.
+    func allowReconnect(_ server: SFTPServer) {
+        if state(for: server) == .disconnected(byUser: true) { states[server] = .disconnected(byUser: false) }
+    }
+
+    /// A pane found the connection dead while listing; the sidebar should say so too.
+    func noteDropped(_ server: SFTPServer) { states[server] = .failed(.connectionLost) }
 }
 #endif

@@ -93,6 +93,69 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertEqual(SFTPConnections.shared.state(for: fixture.server), .connected)
     }
 
+    /// A listener that accepts and never speaks keeps ssh waiting for the banner, like a stuck connect.
+    private func silentListener() throws -> (fd: Int32, port: Int) {
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        var addr = sockaddr_in()
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+        addr.sin_port = 0
+        let bound = withUnsafePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+        }
+        XCTAssertEqual(bound, 0)
+        XCTAssertEqual(listen(fd, 4), 0)
+        var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+        _ = withUnsafeMutablePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &len) }
+        }
+        return (fd, Int(UInt16(bigEndian: addr.sin_port)))
+    }
+
+    /// Cancel on the Connecting state stops ssh and leaves the pane on Not Connected, not on an error.
+    func testCancelConnectingStopsAStuckConnect() async throws {
+        let (fd, port) = try silentListener()
+        defer { close(fd) }
+        let server = SFTPServer(user: NSUserName(), host: "127.0.0.1", port: port)
+        let nav = NavigationState(initialURL: SFTPLocation(server: server, path: "/").url)
+        let load = Task { await nav.reloadCurrentDirectory() }
+        let deadline = Date().addingTimeInterval(5)
+        while SFTPConnections.shared.state(for: server) != .connecting, Date() < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(SFTPConnections.shared.state(for: server), .connecting)
+
+        nav.cancelConnecting()
+        await load.value
+        XCTAssertEqual(nav.remoteFailure, .notConnected)
+        XCTAssertEqual(SFTPConnections.shared.state(for: server), .disconnected(byUser: false))
+        XCTAssertNil(nav.errorMessage)
+    }
+
+    /// Disconnect leaves the pane on Disconnected: a reload does not quietly bring the server back, Reconnect does.
+    func testDisconnectedPaneStaysUntilReconnect() async throws {
+        let dir = fixture.root.appendingPathComponent("disc")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try "a".write(to: dir.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
+        let nav = NavigationState(initialURL: location(dir.path).url)
+        await nav.reloadCurrentDirectory()
+        XCTAssertEqual(nav.items.count, 1)
+
+        await SFTPConnections.shared.disconnect(fixture.server)
+        XCTAssertTrue(nav.remoteDisconnected)
+        await nav.reloadCurrentDirectory()
+        XCTAssertTrue(nav.items.isEmpty)
+        XCTAssertNil(nav.remoteFailure)
+        let alive = await SFTPService.shared.isAlive(fixture.server)
+        XCTAssertFalse(alive)
+
+        nav.reconnect()
+        let deadline = Date().addingTimeInterval(10)
+        while nav.items.isEmpty, Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertFalse(nav.remoteDisconnected)
+        XCTAssertEqual(nav.items.map(\.name), ["a.txt"])
+    }
+
     // MARK: Helpers
 
     private let fm = FileManager.default
