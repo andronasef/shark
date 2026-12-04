@@ -108,6 +108,73 @@ final class SFTPTransferTests: XCTestCase {
         XCTAssertFalse(nav.acceptDrop([location(dir.path).url], into: location(sub.path).url))
     }
 
+    // MARK: File promises (drag out to Finder)
+
+    /// What a drop target does: ask the delegate to write the promised file, and wait for its completion handler.
+    private func fulfil(_ provider: RemoteFilePromiseProvider, to url: URL) async -> Error? {
+        let delegate = provider.delegate as! RemoteFilePromiseDelegate
+        return await withCheckedContinuation { continuation in
+            delegate.filePromiseProvider(provider, writePromiseTo: url) { continuation.resume(returning: $0) }
+        }
+    }
+
+    func testPromiseDownloadsFile() async throws {
+        let bytes = Data((0..<6000).map { UInt8($0 % 239) })
+        let dir = try serverFolder("promise")
+        try bytes.write(to: dir.appendingPathComponent("out.txt"))
+        let remote = location(dir.path + "/out.txt")
+        let provider = RemoteFilePromiseProvider(location: remote, isDirectory: false)
+        let delegate = provider.delegate as! RemoteFilePromiseDelegate
+
+        XCTAssertEqual(delegate.filePromiseProvider(provider, fileNameForType: provider.fileType), "out.txt")
+        let types = provider.writableTypes(for: .general)
+        XCTAssertTrue(types.contains(NSPasteboard.PasteboardType("org.shark.remote-item")))
+        XCTAssertFalse(types.contains(.URL), "public.url would make Finder write a link instead of taking the promise")
+        let wire = try XCTUnwrap(provider.pasteboardPropertyList(forType: NSPasteboard.PasteboardType("org.shark.remote-item")) as? Data)
+        XCTAssertEqual(RemoteItemPayload.location(from: wire)?.url, remote.url)
+
+        let target = scratch.appendingPathComponent("out.txt")
+        let failure = await fulfil(provider, to: target)
+        XCTAssertNil(failure)
+        XCTAssertEqual(try Data(contentsOf: target), bytes)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("out.txt").path), "A promise never deletes the original")
+    }
+
+    func testPromiseDownloadsFolder() async throws {
+        let dir = try serverFolder("promise-tree")
+        let tree = try serverFolder("promise-tree/outdir/a")
+        try "deep".write(to: tree.appendingPathComponent("b.txt"), atomically: true, encoding: .utf8)
+        try "top".write(to: dir.appendingPathComponent("outdir/c.txt"), atomically: true, encoding: .utf8)
+        let provider = RemoteFilePromiseProvider(location: location(dir.path + "/outdir"), isDirectory: true)
+
+        let target = scratch.appendingPathComponent("outdir")
+        let failure = await fulfil(provider, to: target)
+        XCTAssertNil(failure)
+        XCTAssertEqual(try String(contentsOf: target.appendingPathComponent("a/b.txt"), encoding: .utf8), "deep")
+        XCTAssertEqual(try String(contentsOf: target.appendingPathComponent("c.txt"), encoding: .utf8), "top")
+    }
+
+    func testPromiseMissingFileCleansUp() async throws {
+        let dir = try serverFolder("promise-missing")
+        let provider = RemoteFilePromiseProvider(location: location(dir.path + "/gone.txt"), isDirectory: false)
+        let target = scratch.appendingPathComponent("gone.txt")
+
+        let failure = await fulfil(provider, to: target)
+        XCTAssertNotNil(failure)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: target.path))
+        // The row says why and stays until dismissed.
+        let row = try XCTUnwrap(SFTPTransfers.shared.operations.last)
+        guard case .failed = row.phase else { return XCTFail("expected a failed row, got \(row.phase)") }
+    }
+
+    /// A drag from another app may only name a server the user already has (T-23-30).
+    func testOnlyKnownServersAreAcceptedFromADrag() async throws {
+        let stranger = SFTPServer(user: "x", host: "attacker.example", port: nil)
+        XCTAssertFalse(SFTPConnections.shared.knows(stranger))
+        try await SFTPConnections.shared.ensureConnected(fixture.server)
+        XCTAssertTrue(SFTPConnections.shared.knows(fixture.server))
+    }
+
     // MARK: Directions
 
     func testDownloadsAFileAndAFolderKeepingModifiedTime() async throws {

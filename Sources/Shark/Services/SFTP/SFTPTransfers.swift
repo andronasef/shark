@@ -187,6 +187,49 @@ final class SFTPTransfers {
         return result
     }
 
+    /// Downloads one server item to exactly `destination`, the URL a drop target chose for a file promise
+    /// (a drag out to Finder or another app). It shows the same Downloading row as any download, takes a
+    /// turn under the per-server limit and can be cancelled. A failure or Cancel leaves nothing at `destination`.
+    func fulfilPromise(_ location: SFTPLocation, isDirectory: Bool, to destination: URL) async throws {
+        let name = (location.path as NSString).lastPathComponent
+        let title = L10n.format("Downloading “%@” from %@", L10n.literal(name), location.server.displayName)
+        let operation = TransferOperation(control: TransferControl(title: title), kind: .download)
+        operation.phase = .queued
+        operations.append(operation)
+        let key = "\(location.server.destination):\(location.server.effectivePort)"
+
+        let work = Task { @MainActor in
+            try await limiter.acquire(key)
+            defer { limiter.release(key) }
+            operation.phase = .running
+            // A file's size gives the bar an end; a folder's is not known without walking it.
+            if !isDirectory, let file = try await resolveSources([location.url]).first {
+                operation.control.addTotal(file.fileSize)
+            }
+            let run = Run(mode: .copy, mayRepeat: false, control: operation.control, resolve: { _ in (.stop, false) })
+            try await download(location, to: destination, run: run)
+        }
+        operation.onCancel = { work.cancel() }
+        do {
+            try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
+        } catch {
+            try? FileManager.default.removeItem(at: destination)
+            operation.finish()
+            operation.onCancel = nil
+            if error is CancellationError {
+                operations.removeAll { $0.id == operation.id }
+            } else {
+                // There is nothing to retry: the drop that asked for this is over. The row says why and can be dismissed.
+                operation.phase = .failed(RemoteFailure.transferReason(error))
+                operation.onDismiss = { [weak self] in self?.operations.removeAll { $0.id == operation.id } }
+            }
+            throw error
+        }
+        operation.finish()
+        operation.onCancel = nil
+        remove(operation, after: 1.5)
+    }
+
     private func remove(_ operation: TransferOperation, after seconds: Double) {
         guard seconds > 0 else { return operations.removeAll { $0.id == operation.id } }
         Task { [weak self] in

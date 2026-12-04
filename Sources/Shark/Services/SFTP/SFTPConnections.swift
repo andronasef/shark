@@ -20,6 +20,11 @@ final class SFTPConnections {
 
     func state(for server: SFTPServer) -> ConnectionState { states[server] ?? .disconnected(byUser: false) }
 
+    /// A server the user has connected to or saved. A drag from another app may only name these (T-23-30).
+    func knows(_ server: SFTPServer) -> Bool {
+        states[server] != nil || SavedServers.shared.servers.contains { $0.server == server }
+    }
+
     /// A warm master stays `connected` throughout, so only a real (re)connect shows `connecting`.
     func ensureConnected(_ server: SFTPServer) async throws {
         let wasConnected = state(for: server) == .connected

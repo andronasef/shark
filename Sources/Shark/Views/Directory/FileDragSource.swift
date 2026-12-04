@@ -68,16 +68,34 @@ private class DragSourceNSView: NSView, NSDraggingSource {
 @MainActor
 private final class FileDragNSView: DragSourceNSView {
     var urls: () -> [URL] = { [] }
+    /// Which of the dragged URLs are folders. Only server items need it: a server path says nothing about its kind.
+    var directories: ([URL]) -> Set<URL> = { _ in [] }
+    /// Set while a drag carries server items, which must never be deletable by a drop outside the app.
+    private var carriesServerItems = false
 
     override func startDrag(_ event: NSEvent, from origin: CGPoint) {
         let payload = urls()
         guard !payload.isEmpty else { return }
         let point = convert(origin, from: nil)
         let fallback = NSImage(systemSymbolName: "doc", accessibilityDescription: nil)
+        let folders = payload.contains { !$0.isFileURL } ? directories(payload) : []
+        carriesServerItems = false
         let items = payload.enumerated().map { index, url in
-            let item = NSDraggingItem(pasteboardWriter: url as NSURL)
+            var writer: NSPasteboardWriting = url as NSURL
+            var icon = index < 6 ? NSWorkspace.shared.icon(forFile: url.path) : fallback
+#if Sparkle
+            if let location = SFTPLocation(url: url) {
+                // A server item drags as a file promise plus Shark's own type; never as an NSURL, and its
+                // icon comes from the type, since a server path is not a file here.
+                let isFolder = folders.contains(url)
+                writer = RemoteFilePromiseProvider(location: location, isDirectory: isFolder)
+                carriesServerItems = true
+                let type: UTType = isFolder ? .folder : UTType(filenameExtension: (location.path as NSString).pathExtension) ?? .data
+                icon = index < 6 ? NSWorkspace.shared.icon(for: type) : fallback
+            }
+#endif
+            let item = NSDraggingItem(pasteboardWriter: writer)
             // Only the front of a pile needs custom artwork; every URL remains in the payload.
-            let icon = index < 6 ? NSWorkspace.shared.icon(forFile: url.path) : fallback
             item.setDraggingFrame(CGRect(x: point.x - 16 + CGFloat(min(index, 5) * 3), y: point.y - 16, width: 32, height: 32), contents: icon)
             return item
         }
@@ -86,7 +104,10 @@ private final class FileDragNSView: DragSourceNSView {
         session.animatesToStartingPositionsOnCancelOrFail = true
     }
 
-    override func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation { [.copy, .move] }
+    /// Outside the app a drop can only take a copy, so no other app can make the server forget an item (T-23-29).
+    override func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
+        carriesServerItems && context == .outsideApplication ? [.copy] : [.copy, .move]
+    }
 }
 
 /// A sidebar favorite drags as a shortcut, never as a file, so reordering can't move the folder.
@@ -135,12 +156,14 @@ private struct FavoriteDragSource: NSViewRepresentable {
 
 private struct FileDragSource: NSViewRepresentable {
     let urls: () -> [URL]
+    let directories: ([URL]) -> Set<URL>
     func makeNSView(context: Context) -> FileDragNSView {
         let view = FileDragNSView()
-        view.urls = urls
+        update(view)
         return view
     }
-    func updateNSView(_ view: FileDragNSView, context: Context) { view.urls = urls }
+    func updateNSView(_ view: FileDragNSView, context: Context) { update(view) }
+    private func update(_ view: FileDragNSView) { view.urls = urls; view.directories = directories }
 }
 
 extension View {
@@ -149,11 +172,14 @@ extension View {
     }
 
     func fileDragSource(item: FileItem, navigationState: NavigationState, orderedItems: [FileItem]? = nil) -> some View {
-        background(FileDragSource {
+        background(FileDragSource(urls: {
             let urls = FileDragSelection.urls(dragged: item.url, selected: navigationState.selectedItemIDs,
                                              ordered: (orderedItems ?? navigationState.filteredAndSortedItems).map(\.url))
             if !navigationState.selectedItemIDs.contains(item.url) { navigationState.selectedItemIDs = [item.url] }
             return urls
-        })
+        }, directories: { urls in
+            let wanted = Set(urls)
+            return Set((orderedItems ?? navigationState.items).filter { wanted.contains($0.url) && $0.isDirectory }.map(\.url))
+        }))
     }
 }
