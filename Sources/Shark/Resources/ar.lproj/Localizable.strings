@@ -1102,3 +1102,19 @@
 /* Settings › Folder integration */
 "Alternative: use Shark as the file viewer" = "بديل: استخدم Shark كعارض للملفات";
 "If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "إذا لم تعمل الأوامر أعلاه، فإن هذا يجعل «إظهار في المجلد» و«إظهار» من التطبيقات الأخرى تفتح Shark على المجلد الصحيح مع تحديد العنصر. يسري مفعوله عند تسجيل الدخول مرة أخرى أو إعادة تشغيل التطبيقات.";
+
+/* What's New 1.1.0 */
+"Connect to SFTP Servers" = "الاتصال بخوادم SFTP";
+"Open a server with your existing SSH keys and settings. Choose Go › Connect to Server and type its address." = "افتح خادمًا بمفاتيح SSH وإعداداتك الحالية. اختر انتقال › الاتصال بخادم واكتب عنوانه.";
+"Servers Work Like Folders" = "الخوادم تعمل كالمجلدات";
+"Browse, copy, drag, rename and delete on a server, in tabs and split panes." = "تصفّح وانسخ واسحب وأعد التسمية واحذف على الخادم، في علامات التبويب والأجزاء المقسومة.";
+"Edit Server Files Directly" = "تحرير ملفات الخادم مباشرةً";
+"Open a server file in its app, and every save goes straight back to the server." = "افتح ملف الخادم في تطبيقه، وكل حفظ يعود مباشرةً إلى الخادم.";
+"Servers in the Sidebar" = "الخوادم في الشريط الجانبي";
+"Saved servers sit in the sidebar with their status. The eject button disconnects." = "تظهر الخوادم المحفوظة في الشريط الجانبي مع حالتها. زر الإخراج يقطع الاتصال.";
+"Passwords and key passphrases can be saved in your Keychain." = "يمكن حفظ كلمات السر وعبارات مرور المفاتيح في سلسلة المفاتيح.";
+"The Transfers list shows server copies with Cancel and Retry." = "تعرض قائمة النقل عمليات النسخ مع الخادم مع زرّي إلغاء وإعادة المحاولة.";
+"Space previews a server file with Quick Look." = "مفتاح المسافة يعرض ملف الخادم بالنظرة السريعة.";
+"Open in Terminal on a server folder starts an ssh session there." = "فتح في الطرفية على مجلد خادم يبدأ جلسة ssh هناك.";
+"Check for Updates finds new versions reliably." = "التحقق من التحديثات يجد الإصدارات الجديدة بشكل موثوق.";
+"Two Folder integration settings now follow the app language." = "إعدادان لتكامل المجلدات يتبعان الآن لغة التطبيق.";

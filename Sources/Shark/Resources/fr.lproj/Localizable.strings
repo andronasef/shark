@@ -1102,3 +1102,19 @@
 /* Settings › Folder integration */
 "Alternative: use Shark as the file viewer" = "Alternative : utiliser Shark comme visionneuse de fichiers";
 "If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "Si les commandes ci-dessus ne fonctionnent pas, « Afficher dans le dossier » et « Révéler » depuis d’autres apps ouvriront Shark dans le bon dossier avec l’élément sélectionné. Cela prend effet à la prochaine ouverture de session ou au prochain redémarrage des apps.";
+
+/* What's New 1.1.0 */
+"Connect to SFTP Servers" = "Connexion aux serveurs SFTP";
+"Open a server with your existing SSH keys and settings. Choose Go › Connect to Server and type its address." = "Ouvrez un serveur avec vos clés et réglages SSH existants. Choisissez Aller › Se connecter au serveur et saisissez son adresse.";
+"Servers Work Like Folders" = "Des serveurs comme des dossiers";
+"Browse, copy, drag, rename and delete on a server, in tabs and split panes." = "Parcourez, copiez, glissez, renommez et supprimez sur un serveur, dans des onglets et des vues partagées.";
+"Edit Server Files Directly" = "Modifiez les fichiers du serveur directement";
+"Open a server file in its app, and every save goes straight back to the server." = "Ouvrez un fichier du serveur dans son app : chaque enregistrement repart directement sur le serveur.";
+"Servers in the Sidebar" = "Les serveurs dans la barre latérale";
+"Saved servers sit in the sidebar with their status. The eject button disconnects." = "Les serveurs enregistrés figurent dans la barre latérale avec leur état. Le bouton d’éjection déconnecte.";
+"Passwords and key passphrases can be saved in your Keychain." = "Les mots de passe et phrases secrètes de clé peuvent être enregistrés dans le trousseau.";
+"The Transfers list shows server copies with Cancel and Retry." = "La liste des transferts affiche les copies avec le serveur, avec Annuler et Réessayer.";
+"Space previews a server file with Quick Look." = "Espace affiche un fichier du serveur dans Coup d’œil.";
+"Open in Terminal on a server folder starts an ssh session there." = "Ouvrir dans le Terminal sur un dossier du serveur y démarre une session ssh.";
+"Check for Updates finds new versions reliably." = "Rechercher les mises à jour trouve les nouvelles versions de façon fiable.";
+"Two Folder integration settings now follow the app language." = "Deux réglages d’intégration des dossiers suivent désormais la langue de l’app.";

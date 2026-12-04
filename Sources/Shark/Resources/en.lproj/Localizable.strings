@@ -1102,3 +1102,19 @@
 /* Settings › Folder integration */
 "Alternative: use Shark as the file viewer" = "Alternative: use Shark as the file viewer";
 "If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps.";
+
+/* What's New 1.1.0 */
+"Connect to SFTP Servers" = "Connect to SFTP Servers";
+"Open a server with your existing SSH keys and settings. Choose Go › Connect to Server and type its address." = "Open a server with your existing SSH keys and settings. Choose Go › Connect to Server and type its address.";
+"Servers Work Like Folders" = "Servers Work Like Folders";
+"Browse, copy, drag, rename and delete on a server, in tabs and split panes." = "Browse, copy, drag, rename and delete on a server, in tabs and split panes.";
+"Edit Server Files Directly" = "Edit Server Files Directly";
+"Open a server file in its app, and every save goes straight back to the server." = "Open a server file in its app, and every save goes straight back to the server.";
+"Servers in the Sidebar" = "Servers in the Sidebar";
+"Saved servers sit in the sidebar with their status. The eject button disconnects." = "Saved servers sit in the sidebar with their status. The eject button disconnects.";
+"Passwords and key passphrases can be saved in your Keychain." = "Passwords and key passphrases can be saved in your Keychain.";
+"The Transfers list shows server copies with Cancel and Retry." = "The Transfers list shows server copies with Cancel and Retry.";
+"Space previews a server file with Quick Look." = "Space previews a server file with Quick Look.";
+"Open in Terminal on a server folder starts an ssh session there." = "Open in Terminal on a server folder starts an ssh session there.";
+"Check for Updates finds new versions reliably." = "Check for Updates finds new versions reliably.";
+"Two Folder integration settings now follow the app language." = "Two Folder integration settings now follow the app language.";

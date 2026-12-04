@@ -1102,3 +1102,19 @@
 /* Settings › Folder integration */
 "Alternative: use Shark as the file viewer" = "Alternativa: usar o Shark como visualizador de arquivos";
 "If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "Se os comandos acima não funcionarem, “Mostrar na Pasta” e “Revelar” de outros apps abrem o Shark na pasta certa com o item selecionado. Vale a partir da próxima vez que você entrar ou reiniciar os apps.";
+
+/* What's New 1.1.0 */
+"Connect to SFTP Servers" = "Conecte-se a servidores SFTP";
+"Open a server with your existing SSH keys and settings. Choose Go › Connect to Server and type its address." = "Abra um servidor com suas chaves e ajustes SSH. Escolha Ir › Conectar ao Servidor e digite o endereço.";
+"Servers Work Like Folders" = "Servidores como pastas";
+"Browse, copy, drag, rename and delete on a server, in tabs and split panes." = "Navegue, copie, arraste, renomeie e apague em um servidor, em abas e telas divididas.";
+"Edit Server Files Directly" = "Edite arquivos do servidor diretamente";
+"Open a server file in its app, and every save goes straight back to the server." = "Abra um arquivo do servidor no app dele, e cada salvamento volta direto para o servidor.";
+"Servers in the Sidebar" = "Servidores na barra lateral";
+"Saved servers sit in the sidebar with their status. The eject button disconnects." = "Os servidores salvos ficam na barra lateral com seu status. O botão de ejetar desconecta.";
+"Passwords and key passphrases can be saved in your Keychain." = "Senhas e frases-senha de chaves podem ser salvas no Chaveiro.";
+"The Transfers list shows server copies with Cancel and Retry." = "A lista de transferências mostra as cópias com o servidor, com Cancelar e Tentar Novamente.";
+"Space previews a server file with Quick Look." = "Espaço mostra um arquivo do servidor na Visualização Rápida.";
+"Open in Terminal on a server folder starts an ssh session there." = "Abrir no Terminal em uma pasta do servidor inicia uma sessão ssh nela.";
+"Check for Updates finds new versions reliably." = "Buscar Atualizações encontra novas versões de forma confiável.";
+"Two Folder integration settings now follow the app language." = "Dois ajustes de integração de pastas agora seguem o idioma do app.";

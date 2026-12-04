@@ -1102,3 +1102,19 @@
 /* Settings › Folder integration */
 "Alternative: use Shark as the file viewer" = "代替方法：Shark をファイルビューアとして使用";
 "If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "上記のコマンドが機能しない場合、他のアプリの「フォルダで表示」や「表示」で、Shark が正しいフォルダを開き、項目を選択した状態になります。次回サインインするかアプリを再起動したときに有効になります。";
+
+/* What's New 1.1.0 */
+"Connect to SFTP Servers" = "SFTPサーバに接続";
+"Open a server with your existing SSH keys and settings. Choose Go › Connect to Server and type its address." = "既存のSSH鍵と設定でサーバを開けます。「移動」›「サーバへ接続」を選び、アドレスを入力します。";
+"Servers Work Like Folders" = "サーバをフォルダのように";
+"Browse, copy, drag, rename and delete on a server, in tabs and split panes." = "サーバ上でブラウズ、コピー、ドラッグ、名前変更、削除ができます。タブや分割表示でも使えます。";
+"Edit Server Files Directly" = "サーバのファイルを直接編集";
+"Open a server file in its app, and every save goes straight back to the server." = "サーバのファイルをアプリで開くと、保存するたびにサーバへ書き戻されます。";
+"Servers in the Sidebar" = "サイドバーにサーバ";
+"Saved servers sit in the sidebar with their status. The eject button disconnects." = "保存したサーバが状態とともにサイドバーに表示されます。取り出しボタンで切断します。";
+"Passwords and key passphrases can be saved in your Keychain." = "パスワードと鍵のパスフレーズをキーチェーンに保存できます。";
+"The Transfers list shows server copies with Cancel and Retry." = "転送リストにサーバとのコピーが表示され、キャンセルと再試行ができます。";
+"Space previews a server file with Quick Look." = "スペースキーでサーバのファイルをクイックルックできます。";
+"Open in Terminal on a server folder starts an ssh session there." = "サーバのフォルダで「ターミナルで開く」を選ぶと、そこでsshセッションが始まります。";
+"Check for Updates finds new versions reliably." = "「アップデートを確認」で新しいバージョンを確実に見つけます。";
+"Two Folder integration settings now follow the app language." = "フォルダ統合の2つの設定がアプリの言語に従うようになりました。";

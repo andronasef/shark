@@ -116,117 +116,90 @@ struct WhatsNewMockView: View {
 
     var body: some View {
         switch mock {
-        case .speed: speed
-        case .shortcuts: shortcuts
-        case .rename: rename
-        case .copyError: copyError
-        case .terminal: terminal
+        case .connect: connect
+        case .serverFolder: serverFolder
+        case .editRemote: editRemote
+        case .serversSidebar: serversSidebar
         }
     }
 
-    private var speed: some View {
+    private var connect: some View {
+        MockWindow(width: 360) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(L10n.text("Server Address:")).font(.system(size: 11, weight: .semibold))
+                Text(verbatim: "sftp://me@example.com")
+                    .font(.system(size: 11))
+                    .padding(.horizontal, 6).padding(.vertical, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 5).fill(.background))
+                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.accentColor, lineWidth: 1.5))
+                Text(L10n.text("Recent Servers:")).font(.system(size: 10)).foregroundStyle(.secondary)
+                MockFileRow(symbol: "server.rack", name: "me@example.com")
+                MockFileRow(symbol: "server.rack", name: "deploy@build-box")
+                HStack {
+                    Spacer()
+                    MockButton(title: L10n.text("Cancel"))
+                    MockButton(title: L10n.text("Connect"), prominent: true)
+                }
+            }
+        }
+    }
+
+    private var serverFolder: some View {
         MockWindow(width: 360) {
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(["IMG_0001.heic", "IMG_0002.heic", "IMG_0003.heic", "IMG_0004.heic"].enumerated()), id: \.offset) { index, name in
-                    MockFileRow(symbol: "photo", name: name)
-                        .padding(.horizontal, 4).padding(.vertical, 2)
-                        .background(RoundedRectangle(cornerRadius: 4).fill(index == 1 || index == 2 ? Color.accentColor.opacity(0.2) : .clear))
+                HStack(spacing: 4) {
+                    Image(systemName: "server.rack").foregroundStyle(Color.accentColor)
+                    Text(verbatim: "example.com  ›  site  ›  public").foregroundStyle(.secondary)
                 }
+                .font(.system(size: 10))
                 Divider()
-                HStack {
-                    Text(L10n.format("%d items", 50_000)).font(.system(size: 10)).foregroundStyle(.secondary)
-                    Spacer()
-                    Image(systemName: "bolt.fill").font(.system(size: 10)).foregroundStyle(Color.accentColor)
-                }
+                MockFileRow(symbol: "folder.fill", name: "images", trailing: "--")
+                MockFileRow(symbol: "doc.text", name: "index.html", trailing: "4 KB")
+                    .padding(.horizontal, 4).padding(.vertical, 2)
+                    .background(RoundedRectangle(cornerRadius: 4).fill(Color.accentColor.opacity(0.2)))
+                MockFileRow(symbol: "doc.text", name: "style.css", trailing: "2 KB")
             }
         }
     }
 
-    private var shortcuts: some View {
-        MockWindow(width: 340) {
-            VStack(spacing: 8) {
-                shortcutRow(L10n.text("New Tab"), key: "⌘T")
-                shortcutRow(L10n.text("New Folder"), key: L10n.text("Type Shortcut…"), recording: true)
-                shortcutRow(L10n.text("Rename"), key: "F2")
-                HStack {
-                    Spacer()
-                    MockButton(title: L10n.text("Restore Defaults"))
-                }
+    private var editRemote: some View {
+        HStack(spacing: 18) {
+            VStack(spacing: 6) {
+                Image(systemName: "doc.text.fill").font(.system(size: 40)).foregroundStyle(Color.accentColor)
+                Text(verbatim: "index.html").font(.system(size: 11))
+            }
+            VStack(spacing: 4) {
+                Image(systemName: "arrow.up.circle.fill").font(.system(size: 22)).foregroundStyle(.green)
+                Text(verbatim: "⌘S").font(.system(size: 10, weight: .medium)).foregroundStyle(.secondary)
+            }
+            VStack(spacing: 6) {
+                Image(systemName: "server.rack").font(.system(size: 40)).foregroundStyle(.secondary)
+                Text(verbatim: "example.com").font(.system(size: 11))
             }
         }
     }
 
-    private func shortcutRow(_ title: String, key: String, recording: Bool = false) -> some View {
-        HStack {
-            Text(title).font(.system(size: 11))
+    private var serversSidebar: some View {
+        MockWindow(width: 240) {
+            VStack(alignment: .leading, spacing: 7) {
+                Text(L10n.text("Servers")).font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
+                serverRow("example.com") { Image(systemName: "eject").foregroundStyle(.secondary) }
+                    .padding(.horizontal, 4).padding(.vertical, 2)
+                    .background(RoundedRectangle(cornerRadius: 4).fill(Color.accentColor.opacity(0.2)))
+                serverRow("build-box") { ProgressView().controlSize(.mini) }
+                serverRow("old-host") { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow) }
+            }
+        }
+    }
+
+    private func serverRow(_ name: String, @ViewBuilder status: () -> some View) -> some View {
+        HStack(spacing: 7) {
+            Image(systemName: "server.rack").foregroundStyle(Color.accentColor).frame(width: 16)
+            Text(verbatim: name).font(.system(size: 11))
             Spacer()
-            Text(verbatim: key)
-                .font(.system(size: 11).monospacedDigit())
-                .frame(minWidth: 90)
-                .padding(.vertical, 3)
-                .background(RoundedRectangle(cornerRadius: 5).fill(recording ? Color.accentColor.opacity(0.25) : Color.secondary.opacity(0.15)))
+            status().font(.system(size: 10))
         }
-    }
-
-    private var rename: some View {
-        VStack(spacing: 6) {
-            Image(systemName: "doc.text.fill").font(.system(size: 44)).foregroundStyle(Color.accentColor)
-            HStack(spacing: 0) {
-                Text(verbatim: "Quarterly ")
-                Text(verbatim: "Report").background(Color.accentColor.opacity(0.3))
-                Text(verbatim: ".pdf")
-            }
-            .font(.system(size: 12))
-            .padding(.horizontal, 6).padding(.vertical, 3)
-            .background(RoundedRectangle(cornerRadius: 4).fill(.background))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color.accentColor, lineWidth: 1.5))
-        }
-    }
-
-    private var copyError: some View {
-        MockWindow(width: 340) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 28)).foregroundStyle(.yellow)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(verbatim: "“Report.pdf”").font(.system(size: 12, weight: .semibold))
-                    ForEach([1.0, 0.7], id: \.self) { MockBar(fraction: $0) }
-                    HStack {
-                        Spacer()
-                        MockButton(title: L10n.text("OK"), prominent: true)
-                    }
-                    .padding(.top, 4)
-                }
-            }
-        }
-    }
-
-    private var terminal: some View {
-        HStack(spacing: 14) {
-            terminalDrawer.environment(\.colorScheme, .light)
-            terminalDrawer.environment(\.colorScheme, .dark)
-        }
-    }
-
-    private var terminalDrawer: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 5) {
-                Image(systemName: "terminal")
-                Text(L10n.text("Terminal")).fontWeight(.semibold)
-                Spacer()
-            }
-            .font(.system(size: 10))
-            .foregroundStyle(Color(nsColor: .textColor))
-            .padding(6)
-            Divider()
-            Text(verbatim: "~ % ls\nDesktop  Documents")
-                .font(.system(size: 10, design: .monospaced))
-                .foregroundStyle(Color(nsColor: .textColor))
-                .padding(6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .frame(width: 170)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
     }
 }
 

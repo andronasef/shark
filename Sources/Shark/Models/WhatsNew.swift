@@ -3,40 +3,45 @@ import Foundation
 /// The What's New sheet shown once after an update. Rewrite all of this before tagging each release
 /// (see AGENTS.md, "What's New sheet"): the top 5 highlights as pages, the rest as one list page.
 enum WhatsNew {
-    static let release = "1.0.0-alpha.7"
+    static let release = "1.1.0"
 
+    #if Sparkle
     static let pages: [WhatsNewPage] = [
-        WhatsNewPage(title: "Much Faster Shark",
-                     detail: "Huge folders open in seconds. Selecting, drag-selecting and showing the sidebar stay smooth.",
-                     mock: .speed),
-        WhatsNewPage(title: "Your Own Shortcuts",
-                     detail: "Change the key for any menu command in Settings › Shortcuts. Click a shortcut, then press the new keys.",
-                     mock: .shortcuts),
-        WhatsNewPage(title: "Smoother Renaming",
-                     detail: "Arrow keys and mouse selection work inside the rename box, and clicking away saves the new name.",
-                     mock: .rename),
-        WhatsNewPage(title: "Safer Copying",
-                     detail: "If a file can’t be read, the copy stops with an error instead of quietly leaving it out.",
-                     mock: .copyError),
-        WhatsNewPage(title: "Terminal Matches Your Theme",
-                     detail: "The terminal drawer is light in light mode and dark in dark mode, so its header is always readable.",
-                     mock: .terminal),
+        WhatsNewPage(title: "Connect to SFTP Servers",
+                     detail: "Open a server with your existing SSH keys and settings. Choose Go › Connect to Server and type its address.",
+                     mock: .connect),
+        WhatsNewPage(title: "Servers Work Like Folders",
+                     detail: "Browse, copy, drag, rename and delete on a server, in tabs and split panes.",
+                     mock: .serverFolder),
+        WhatsNewPage(title: "Edit Server Files Directly",
+                     detail: "Open a server file in its app, and every save goes straight back to the server.",
+                     mock: .editRemote),
+        WhatsNewPage(title: "Servers in the Sidebar",
+                     detail: "Saved servers sit in the sidebar with their status. The eject button disconnects.",
+                     mock: .serversSidebar),
     ]
 
     /// Smaller user-visible additions, listed on the final page. One short line each.
     static let alsoNew: [String] = [
-        "Settings has four tabs instead of six, with each mouse option beside the feature it changes.",
-        "About and Feedback links moved to the Help menu.",
+        "Passwords and key passphrases can be saved in your Keychain.",
+        "The Transfers list shows server copies with Cancel and Retry.",
+        "Space previews a server file with Quick Look.",
+        "Open in Terminal on a server folder starts an ssh session there.",
     ]
 
     /// User-visible fixes, listed on the final page.
     static let fixed: [String] = [
-        "Clicking empty space in icon view deselects at once.",
-        "A long name’s rename box no longer hides under the next row.",
-        "Pasting into a folder opened through a symbolic link no longer asks to replace a file with itself.",
-        "The command palette shows the right keys for Desktop, Split View and Copy Path.",
-        "The gallery filmstrip selects on the first click, without a delay.",
+        "Check for Updates finds new versions reliably.",
+        "Two Folder integration settings now follow the app language.",
     ]
+    #else
+    // Server support is only in the direct download, so the App Store build lists its fixes only.
+    static let pages: [WhatsNewPage] = []
+    static let alsoNew: [String] = []
+    static let fixed: [String] = [
+        "Two Folder integration settings now follow the app language.",
+    ]
+    #endif
 }
 
 struct WhatsNewPage: Identifiable {
@@ -49,5 +54,5 @@ struct WhatsNewPage: Identifiable {
 
 /// One small drawn illustration per page, rendered by `WhatsNewMockView`.
 enum WhatsNewMock {
-    case speed, shortcuts, rename, copyError, terminal
+    case connect, serverFolder, editRemote, serversSidebar
 }

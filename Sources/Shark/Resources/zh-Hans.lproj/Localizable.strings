@@ -1102,3 +1102,19 @@
 /* Settings › Folder integration */
 "Alternative: use Shark as the file viewer" = "替代方案：将 Shark 用作文件查看器";
 "If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "如果上述命令无效，这会让其他应用中的“在文件夹中显示”和“显示”在正确的文件夹中打开 Shark，并选中该项目。下次登录或重新启动应用后生效。";
+
+/* What's New 1.1.0 */
+"Connect to SFTP Servers" = "连接 SFTP 服务器";
+"Open a server with your existing SSH keys and settings. Choose Go › Connect to Server and type its address." = "使用你现有的 SSH 密钥和设置打开服务器。选取“前往”›“连接服务器”，然后输入地址。";
+"Servers Work Like Folders" = "像文件夹一样使用服务器";
+"Browse, copy, drag, rename and delete on a server, in tabs and split panes." = "在服务器上浏览、拷贝、拖移、重命名和删除，标签页和分屏中都可以。";
+"Edit Server Files Directly" = "直接编辑服务器文件";
+"Open a server file in its app, and every save goes straight back to the server." = "在应用中打开服务器文件，每次存储都会直接传回服务器。";
+"Servers in the Sidebar" = "边栏中的服务器";
+"Saved servers sit in the sidebar with their status. The eject button disconnects." = "已存储的服务器会连同状态显示在边栏中。点按推出按钮即可断开连接。";
+"Passwords and key passphrases can be saved in your Keychain." = "密码和密钥口令可以存储在钥匙串中。";
+"The Transfers list shows server copies with Cancel and Retry." = "传输列表会显示与服务器之间的拷贝，并可取消和重试。";
+"Space previews a server file with Quick Look." = "按空格键可用快速查看预览服务器文件。";
+"Open in Terminal on a server folder starts an ssh session there." = "在服务器文件夹上选择“在终端中打开”会在那里启动 ssh 会话。";
+"Check for Updates finds new versions reliably." = "“检查更新”能可靠地找到新版本。";
+"Two Folder integration settings now follow the app language." = "两项文件夹集成设置现在跟随应用语言。";

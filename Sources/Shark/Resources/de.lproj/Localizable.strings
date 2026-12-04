@@ -1102,3 +1102,19 @@
 /* Settings › Folder integration */
 "Alternative: use Shark as the file viewer" = "Alternative: Shark als Dateibetrachter verwenden";
 "If the commands above do not work, this makes “Show in Folder” and “Reveal” from other apps open Shark on the right folder with the item selected. It takes effect the next time you sign in or restart apps." = "Wenn die obigen Befehle nicht funktionieren, öffnen „In Ordner anzeigen“ und „Anzeigen“ aus anderen Apps Shark im richtigen Ordner mit ausgewähltem Objekt. Wirksam ab der nächsten Anmeldung oder dem nächsten Neustart der Apps.";
+
+/* What's New 1.1.0 */
+"Connect to SFTP Servers" = "Mit SFTP-Servern verbinden";
+"Open a server with your existing SSH keys and settings. Choose Go › Connect to Server and type its address." = "Öffne einen Server mit deinen vorhandenen SSH-Schlüsseln und Einstellungen. Wähle Gehe zu › Mit Server verbinden und gib die Adresse ein.";
+"Servers Work Like Folders" = "Server wie Ordner";
+"Browse, copy, drag, rename and delete on a server, in tabs and split panes." = "Durchsuche, kopiere, ziehe, benenne um und lösche auf einem Server – in Tabs und geteilten Ansichten.";
+"Edit Server Files Directly" = "Serverdateien direkt bearbeiten";
+"Open a server file in its app, and every save goes straight back to the server." = "Öffne eine Serverdatei in ihrer App, und jedes Sichern geht direkt zurück auf den Server.";
+"Servers in the Sidebar" = "Server in der Seitenleiste";
+"Saved servers sit in the sidebar with their status. The eject button disconnects." = "Gesicherte Server stehen mit ihrem Status in der Seitenleiste. Die Auswurftaste trennt die Verbindung.";
+"Passwords and key passphrases can be saved in your Keychain." = "Passwörter und Schlüssel-Passphrasen können im Schlüsselbund gesichert werden.";
+"The Transfers list shows server copies with Cancel and Retry." = "Die Übertragungsliste zeigt Serverkopien mit Abbrechen und Wiederholen.";
+"Space previews a server file with Quick Look." = "Die Leertaste zeigt eine Serverdatei in der Übersicht.";
+"Open in Terminal on a server folder starts an ssh session there." = "Im Terminal öffnen startet bei einem Serverordner eine ssh-Sitzung in diesem Ordner.";
+"Check for Updates finds new versions reliably." = "Nach Updates suchen findet neue Versionen zuverlässig.";
+"Two Folder integration settings now follow the app language." = "Zwei Einstellungen zur Ordnerintegration folgen jetzt der App-Sprache.";
