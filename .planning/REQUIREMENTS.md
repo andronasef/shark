@@ -85,6 +85,16 @@ Every requirement below is authorized current scope, including Group 3. Details 
 - [x] **SERVER-01**: Go > Connect to Server… opens a native address/recent-server window and delegates validated smb/afp/nfs addresses to macOS; mounted volumes appear through existing notifications.
 - [x] **SERVER-02**: Recent servers persist without credentials, unsupported/invalid addresses get an explanation, and Shark implements no network protocol stack.
 
+### SFTP connections (SFTP) — added 2026-12-04 from GitHub #1, before 1.1.0
+
+Engine decision (user, 2026-12-04): run macOS's own OpenSSH (`/usr/bin/sftp`/`ssh`), no SSH library. SFTP is available in DMG/Homebrew builds; the sandboxed App Store build hides it honestly. This replaces SERVER-02's "no network protocol stack" for SFTP only; SMB/AFP/NFS stay delegated to macOS.
+
+- [ ] **SFTP-01**: Connect to Server accepts `sftp://[user@]host[:port][/path]` and ~/.ssh/config Host aliases; connections use the system OpenSSH so ssh config, keys, ssh-agent and known_hosts apply; password/passphrase and new/changed host-key prompts are shown natively and never stored in plain text.
+- [ ] **SFTP-02**: A tab or split pane browses a remote folder like a local one (listing, sort, navigation, path bar, tabs); opening or refreshing a remote folder always reads the server's current state, with no stale listing cache.
+- [ ] **SFTP-03**: Files and folders copy and move between local and remote panes in both directions by drag and by copy/paste, with progress, cancel and the shared collision choices; remote rename, new folder and delete (permanent, confirmed) work.
+- [ ] **SFTP-04**: Opening a remote file opens it in its default macOS app without extra prompts; saving it there uploads the change back automatically, and each open fetches a fresh copy.
+- [ ] **SFTP-05**: Recent/saved SFTP servers appear in Connect to Server and the sidebar and can be disconnected; authentication failures, host-key mismatches and dropped connections get clear messages and a reconnect path.
+
 ### Quick Actions (QUICK)
 
 - [x] **QUICK-01**: Applicable image selections offer working Rotate and Convert Image actions through public native facilities, preserving originals for derived output with safe collision handling.
@@ -94,12 +104,12 @@ Every requirement below is authorized current scope, including Group 3. Details 
 ### Grouping (GROUP)
 
 - [x] **GROUP-01**: List and icon views offer Group By Kind / Date / None with useful stable headers and ordinary sorting inside groups.
-- [ ] **GROUP-02**: Selection, keyboard/range navigation, file actions and large-directory responsiveness remain correct across grouped views and mode changes.
+- [x] **GROUP-02**: Selection, keyboard/range navigation, file actions and large-directory responsiveness remain correct across grouped views and mode changes.
 
 ### Smart Folders (SMART)
 
 - [x] **SMART-01**: Users can save the current deep search's name, query, scope and Name only setting and reopen it as a live search from persistent sidebar entries.
-- [ ] **SMART-02**: Users can rename/remove saved definitions without deleting matching files; missing scopes and empty results are explained, and no unimplemented Finder .savedSearch compatibility is claimed.
+- [x] **SMART-02**: Users can rename/remove saved definitions without deleting matching files; missing scopes and empty results are explained, and no unimplemented Finder .savedSearch compatibility is claimed.
 
 ### AirDrop (AIR)
 
@@ -176,16 +186,21 @@ No capability from the three authorized groups is deferred. Git badges and an in
 | QUICK-02 | Phase 21 | Done |
 | QUICK-03 | Phase 21 | Done |
 | GROUP-01 | Phase 22 | Done |
-| GROUP-02 | Phase 22 | Pending |
+| GROUP-02 | Phase 22 | Done |
 | SMART-01 | Phase 22 | Done |
-| SMART-02 | Phase 22 | Pending |
+| SMART-02 | Phase 22 | Done |
 | AIR-01 | Phase 22 | Done |
 | PRINT-01 | Phase 22 | Done |
 | PRINT-02 | Phase 22 | Done |
 | SERVICE-01 | Phase 22 | Done |
 | SERVICE-02 | Phase 22 | Done |
+| SFTP-01 | Phase 23 | Pending |
+| SFTP-02 | Phase 23 | Pending |
+| SFTP-03 | Phase 23 | Pending |
+| SFTP-04 | Phase 23 | Pending |
+| SFTP-05 | Phase 23 | Pending |
 
-**Coverage:** 47 requirements; 47 mapped exactly once; 0 unmapped. All Pending at initialization.
+**Coverage:** 52 requirements (47 + 5 SFTP added 2026-12-04); 52 mapped exactly once; 0 unmapped. All Pending at initialization.
 
 ---
 *Last updated: 2026-11-06 after authorized all-group milestone definition.*

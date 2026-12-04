@@ -31,7 +31,8 @@ Every phase includes its meaningful tests, native UI inspection, Help/catalog/ch
 
 - [x] **Phase 20: Navigation, Places and Cloud** — iCloud (was 17), Recents and configurable places (20), spring-loaded navigation (23), Connect to Server (25), plus Phase 19's live recheck.
 - [x] **Phase 21: File Operations, Info and Quick Actions** — Transfer progress and controls (21), aliases and symlinks (22), Get Info and batch metadata (24), Quick Actions (26).
-- [ ] **Phase 22: Views, Search and System Integration** — Group By (27), Smart Folders (28), direct AirDrop (29), Print (30), Services (31).
+- [x] **Phase 22: Views, Search and System Integration** — Group By (27), Smart Folders (28), direct AirDrop (29), Print (30), Services (31).
+- [ ] **Phase 23: Network Connections: SFTP**
 
 ## Phase Details
 
@@ -212,7 +213,7 @@ Plans:
     1. The real system Services menu receives selected file URLs through the responder chain/pasteboard and can invoke applicable installed Services.
     2. Availability tracks selection/focus without breaking copy, ordinary text selection or keyboard behavior; unavailable local Services verification is reported honestly.
 
-**Plans**: TBD
+**Plans**: none recorded. Implemented and reviewed directly (75f0092 Group By, 96d6f55 group-aware keyboard/marquee, 453c21b Smart Folders, 3ec4d56 AirDrop/Print/Services, e3c22ba/7449e0d AirDrop page) and shipped in 1.0.0-alpha.5–7. Marked complete 2026-12-04 from source inspection, not a fresh verification run.
 **UI hint**: yes
 
 ## Progress
@@ -229,8 +230,25 @@ Plans:
 | 19. Real Finder Tags | v2.1 | 1/1 | Complete (live recheck pending, carried to 20) | 2026-11-29 |
 | 20. Navigation, Places and Cloud | v2.1 | 0/TBD | Not started | - |
 | 21. File Operations, Info and Quick Actions | v2.1 | 0/TBD | Not started | - |
-| 22. Views, Search and System Integration | v2.1 | 0/TBD | Not started | - |
+| 22. Views, Search and System Integration | v2.1 | - | Complete (built outside phase flow; shipped alpha.5–7) | 2026-12-02 |
 
 ## Completion Gate
 
 After every phase passes, run the autonomous milestone lifecycle: audit all 47 requirements and cross-feature integrations; resolve or explicitly report gaps; complete/archive only genuinely verified work; cleanup only under the workflow's applicable approval rules. No public release actions. Full Swift build/test, website build, native UI checks and desktop/mobile features-page checks are required evidence, with system/account/human limits recorded rather than fabricated.
+
+### Phase 23: Network Connections: SFTP
+
+**Goal**: Users can open an SFTP server in a tab or split pane, move files both ways and edit remote files in their usual apps, using their existing SSH setup. Last feature before 1.1.0 (GitHub #1).
+**Depends on**: Phase 22
+**Requirements**: SFTP-01, SFTP-02, SFTP-03, SFTP-04, SFTP-05
+**Engine**: system OpenSSH (`/usr/bin/sftp`, `ssh`), no new dependency; DMG/Homebrew builds only, App Store build hides SFTP.
+**Success Criteria**:
+  1. `sftp://user@host/path` or an ~/.ssh/config alias connects with the user's keys/agent/config; first-connect host keys and passwords are asked natively; a changed host key is refused with an explanation.
+  2. One pane shows a remote folder, the other a local one; listing, sorting, navigation, path bar and tabs work, and every open/refresh reflects the server's current contents.
+  3. Drag and copy/paste transfer files and folders both directions with progress, cancel and Replace/Keep Both/Skip; remote rename, new folder and confirmed permanent delete work.
+  4. Double-clicking a remote file opens a fresh copy in its default app; each save there uploads back without prompts; failures are reported.
+  5. Recent servers persist without secrets; disconnect, dropped connections and auth failures are clear and recoverable; App Store build shows no SFTP entry points.
+  6. PRODUCT.md, Help (MouseHelp.zones if mouse bindings change), features catalog, CHANGELOG and all 8 Localizable.strings are updated; swift test passes; verified against a real local sshd.
+
+**Plans**: TBD
+**UI hint**: yes
