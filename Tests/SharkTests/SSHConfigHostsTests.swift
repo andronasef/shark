@@ -31,5 +31,14 @@ final class SSHConfigHostsTests: XCTestCase {
         XCTAssertEqual(hosts.count, 200)
         XCTAssertEqual(hosts.first, "server000")
     }
+
+    /// UI-SPEC backstop: 200 hosts plus wildcard patterns yield exactly the 200 names.
+    func testTwoHundredHosts() {
+        let names = (1...200).map { String(format: "srv-%03d", $0) }
+        let text = names.map { "Host \($0)\n  HostName \($0).example.com\n" }.joined() + "Host *\n  ServerAliveInterval 30\nHost *.internal\n  User ops\n"
+        let hosts = SSHConfigHosts.hosts(in: text)
+        XCTAssertEqual(hosts, names)
+        XCTAssertFalse(hosts.contains { $0.contains("*") })
+    }
 }
 #endif

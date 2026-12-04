@@ -624,5 +624,27 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: outside.appendingPathComponent("precious.txt"), encoding: .utf8), "keep")
         XCTAssertFalse(FileUndoService.shared.canUndo)
     }
+
+    /// UI-SPEC backstop: a 100,000-entry folder lists completely through one `ls -la`.
+    /// Slow to set up, so it runs only with SHARK_LARGE_SFTP=1.
+    func testLargeFolderListing() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SHARK_LARGE_SFTP"] == "1", "Set SHARK_LARGE_SFTP=1 to run the 100k-entry listing")
+        let count = 100_000
+        let dir = fixture.root.appendingPathComponent("large")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for i in 0..<count {
+            XCTAssertTrue(FileManager.default.createFile(atPath: dir.appendingPathComponent("f\(i).txt").path, contents: nil))
+        }
+
+        let started = Date()
+        let nav = NavigationState(initialURL: location(dir.path).url)
+        await nav.reloadCurrentDirectory()
+        let elapsed = Date().timeIntervalSince(started)
+        print("SHARK_LARGE_SFTP: listed \(nav.items.count) entries in \(String(format: "%.2f", elapsed)) s")
+
+        XCTAssertNil(nav.errorMessage)
+        XCTAssertFalse(nav.isLoading)
+        XCTAssertEqual(nav.items.count, count)
+    }
 }
 #endif
