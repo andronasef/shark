@@ -1041,3 +1041,9 @@
 "Drag files here to upload them, or create a new folder." = "ここにファイルをドラッグしてアップロードするか、新規フォルダを作成します。";
 "Reconnect" = "再接続";
 "%@ — %@" = "%@ — %@";
+"Uploading “%@” to %@" = "「%@」を%@にアップロード中";
+"Uploading %d items to %@" = "%d項目を%@にアップロード中";
+"Uploading…" = "アップロード中…";
+"Waiting for other transfers" = "ほかの転送を待機中";
+"Retry" = "再試行";
+"Dismiss" = "閉じる";

@@ -230,6 +230,15 @@ actor SFTPService {
         return LsParser.parse(output, in: location, showHidden: showHidden)
     }
 
+    // MARK: Transfers
+
+    /// Copies a Mac file or folder to the exact server path `remote` (which must not exist yet, or sftp
+    /// would put the item inside it). `-r` takes folders, `-p` keeps modes and modified times.
+    func upload(_ local: URL, to remote: SFTPLocation) async throws {
+        _ = try await runBatch(["put -r -p " + (try SFTPBatch.quote(local.path)) + " " + (try SFTPBatch.quote(remote.path))],
+                               on: remote.server)
+    }
+
     // MARK: Terminal
 
     /// What the remote shell runs for Open in Terminal. The path is untrusted, so it goes through the one

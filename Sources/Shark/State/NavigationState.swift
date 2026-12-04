@@ -1258,6 +1258,18 @@ public final class NavigationState {
     /// Paste and drop share this: conflicts are put to the user, and whatever got done is one undo step.
     @discardableResult
     private func transfer(_ urls: [URL], to directory: URL, mode: TransferMode, failureTitle: String) async -> TransferResult {
+#if Sparkle
+        // Anything that touches a server goes through its own engine. Remote work stays out of Undo (UI-SPEC section 8).
+        if !directory.isFileURL || urls.contains(where: { !$0.isFileURL }) {
+            let result = await SFTPTransfers.shared.run(urls, to: directory, mode: mode, resolve: { [weak self] prompt in
+                await self?.askCollision(prompt) ?? (.stop, false)
+            })
+            if let error = result.error {
+                operationError = L10n.format("%@ failed: %@", L10n.text(failureTitle), error.localizedDescription)
+            }
+            return result
+        }
+#endif
         var operation: TransferOperation?
         if mode == .copy {
             let title = urls.count == 1 ? L10n.format("Copying “%@”", L10n.literal(urls[0].lastPathComponent)) : L10n.format("Copying %d items", urls.count)

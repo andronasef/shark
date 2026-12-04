@@ -16,41 +16,55 @@ public final class FileClipboardService {
 
     public private(set) var items: Set<URL> = []
     public private(set) var mode: ClipboardMode = .copy
+    /// The system pasteboard's change count right after remote items were copied. Remote items stay on this
+    /// internal clipboard only (never written to the pasteboard), so another copy anywhere ends them.
+    private var remoteChangeCount: Int?
 
     public init() {}
 
-    public func cut(_ urls: [URL]) {
-        let normalized = urls.map { $0.standardizedFileURL }
+    public func cut(_ urls: [URL]) { set(urls, mode: .cut) }
+
+    public func copy(_ urls: [URL]) { set(urls, mode: .copy) }
+
+    private func set(_ urls: [URL], mode: ClipboardMode) {
+        let normalized = urls.map { $0.isFileURL ? $0.standardizedFileURL : $0 }
         self.items = Set(normalized)
-        self.mode = .cut
-        syncToSystemPasteboard(urls: normalized, isCut: true)
+        self.mode = mode
+        if normalized.contains(where: { !$0.isFileURL }) {
+            NSPasteboard.general.clearContents()
+            remoteChangeCount = NSPasteboard.general.changeCount
+        } else {
+            remoteChangeCount = nil
+            syncToSystemPasteboard(urls: normalized, isCut: mode == .cut)
+        }
     }
 
-    public func copy(_ urls: [URL]) {
-        let normalized = urls.map { $0.standardizedFileURL }
-        self.items = Set(normalized)
-        self.mode = .copy
-        syncToSystemPasteboard(urls: normalized, isCut: false)
+    /// The user copied something else since the remote items were copied.
+    private var remoteItemsExpired: Bool {
+        guard let remoteChangeCount else { return false }
+        return remoteChangeCount != NSPasteboard.general.changeCount
     }
 
     public func isCut(_ url: URL) -> Bool {
-        guard mode == .cut else { return false }
-        return items.contains(url.standardizedFileURL)
+        guard mode == .cut, !remoteItemsExpired else { return false }
+        return items.contains(url.isFileURL ? url.standardizedFileURL : url)
     }
 
     public func clear() {
         items.removeAll()
         mode = .copy
+        remoteChangeCount = nil
         NSPasteboard.general.clearContents()
     }
 
     public var hasItemsToPaste: Bool {
-        if !items.isEmpty { return true }
+        if !items.isEmpty, !remoteItemsExpired { return true }
         return readSystemPasteboardURLs() != nil
     }
 
     /// Reads URLs from either internal state or system pasteboard
     public func getPasteableURLs() -> (urls: [URL], mode: ClipboardMode)? {
+        if remoteItemsExpired { items.removeAll(); remoteChangeCount = nil }
         if !items.isEmpty {
             return (Array(items), mode)
         }

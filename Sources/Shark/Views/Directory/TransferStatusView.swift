@@ -3,13 +3,27 @@ import SwiftUI
 /// One running copy as the UI sees it: the control plus a snapshot refreshed while it runs.
 @Observable @MainActor
 public final class TransferOperation: Identifiable {
+    /// Where the bytes go: a copy on this Mac, or to, from or inside a server.
+    enum Kind { case local, upload, download, move }
+    enum Phase: Equatable { case running, queued, failed(String) }
+
     public let id = UUID()
     let control: TransferControl
+    let kind: Kind
+    var phase: Phase = .running
     var snapshot: TransferControl.Snapshot
+    /// A failed row's Retry runs the same job again.
+    @ObservationIgnored var retry: (() -> Void)?
+    /// Stops the job behind a remote row; local copies stop through `control` alone.
+    @ObservationIgnored var onCancel: (() -> Void)?
     @ObservationIgnored private var poll: Task<Void, Never>?
 
-    init(control: TransferControl) {
+    /// sftp cannot pause, so only copies on this Mac offer it.
+    var isPausable: Bool { kind == .local }
+
+    init(control: TransferControl, kind: Kind = .local) {
         self.control = control
+        self.kind = kind
         snapshot = control.snapshot
         poll = Task { [weak self] in
             while !Task.isCancelled {
@@ -21,11 +35,20 @@ public final class TransferOperation: Identifiable {
     }
 
     func finish() { poll?.cancel() }
+    /// Set by the engine that owns a failed row; removes it.
+    @ObservationIgnored var onDismiss: (() -> Void)?
+    func dismiss() { onDismiss?() }
     func togglePause() { control.setPaused(!snapshot.isPaused); snapshot = control.snapshot }
-    func cancel() { control.cancel(); control.setPaused(false) }
+    func cancel() { control.cancel(); control.setPaused(false); onCancel?() }
 
     /// "12 MB of 40 MB · 3 MB/s · 9 s left"; speed and time stay out until there is something true to say.
     var detail: String {
+        switch phase {
+        case .queued: return L10n.text("Waiting for other transfers")
+        case .failed(let reason): return reason
+        case .running: break
+        }
+        if kind == .upload { return L10n.text("Uploading…") }
         let bytes = ByteCountFormatter()
         // The total is measured beside the copy; until it lands there is no "of" to show.
         let known = snapshot.total > 0
@@ -50,10 +73,15 @@ struct TransferStatusView: View {
     @State private var showingList = false
 
     var body: some View {
-        if let first = transfers.first(where: { $0.snapshot.elapsed >= 1 }) {
+        // A waiting or failed remote row is news at once; a running copy only after a moment.
+        if let first = transfers.first(where: { $0.snapshot.elapsed >= 1 || $0.phase != .running }) {
             Button { showingList.toggle() } label: {
                 HStack(spacing: 6) {
-                    ProgressView(value: first.snapshot.total > 0 ? first.snapshot.fraction : nil).progressViewStyle(.linear).frame(width: 70).controlSize(.mini)
+                    if case .failed = first.phase {
+                        Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 12)).foregroundStyle(.orange)
+                    } else if first.phase == .running {
+                        ProgressView(value: first.snapshot.total > 0 ? first.snapshot.fraction : nil).progressViewStyle(.linear).frame(width: 70).controlSize(.mini)
+                    }
                     Text(first.detail).font(.system(size: 11)).foregroundColor(.secondary)
                 }
             }
@@ -63,13 +91,25 @@ struct TransferStatusView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(transfers) { op in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(op.control.title).font(.system(size: 12, weight: .medium))
-                            ProgressView(value: op.snapshot.total > 0 ? op.snapshot.fraction : nil).progressViewStyle(.linear)
+                            Text(op.control.title).font(.system(size: 12, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                            if op.phase == .running {
+                                ProgressView(value: op.snapshot.total > 0 ? op.snapshot.fraction : nil).progressViewStyle(.linear)
+                            }
                             HStack {
+                                if case .failed = op.phase {
+                                    Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(.orange)
+                                }
                                 Text(op.detail).font(.system(size: 11)).foregroundColor(.secondary)
                                 Spacer()
-                                Button(op.snapshot.isPaused ? L10n.text("Resume") : L10n.text("Pause")) { op.togglePause() }
-                                Button(L10n.text("Cancel")) { op.cancel() }
+                                if case .failed = op.phase {
+                                    if let retry = op.retry { Button(L10n.text("Retry")) { retry() } }
+                                    Button(L10n.text("Dismiss")) { op.dismiss() }
+                                } else {
+                                    if op.isPausable {
+                                        Button(op.snapshot.isPaused ? L10n.text("Resume") : L10n.text("Pause")) { op.togglePause() }
+                                    }
+                                    Button(L10n.text("Cancel")) { op.cancel() }
+                                }
                             }
                             .controlSize(.small)
                         }

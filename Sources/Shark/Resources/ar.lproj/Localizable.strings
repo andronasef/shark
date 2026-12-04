@@ -1041,3 +1041,9 @@
 "Drag files here to upload them, or create a new folder." = "اسحب الملفات إلى هنا لرفعها، أو أنشئ مجلدًا جديدًا.";
 "Reconnect" = "إعادة الاتصال";
 "%@ — %@" = "%@ — %@";
+"Uploading “%@” to %@" = "رفع «%@» إلى %@";
+"Uploading %d items to %@" = "رفع %d عناصر إلى %@";
+"Uploading…" = "جارٍ الرفع…";
+"Waiting for other transfers" = "في انتظار عمليات النقل الأخرى";
+"Retry" = "إعادة المحاولة";
+"Dismiss" = "تجاهل";

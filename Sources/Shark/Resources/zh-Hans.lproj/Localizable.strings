@@ -1041,3 +1041,9 @@
 "Drag files here to upload them, or create a new folder." = "将文件拖到此处上传，或新建文件夹。";
 "Reconnect" = "重新连接";
 "%@ — %@" = "%@ — %@";
+"Uploading “%@” to %@" = "正在将“%@”上传到 %@";
+"Uploading %d items to %@" = "正在将 %d 个项目上传到 %@";
+"Uploading…" = "正在上传…";
+"Waiting for other transfers" = "正在等待其他传输";
+"Retry" = "重试";
+"Dismiss" = "忽略";

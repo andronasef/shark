@@ -1041,3 +1041,9 @@
 "Drag files here to upload them, or create a new folder." = "Drag files here to upload them, or create a new folder.";
 "Reconnect" = "Reconnect";
 "%@ — %@" = "%@ — %@";
+"Uploading “%@” to %@" = "Uploading “%@” to %@";
+"Uploading %d items to %@" = "Uploading %d items to %@";
+"Uploading…" = "Uploading…";
+"Waiting for other transfers" = "Waiting for other transfers";
+"Retry" = "Retry";
+"Dismiss" = "Dismiss";

@@ -1041,3 +1041,9 @@
 "Drag files here to upload them, or create a new folder." = "Ziehe Dateien hierher, um sie hochzuladen, oder lege einen neuen Ordner an.";
 "Reconnect" = "Erneut verbinden";
 "%@ — %@" = "%@ — %@";
+"Uploading “%@” to %@" = "„%@“ wird auf %@ hochgeladen";
+"Uploading %d items to %@" = "%d Objekte werden auf %@ hochgeladen";
+"Uploading…" = "Wird hochgeladen …";
+"Waiting for other transfers" = "Warten auf andere Übertragungen";
+"Retry" = "Erneut versuchen";
+"Dismiss" = "Ausblenden";
