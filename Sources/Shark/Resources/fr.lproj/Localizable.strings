@@ -1091,3 +1091,8 @@
 "Preparing preview of “%@”" = "Préparation de l’aperçu de « %@ »";
 "Too large to preview (over 50 MB). Open it to view." = "Trop volumineux pour l’aperçu (plus de 50 Mo). Ouvrez-le pour le voir.";
 "Servers" = "Serveurs";
+"Disconnect" = "Se déconnecter";
+"Disconnect from “%@”" = "Se déconnecter de « %@ »";
+"Disconnect from “%@”?" = "Se déconnecter de « %@ » ?";
+"Transfers in progress will be cancelled." = "Les transferts en cours seront annulés.";
+"Remove from Servers" = "Retirer des serveurs";

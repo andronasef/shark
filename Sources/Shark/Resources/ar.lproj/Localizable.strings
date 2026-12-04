@@ -1091,3 +1091,8 @@
 "Preparing preview of “%@”" = "جارٍ تجهيز المعاينة لـ «%@»";
 "Too large to preview (over 50 MB). Open it to view." = "كبير جدًا للمعاينة (أكثر من 50 ميغابايت). افتحه لعرضه.";
 "Servers" = "الخوادم";
+"Disconnect" = "قطع الاتصال";
+"Disconnect from “%@”" = "قطع الاتصال بـ «%@»";
+"Disconnect from “%@”?" = "هل تريد قطع الاتصال بـ «%@»؟";
+"Transfers in progress will be cancelled." = "سيتم إلغاء عمليات النقل الجارية.";
+"Remove from Servers" = "إزالة من الخوادم";

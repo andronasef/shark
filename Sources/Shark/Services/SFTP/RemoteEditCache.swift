@@ -173,6 +173,7 @@ final class RemoteEditCache {
         if let old = entry.notUploaded { transfers.drop(old); entry.notUploaded = nil }
         let title = L10n.format("Uploading “%@” to %@", L10n.literal(entry.name), entry.location.server.displayName)
         let row = TransferOperation(control: TransferControl(title: title), kind: .upload)
+        row.serverKey = SFTPTransfers.key(for: entry.location.server)
         transfers.adopt(row)
         do {
             // The server's copy may have moved on since this one was opened (T-23-32).

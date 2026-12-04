@@ -1091,3 +1091,8 @@
 "Preparing preview of “%@”" = "Preparing preview of “%@”";
 "Too large to preview (over 50 MB). Open it to view." = "Too large to preview (over 50 MB). Open it to view.";
 "Servers" = "Servers";
+"Disconnect" = "Disconnect";
+"Disconnect from “%@”" = "Disconnect from “%@”";
+"Disconnect from “%@”?" = "Disconnect from “%@”?";
+"Transfers in progress will be cancelled." = "Transfers in progress will be cancelled.";
+"Remove from Servers" = "Remove from Servers";

@@ -1091,3 +1091,8 @@
 "Preparing preview of “%@”" = "正在准备“%@”的预览";
 "Too large to preview (over 50 MB). Open it to view." = "文件过大,无法预览(超过 50 MB)。请打开查看。";
 "Servers" = "服务器";
+"Disconnect" = "断开连接";
+"Disconnect from “%@”" = "断开与“%@”的连接";
+"Disconnect from “%@”?" = "要断开与“%@”的连接吗？";
+"Transfers in progress will be cancelled." = "正在进行的传输将被取消。";
+"Remove from Servers" = "从服务器中移除";

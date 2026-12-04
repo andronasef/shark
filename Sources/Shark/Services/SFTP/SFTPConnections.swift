@@ -1,4 +1,5 @@
 #if Sparkle
+import AppKit
 import Foundation
 import Observation
 
@@ -48,9 +49,26 @@ final class SFTPConnections {
     }
 
     /// The user chose Disconnect: ssh exits, and panes on this server show Disconnected until they reconnect.
-    func disconnect(_ server: SFTPServer) async {
+    /// While transfers to the server run it asks first (`confirm`, an alert by default); they are then cancelled,
+    /// partial files included, before the connection closes. Returns false when the user said no.
+    @discardableResult
+    func disconnect(_ server: SFTPServer, confirm: @MainActor (SFTPServer) -> Bool = SFTPConnections.askToDisconnect) async -> Bool {
+        if SFTPTransfers.shared.hasRunning(on: server), !confirm(server) { return false }
+        await SFTPTransfers.shared.cancelAll(on: server)
         await SFTPService.shared.disconnect(server)
         states[server] = .disconnected(byUser: true)
+        return true
+    }
+
+    /// Cancel is the default and Esc; Disconnect is the destructive choice.
+    static func askToDisconnect(_ server: SFTPServer) -> Bool {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.format("Disconnect from “%@”?", L10n.literal(server.displayName))
+        alert.informativeText = L10n.text("Transfers in progress will be cancelled.")
+        alert.addButton(withTitle: L10n.text("Cancel"))
+        alert.addButton(withTitle: L10n.text("Disconnect")).hasDestructiveAction = true
+        return alert.runModal() == .alertSecondButtonReturn
     }
 
     /// The Cancel button of the Connecting state.

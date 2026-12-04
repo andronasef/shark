@@ -23,6 +23,34 @@ enum ServerRowLabel {
     }
 
     static func rowID(_ server: SFTPServer) -> String { "Servers:\(server.destination):\(server.effectivePort)" }
+
+    /// What the fixed trailing slot of a row shows for a connection state.
+    enum Slot: Equatable {
+        case empty, spinner, eject
+        /// Help text: the short reason.
+        case warning(String)
+    }
+
+    static func slot(for state: SFTPConnections.ConnectionState) -> Slot {
+        switch state {
+        case .disconnected: .empty
+        case .connecting: .spinner
+        case .connected: .eject
+        case .failed(let failure): .warning(RemoteStatePresentation(failure: failure, serverName: "").title)
+        }
+    }
+
+    /// Icon and label are secondary until the server is connecting or connected.
+    static func isDimmed(_ state: SFTPConnections.ConnectionState) -> Bool {
+        if case .disconnected = state { true } else { false }
+    }
+
+    /// Remove from Servers: the entry, and the password and key passphrases saved for it. Nothing on the server or disk is touched.
+    @MainActor
+    static func forget(_ server: SFTPServer, saved: SavedServers = .shared, keychain: KeychainStore = .shared) {
+        saved.remove(server)
+        keychain.deleteAll(for: server)
+    }
 }
 
 /// Saved servers, below Locations (or Folders) and above Tags. Flat in both sidebar styles; a server is never a tree.
@@ -53,6 +81,7 @@ private struct ServerRow: View {
     let workspace: WorkspaceState?
     @FocusState.Binding var focus: String?
     @State private var isHovered = false
+    @State private var ejectHovered = false
 
     private var rowID: String { ServerRowLabel.rowID(entry.server) }
     private var location: SFTPLocation { SFTPLocation(server: entry.server, path: entry.path) }
@@ -61,6 +90,8 @@ private struct ServerRow: View {
         let paneURL = navigationState.currentURL
         let isSelected = ServerRowLabel.isSelected(server: entry.server, savedPath: entry.path, paneURL: paneURL)
         let isInside = !isSelected && ServerRowLabel.isInside(server: entry.server, paneURL: paneURL)
+        let state = SFTPConnections.shared.state(for: entry.server)
+        let tint: HierarchicalShapeStyle = ServerRowLabel.isDimmed(state) ? .secondary : .primary
 
         HStack(spacing: 0) {
             Button { open(newTab: NSEvent.modifierFlags.contains(.command)) } label: {
@@ -68,11 +99,11 @@ private struct ServerRow: View {
                     Image(systemName: "server.rack")
                         .font(.system(size: 17, weight: .regular))
                         .frame(width: 22)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(tint)
                         .accessibilityHidden(true)
                     Text(label)
                         .font(.system(size: 14, weight: isSelected ? .medium : .regular))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(tint)
                         .lineLimit(1)
                         .truncationMode(.tail)
                     Spacer(minLength: 0)
@@ -93,10 +124,11 @@ private struct ServerRow: View {
             .onKeyPress(.leftArrow) { focus = "Servers:header"; return .handled }
 
             // Fixed width, so every label truncates at the same place whatever the state.
-            Color.clear.frame(width: 20, height: 20)
+            slotView(for: ServerRowLabel.slot(for: state))
+                .frame(width: 20, height: 20)
         }
         .padding(.horizontal, 10)
-        .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(isSelected ? 0.09 : isHovered ? 0.045 : 0)))
+        .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(isSelected ? 0.09 : isHovered || ejectHovered ? 0.045 : 0)))
         .overlay {
             if focus == rowID {
                 RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor, lineWidth: 1.5)
@@ -110,6 +142,64 @@ private struct ServerRow: View {
         // Rows take no files, so a drop never uploads to a folder nobody saw. A held drag still opens the server.
         .dropDestination(for: URL.self) { _, _ in false } isTargeted: { targeted in
             SpringLoader.shared.target(targeted, id: rowID) { open(newTab: false) }
+        }
+        .contextMenu {
+            Button(L10n.text("Open in New Tab"), systemImage: "plus.rectangle.on.rectangle") { open(newTab: true) }
+            Divider()
+            // A connect already under way is not started twice.
+            Button(L10n.text("Connect"), systemImage: "bolt.horizontal") { connect() }
+                .disabled(state == .connected || state == .connecting)
+            if state == .connected || state == .connecting {
+                Button(L10n.text("Disconnect"), systemImage: "eject") { disconnect() }
+            }
+            Divider()
+            Button(L10n.text("Remove from Servers"), systemImage: "minus.circle") { ServerRowLabel.forget(entry.server) }
+        }
+    }
+
+    @ViewBuilder
+    private func slotView(for slot: ServerRowLabel.Slot) -> some View {
+        switch slot {
+        case .empty:
+            Color.clear
+        case .spinner:
+            ProgressView().controlSize(.mini)
+        case .eject:
+            Button { disconnect() } label: {
+                Image(systemName: "eject")
+                    .font(.system(size: 12))
+                    .foregroundStyle(ejectHovered ? .primary : .secondary)
+                    .frame(width: 20, height: 20)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .sidebarHover { ejectHovered = $0 }
+            .help(L10n.format("Disconnect from “%@”", L10n.literal(label)))
+            .accessibilityLabel(L10n.text("Disconnect"))
+        case .warning(let reason):
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 12))
+                .foregroundStyle(Color(nsColor: .systemOrange))
+                .help(reason)
+                .accessibilityLabel(reason)
+        }
+    }
+
+    private func connect() {
+        let server = entry.server
+        // The failure shows in the row and in the pane; a cancelled sign-in is not a problem to report.
+        Task { try? await SFTPConnections.shared.ensureConnected(server) }
+    }
+
+    /// A connect under way is cancelled; a live connection is closed, after asking when files are still copying.
+    private func disconnect() {
+        let server = entry.server
+        Task {
+            if SFTPConnections.shared.state(for: server) == .connecting {
+                await SFTPConnections.shared.cancel(server)
+            } else {
+                await SFTPConnections.shared.disconnect(server)
+            }
         }
     }
 

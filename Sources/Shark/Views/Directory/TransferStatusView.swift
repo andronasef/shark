@@ -23,6 +23,8 @@ public final class TransferOperation: Identifiable {
     @ObservationIgnored var discard: (() -> Void)?
     /// Stops the job behind a remote row; local copies stop through `control` alone.
     @ObservationIgnored var onCancel: (() -> Void)?
+    /// The server this job talks to (`SFTPTransfers.key(for:)`); nil for copies on this Mac.
+    @ObservationIgnored var serverKey: String?
     @ObservationIgnored private var poll: Task<Void, Never>?
 
     /// sftp cannot pause, so only copies on this Mac offer it.

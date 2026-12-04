@@ -89,6 +89,25 @@ final class SFTPTransfers {
         }
     }
 
+    /// How a job names its server: the limiter's key, and what `hasRunning(on:)` and `cancelAll(on:)` match.
+    nonisolated static func key(for server: SFTPServer) -> String { "\(server.destination):\(server.effectivePort)" }
+
+    private func active(on server: SFTPServer) -> [TransferOperation] {
+        let key = Self.key(for: server)
+        return operations.filter { $0.serverKey == key && ($0.phase == .running || $0.phase == .queued) }
+    }
+
+    /// A job to or from `server` is running or waiting.
+    func hasRunning(on server: SFTPServer) -> Bool { !active(on: server).isEmpty }
+
+    /// Cancels every running and waiting job on `server`, and returns once each has cleaned up after itself.
+    /// A stopped upload removes its half-written file over the connection, so this must finish before it closes.
+    func cancelAll(on server: SFTPServer) async {
+        for operation in active(on: server) { operation.cancel() }
+        // ponytail: polls every 20 ms for up to 5 s; the jobs are not awaitable from here, add a task list if that is ever too slow.
+        for _ in 0..<250 where hasRunning(on: server) { try? await Task.sleep(for: .milliseconds(20)) }
+    }
+
     /// A row owned by another engine (an edited file's upload) that Transfers should show.
     func adopt(_ operation: TransferOperation) { operations.append(operation) }
     func drop(_ operation: TransferOperation) { operations.removeAll { $0.id == operation.id } }
@@ -102,7 +121,7 @@ final class SFTPTransfers {
         /// The server whose limit applies and whose name titles the row.
         let server: SFTPServer
 
-        var limiterKey: String { "\(server.destination):\(server.effectivePort)" }
+        var limiterKey: String { SFTPTransfers.key(for: server) }
 
         init?(urls: [URL], directory: URL, mode: TransferMode) {
             guard let first = urls.first else { return nil }
@@ -178,6 +197,7 @@ final class SFTPTransfers {
         }
         let operation = TransferOperation(control: TransferControl(title: plan.title), kind: plan.kind)
         operation.phase = .queued
+        operation.serverKey = plan.limiterKey
         operations.append(operation)
 
         let work = Task { @MainActor () -> TransferResult in
@@ -227,7 +247,8 @@ final class SFTPTransfers {
         let operation = TransferOperation(control: TransferControl(title: title), kind: .download)
         operation.phase = .queued
         operations.append(operation)
-        let key = "\(location.server.destination):\(location.server.effectivePort)"
+        operation.serverKey = Self.key(for: location.server)
+        let key = Self.key(for: location.server)
 
         let work = Task { @MainActor in
             try await limiter.acquire(key)

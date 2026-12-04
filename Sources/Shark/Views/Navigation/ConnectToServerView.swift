@@ -147,7 +147,7 @@ struct ConnectToServerView: View {
         switch row.kind {
         #if Sparkle
         case .saved(let server):
-            saved.remove(server)
+            ServerRowLabel.forget(server, saved: saved)
         #endif
         case .mount(let text):
             RecentServers.remove(text)

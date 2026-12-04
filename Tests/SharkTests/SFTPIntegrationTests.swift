@@ -16,6 +16,7 @@ final class SFTPIntegrationTests: XCTestCase {
         if let fixture {
             await SFTPService.shared.disconnect(fixture.server)
             await SFTPService.shared.setExtraOptions([])
+            await SFTPService.shared.setBandwidthLimit(nil)
             await SFTPService.shared.removeControlDirectory()
             fixture.stop()
         }
@@ -237,6 +238,53 @@ final class SFTPIntegrationTests: XCTestCase {
     }
 
     /// Disconnect leaves the pane on Disconnected: a reload does not quietly bring the server back, Reconnect does.
+    /// SFTP-05, T-23-37: Disconnect asks while an upload runs; Cancel changes nothing, Disconnect stops the upload and removes its half file.
+    func testDisconnectCancelsTransfers() async throws {
+        let fm = FileManager.default
+        let scratch = fm.temporaryDirectory.appendingPathComponent("sk-disc-\(UUID().uuidString.prefix(8))")
+        try fm.createDirectory(at: scratch, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: scratch) }
+        let big = scratch.appendingPathComponent("big.bin")
+        try Data(count: 20 * 1024 * 1024).write(to: big)
+        let dest = fixture.root.appendingPathComponent("up")
+        try fm.createDirectory(at: dest, withIntermediateDirectories: true)
+        let partial = dest.appendingPathComponent("big.bin")
+        // About 5 MB/s, so the upload is still running when the disconnect lands.
+        await SFTPService.shared.setBandwidthLimit(40_000)
+
+        let transfers = SFTPTransfers.shared
+        FileClipboardService.shared.copy([big])
+        let nav = NavigationState(initialURL: location(dest.path).url)
+        let paste = Task { await nav.paste() }
+        for _ in 0..<100 where !(transfers.hasRunning(on: fixture.server) && fm.fileExists(atPath: partial.path)) {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        XCTAssertTrue(transfers.hasRunning(on: fixture.server), "no upload was running")
+        XCTAssertTrue(fm.fileExists(atPath: partial.path), "nothing reached the server yet")
+
+        // Saying no leaves the upload and the connection alone.
+        var asked = 0
+        let declined = await SFTPConnections.shared.disconnect(fixture.server) { _ in asked += 1; return false }
+        XCTAssertFalse(declined)
+        XCTAssertEqual(asked, 1)
+        XCTAssertTrue(transfers.hasRunning(on: fixture.server))
+        XCTAssertNotEqual(SFTPConnections.shared.state(for: fixture.server), .disconnected(byUser: true))
+
+        let done = await SFTPConnections.shared.disconnect(fixture.server) { _ in asked += 1; return true }
+        XCTAssertTrue(done)
+        XCTAssertEqual(asked, 2)
+        await paste.value
+
+        XCTAssertFalse(transfers.hasRunning(on: fixture.server))
+        XCTAssertFalse(fm.fileExists(atPath: partial.path), "a half-written file was left on the server")
+        XCTAssertEqual(SFTPConnections.shared.state(for: fixture.server), .disconnected(byUser: true))
+        // With nothing running there is nothing to ask.
+        let again = await SFTPConnections.shared.disconnect(fixture.server) { _ in asked += 1; return false }
+        XCTAssertTrue(again)
+        XCTAssertEqual(asked, 2)
+        FileClipboardService.shared.clear()
+    }
+
     func testDisconnectedPaneStaysUntilReconnect() async throws {
         let dir = fixture.root.appendingPathComponent("disc")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
