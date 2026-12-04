@@ -117,6 +117,21 @@ final class RemoteEditTests: XCTestCase {
         XCTAssertTrue(notice)
     }
 
+    func testPrepareRemoteDownloadsPreviewCopy() async throws {
+        let (_, location) = try serverFile("pic.txt", "preview bytes\n")
+        let title = L10n.format("Preparing preview of “%@”", L10n.literal("pic.txt"))
+        let job = Task { @MainActor in try await QuickLookCoordinator.shared.prepareRemote([location.url]) }
+        let sawRow = await waitUntil { SFTPTransfers.shared.operations.contains { $0.control.title == title } }
+        let copies = try await job.value
+        let copy = try XCTUnwrap(copies.first)
+
+        XCTAssertTrue(sawRow) // a finished row stays 1.5 s, so the poll sees it
+        XCTAssertEqual(copies.count, 1)
+        XCTAssertEqual(try String(contentsOf: copy, encoding: .utf8), "preview bytes\n")
+        let folder = try RemoteEditCache.shared.previewFolder().deletingLastPathComponent().path
+        XCTAssertTrue(copy.path.hasPrefix(folder))
+    }
+
     func testOpeningAgainFetchesTheServersCurrentBytes() async throws {
         let (server, location) = try serverFile("again.txt", "one\n")
         let first = try await open(location)

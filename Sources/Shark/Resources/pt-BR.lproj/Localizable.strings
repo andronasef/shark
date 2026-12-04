@@ -1088,3 +1088,4 @@
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "1 arquivo que você editou não foi enviado ao servidor. Se você sair agora, a alteração será perdida.";
 "%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "%d arquivos que você editou não foram enviados ao servidor. Se você sair agora, as alterações serão perdidas.";
 "Quit Anyway" = "Sair mesmo assim";
+"Preparing preview of “%@”" = "Preparando a pré-visualização de “%@”";

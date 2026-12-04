@@ -119,6 +119,17 @@ final class RemoteEditCache {
         return root
     }
 
+    /// A fresh `<session root>/preview/<UUID>` folder (0700) for one Quick Look run; `clear()` removes it with the rest.
+    func previewFolder() throws -> URL {
+        let parent = try sessionRoot().appendingPathComponent("preview")
+        let folder = parent.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true,
+                                                attributes: [.posixPermissions: 0o700])
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false,
+                                                attributes: [.posixPermissions: 0o700])
+        return folder
+    }
+
     // MARK: Saves
 
     private func watch(_ entry: Entry) {

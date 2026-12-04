@@ -1088,3 +1088,4 @@
 "1 file you edited hasn’t been uploaded to the server. If you quit now, the change is lost." = "編集した1個のファイルがサーバにアップロードされていません。今終了すると、その変更は失われます。";
 "%d files you edited haven’t been uploaded to the server. If you quit now, the changes are lost." = "編集した%d個のファイルがサーバにアップロードされていません。今終了すると、それらの変更は失われます。";
 "Quit Anyway" = "このまま終了";
+"Preparing preview of “%@”" = "「%@」のプレビューを準備しています";
