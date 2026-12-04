@@ -47,6 +47,20 @@ enum AskpassClassifier {
 enum AskpassAccount {
     static func password(server: String) -> String { "password:" + server }
     static func passphrase(keyPath: String, server: String) -> String { "passphrase:\(keyPath)@\(server)" }
+
+    /// The server label a passphrase account belongs to, matched whole: `host:22` must not claim the
+    /// passphrases of `alice@host:22`. A label holds at most one "@", so a user is the segment before the
+    /// last "@" when it has no "/" or ":" (a key path's folder always has a "/").
+    static func passphraseServer(_ account: String) -> String? {
+        guard account.hasPrefix("passphrase:") else { return nil }
+        let parts = account.dropFirst("passphrase:".count).split(separator: "@", omittingEmptySubsequences: false)
+        guard parts.count >= 2 else { return nil }
+        let user = parts[parts.count - 2]
+        if parts.count >= 3, !user.isEmpty, !user.contains("/"), !user.contains(":") {
+            return "\(user)@\(parts[parts.count - 1])"
+        }
+        return String(parts[parts.count - 1])
+    }
 }
 
 /// `user@host:port`, as the helper reports the server.

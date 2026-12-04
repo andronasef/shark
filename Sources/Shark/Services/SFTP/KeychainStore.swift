@@ -61,7 +61,7 @@ struct KeychainStore: SecretStoring {
     func deleteAll(for server: SFTPServer) {
         let label = server.askpassLabel
         delete(account: AskpassAccount.password(server: label))
-        for account in accounts() where account.hasPrefix("passphrase:") && account.hasSuffix("@" + label) {
+        for account in accounts() where AskpassAccount.passphraseServer(account) == label {
             delete(account: account)
         }
     }

@@ -175,6 +175,15 @@ final class AskpassBrokerTests: XCTestCase {
         XCTAssertEqual(thirdReply.reply, "pw")
     }
 
+    /// Forgetting `host:22` must not take the passphrases saved for `alice@host:22`.
+    func testPassphraseAccountsMatchTheirWholeServer() {
+        XCTAssertEqual(AskpassAccount.passphraseServer(AskpassAccount.passphrase(keyPath: "/k", server: "alice@host:22")), "alice@host:22")
+        XCTAssertEqual(AskpassAccount.passphraseServer(AskpassAccount.passphrase(keyPath: "/k", server: "host:22")), "host:22")
+        XCTAssertEqual(AskpassAccount.passphraseServer(AskpassAccount.passphrase(keyPath: "/Users/a@b/.ssh/id", server: "host:22")), "host:22")
+        XCTAssertEqual(AskpassAccount.passphraseServer(AskpassAccount.passphrase(keyPath: "/Users/a@b/.ssh/id", server: "bob@host:22")), "bob@host:22")
+        XCTAssertNil(AskpassAccount.passphraseServer(AskpassAccount.password(server: "host:22")))
+    }
+
     func testKeychainRoundTripUsesATestServiceName() throws {
         let store = KeychainStore(service: "Shark SFTP unit test \(UUID().uuidString)")
         let account = AskpassAccount.password(server: "alice@example.com:22")
