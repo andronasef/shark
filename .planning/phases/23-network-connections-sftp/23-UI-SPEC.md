@@ -52,17 +52,28 @@ Shark follows the macOS 8 pt grid (DESIGN.md section 1). Declared values (multip
 | 2xl | 48 pt | Not used in this phase |
 | 3xl | 64 pt | Not used in this phase |
 
-Fixed sizes (inherited from DESIGN.md, not new tokens): sidebar row 32 pt, sidebar label 14 pt, icon slot 22 pt, section header hit area 26 pt, Servers row trailing control slot 20 pt, status bar 22 pt, tab strip 34 pt, collision sheet 520 pt wide.
+Fixed sizes (inherited from DESIGN.md, not new tokens). Each off-grid value below already ships and is reused as is; none is introduced by this phase:
+
+| Value | Where | Why it is off the 4 pt scale |
+|-------|-------|------------------------------|
+| 6 pt | gap between sidebar icon slot and label | existing sidebar row anatomy; the Servers row must match volume rows |
+| 2 pt | path-segment spacing in the breadcrumb | existing path bar rhythm (DESIGN.md section 1) |
+| 22 pt | sidebar icon slot, status bar height | existing sidebar and status bar metrics |
+| 26 pt | section header hit area | existing `SidebarSectionGroup` target size |
+| 34 pt | tab strip height | existing tab strip metric |
+| 32 pt row, 20 pt trailing slot, 520 pt collision sheet | Servers row, eject slot, `CollisionSheet` | on the 4 pt scale; listed so they are not re-measured |
 
 New sheet widths: Connect to Server 480 pt (was 420; the SSH config list needs the room), password/passphrase/verification sheet 420 pt, host-key sheet 440 pt (a SHA256 fingerprint at 11 pt monospaced is about 330 pt; 440 minus 32 pt padding leaves 408 pt).
 
-Exceptions: the existing 6 pt gap between sidebar icon slot and label and the existing 2 pt path-segment gap are inherited, not re-declared. No other off-grid values.
+Exceptions: the off-grid values in the table above (6, 2, 22, 26, 34 pt) are inherited and unchanged. No new off-grid values.
 
 ---
 
 ## Typography
 
-Sizes are explicit points to match the existing code (DESIGN.md section 3). Exactly 4 sizes and 2 weights are used by new views in this phase.
+Sizes are explicit points to match the existing code (DESIGN.md section 3). New views in this phase use exactly 4 sizes (11, 12, 13, 15 pt) and 2 weights (regular 400, semibold 600).
+
+Inherited components outside this budget (reused unchanged, not restyled, not counted against it): the sidebar row label is 14 pt regular (DESIGN.md section 1, shared by every sidebar row, so the Servers row must match volume rows and Favorites), and the Transfers popover operation title is 12 pt medium (existing `TransferStatusView`). Both belong to existing components; the Servers row and the Transfers rows add no new size or weight of their own. Every new element placed inside them (eject button, state glyphs, detail lines, buttons) stays within the 4 sizes and 2 weights.
 
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
@@ -159,7 +170,7 @@ Never a modal and never offers to accept. Shown in the pane as a full error stat
 ### 5. Servers sidebar section
 
 - Section "Servers" (existing `SidebarSectionGroup`: 12 pt semibold header, 26 pt hit area, 14 pt top spacing, expansion persisted, Left/Right and Space/Return on the header). It exists only when at least one server is saved, and sits directly below Locations and above Tags. Same position and flat rows in both sidebar styles (Places and Folder Tree); a server is never expanded into a remote tree.
-- Row (volume-row anatomy): 32 pt tall, 22 pt icon slot with `server.rack`, 14 pt label (alias, or `host`; `user@host` when two saved servers share a host), tail truncation, then a fixed 20 pt trailing slot so labels truncate identically whatever the state.
+- Row (volume-row anatomy): 32 pt tall, 22 pt icon slot with `server.rack`, 14 pt label (inherited sidebar label size, see Typography; alias, or `host`; `user@host` when two saved servers share a host), tail truncation, then a fixed 20 pt trailing slot so labels truncate identically whatever the state.
   - Disconnected: icon and label in secondary; empty slot.
   - Connecting: `ProgressView` `.mini` in the slot; icon in primary.
   - Connected: icon in primary; slot shows `eject` (12 pt, plain, secondary, primary on hover), help "Disconnect from “%@”", accessibility label "Disconnect".
@@ -200,7 +211,7 @@ Rules:
 - Connecting is shown only after 200 ms (no flash on a warm master), fades in over 150 ms ease-out; with Reduce Motion it appears without the fade. A pane that already shows a listing keeps it during a silent reconnect and shows "Reconnecting…" in the status bar instead of blanking.
 - A dropped idle master (`ControlPersist` expiry) reconnects silently on the next action; the user sees nothing unless the reconnect fails, then Connection Lost.
 - Reconnect re-runs the connection from the pane, may raise the credential sheet, and returns to the folder the pane was in. It never opens a modal loop: one failed attempt shows one state.
-- Restored remote tabs connect lazily when their tab is first selected, so a session with several remote tabs never raises a stack of sheets at launch; an unselected remote tab shows nothing until selected. Tabs to the same server share one connection and one prompt.
+- Restored remote tabs reconnect without any user action when they are first shown (the tab is selected, or its pane becomes visible), not all at launch, so a session with several remote tabs never raises a stack of sheets. A credential or host-key sheet appears only if ssh actually needs one. Until shown, a restored tab does nothing and holds no connection. Tabs to the same server share one connection and one prompt.
 - The "Show Details" text is untrusted ssh output: `Text(verbatim:)`, monospaced 11 pt, selectable, left-to-right, last 5 lines only, never auto-expanded.
 - Host key changed command box: `quaternary` fill, 8 pt radius, 12 pt padding, monospaced 11 pt, selectable, left-to-right, content `ssh-keygen -R <host>` (`ssh-keygen -R "[host]:port"` when the port is not 22), host shell-quoted by the same tested `shellQuote` used for Open in Terminal. Copy Command puts exactly that string on the pasteboard and its label changes to "Command copied" for 1.5 s.
 
@@ -241,7 +252,7 @@ Drag semantics: local to remote and remote to local copy by default, ⌘-drag mo
 
 ### 9. Transfers (existing popover + status bar)
 
-The status-bar entry and the 340 pt popover are unchanged in anatomy: per operation a title (12 pt, existing medium weight left untouched; new text in this popover uses regular or semibold only), a linear bar, a detail line (11 pt secondary), then buttons (`.controlSize(.small)`).
+The status-bar entry and the 340 pt popover are unchanged in anatomy: per operation a title (12 pt medium, inherited from the existing `TransferStatusView` and outside the 2-weight budget, see Typography; new text in this popover uses regular or semibold only), a linear bar, a detail line (11 pt secondary), then buttons (`.controlSize(.small)`).
 
 | State | Bar | Detail line | Buttons |
 |-------|-----|-------------|---------|
@@ -275,7 +286,7 @@ All are standard macOS alerts (SwiftUI `.alert` or `NSAlert`, informational/warn
 
 Edit-conflict rules: Keep Server Copy does not upload and leaves the server file as the winner; the edit stays in the cache (no "Not uploaded" row, so it never nags at quit), and the next save of that file asks again because the recorded baseline is not refreshed. Overwrite uploads and refreshes the baseline. A conflict means a different modified time at minute resolution or a different size from what was recorded at open.
 
-Quit rule: the alert appears in `applicationShouldTerminate` only while at least one upload is pending; the cache is cleared only after the user chooses Quit Anyway or after the uploads finish. Quit with only running downloads cancels them without an alert.
+Quit rule: the alert appears in `applicationShouldTerminate` only while at least one upload is pending; the cache is cleared only after the user chooses Quit Anyway or after the uploads finish. Quit with only running downloads cancels them without an alert. An upload still running at quit counts as pending, like a queued or failed one.
 
 ### 11. Quick Look size limit
 
@@ -289,8 +300,8 @@ Conventions: sentence case for alert titles and state titles, Title Case for but
 
 | Element | Copy |
 |---------|------|
-| Primary CTA (Connect to Server, credential sheets) | Connect |
-| Primary CTA (pane error and disconnected states) | Reconnect |
+| Primary CTA, Connect to Server window and credential sheets | Connect |
+| Primary CTA, remote pane error, disconnected and not-connected states | Reconnect |
 | Host-key CTA | Trust and Connect (non-default) |
 | Empty state heading | This Folder is Empty |
 | Empty state body (remote) | Drag files here to upload them, or create a new folder. |
@@ -451,7 +462,7 @@ Plain reasons used inside "Not uploaded · reason" and failed transfers (each it
 
 ## UI Considerations
 
-Applicable state considerations resolved: 14 covered, 2 backstop, 1 unresolved (stable behaviours are in Surface Contracts; Copywriting rows for empty and error states are referenced, not restated).
+Applicable state considerations resolved: 15 covered, 2 backstop, 0 unresolved (stable behaviours are in Surface Contracts; Copywriting rows for empty and error states are referenced, not restated).
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
@@ -471,7 +482,7 @@ Applicable state considerations resolved: 14 covered, 2 backstop, 1 unresolved (
 | overflow | many saved servers and many ssh-config hosts | 🧪 backstop | Lists scroll inside their 176 pt and sidebar areas; verified with a fixture config of 200 hosts |
 | permissions | no `~/.ssh/config`, unreadable file, wildcard-only hosts | ✅ covered | The SSH Config Hosts section is simply absent; no error is shown |
 | compile-out | App Store build | ✅ covered | No Servers section, no sftp placeholder, no config list (build check `swift build --disable-default-traits`) |
-| quit during upload | pending queue | ⚠ unresolved | Whether a very long upload still running (not failed) at quit should also trigger the quit alert is assumed yes (counts as pending); planner to confirm against the transfer-queue state |
+| quit during upload | pending queue | ✅ covered | An upload still running at quit counts as pending and triggers the quit alert, same as a queued or failed one; only running downloads quit silently |
 
 ---
 
