@@ -982,3 +982,8 @@
 "Enter a server address." = "请输入服务器地址。";
 "That SFTP address isn’t valid. Use sftp://user@host/folder or user@host." = "此 SFTP 地址无效。请使用 sftp://user@host/folder 或 user@host。";
 "The port must be a number from 1 to 65535." = "端口必须是 1 到 65535 之间的数字。";
+"sftp://user@host/folder or smb://server/share" = "sftp://user@host/folder or smb://server/share";
+"SSH Config Hosts:" = "SSH 配置主机：";
+"No recent servers" = "没有最近使用的服务器";
+"Passwords in the address are ignored. Shark asks for it when you connect." = "地址中的密码会被忽略。连接时 Shark 会向你询问密码。";
+"Forget this server" = "忘记此服务器";

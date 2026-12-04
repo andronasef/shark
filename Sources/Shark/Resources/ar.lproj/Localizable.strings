@@ -982,3 +982,8 @@
 "Enter a server address." = "أدخل عنوان خادم.";
 "That SFTP address isn’t valid. Use sftp://user@host/folder or user@host." = "عنوان SFTP هذا غير صالح. استخدم sftp://user@host/folder أو user@host.";
 "The port must be a number from 1 to 65535." = "يجب أن يكون المنفذ رقمًا من 1 إلى 65535.";
+"sftp://user@host/folder or smb://server/share" = "sftp://user@host/folder or smb://server/share";
+"SSH Config Hosts:" = "مضيفو إعدادات SSH:";
+"No recent servers" = "لا توجد خوادم حديثة";
+"Passwords in the address are ignored. Shark asks for it when you connect." = "تُتجاهل كلمات المرور في العنوان. يطلب Shark كلمة المرور عند الاتصال.";
+"Forget this server" = "نسيان هذا الخادم";

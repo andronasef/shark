@@ -982,3 +982,8 @@
 "Enter a server address." = "サーバアドレスを入力してください。";
 "That SFTP address isn’t valid. Use sftp://user@host/folder or user@host." = "この SFTP アドレスは無効です。sftp://user@host/folder または user@host の形式で入力してください。";
 "The port must be a number from 1 to 65535." = "ポートは 1 から 65535 までの数字で指定してください。";
+"sftp://user@host/folder or smb://server/share" = "sftp://user@host/folder or smb://server/share";
+"SSH Config Hosts:" = "SSH 設定のホスト:";
+"No recent servers" = "最近使ったサーバはありません";
+"Passwords in the address are ignored. Shark asks for it when you connect." = "アドレス内のパスワードは無視されます。接続時に Shark が入力を求めます。";
+"Forget this server" = "このサーバを削除";

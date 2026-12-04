@@ -982,3 +982,8 @@
 "Enter a server address." = "Gib eine Serveradresse ein.";
 "That SFTP address isn’t valid. Use sftp://user@host/folder or user@host." = "Diese SFTP-Adresse ist ungültig. Verwende sftp://benutzer@host/ordner oder benutzer@host.";
 "The port must be a number from 1 to 65535." = "Der Port muss eine Zahl von 1 bis 65535 sein.";
+"sftp://user@host/folder or smb://server/share" = "sftp://user@host/folder or smb://server/share";
+"SSH Config Hosts:" = "SSH-Konfigurationshosts:";
+"No recent servers" = "Keine zuletzt benutzten Server";
+"Passwords in the address are ignored. Shark asks for it when you connect." = "Passwörter in der Adresse werden ignoriert. Shark fragt beim Verbinden danach.";
+"Forget this server" = "Diesen Server vergessen";
