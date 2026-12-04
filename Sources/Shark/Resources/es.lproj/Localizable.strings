@@ -1037,3 +1037,4 @@
 "Loading folder contents…" = "Cargando el contenido de la carpeta…";
 "Drag files here to upload them, or create a new folder." = "Arrastra archivos aquí para subirlos, o crea una carpeta nueva.";
 "Reconnect" = "Reconectar";
+"%@ — %@" = "%@ — %@";

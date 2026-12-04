@@ -46,6 +46,45 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertTrue(nav.items.map(\.name).contains("c.txt"))
     }
 
+    /// SFTP-02: a link to a folder opens on the server, and Up, Back and Forward land on the same URLs as before.
+    func testSymlinkedFolderOpensAndUpReturns() async throws {
+        let fm = FileManager.default
+        let dir = fixture.root.appendingPathComponent("nav")
+        try fm.createDirectory(at: dir.appendingPathComponent("real"), withIntermediateDirectories: true)
+        try "x".write(to: dir.appendingPathComponent("real/inside.txt"), atomically: true, encoding: .utf8)
+        try fm.createSymbolicLink(at: dir.appendingPathComponent("link"), withDestinationURL: dir.appendingPathComponent("real"))
+        try "f".write(to: dir.appendingPathComponent("plain.txt"), atomically: true, encoding: .utf8)
+
+        let start = location(dir.path).url
+        let nav = NavigationState(initialURL: start)
+        await nav.reloadCurrentDirectory()
+        let link = try XCTUnwrap(nav.items.first { $0.name == "link" })
+        XCTAssertTrue(link.isSymlink)
+        XCTAssertTrue(link.isRemote)
+
+        // A link to a file is not a folder: nothing navigates.
+        let plain = try XCTUnwrap(nav.items.first { $0.name == "plain.txt" })
+        let opensPlain = await nav.openRemoteSymlink(plain)
+        XCTAssertFalse(opensPlain)
+        XCTAssertEqual(nav.currentURL, start)
+
+        let opened = await nav.openRemoteSymlink(link)
+        XCTAssertTrue(opened)
+        XCTAssertTrue(nav.currentURL.path.hasSuffix("/nav/link"), nav.currentURL.path)
+        await nav.reloadCurrentDirectory()
+        XCTAssertNil(nav.remoteFailure)
+        XCTAssertEqual(nav.items.map(\.name), ["inside.txt"])
+
+        XCTAssertTrue(nav.canGoUp)
+        nav.goUp()
+        XCTAssertEqual(nav.currentURL, start)
+        XCTAssertFalse(nav.currentURL.absoluteString.hasSuffix("/"))
+        nav.goBack()
+        XCTAssertTrue(nav.currentURL.path.hasSuffix("/nav/link"))
+        nav.goForward()
+        XCTAssertEqual(nav.currentURL, start)
+    }
+
     func testOpenServerListsHome() async throws {
         let workspace = WorkspaceState()
         let before = workspace.tabs.count
@@ -59,7 +98,7 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertNil(nav.errorMessage)
         let home = try await SFTPService.shared.homePath(fixture.server)
         XCTAssertEqual(SFTPLocation(url: nav.currentURL)?.path, home)
-        XCTAssertEqual(nav.pathInputText, home)
+        XCTAssertEqual(nav.pathInputText, SFTPLocation(server: fixture.server, path: home).displayPath)
         XCTAssertTrue(nav.backStack.isEmpty)
     }
 

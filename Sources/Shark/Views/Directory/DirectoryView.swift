@@ -557,6 +557,19 @@ public struct DirectoryView: View {
     }
 
     private func openActivated(_ item: FileItem) {
+        #if Sparkle
+        // A link on a server is only known to be a folder once the server says so.
+        if item.isRemote, item.isSymlink, !item.isNavigableDirectory {
+            let isCmd = NSEvent.modifierFlags.contains(.command)
+            Task {
+                let opened = await navigationState.openRemoteSymlink(item) { folder in
+                    if let workspace { workspace.open(folder, from: navigationState, newTab: isCmd) } else { navigationState.navigateTo(folder) }
+                }
+                if !opened, navigationState.remoteFailure == nil { openFile(item) }
+            }
+            return
+        }
+        #endif
         if let folder = item.isNavigableDirectory ? item.url : item.aliasedFolder {
             let isCmd = NSEvent.modifierFlags.contains(.command)
             if let workspace {
@@ -564,7 +577,13 @@ public struct DirectoryView: View {
             } else {
                 navigationState.navigateTo(folder)
             }
-        } else if UserDefaults.standard.bool(forKey: "openImagesInShark"), PhotoViewerWindowController.supports(url: item.url) {
+        } else {
+            openFile(item)
+        }
+    }
+
+    private func openFile(_ item: FileItem) {
+        if UserDefaults.standard.bool(forKey: "openImagesInShark"), PhotoViewerWindowController.supports(url: item.url) {
             RecentItems.record(item.url)
             PhotoViewerWindowController.open(items: navigationState.filteredAndSortedItems, initialURL: item.url)
         } else {

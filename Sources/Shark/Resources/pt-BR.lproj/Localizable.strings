@@ -1037,3 +1037,4 @@
 "Loading folder contents…" = "Carregando o conteúdo da pasta…";
 "Drag files here to upload them, or create a new folder." = "Arraste arquivos para cá para enviá-los, ou crie uma nova pasta.";
 "Reconnect" = "Reconectar";
+"%@ — %@" = "%@ — %@";

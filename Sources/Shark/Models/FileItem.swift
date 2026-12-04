@@ -71,8 +71,12 @@ public struct FileItem: Identifiable, Hashable, Sendable {
         isDirectory && !isPackage
     }
 
-    /// Folders and aliases show their icon; Quick Look draws an alias as a blank page.
-    public var showsThumbnail: Bool { !isDirectory && !isAlias }
+    /// Whether this item lives on a server. False for every local item.
+    public var isRemote: Bool { url.scheme == "sftp" }
+
+    /// Folders and aliases show their icon; Quick Look draws an alias as a blank page. Server files show their
+    /// type icon: a thumbnail would download the file.
+    public var showsThumbnail: Bool { !isDirectory && !isAlias && !isRemote }
 
     /// The folder an alias or link points to, so opening it browses there instead of handing it to Finder.
     /// Resolved on demand: never mounts a volume or shows UI.

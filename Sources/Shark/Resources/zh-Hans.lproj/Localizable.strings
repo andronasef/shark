@@ -1037,3 +1037,4 @@
 "Loading folder contents…" = "正在载入文件夹内容…";
 "Drag files here to upload them, or create a new folder." = "将文件拖到此处上传，或新建文件夹。";
 "Reconnect" = "重新连接";
+"%@ — %@" = "%@ — %@";

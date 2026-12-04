@@ -210,6 +210,14 @@ public final class NavigationState {
     public var isEditingPath: Bool = false
     public var pathInputText: String = ""
 
+    /// What ⌘L shows for this pane: `user@host:/path` for a server folder, the path otherwise.
+    public var editablePathText: String {
+        #if Sparkle
+        if let remote = SFTPLocation(url: currentURL) { return remote.displayPath }
+        #endif
+        return currentURL.path
+    }
+
     public var filterText: String = "" {
         didSet {
             guard oldValue != filterText else { return }
@@ -363,7 +371,7 @@ public final class NavigationState {
         fileSystemService: FileSystemService = .shared
     ) {
         let initial = initialURL ?? FileManager.default.homeDirectoryForCurrentUser
-        self.currentURL = initial.standardizedFileURL
+        self.currentURL = Self.canonical(initial)
         self.fileSystemService = fileSystemService
         self.readDirectory = { url, hidden, onBatch in
             #if Sparkle
@@ -372,15 +380,15 @@ public final class NavigationState {
             #endif
             return try await fileSystemService.contentsOfDirectory(at: url, showHidden: hidden, onBatch: onBatch)
         }
-        self.pathInputText = self.currentURL.path
+        self.pathInputText = self.editablePathText
         observeTagLibrary()
     }
 
     init(initialURL: URL, readDirectory: @escaping @Sendable (URL, Bool) async throws -> [FileItem]) {
-        currentURL = initialURL.standardizedFileURL
+        currentURL = Self.canonical(initialURL)
         fileSystemService = .shared
         self.readDirectory = { url, hidden, _ in try await readDirectory(url, hidden) }
-        pathInputText = currentURL.path
+        pathInputText = editablePathText
         observeTagLibrary()
     }
 
@@ -432,7 +440,19 @@ public final class NavigationState {
     }
 
     public var canGoUp: Bool {
-        currentURL.path != "/" && currentURL.deletingLastPathComponent().path != currentURL.path
+        #if Sparkle
+        if let remote = SFTPLocation(url: currentURL) { return remote.parent != nil }
+        #endif
+        return currentURL.path != "/" && currentURL.deletingLastPathComponent().path != currentURL.path
+    }
+
+    /// One spelling per folder, so Back, Forward and Up compare equal to where the user was. `standardizedFileURL`
+    /// does nothing for an sftp URL, which keeps trailing slashes and its own encoding.
+    private static func canonical(_ url: URL) -> URL {
+        #if Sparkle
+        if let remote = SFTPLocation(url: url) { return remote.url }
+        #endif
+        return url.standardizedFileURL
     }
 
     /// Selected items in display order, reused until the selection or visible listing changes.
@@ -470,7 +490,7 @@ public final class NavigationState {
     }
 
     public func navigateTo(_ url: URL) {
-        let standardized = url.standardizedFileURL
+        let standardized = Self.canonical(url)
         guard standardized != currentURL else {
             // Choosing the folder a tag or Recents view was opened from just closes that view.
             if activeTag != nil || showsRecents || showsAirDrop { endSearch() }
@@ -481,7 +501,7 @@ public final class NavigationState {
         backStack.append(currentURL)
         forwardStack.removeAll()
         currentURL = standardized
-        pathInputText = standardized.path
+        pathInputText = editablePathText
         selectedItemIDs.removeAll()
         renamingItemURL = nil
     }
@@ -548,7 +568,7 @@ public final class NavigationState {
         guard canGoBack, let previous = backStack.popLast() else { return }
         forwardStack.append(currentURL)
         currentURL = previous
-        pathInputText = previous.path
+        pathInputText = editablePathText
         selectedItemIDs.removeAll()
         renamingItemURL = nil
     }
@@ -558,13 +578,19 @@ public final class NavigationState {
         endSearch()
         backStack.append(currentURL)
         currentURL = next
-        pathInputText = next.path
+        pathInputText = editablePathText
         selectedItemIDs.removeAll()
         renamingItemURL = nil
     }
 
     public func goUp() {
         guard canGoUp else { return }
+        #if Sparkle
+        if let remote = SFTPLocation(url: currentURL) {
+            if let parent = remote.parent { navigateTo(parent.url) }
+            return
+        }
+        #endif
         let parent = currentURL.deletingLastPathComponent()
         guard parent.path != currentURL.path else { return }
         navigateTo(parent)
@@ -650,7 +676,7 @@ public final class NavigationState {
             guard reloadID == id else { return }
             if SFTPLocation(url: currentURL) == home {
                 currentURL = SFTPLocation(server: home.server, path: path).url
-                pathInputText = path
+                pathInputText = editablePathText
             }
         }
         #endif
@@ -717,6 +743,24 @@ public final class NavigationState {
         remoteFailure = nil
         if let remote = SFTPLocation(url: currentURL) { SFTPConnections.shared.allowReconnect(remote.server) }
         Task { await reloadCurrentDirectory() }
+    }
+
+    /// Opens a link on the server when it leads to a folder. The pane goes to the link's own path (a logical
+    /// path, like a Finder alias folder), and the server decides where it really points. Returns false when
+    /// the link is not a folder or the server could not be asked, so the caller opens it as a file.
+    func openRemoteSymlink(_ item: FileItem, using open: ((URL) -> Void)? = nil) async -> Bool {
+        guard let link = SFTPLocation(url: item.url) else { return false }
+        do {
+            guard try await SFTPService.shared.isDirectory(link) else { return false }
+        } catch {
+            guard !(error is CancellationError) else { return false }
+            let failure = RemoteFailure.classify(error, server: link.server, wasConnected: true)
+            remoteFailure = failure
+            if failure == .connectionLost { SFTPConnections.shared.noteDropped(link.server) }
+            return false
+        }
+        if let open { open(item.url) } else { navigateTo(item.url) }
+        return true
     }
 
     /// The Cancel button of the Connecting state: ssh is stopped and the pane says it is not connected.

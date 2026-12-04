@@ -45,12 +45,35 @@ struct SFTPLocation: Hashable, Sendable {
         return parts.url ?? URL(fileURLWithPath: path)
     }
 
-    var parent: SFTPLocation {
-        SFTPLocation(server: server, path: (path as NSString).deletingLastPathComponent)
+    /// The folder above, nil at "/" and at the unresolved home (navigation resolves home before going up).
+    var parent: SFTPLocation? {
+        guard path != "/", !path.isEmpty else { return nil }
+        return SFTPLocation(server: server, path: (path as NSString).deletingLastPathComponent)
     }
 
     func appending(_ name: String) -> SFTPLocation {
         SFTPLocation(server: server, path: path == "/" ? "/" + name : path + "/" + name)
+    }
+
+    /// "/" down to this folder, inclusive. The home location has no known path and is its own chain.
+    var ancestors: [SFTPLocation] {
+        guard !path.isEmpty else { return [self] }
+        var chain = [SFTPLocation(server: server, path: "/")]
+        for component in path.split(separator: "/") { chain.append(chain[chain.count - 1].appending(String(component))) }
+        return chain
+    }
+
+    /// `user@host:/path` for tooltips and the path field, with `:port` only when it is not 22.
+    /// The home location reads `user@host:~`.
+    var displayPath: String {
+        let port = server.effectivePort == 22 ? "" : ":\(server.effectivePort)"
+        return "\(server.destination)\(port):\(path.isEmpty ? "~" : path)"
+    }
+
+    /// `folder — host` for the tab and window; just the host at the server root or home.
+    var title: String {
+        let name = (path as NSString).lastPathComponent
+        return path.isEmpty || path == "/" ? server.displayName : L10n.format("%@ — %@", name, server.displayName)
     }
 
     private static func normalized(_ path: String) -> String {

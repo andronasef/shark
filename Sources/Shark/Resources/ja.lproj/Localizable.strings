@@ -1037,3 +1037,4 @@
 "Loading folder contents…" = "フォルダの内容を読み込み中…";
 "Drag files here to upload them, or create a new folder." = "ここにファイルをドラッグしてアップロードするか、新規フォルダを作成します。";
 "Reconnect" = "再接続";
+"%@ — %@" = "%@ — %@";
