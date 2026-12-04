@@ -1096,3 +1096,11 @@
 "Disconnect from “%@”?" = "要断开与“%@”的连接吗？";
 "Transfers in progress will be cancelled." = "正在进行的传输将被取消。";
 "Remove from Servers" = "从服务器中移除";
+"Disconnect from Server" = "断开与服务器的连接";
+"Click a server" = "点按服务器";
+"Open it in this pane, connecting first if needed." = "在此窗格中打开，必要时先连接。";
+"Middle-click or ⌘-click a server" = "中键点按或按住 ⌘ 点按服务器";
+"Click the eject button beside a server" = "点按服务器旁的推出按钮";
+"Disconnect. If files are still copying, Shark asks first." = "断开连接。如果文件仍在拷贝，Shark 会先询问。";
+"Right-click a server" = "右键点按服务器";
+"Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password)." = "在新标签页中打开、连接、断开连接，或从服务器中移除(同时忘记其已存储的密码)。";

@@ -1096,3 +1096,11 @@
 "Disconnect from “%@”?" = "「%@」から接続を解除しますか？";
 "Transfers in progress will be cancelled." = "進行中の転送はキャンセルされます。";
 "Remove from Servers" = "サーバから削除";
+"Disconnect from Server" = "サーバから接続を解除";
+"Click a server" = "サーバをクリック";
+"Open it in this pane, connecting first if needed." = "このペインで開きます。必要なら先に接続します。";
+"Middle-click or ⌘-click a server" = "サーバを中クリックまたは⌘クリック";
+"Click the eject button beside a server" = "サーバの横の取り出しボタンをクリック";
+"Disconnect. If files are still copying, Shark asks first." = "接続を解除します。ファイルをコピー中の場合は、先に確認します。";
+"Right-click a server" = "サーバを右クリック";
+"Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password)." = "新しいタブで開く、接続、接続を解除、サーバから削除(保存したパスワードも削除されます)。";

@@ -1096,3 +1096,11 @@
 "Disconnect from “%@”?" = "Disconnect from “%@”?";
 "Transfers in progress will be cancelled." = "Transfers in progress will be cancelled.";
 "Remove from Servers" = "Remove from Servers";
+"Disconnect from Server" = "Disconnect from Server";
+"Click a server" = "Click a server";
+"Open it in this pane, connecting first if needed." = "Open it in this pane, connecting first if needed.";
+"Middle-click or ⌘-click a server" = "Middle-click or ⌘-click a server";
+"Click the eject button beside a server" = "Click the eject button beside a server";
+"Disconnect. If files are still copying, Shark asks first." = "Disconnect. If files are still copying, Shark asks first.";
+"Right-click a server" = "Right-click a server";
+"Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password)." = "Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password).";

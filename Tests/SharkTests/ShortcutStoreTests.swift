@@ -69,4 +69,19 @@ struct ShortcutStoreTests {
         #expect(ShortcutStore.label(KeyboardShortcut(.tab, modifiers: [.control, .shift])) == "⌃⇧⇥")
         #expect(ShortcutStore.label(KeyboardShortcut(.leftArrow, modifiers: .option)) == "⌥←")
     }
+
+    #if Sparkle
+    /// UI-SPEC 5: Disconnect from Server lives in Go, has no default key, and can be given one in Settings › Shortcuts.
+    @Test func disconnectFromServerIsAnEditableGoCommandWithoutAKey() {
+        let command = MenuCommand.disconnectFromServer
+        #expect(command.menu == .go)
+        #expect(command.title == "Disconnect from Server")
+        #expect(command.defaultShortcut == nil)
+        #expect(MenuCommand.allCases.contains(command))
+        let (store, _) = store()
+        #expect(store.shortcut(for: command) == nil)
+        store.set(ctrlB, for: command)
+        #expect(store.shortcut(for: command) == ctrlB)
+    }
+    #endif
 }

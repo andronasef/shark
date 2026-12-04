@@ -1096,3 +1096,11 @@
 "Disconnect from “%@”?" = "هل تريد قطع الاتصال بـ «%@»؟";
 "Transfers in progress will be cancelled." = "سيتم إلغاء عمليات النقل الجارية.";
 "Remove from Servers" = "إزالة من الخوادم";
+"Disconnect from Server" = "قطع الاتصال بالخادم";
+"Click a server" = "انقر على خادم";
+"Open it in this pane, connecting first if needed." = "افتحه في هذه اللوحة، مع الاتصال أولاً عند الحاجة.";
+"Middle-click or ⌘-click a server" = "انقر بزر الماوس الأوسط أو ⌘ على خادم";
+"Click the eject button beside a server" = "انقر على زر الإخراج بجانب خادم";
+"Disconnect. If files are still copying, Shark asks first." = "قطع الاتصال. إذا كانت الملفات لا تزال تُنسخ، يسأل Shark أولاً.";
+"Right-click a server" = "انقر بزر الماوس الأيمن على خادم";
+"Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password)." = "فتح في علامة تبويب جديدة، أو اتصال، أو قطع الاتصال، أو إزالة من الخوادم (ينسى أيضًا كلمة المرور المحفوظة).";

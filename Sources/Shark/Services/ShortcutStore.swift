@@ -15,6 +15,9 @@ enum MenuCommand: String, CaseIterable, Identifiable {
     // Go
     case back, forward, enclosingFolder, focusAddressBar, goToFolder, home, desktop, documents, downloads
     case applications, computer, connectToServer
+    #if Sparkle
+    case disconnectFromServer
+    #endif
     // Tab
     case reopenClosedTab, nextTab, previousTab
     case selectTab1, selectTab2, selectTab3, selectTab4, selectTab5, selectTab6, selectTab7, selectTab8, selectLastTab
@@ -35,6 +38,9 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         case .back, .forward, .enclosingFolder, .focusAddressBar, .goToFolder, .home, .desktop, .documents, .downloads,
              .applications, .computer, .connectToServer: .go
         case .sharkHelp: .help
+        #if Sparkle
+        case .disconnectFromServer: .go
+        #endif
         default: .tab
         }
     }
@@ -86,6 +92,9 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         case .applications: "Applications"
         case .computer: "Computer"
         case .connectToServer: "Connect to Server…"
+        #if Sparkle
+        case .disconnectFromServer: "Disconnect from Server"
+        #endif
         case .reopenClosedTab: "Reopen Closed Tab"
         case .nextTab: "Show Next Tab"
         case .previousTab: "Show Previous Tab"

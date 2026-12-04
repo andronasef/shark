@@ -1096,3 +1096,11 @@
 "Disconnect from “%@”?" = "Von „%@“ trennen?";
 "Transfers in progress will be cancelled." = "Laufende Übertragungen werden abgebrochen.";
 "Remove from Servers" = "Aus „Server“ entfernen";
+"Disconnect from Server" = "Vom Server trennen";
+"Click a server" = "Auf einen Server klicken";
+"Open it in this pane, connecting first if needed." = "Öffnet ihn in diesem Bereich und verbindet sich bei Bedarf zuerst.";
+"Middle-click or ⌘-click a server" = "Server mit der mittleren Maustaste oder ⌘-Klick anklicken";
+"Click the eject button beside a server" = "Auf die Auswerfen-Taste neben einem Server klicken";
+"Disconnect. If files are still copying, Shark asks first." = "Trennt die Verbindung. Werden noch Dateien kopiert, fragt Shark zuerst.";
+"Right-click a server" = "Rechtsklick auf einen Server";
+"Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password)." = "In neuem Tab öffnen, Verbinden, Trennen oder Aus „Server“ entfernen (vergisst auch das gesicherte Passwort).";

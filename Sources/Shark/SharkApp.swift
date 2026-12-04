@@ -317,6 +317,15 @@ struct ExplorerCommands: Commands {
         workspace.activeNavigationState
     }
 
+    #if Sparkle
+    /// The active pane is on a server that is connected or connecting.
+    private var canDisconnectFromServer: Bool {
+        guard let server = SFTPLocation(url: nav.currentURL)?.server else { return false }
+        let state = SFTPConnections.shared.state(for: server)
+        return state == .connected || state == .connecting
+    }
+    #endif
+
     /// Focuses the toolbar filter; if the user removed it from the toolbar, asks for the text instead.
     private func findInCurrentFolder(scope: SearchScope = .standard) {
         // This Mac starts from the folder; it replaces a tag or Recents view instead of being ignored by it.
@@ -572,6 +581,17 @@ struct ExplorerCommands: Commands {
 
             Button("Connect to Server…") { openWindow(id: "connect-server") }
                 .shortcut(.connectToServer)
+
+            #if Sparkle
+            Button("Disconnect from Server") {
+                // Asks first when files are still copying to it.
+                if let server = SFTPLocation(url: nav.currentURL)?.server {
+                    Task { await SFTPConnections.shared.disconnect(server) }
+                }
+            }
+            .shortcut(.disconnectFromServer)
+            .disabled(!canDisconnectFromServer)
+            #endif
 
             Divider()
 

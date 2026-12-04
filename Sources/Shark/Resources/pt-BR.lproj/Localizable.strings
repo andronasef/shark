@@ -1096,3 +1096,11 @@
 "Disconnect from “%@”?" = "Desconectar de “%@”?";
 "Transfers in progress will be cancelled." = "As transferências em andamento serão canceladas.";
 "Remove from Servers" = "Remover de Servidores";
+"Disconnect from Server" = "Desconectar do servidor";
+"Click a server" = "Clicar em um servidor";
+"Open it in this pane, connecting first if needed." = "Abre no painel atual, conectando antes se necessário.";
+"Middle-click or ⌘-click a server" = "Clicar com o botão do meio ou ⌘-clicar em um servidor";
+"Click the eject button beside a server" = "Clicar no botão de ejetar ao lado de um servidor";
+"Disconnect. If files are still copying, Shark asks first." = "Desconecta. Se arquivos ainda estiverem sendo copiados, o Shark pergunta antes.";
+"Right-click a server" = "Clicar com o botão direito em um servidor";
+"Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password)." = "Abrir em nova aba, Conectar, Desconectar ou Remover de Servidores (também esquece a senha salva).";

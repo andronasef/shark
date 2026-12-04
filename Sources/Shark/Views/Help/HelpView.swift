@@ -30,6 +30,20 @@ enum MouseHelp {
 #endif
     }()
 
+    /// Saved servers in the sidebar. They only exist in the direct download, so the App Store build lists none.
+    static let serverSidebarBindings: [HelpBinding] = {
+#if Sparkle
+        [
+            HelpBinding(gesture: L10n.text("Click a server"), action: L10n.text("Open it in this pane, connecting first if needed.")),
+            HelpBinding(gesture: L10n.text("Middle-click or ⌘-click a server"), action: L10n.text("Open it in a new tab.")),
+            HelpBinding(gesture: L10n.text("Click the eject button beside a server"), action: L10n.text("Disconnect. If files are still copying, Shark asks first.")),
+            HelpBinding(gesture: L10n.text("Right-click a server"), action: L10n.text("Open in New Tab, Connect, Disconnect, or Remove from Servers (also forgets its saved password).")),
+        ]
+#else
+        []
+#endif
+    }()
+
     static let zones: [HelpZone] = [
         HelpZone(
             title: L10n.text("Empty space in a folder"),
@@ -112,7 +126,7 @@ enum MouseHelp {
                 HelpBinding(gesture: L10n.text("Middle-click a place or path segment"), action: L10n.text("Open it in a new tab. Recents, AirDrop and Network are not folders, so nothing happens there.")),
                 HelpBinding(gesture: L10n.text("⌘-click a path segment"), action: L10n.text("Open it in a new tab.")),
                 HelpBinding(gesture: L10n.text("Click the arrow beside a path segment"), action: L10n.text("Browse that folder's subfolders.")),
-            ]
+            ] + serverSidebarBindings
         ),
         HelpZone(
             title: L10n.text("Anywhere in the window"),
