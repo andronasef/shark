@@ -81,5 +81,53 @@ final class RemoteFailureTests: XCTestCase {
         XCTAssertEqual(classify(connect(text)), .unknown(details: ["line 4", "line 5", "line 6", "line 7", "line 8"]))
         XCTAssertEqual(classify(connect("oops")), .unknown(details: ["oops"]))
     }
+
+    // MARK: Pane states (UI-SPEC section 6)
+
+    private func present(_ failure: RemoteFailure) -> RemoteStatePresentation {
+        RemoteStatePresentation(failure: failure, serverName: "files.example.com")
+    }
+
+    func testEveryStateHasItsSymbolTitleAndButtons() {
+        let cases: [(RemoteStatePresentation, symbol: String?, title: String, actions: [RemoteStatePresentation.Action])] = [
+            (.connecting(serverName: "s"), nil, "Connecting to “%@”…", [.cancel]),
+            (.disconnected(serverName: "s"), "bolt.horizontal.circle", "Disconnected", [.reconnect]),
+            (present(.notConnected), "bolt.horizontal.circle", "Not Connected", [.reconnect]),
+            (present(.connectionLost), "wifi.exclamationmark", "Connection Lost", [.reconnect]),
+            (present(.signInFailed), "lock.slash", "Couldn’t Sign In", [.reconnect]),
+            (present(.timeout), "clock.badge.exclamationmark", "Server Not Responding", [.reconnect]),
+            (present(.notFound), "questionmark.circle", "Server Not Found", [.reconnect]),
+            (present(.refused(port: 2222)), "nosign", "Connection Refused", [.reconnect]),
+            (present(.hostKeyChanged(command: "ssh-keygen -R 'x'")), "exclamationmark.shield.fill", "Host Key Changed", [.copyCommand, .tryAgain]),
+            (present(.permissionDenied), "lock.shield.fill", "Permission Denied", [.goBack, .tryAgain]),
+            (present(.folderMissing), "folder.badge.questionmark", "Folder Not Found", [.goUp, .tryAgain]),
+            (present(.unknown(details: ["x"])), "exclamationmark.triangle.fill", "Couldn’t Connect", [.reconnect, .showDetails]),
+        ]
+        for (state, symbol, title, actions) in cases {
+            XCTAssertEqual(state.symbol, symbol, title)
+            XCTAssertEqual(state.title, title == "Connecting to “%@”…" ? L10n.format(title, L10n.literal("s")) : L10n.text(title))
+            XCTAssertEqual(state.actions, actions, title)
+        }
+    }
+
+    func testHostKeyChangedOffersNoReconnectAndShowsTheCommand() {
+        let state = present(.hostKeyChanged(command: "ssh-keygen -R 'files.example.com'"))
+        XCTAssertFalse(state.actions.contains(.reconnect))
+        XCTAssertEqual(state.command, "ssh-keygen -R 'files.example.com'")
+        XCTAssertEqual(state.tint, .red)
+        XCTAssertEqual(present(.permissionDenied).tint, .orange)
+        XCTAssertNil(present(.connectionLost).command)
+    }
+
+    func testRefusedBodyNamesTheServerAndPort() {
+        let body = present(.refused(port: 2222)).message ?? ""
+        XCTAssertTrue(body.contains("files.example.com"), body)
+        XCTAssertTrue(body.contains("2222"), body)
+    }
+
+    func testOnlyAnUnknownFailureCarriesDetails() {
+        XCTAssertEqual(present(.unknown(details: ["a", "b"])).details, ["a", "b"])
+        XCTAssertTrue(present(.timeout).details.isEmpty)
+    }
 }
 #endif

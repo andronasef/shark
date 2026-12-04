@@ -282,7 +282,11 @@ public struct DirectoryView: View {
         if let failure = navigationState.remoteFailure, let server = SFTPLocation(url: navigationState.currentURL)?.server {
             RemoteConnectionStateView(presentation: RemoteStatePresentation(failure: failure, serverName: server.displayName)) { action in
                 switch action {
-                case .reconnect: navigationState.reconnect()
+                case .reconnect, .tryAgain: navigationState.reconnect()
+                case .goBack: navigationState.canGoBack ? navigationState.goBack() : navigationState.goUp()
+                case .goUp: navigationState.goUp()
+                case .cancel: navigationState.cancelConnecting()
+                case .copyCommand, .showDetails: break // the state view handles these itself
                 }
             }
         } else {
