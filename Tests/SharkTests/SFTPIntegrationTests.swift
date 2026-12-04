@@ -516,5 +516,33 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: dir.appendingPathComponent("c.txt"), encoding: .utf8), "c-bytes")
         XCTAssertEqual(try String(contentsOf: dir.appendingPathComponent("d.txt"), encoding: .utf8), "d-bytes")
     }
+
+    func testNewFolderOnServer() async throws {
+        let dir = fixture.root.appendingPathComponent("mk")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        FileUndoService.shared.clear()
+
+        let nav = NavigationState(initialURL: location(dir.path).url)
+        await nav.reloadCurrentDirectory()
+        let first = try await nav.createRemoteFolder(named: "new")
+        let second = try await nav.createRemoteFolder(named: "new")
+
+        XCTAssertEqual(SFTPLocation(url: first)?.path, dir.path + "/new")
+        XCTAssertEqual(SFTPLocation(url: second)?.path, dir.path + "/new 1")
+        var isDir: ObjCBool = false
+        XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("new 1").path, isDirectory: &isDir) && isDir.boolValue)
+
+        do {
+            _ = try await nav.createRemoteFolder(named: "a/b")
+            XCTFail("a name with a slash must be refused")
+        } catch let error as FileOperationError {
+            guard case .invalidName = error else { return XCTFail("\(error)") }
+        }
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dir.path).sorted(), ["new", "new 1"])
+        XCTAssertFalse(FileUndoService.shared.canUndo)
+
+        await nav.reloadCurrentDirectory()
+        XCTAssertTrue(nav.items.map(\.name).contains("new 1"))
+    }
 }
 #endif

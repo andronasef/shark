@@ -1417,6 +1417,23 @@ public final class NavigationState {
             operationError = L10n.format("Rename failed: %@", RemoteFailure.transferReason(error))
         }
     }
+
+    /// New Folder on the server this pane shows. A taken name gets " 1", " 2" like on the Mac. No undo.
+    func createRemoteFolder(named name: String) async throws -> URL {
+        try FileOperationsService.validateName(name)
+        guard var parent = SFTPLocation(url: currentURL) else { throw SFTPError.invalidLocation }
+        if parent.isHome { parent.path = try await SFTPService.shared.homePath(parent.server) }
+        let taken = Set(try await SFTPService.shared.list(parent.url, showHidden: true).map(\.name))
+        var free = name
+        var counter = 1
+        while taken.contains(free) {
+            free = "\(name) \(counter)"
+            counter += 1
+        }
+        let folder = parent.appending(free)
+        try await SFTPService.shared.makeDirectory(folder)
+        return folder.url
+    }
 #endif
 
     private enum ExtensionAnswer { case keep, use, cancel }

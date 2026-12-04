@@ -143,6 +143,7 @@ public struct DirectoryView: View {
             NewItemSheet(
                 type: itemType,
                 parentURL: navigationState.currentURL,
+                navigationState: navigationState,
                 onCreated: {
                     Task { await navigationState.reloadCurrentDirectory() }
                 }

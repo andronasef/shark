@@ -377,6 +377,7 @@ public struct ContentView: View {
             NewItemSheet(
                 type: itemType,
                 parentURL: activeState.currentURL,
+                navigationState: activeState,
                 onCreated: {
                     Task { await activeState.reloadCurrentDirectory() }
                 }

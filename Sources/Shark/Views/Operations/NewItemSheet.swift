@@ -31,6 +31,8 @@ public enum NewItemType: String, Identifiable {
 public struct NewItemSheet: View {
     let type: NewItemType
     let parentURL: URL
+    /// The pane the item is made in: a server pane makes its folder on the server.
+    let navigationState: NavigationState
     let onCreated: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -38,9 +40,10 @@ public struct NewItemSheet: View {
     @State private var isCreating = false
     @State private var errorMessage: String?
 
-    public init(type: NewItemType, parentURL: URL, onCreated: @escaping () -> Void) {
+    public init(type: NewItemType, parentURL: URL, navigationState: NavigationState, onCreated: @escaping () -> Void) {
         self.type = type
         self.parentURL = parentURL
+        self.navigationState = navigationState
         self.onCreated = onCreated
         self._itemName = State(initialValue: type.defaultName)
     }
@@ -103,6 +106,15 @@ public struct NewItemSheet: View {
             do {
                 switch type {
                 case .folder:
+#if Sparkle
+                    // A server has no Trash and Undo cannot reach it, so nothing is recorded (UI-SPEC section 8).
+                    if !parentURL.isFileURL {
+                        _ = try await navigationState.createRemoteFolder(named: trimmed)
+                        onCreated()
+                        dismiss()
+                        return
+                    }
+#endif
                     let url = try await FileOperationsService.shared.createFolder(named: trimmed, at: parentURL)
                     FileUndoService.shared.record(.create(urls: [url], name: "New Folder"))
                 case .file:
@@ -112,9 +124,17 @@ public struct NewItemSheet: View {
                 onCreated()
                 dismiss()
             } catch {
-                errorMessage = error.localizedDescription
+                errorMessage = Self.message(for: error, onServer: !parentURL.isFileURL)
                 isCreating = false
             }
         }
+    }
+
+    /// Server failures give the plain reason, never raw ssh text.
+    private static func message(for error: Error, onServer: Bool) -> String {
+#if Sparkle
+        if onServer, !(error is FileOperationError) { return RemoteFailure.transferReason(error) }
+#endif
+        return error.localizedDescription
     }
 }

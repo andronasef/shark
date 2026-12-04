@@ -256,6 +256,11 @@ actor SFTPService {
                                on: from.server)
     }
 
+    /// Makes one folder. It fails, and changes nothing, when the name is already taken.
+    func makeDirectory(_ location: SFTPLocation) async throws {
+        _ = try await runBatch(["mkdir " + (try SFTPBatch.quote(location.path))], on: location.server)
+    }
+
     /// Deletes for good: the server has no Trash. A folder is walked depth first and emptied in one batch.
     /// Links are never followed: the parser lists them as non-folders, so they are always `rm`'d.
     func remove(_ location: SFTPLocation, isDirectory: Bool) async throws {
