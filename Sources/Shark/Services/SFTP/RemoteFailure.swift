@@ -41,6 +41,21 @@ extension RemoteFailure {
         return .unknown(details: Self.lastLines(text))
     }
 
+    /// One plain sentence for a transfer that failed: never ssh's own text (UI-SPEC section 9).
+    static func transferReason(_ error: Error) -> String {
+        if let known = error as? RemoteTransferError { return known.reason }
+        let text = Self.text(of: error)
+        func has(_ needles: String...) -> Bool { needles.contains { text.contains($0) } }
+        if has("No space left", "Disk quota exceeded", "Quota exceeded", "out of space") { return L10n.text("The server is out of space.") }
+        if has("Connection closed", "Connection reset", "Broken pipe", "Control socket connect", "Connection refused") {
+            return L10n.text("Connection lost.")
+        }
+        if has("Operation timed out", "Connection timed out") { return L10n.text("The server didn’t answer in time.") }
+        if has("Permission denied") { return L10n.text("Permission denied on the server.") }
+        if has("No such file", "not found") { return L10n.text("The file no longer exists on the server.") }
+        return L10n.text("The transfer couldn’t be completed.")
+    }
+
     /// Everything the tools printed, so one search covers stderr and batch output. stderr comes last: it says why.
     static func text(of error: Error) -> String {
         switch error as? SFTPError {

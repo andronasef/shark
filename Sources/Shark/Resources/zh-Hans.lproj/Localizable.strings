@@ -1047,3 +1047,13 @@
 "Waiting for other transfers" = "正在等待其他传输";
 "Retry" = "重试";
 "Dismiss" = "忽略";
+"Downloading “%@” from %@" = "正在下载“%@”（来自 %@）";
+"Downloading %d items from %@" = "正在下载 %d 个项目（来自 %@）";
+"Moving “%@” to %@" = "正在将“%@”移动到 %@";
+"Moving %d items to %@" = "正在将 %d 个项目移动到 %@";
+"Permission denied on the server." = "服务器上的权限被拒绝。";
+"The file no longer exists on the server." = "该文件已不在服务器上。";
+"Connection lost." = "连接已断开。";
+"The server didn’t answer in time." = "服务器未能及时响应。";
+"The server is out of space." = "服务器空间不足。";
+"The transfer couldn’t be completed." = "无法完成传输。";

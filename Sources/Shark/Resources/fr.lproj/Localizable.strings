@@ -1047,3 +1047,13 @@
 "Waiting for other transfers" = "En attente d’autres transferts";
 "Retry" = "Réessayer";
 "Dismiss" = "Ignorer";
+"Downloading “%@” from %@" = "Téléchargement de « %@ » depuis %@";
+"Downloading %d items from %@" = "Téléchargement de %d éléments depuis %@";
+"Moving “%@” to %@" = "Déplacement de « %@ » vers %@";
+"Moving %d items to %@" = "Déplacement de %d éléments vers %@";
+"Permission denied on the server." = "Permission refusée sur le serveur.";
+"The file no longer exists on the server." = "Le fichier n’existe plus sur le serveur.";
+"Connection lost." = "Connexion perdue.";
+"The server didn’t answer in time." = "Le serveur n’a pas répondu à temps.";
+"The server is out of space." = "Le serveur n’a plus d’espace disponible.";
+"The transfer couldn’t be completed." = "Le transfert n’a pas pu être terminé.";

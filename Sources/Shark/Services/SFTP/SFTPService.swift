@@ -38,6 +38,10 @@ actor SFTPService {
 
     func setExtraOptions(_ options: [String]) { extraOptions = options }
 
+    /// Test seam: sftp's `-l` (Kbit/s) for every batch, so a transfer lasts long enough to cancel. Production leaves it nil.
+    private var bandwidthLimit: Int?
+    func setBandwidthLimit(_ kbitPerSecond: Int?) { bandwidthLimit = kbitPerSecond }
+
     func setAskpassHandler(_ handler: (any AskpassHandling)?) {
         askpassHandler = handler
         askpassServer?.stop()
@@ -179,6 +183,7 @@ actor SFTPService {
         var args = ["-b", "-", "-o", "ControlPath=\(try controlPath(for: server))", "-o", "ControlMaster=no",
                     "-o", "BatchMode=yes"]
         args += extraOptions
+        if let bandwidthLimit { args += ["-l", String(bandwidthLimit)] }
         if let port = server.port { args += ["-P", String(port)] }
         args += ["--", server.destination]
         // Pipes would block on a large listing, so both streams go to files.
@@ -237,6 +242,43 @@ actor SFTPService {
     func upload(_ local: URL, to remote: SFTPLocation) async throws {
         _ = try await runBatch(["put -r -p " + (try SFTPBatch.quote(local.path)) + " " + (try SFTPBatch.quote(remote.path))],
                                on: remote.server)
+    }
+
+    /// Copies a server file or folder to the exact Mac path `local` (which must not exist yet).
+    func download(_ remote: SFTPLocation, to local: URL) async throws {
+        _ = try await runBatch(["get -r -p " + (try SFTPBatch.quote(remote.path)) + " " + (try SFTPBatch.quote(local.path))],
+                               on: remote.server)
+    }
+
+    /// Moves or renames on one server. sftp's `rename` never replaces an existing item.
+    func rename(_ from: SFTPLocation, to: SFTPLocation) async throws {
+        _ = try await runBatch(["rename " + (try SFTPBatch.quote(from.path)) + " " + (try SFTPBatch.quote(to.path))],
+                               on: from.server)
+    }
+
+    /// Deletes for good: the server has no Trash. A folder is walked depth first and emptied in one batch.
+    /// Links are never followed: the parser lists them as non-folders, so they are always `rm`'d.
+    func remove(_ location: SFTPLocation, isDirectory: Bool) async throws {
+        var lines: [String] = []
+        try await removalLines(for: location, isDirectory: isDirectory, into: &lines)
+        _ = try await runBatch(lines, on: location.server)
+    }
+
+    private func removalLines(for location: SFTPLocation, isDirectory: Bool, into lines: inout [String]) async throws {
+        let quoted = try SFTPBatch.quote(location.path)
+        guard isDirectory else { return lines.append("rm " + quoted) }
+        for child in try await list(location.url, showHidden: true) {
+            guard let childLocation = SFTPLocation(url: child.url) else { continue }
+            try await removalLines(for: childLocation, isDirectory: child.isDirectory && !child.isSymlink, into: &lines)
+        }
+        lines.append("rmdir " + quoted)
+    }
+
+    /// A private folder on this Mac for a copy from one server to another (or to itself). The caller removes it.
+    func makeRelayDirectory() throws -> URL {
+        let url = URL(fileURLWithPath: try makeControlDirectory()).appendingPathComponent("relay-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        return url
     }
 
     // MARK: Terminal

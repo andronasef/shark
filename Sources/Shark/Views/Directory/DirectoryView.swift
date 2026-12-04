@@ -1098,7 +1098,11 @@ private struct DirectoryStatusBar: View {
             .font(.system(size: 11))
             .foregroundColor(.secondary)
 
+#if Sparkle
+            TransferStatusView(transfers: navigationState.transfers + SFTPTransfers.shared.operations)
+#else
             TransferStatusView(transfers: navigationState.transfers)
+#endif
 
             if let total = navigationState.loadingTotal {
                 HStack(spacing: 6) {

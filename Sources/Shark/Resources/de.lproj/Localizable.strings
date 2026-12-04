@@ -1047,3 +1047,13 @@
 "Waiting for other transfers" = "Warten auf andere Übertragungen";
 "Retry" = "Erneut versuchen";
 "Dismiss" = "Ausblenden";
+"Downloading “%@” from %@" = "„%@“ wird von %@ heruntergeladen";
+"Downloading %d items from %@" = "%d Objekte werden von %@ heruntergeladen";
+"Moving “%@” to %@" = "„%@“ wird nach %@ verschoben";
+"Moving %d items to %@" = "%d Objekte werden nach %@ verschoben";
+"Permission denied on the server." = "Zugriff auf dem Server verweigert.";
+"The file no longer exists on the server." = "Die Datei existiert auf dem Server nicht mehr.";
+"Connection lost." = "Verbindung unterbrochen.";
+"The server didn’t answer in time." = "Der Server hat nicht rechtzeitig geantwortet.";
+"The server is out of space." = "Auf dem Server ist kein Speicherplatz mehr frei.";
+"The transfer couldn’t be completed." = "Die Übertragung konnte nicht abgeschlossen werden.";

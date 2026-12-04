@@ -1263,7 +1263,7 @@ public final class NavigationState {
         if !directory.isFileURL || urls.contains(where: { !$0.isFileURL }) {
             let result = await SFTPTransfers.shared.run(urls, to: directory, mode: mode, resolve: { [weak self] prompt in
                 await self?.askCollision(prompt) ?? (.stop, false)
-            })
+            }, refresh: { [weak self] in await self?.refreshAfterMutation() })
             if let error = result.error {
                 operationError = L10n.format("%@ failed: %@", L10n.text(failureTitle), error.localizedDescription)
             }

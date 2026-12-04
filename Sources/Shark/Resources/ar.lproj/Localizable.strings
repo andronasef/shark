@@ -1047,3 +1047,13 @@
 "Waiting for other transfers" = "في انتظار عمليات النقل الأخرى";
 "Retry" = "إعادة المحاولة";
 "Dismiss" = "تجاهل";
+"Downloading “%@” from %@" = "تنزيل «%@» من %@";
+"Downloading %d items from %@" = "تنزيل %d عناصر من %@";
+"Moving “%@” to %@" = "نقل «%@» إلى %@";
+"Moving %d items to %@" = "نقل %d عناصر إلى %@";
+"Permission denied on the server." = "تم رفض الإذن على الخادم.";
+"The file no longer exists on the server." = "لم يعد الملف موجودًا على الخادم.";
+"Connection lost." = "انقطع الاتصال.";
+"The server didn’t answer in time." = "لم يستجب الخادم في الوقت المناسب.";
+"The server is out of space." = "نفدت مساحة الخادم.";
+"The transfer couldn’t be completed." = "تعذر إكمال النقل.";

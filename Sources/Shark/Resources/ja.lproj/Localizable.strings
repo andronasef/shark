@@ -1047,3 +1047,13 @@
 "Waiting for other transfers" = "ほかの転送を待機中";
 "Retry" = "再試行";
 "Dismiss" = "閉じる";
+"Downloading “%@” from %@" = "「%@」を%@からダウンロード中";
+"Downloading %d items from %@" = "%d項目を%@からダウンロード中";
+"Moving “%@” to %@" = "「%@」を%@に移動中";
+"Moving %d items to %@" = "%d項目を%@に移動中";
+"Permission denied on the server." = "サーバ上で権限が拒否されました。";
+"The file no longer exists on the server." = "このファイルはサーバ上に存在しなくなりました。";
+"Connection lost." = "接続が切断されました。";
+"The server didn’t answer in time." = "サーバが時間内に応答しませんでした。";
+"The server is out of space." = "サーバの空き容量がありません。";
+"The transfer couldn’t be completed." = "転送を完了できませんでした。";
