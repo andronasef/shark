@@ -127,8 +127,34 @@ actor SFTPService {
         return output
     }
 
+    /// The user's home folder, as the server sees it.
+    func homePath(_ server: SFTPServer) async throws -> String {
+        let output = try await runBatch(["pwd"], on: server)
+        guard let path = Self.workingDirectories(in: output).first else { throw SFTPError.invalidLocation }
+        return path
+    }
+
+    /// Whether the path is a folder, following links on the server. sftp has no `stat`, so this tries a
+    /// best-effort `cd` (the leading "-" keeps the batch going when it fails) and sees if the directory moved.
+    func isDirectory(_ location: SFTPLocation) async throws -> Bool {
+        let output = try await runBatch(["pwd", "-cd " + (try SFTPBatch.quote(location.path)), "pwd"], on: location.server)
+        let dirs = Self.workingDirectories(in: output)
+        guard dirs.count == 2 else { return false }
+        return dirs[0] != dirs[1] || dirs[0] == location.path
+    }
+
+    /// The paths printed by `pwd` ("Remote working directory: /path"), in order.
+    private static func workingDirectories(in output: String) -> [String] {
+        let marker = "Remote working directory: "
+        return output.split(whereSeparator: \.isNewline).compactMap { line in
+            line.hasPrefix(marker) ? String(line.dropFirst(marker.count)) : nil
+        }
+    }
+
+    /// Lists a folder. The home location (no path) is resolved on the server first.
     func list(_ url: URL, showHidden: Bool) async throws -> [FileItem] {
-        guard let location = SFTPLocation(url: url), !location.isHome else { throw SFTPError.invalidLocation }
+        guard var location = SFTPLocation(url: url) else { throw SFTPError.invalidLocation }
+        if location.isHome { location.path = try await homePath(location.server) }
         let output = try await runBatch(["ls -la " + (try SFTPBatch.quote(location.path))], on: location.server)
         return LsParser.parse(output, in: location, showHidden: showHidden)
     }

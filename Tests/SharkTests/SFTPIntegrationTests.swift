@@ -45,5 +45,226 @@ final class SFTPIntegrationTests: XCTestCase {
         await nav.reloadCurrentDirectory()
         XCTAssertTrue(nav.items.map(\.name).contains("c.txt"))
     }
+
+    // MARK: Helpers
+
+    private let fm = FileManager.default
+
+    private func makeDir(_ name: String) throws -> URL {
+        let dir = fixture.root.appendingPathComponent(name)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    private func batch(_ lines: [String]) async throws -> String {
+        try await SFTPService.shared.runBatch(lines, on: fixture.server)
+    }
+
+    private func q(_ url: URL) throws -> String { try SFTPBatch.quote(url.path) }
+
+    private func names(_ dir: URL) -> [String] { ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).sorted() }
+
+    // MARK: Quoting (A2)
+
+    func testQuoteIsExactlyDoubleQuotesWithBackslashAndQuoteEscaped() throws {
+        XCTAssertEqual(try SFTPBatch.quote("/a b/c"), "\"/a b/c\"")
+        XCTAssertEqual(try SFTPBatch.quote("/q\"x"), "\"/q\\\"x\"")
+        XCTAssertEqual(try SFTPBatch.quote("/back\\slash"), "\"/back\\\\slash\"")
+        // Glob characters stay as they are: probed, sftp does not expand them inside double quotes.
+        XCTAssertEqual(try SFTPBatch.quote("/f*[a]?"), "\"/f*[a]?\"")
+        for bad in ["/a\nrm /", "/a\rb", "/a\u{0}b"] {
+            XCTAssertThrowsError(try SFTPBatch.quote(bad)) { XCTAssertEqual($0 as? SFTPError, .unsafePath) }
+        }
+    }
+
+    /// A2: names with spaces, quotes and glob characters list, and `rm` removes only the named file.
+    func testQuotingAndGlobNames() async throws {
+        let dir = try makeDir("glob")
+        let odd = ["f*", "fa", "fb", "q\"uote", "sp ace", "br[a]cket", "brA", "qu?", "quX", "back\\slash"]
+        for name in odd { try "x".write(to: dir.appendingPathComponent(name), atomically: true, encoding: .utf8) }
+
+        let listed = try await SFTPService.shared.list(location(dir.path).url, showHidden: true)
+        XCTAssertEqual(listed.map(\.name).sorted(), odd.sorted())
+
+        for victim in ["f*", "br[a]cket", "qu?"] {
+            _ = try await batch(["rm " + (try SFTPBatch.quote(dir.appendingPathComponent(victim).path))])
+        }
+        XCTAssertEqual(names(dir), ["back\\slash", "brA", "fa", "fb", "q\"uote", "quX", "sp ace"])
+
+        // With no file of that literal name, a quoted glob pattern matches nothing: it fails, it never expands.
+        do {
+            _ = try await batch(["rm " + (try SFTPBatch.quote(dir.appendingPathComponent("f*").path))])
+            XCTFail("rm of a missing literal name should fail")
+        } catch {
+            XCTAssertTrue(error is SFTPError)
+        }
+        XCTAssertEqual(names(dir), ["back\\slash", "brA", "fa", "fb", "q\"uote", "quX", "sp ace"])
+
+        _ = try await batch(["rename \(try q(dir.appendingPathComponent("sp ace"))) \(try q(dir.appendingPathComponent("sp*ace")))",
+                             "mkdir \(try q(dir.appendingPathComponent("new [dir]")))"])
+        XCTAssertTrue(names(dir).contains("sp*ace"))
+        XCTAssertTrue(names(dir).contains("new [dir]"))
+        _ = try await batch(["rmdir \(try q(dir.appendingPathComponent("new [dir]")))"])
+        XCTAssertFalse(names(dir).contains("new [dir]"))
+    }
+
+    func testNewlineInAPathNeverReachesTheBatch() async throws {
+        let dir = try makeDir("inject")
+        let victim = dir.appendingPathComponent("keep.txt")
+        try "x".write(to: victim, atomically: true, encoding: .utf8)
+        var location = location(dir.path)
+        location.path += "/a\nrm \(victim.path)"
+        do {
+            _ = try await SFTPService.shared.list(location.url, showHidden: true)
+            XCTFail("a path with a newline must be refused")
+        } catch {
+            XCTAssertEqual(error as? SFTPError, .unsafePath)
+        }
+        XCTAssertTrue(fm.fileExists(atPath: victim.path))
+    }
+
+    // MARK: Transfers (A1, A3, A4)
+
+    /// A1: `put -r -p` and `get -r -p` keep modes and mtimes.
+    func testRecursivePreserve() async throws {
+        let src = try makeDir("preserve-src")
+        let stamp = Date(timeIntervalSince1970: 1_577_934_245) // 2020-01-02 03:04:05 UTC
+        let tree = src.appendingPathComponent("tree")
+        try fm.createDirectory(at: tree.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        let file = tree.appendingPathComponent("sub/run.sh")
+        try "echo".write(to: file, atomically: true, encoding: .utf8)
+        try fm.setAttributes([.posixPermissions: 0o751, .modificationDate: stamp], ofItemAtPath: file.path)
+        try fm.setAttributes([.posixPermissions: 0o750, .modificationDate: stamp], ofItemAtPath: tree.appendingPathComponent("sub").path)
+
+        let up = try makeDir("preserve-up")
+        _ = try await batch(["put -r -p \(try q(tree)) \(try q(up))"])
+        let uploaded = up.appendingPathComponent("tree/sub/run.sh")
+        let upAttrs = try fm.attributesOfItem(atPath: uploaded.path)
+        XCTAssertEqual(upAttrs[.posixPermissions] as? Int, 0o751)
+        XCTAssertEqual((upAttrs[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0, stamp.timeIntervalSince1970, accuracy: 1)
+        let upDir = try fm.attributesOfItem(atPath: up.appendingPathComponent("tree/sub").path)
+        print("PROBE A1 put -r -p: file mode \(String(upAttrs[.posixPermissions] as? Int ?? 0, radix: 8)), folder mode \(String(upDir[.posixPermissions] as? Int ?? 0, radix: 8)), folder mtime kept: \((upDir[.modificationDate] as? Date)?.timeIntervalSince1970 == stamp.timeIntervalSince1970)")
+
+        let down = try makeDir("preserve-down")
+        _ = try await batch(["get -r -p \(try q(up.appendingPathComponent("tree"))) \(try q(down))"])
+        let downAttrs = try fm.attributesOfItem(atPath: down.appendingPathComponent("tree/sub/run.sh").path)
+        XCTAssertEqual(downAttrs[.posixPermissions] as? Int, 0o751)
+        XCTAssertEqual((downAttrs[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0, stamp.timeIntervalSince1970, accuracy: 1)
+        let downDir = try fm.attributesOfItem(atPath: down.appendingPathComponent("tree/sub").path)
+        print("PROBE A1 get -r -p: file mode \(String(downAttrs[.posixPermissions] as? Int ?? 0, radix: 8)), folder mode \(String(downDir[.posixPermissions] as? Int ?? 0, radix: 8)), folder mtime kept: \((downDir[.modificationDate] as? Date)?.timeIntervalSince1970 == stamp.timeIntervalSince1970)")
+    }
+
+    /// A3: putting over a read-only remote file fails with text the UI can show.
+    func testReadOnlyOverwriteError() async throws {
+        let dir = try makeDir("readonly")
+        let target = dir.appendingPathComponent("locked.txt")
+        try "old".write(to: target, atomically: true, encoding: .utf8)
+        try fm.setAttributes([.posixPermissions: 0o444], ofItemAtPath: target.path)
+        let local = try makeDir("readonly-src").appendingPathComponent("locked.txt")
+        try "new".write(to: local, atomically: true, encoding: .utf8)
+        do {
+            _ = try await batch(["put \(try q(local)) \(try q(target))"])
+            XCTFail("put over a read-only file should fail")
+        } catch SFTPError.batchFailed(let status, let output, let stderr) {
+            print("PROBE A3 put over read-only: status \(status), stderr [\(stderr.trimmingCharacters(in: .whitespacesAndNewlines))], stdout tail [\(output.suffix(120))]")
+            XCTAssertNotEqual(status, 0)
+            XCTAssertFalse(stderr.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), "old")
+    }
+
+    /// A4: a download's destination file grows while it runs, so its size can drive a progress bar.
+    func testDownloadSizePolling() async throws {
+        let dir = try makeDir("poll")
+        let big = dir.appendingPathComponent("big.bin")
+        try Data(count: 20 * 1024 * 1024).write(to: big)
+        let dest = try makeDir("poll-dest")
+        let server = fixture.server
+        try await SFTPService.shared.ensureConnected(server)
+        let control = try await SFTPService.shared.controlPath(for: server)
+        // -l 160000 caps the copy near 20 MB/s so it lasts about a second.
+        let args = ["-b", "-", "-l", "160000", "-o", "ControlPath=\(control)", "-o", "ControlMaster=no", "-o", "BatchMode=yes"]
+            + fixture.clientOptions + ["-P", String(fixture.port), "--", server.destination]
+        let target = dest.appendingPathComponent("big.bin")
+        let transfer = Task {
+            try await ProcessRunner.run("/usr/bin/sftp", args, standardOutput: .nullDevice, standardError: .nullDevice,
+                                        standardInput: Data("get \(try q(big)) \(try q(dest))\n".utf8))
+        }
+        var sizes: [Int] = []
+        while sizes.count < 400 {
+            if let size = (try? fm.attributesOfItem(atPath: target.path))?[.size] as? Int { sizes.append(size) }
+            if let last = sizes.last, last >= 20 * 1024 * 1024 { break }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        let status = try await transfer.value
+        XCTAssertEqual(status, 0)
+        let partial = sizes.filter { $0 > 0 && $0 < 20 * 1024 * 1024 }
+        print("PROBE A4 polled sizes: \(sizes.count) samples, \(partial.count) partial, first partial \(partial.first ?? -1), max \(sizes.max() ?? -1)")
+        XCTAssertGreaterThanOrEqual(partial.count, 1, "the destination grew before the copy finished")
+        XCTAssertEqual((try fm.attributesOfItem(atPath: target.path))[.size] as? Int, 20 * 1024 * 1024)
+    }
+
+    // MARK: Connection
+
+    func testReconnectAfterExit() async throws {
+        let dir = try makeDir("reconnect")
+        try "x".write(to: dir.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
+        let service = SFTPService.shared
+        _ = try await service.list(location(dir.path).url, showHidden: true)
+        let alive = await service.isAlive(fixture.server)
+        XCTAssertTrue(alive)
+        await service.disconnect(fixture.server)
+        let dead = await service.isAlive(fixture.server)
+        XCTAssertFalse(dead)
+        let again = try await service.list(location(dir.path).url, showHidden: true)
+        XCTAssertEqual(again.map(\.name), ["a.txt"])
+        let revived = await service.isAlive(fixture.server)
+        XCTAssertTrue(revived)
+    }
+
+    func testOneMasterPerServerUnderConcurrentCalls() async throws {
+        let dir = try makeDir("concurrent")
+        try "x".write(to: dir.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
+        let url = location(dir.path).url
+        await SFTPService.shared.disconnect(fixture.server)
+        try await withThrowingTaskGroup(of: Int.self) { group in
+            for _ in 0..<6 { group.addTask { try await SFTPService.shared.list(url, showHidden: true).count } }
+            for try await count in group { XCTAssertEqual(count, 1) }
+        }
+        let control = try await SFTPService.shared.controlPath(for: fixture.server)
+        XCTAssertLessThanOrEqual(control.utf8.count, SFTPControlPath.maxLength)
+        let attrs = try fm.attributesOfItem(atPath: (control as NSString).deletingLastPathComponent)
+        XCTAssertEqual(attrs[.posixPermissions] as? Int, 0o700)
+    }
+
+    func testHomeAndSymlinkResolution() async throws {
+        let service = SFTPService.shared
+        let home = try await service.homePath(fixture.server)
+        XCTAssertEqual(home, NSHomeDirectory())
+
+        let dir = try makeDir("links")
+        let folder = dir.appendingPathComponent("folder")
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        try "x".write(to: dir.appendingPathComponent("file.txt"), atomically: true, encoding: .utf8)
+        try fm.createSymbolicLink(atPath: dir.appendingPathComponent("to-folder").path, withDestinationPath: folder.path)
+        try fm.createSymbolicLink(atPath: dir.appendingPathComponent("to-file").path,
+                                  withDestinationPath: dir.appendingPathComponent("file.txt").path)
+        let linkToFolder = try await service.isDirectory(location(dir.appendingPathComponent("to-folder").path))
+        let linkToFile = try await service.isDirectory(location(dir.appendingPathComponent("to-file").path))
+        let missing = try await service.isDirectory(location(dir.appendingPathComponent("nope").path))
+        let plainFolder = try await service.isDirectory(location(folder.path))
+        XCTAssertTrue(linkToFolder)
+        XCTAssertFalse(linkToFile)
+        XCTAssertFalse(missing)
+        XCTAssertTrue(plainFolder)
+
+        let items = try await service.list(location(dir.path).url, showHidden: true)
+        XCTAssertEqual(items.first { $0.name == "to-folder" }?.isSymlink, true)
+        XCTAssertEqual(items.first { $0.name == "folder" }?.isDirectory, true)
+
+        // The home location has no path: listing it resolves the home folder first.
+        let homeItems = try await service.list(SFTPLocation(server: fixture.server, path: "").url, showHidden: true)
+        XCTAssertTrue(homeItems.allSatisfy { $0.url.path.hasPrefix(home + "/") })
+    }
 }
 #endif
