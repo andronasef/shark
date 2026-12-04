@@ -250,7 +250,7 @@ After every phase passes, run the autonomous milestone lifecycle: audit all 47 r
   5. Recent servers persist without secrets; disconnect, dropped connections and auth failures are clear and recoverable; App Store build shows no SFTP entry points.
   6. PRODUCT.md, Help (MouseHelp.zones if mouse bindings change), features catalog, CHANGELOG and all 8 Localizable.strings are updated; swift test passes; verified against a real local sshd.
 
-**Plans**: 12/15 plans executed
+**Plans**: 13/15 plans executed
 Plans:
 - [x] 23-01-PLAN.md — SFTP service layer and a remote folder listed in a pane against a throwaway local sshd, plus the Wave 0 probes.
 - [x] 23-02-PLAN.md — Connect to Server for sftp addresses, saved servers without secrets, ssh-config suggestions and remote session restore.
@@ -264,7 +264,7 @@ Plans:
 - [x] 23-10-PLAN.md — Drag and drop to, from and within servers, including drag out to Finder.
 - [x] 23-11-PLAN.md — Open remote files in their default app, upload every save, conflict prompt, unsent changes and quit warning.
 - [x] 23-12-PLAN.md — Quick Look for remote files with the 50 MB limit and cancel.
-- [ ] 23-13-PLAN.md — Servers sidebar section and Go › Disconnect from Server.
+- [x] 23-13-PLAN.md — Servers sidebar section and Go › Disconnect from Server.
 - [ ] 23-14-PLAN.md — Plurals and every new string in all 8 languages, with catalog completeness tests.
 - [ ] 23-15-PLAN.md — Website catalog, PRODUCT/DESIGN/CHANGELOG, UI-SPEC backstops, App Store exclusion check and end-of-phase manual checks.
 **UI hint**: yes
