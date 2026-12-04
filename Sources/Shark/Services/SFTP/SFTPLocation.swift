@@ -13,6 +13,17 @@ struct SFTPServer: Hashable, Codable, Sendable {
     var destination: String { user.map { "\($0)@\(host)" } ?? host }
     var effectivePort: Int { port ?? 22 }
     var displayName: String { host }
+
+    /// Port 22 and no port are one server: the URL drops 22, so both must compare and hash alike.
+    static func == (a: SFTPServer, b: SFTPServer) -> Bool {
+        a.user == b.user && a.host == b.host && a.effectivePort == b.effectivePort
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(user)
+        hasher.combine(host)
+        hasher.combine(effectivePort)
+    }
 }
 
 /// A folder or file on a server. Compare these, never the raw URLs: `URL` keeps trailing slashes and

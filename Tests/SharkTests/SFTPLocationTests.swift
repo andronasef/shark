@@ -15,6 +15,16 @@ final class SFTPLocationTests: XCTestCase {
         XCTAssertEqual(try parsed(" SFTP://alice@example.com ").server.host, "example.com")
     }
 
+    /// A server saved as `host:22` is the one a pane opened from `sftp://host` is on.
+    func testPort22AndNoPortAreTheSameServer() throws {
+        let explicit = try parsed("sftp://alice@example.com:22/srv").server
+        let implicit = try parsed("alice@example.com").server
+        XCTAssertEqual(explicit, implicit)
+        XCTAssertEqual(Set([explicit, implicit]).count, 1)
+        XCTAssertEqual(SFTPLocation(url: SFTPLocation(server: explicit, path: "/srv").url)?.server, explicit)
+        XCTAssertNotEqual(explicit, SFTPServer(user: "alice", host: "example.com", port: 2222))
+    }
+
     func testParsesUserAtHostAndAlias() throws {
         let p = try parsed("alice@example.com")
         XCTAssertEqual(p.server, SFTPServer(user: "alice", host: "example.com", port: nil))
