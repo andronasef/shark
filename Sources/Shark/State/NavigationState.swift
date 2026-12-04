@@ -131,6 +131,7 @@ public final class NavigationState {
             if currentURL != oldValue {
                 statusBarTip = StatusBarTips.choose()
                 EngagementPromptService.shared.recordInteraction()
+                pinSearchScope(leaving: oldValue)
             }
         }
     }
@@ -228,8 +229,23 @@ public final class NavigationState {
 
     /// Where the toolbar search looks: this folder and its subfolders unless the user picks This Mac.
     /// `.folder` is the instant name filter that ⌘F's Filter Current Folder uses.
+    /// A server folder is only ever filtered by name: nothing recursive, and its path never reaches Spotlight.
     public var searchScope: SearchScope = .standard {
-        didSet { if oldValue != searchScope { restartSearch() } }
+        didSet {
+            if isRemote, searchScope != .folder { searchScope = .folder }
+            if oldValue != searchScope { restartSearch() }
+        }
+    }
+
+    /// Keeps `searchScope` right when the pane moves between a local folder and a server.
+    private func pinSearchScope(leaving old: URL) {
+        if isRemote {
+            if searchScope != .folder { searchScope = .folder }
+        } else if old.scheme == "sftp" {
+            // Back on this Mac: the name typed on the server would start a Spotlight search here.
+            filterText = ""
+            searchScope = .standard
+        }
     }
     /// Skip file contents; only names are matched.
     public var searchNameOnly = false {
@@ -396,6 +412,7 @@ public final class NavigationState {
             return try await fileSystemService.contentsOfDirectory(at: url, showHidden: hidden, onBatch: onBatch)
         }
         self.pathInputText = self.editablePathText
+        if isRemote { searchScope = .folder }
         observeTagLibrary()
     }
 
@@ -404,6 +421,7 @@ public final class NavigationState {
         fileSystemService = .shared
         self.readDirectory = { url, hidden, _ in try await readDirectory(url, hidden) }
         pathInputText = editablePathText
+        if isRemote { searchScope = .folder }
         observeTagLibrary()
     }
 

@@ -229,6 +229,7 @@ public struct ContentView: View {
                     FinderSearchField(text: Bindable(activeState).filterText, scope: Bindable(activeState).searchScope,
                                       nameOnly: Bindable(activeState).searchNameOnly, focusRequest: workspaceState.searchFocusRequest,
                                       width: ToolbarConfiguration.searchWidth(availableWidth: layout.detailWidth),
+                                      wideScopes: !activeState.isRemote,
                                       onExit: { activeState.endSearch() })
                 }
             }

@@ -131,6 +131,8 @@ struct FinderSearchField: View {
     @Binding var nameOnly: Bool
     var focusRequest = 0
     var width: CGFloat = 220
+    /// False on a server folder: only This Folder is offered, because nothing deeper can be searched there.
+    var wideScopes = true
     /// Escape: also leaves a tag or Recents view, which clearing the text does not.
     var onExit: () -> Void = {}
     @FocusState private var focused: Bool
@@ -140,12 +142,12 @@ struct FinderSearchField: View {
         HStack(spacing: 6) {
             Menu {
                 Picker(L10n.text("Search in"), selection: $scope) {
-                    ForEach(SearchScope.toolbarChoices + (scope == .folder ? [.folder] : [])) { Text($0.title).tag($0) }
+                    ForEach(wideScopes ? SearchScope.toolbarChoices + (scope == .folder ? [.folder] : []) : [.folder]) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.inline)
                 Divider()
                 Toggle(L10n.text("Name Only"), isOn: $nameOnly)
-                    .disabled(scope == .folder)
+                    .disabled(scope == .folder || !wideScopes)
             } label: {
                 Image(systemName: scope == .thisMac ? "magnifyingglass.circle.fill" : "magnifyingglass")
                     .font(.system(size: 14, weight: .medium))

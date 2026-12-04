@@ -379,5 +379,48 @@ final class NavigationStateTests: XCTestCase {
         XCTAssertEqual(tab.title, "www — example.com")
         XCTAssertTrue(tab.tooltipText.contains("alice@example.com:/var/www"))
     }
+
+    func testRemotePaneSearchesTheCurrentFolderOnly() {
+        let pane = remotePane("/var")
+        XCTAssertEqual(pane.searchScope, .folder)
+        pane.searchScope = .thisMac
+        XCTAssertEqual(pane.searchScope, .folder)
+        pane.searchScope = .subfolders
+        XCTAssertEqual(pane.searchScope, .folder)
+        pane.filterText = "log"
+        XCTAssertFalse(pane.isSearching)
+    }
+
+    func testLeavingTheServerRestoresTheNormalSearchScope() {
+        let pane = remotePane("/var")
+        pane.navigateTo(homeURL.appendingPathComponent("Documents"))
+        XCTAssertFalse(pane.isRemote)
+        XCTAssertEqual(pane.searchScope, .standard)
+        pane.searchScope = .thisMac
+        XCTAssertEqual(pane.searchScope, .thisMac)
+    }
+
+    func testLeavingTheServerWithBackRestoresTheScopeAndDropsTheFilter() {
+        let pane = NavigationState(initialURL: homeURL, readDirectory: { _, _ in [] })
+        pane.navigateTo(SFTPLocation(server: wwwServer, path: "/var").url)
+        pane.filterText = "log"
+        pane.goBack()
+        XCTAssertEqual(pane.searchScope, .standard)
+        XCTAssertEqual(pane.filterText, "")
+    }
+
+    func testOpeningAServerInADeepSearchPaneHoldsTheScopeAtFolder() {
+        let pane = NavigationState(initialURL: homeURL, readDirectory: { _, _ in [] })
+        pane.searchScope = .subfolders
+        pane.navigateTo(SFTPLocation(server: wwwServer, path: "/var").url)
+        XCTAssertEqual(pane.searchScope, .folder)
+    }
+
+    func testLocalPaneKeepsAnyScopeItIsGiven() {
+        let pane = NavigationState(initialURL: homeURL, readDirectory: { _, _ in [] })
+        pane.searchScope = .thisMac
+        XCTAssertEqual(pane.searchScope, .thisMac)
+    }
+
     #endif
 }
