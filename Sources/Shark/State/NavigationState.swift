@@ -1426,10 +1426,8 @@ public final class NavigationState {
         do {
             try FileOperationsService.validateName(newName)
             guard let from = SFTPLocation(url: url), let parent = from.parent else { throw SFTPError.invalidLocation }
-            // OpenSSH may rename over an existing file (posix-rename), so a taken name is looked for first, in a
-            // fresh listing. An exact match: a case-only change ("foo" to "Foo") is fine unless "Foo" really exists.
-            let taken = try await SFTPService.shared.list(parent.url, showHidden: true)
-            if taken.contains(where: { $0.name == newName }) { throw FileOperationError.alreadyExists(newName) }
+            // `rename` refuses a taken name from a fresh listing. An exact match: a case-only change ("foo" to "Foo")
+            // is fine unless "Foo" really exists.
             let to = parent.appending(newName)
             try await SFTPService.shared.rename(from, to: to)
             await refreshAfterMutation()

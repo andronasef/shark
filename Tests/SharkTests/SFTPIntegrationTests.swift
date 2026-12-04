@@ -565,6 +565,26 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: dir.appendingPathComponent("d.txt"), encoding: .utf8), "d-bytes")
     }
 
+    /// posix-rename would replace a file that appeared since the caller last looked; `rename` checks right before.
+    func testServiceRenameNeverReplacesUnlessAsked() async throws {
+        let dir = try makeDir("ren3")
+        try "a-bytes".write(to: dir.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
+        try "b-bytes".write(to: dir.appendingPathComponent("b.txt"), atomically: true, encoding: .utf8)
+        let a = location(dir.appendingPathComponent("a.txt").path), b = location(dir.appendingPathComponent("b.txt").path)
+
+        do {
+            try await SFTPService.shared.rename(a, to: b)
+            XCTFail("a taken name must be refused")
+        } catch {
+            XCTAssertEqual(error as? FileOperationError, .alreadyExists("b.txt"))
+        }
+        XCTAssertEqual(try String(contentsOf: dir.appendingPathComponent("b.txt"), encoding: .utf8), "b-bytes")
+
+        try await SFTPService.shared.rename(a, to: b, replacing: true)
+        XCTAssertEqual(names(dir), ["b.txt"])
+        XCTAssertEqual(try String(contentsOf: dir.appendingPathComponent("b.txt"), encoding: .utf8), "a-bytes")
+    }
+
     func testNewFolderOnServer() async throws {
         let dir = fixture.root.appendingPathComponent("mk")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

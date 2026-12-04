@@ -44,6 +44,7 @@ extension RemoteFailure {
     /// One plain sentence for a transfer that failed: never ssh's own text (UI-SPEC section 9).
     static func transferReason(_ error: Error) -> String {
         if let known = error as? RemoteTransferError { return known.reason }
+        if let operation = error as? FileOperationError { return operation.localizedDescription }
         let text = Self.text(of: error)
         func has(_ needles: String...) -> Bool { needles.contains { text.contains($0) } }
         if has("No space left", "Disk quota exceeded", "Quota exceeded", "out of space") { return L10n.text("The server is out of space.") }

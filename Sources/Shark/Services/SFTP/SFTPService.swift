@@ -262,8 +262,17 @@ actor SFTPService {
                                on: remote.server)
     }
 
-    /// Moves or renames on one server. sftp's `rename` never replaces an existing item.
-    func rename(_ from: SFTPLocation, to: SFTPLocation) async throws {
+    /// Moves or renames on one server. OpenSSH's `rename` is posix-rename, which silently replaces an existing
+    /// file, so unless `replacing` the target's folder is listed first and a taken name throws `alreadyExists`.
+    /// ponytail: the listing and the rename are two round trips, so a file created in between is still replaced;
+    /// `ln` then `rm` would close that gap for files, add it if that window ever matters.
+    func rename(_ from: SFTPLocation, to: SFTPLocation, replacing: Bool = false) async throws {
+        if !replacing, let parent = to.parent {
+            let name = (to.path as NSString).lastPathComponent
+            if try await list(parent.url, showHidden: true).contains(where: { $0.name == name }) {
+                throw FileOperationError.alreadyExists(name)
+            }
+        }
         _ = try await runBatch(["rename " + (try SFTPBatch.quote(from.path)) + " " + (try SFTPBatch.quote(to.path))],
                                on: from.server)
     }
