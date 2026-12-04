@@ -8,6 +8,8 @@ struct AskpassSheetModel: Identifiable, Equatable {
     let attempt: String
     let kind: AskpassKind
     let target: AskpassTarget
+    /// ssh's own text. Untrusted: only ever shown verbatim.
+    let prompt: String
     /// The secret typed just before was refused.
     var wrongSecret = false
     /// The Keychain secret that was supplied silently was refused.
@@ -71,7 +73,7 @@ final class AskpassBroker: AskpassHandling {
 
         let kind = AskpassClassifier.classify(request.prompt)
         let target = AskpassTarget(label: request.server)
-        var model = AskpassSheetModel(attempt: request.attempt, kind: kind, target: target)
+        var model = AskpassSheetModel(attempt: request.attempt, kind: kind, target: target, prompt: request.prompt)
 
         var account: String?
         switch kind {

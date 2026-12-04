@@ -85,5 +85,38 @@ final class AskpassIntegrationTests: XCTestCase {
         XCTAssertEqual(handler.finished, [false])
         print("ASKPASS-PROMPTS cancel: \(handler.prompts)")
     }
+
+    func testUnknownHostKeyTrustWritesKnownHosts() async throws {
+        let handler = StubAskpassHandler { prompt in
+            if case .hostKey = AskpassClassifier.classify(prompt) { return AskpassReply(reply: "yes", cancel: false) }
+            return .cancelled
+        }
+        let sshd = try await start(seedKnownHosts: false, handler: handler)
+
+        try await SFTPService.shared.ensureConnected(sshd.server)
+        XCTAssertEqual(handler.prompts.count, 1, "prompts: \(handler.prompts)")
+        guard case .hostKey(let type, let fingerprint) = AskpassClassifier.classify(handler.prompts[0]) else {
+            return XCTFail("not a host key prompt: \(handler.prompts)")
+        }
+        XCTAssertEqual(type, "ED25519")
+        XCTAssertEqual(fingerprint, sshd.hostKeyFingerprint)
+        let knownHosts = try String(contentsOf: sshd.knownHostsURL, encoding: .utf8)
+        XCTAssertTrue(knownHosts.contains("[127.0.0.1]:\(sshd.port)"), knownHosts)
+        print("ASKPASS-PROMPTS hostkey: \(handler.prompts)")
+    }
+
+    func testChangedHostKeyIsRefused() async throws {
+        let handler = StubAskpassHandler { _ in AskpassReply(reply: "yes", cancel: false) }
+        let sshd = try await start(handler: handler)
+        try sshd.poisonKnownHosts()
+
+        do {
+            try await SFTPService.shared.ensureConnected(sshd.server)
+            XCTFail("a changed host key must not connect")
+        } catch SFTPError.connectFailed(_, let stderr) {
+            XCTAssertTrue(stderr.contains("REMOTE HOST IDENTIFICATION HAS CHANGED"), stderr)
+        }
+        XCTAssertTrue(handler.prompts.isEmpty, "ssh refused before asking anything: \(handler.prompts)")
+    }
 }
 #endif

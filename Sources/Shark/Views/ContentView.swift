@@ -413,6 +413,9 @@ public struct ContentView: View {
             requestReview()
             EngagementPromptService.shared.snooze(prompt: .rateAppStore)
         }
+        #if Sparkle
+        .modifier(AskpassSheetModifier())
+        #endif
         .sheet(isPresented: $showingBatchRenameSheet) {
             let selectedItems = activeState.selectedItems
             BatchRenameSheet(
