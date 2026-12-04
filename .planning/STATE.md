@@ -5,17 +5,17 @@ milestone_name: Everyday Mac Workflows
 current_phase: 23
 current_phase_name: "Network Connections: SFTP"
 status: executing
-stopped_at: Completed 23-07-PLAN.md
-last_updated: "2026-12-04T09:34:16.755Z"
+stopped_at: Completed 23-08-PLAN.md
+last_updated: "2026-12-04T09:50:46.287Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 23 execution started
-state_head: 16f812b6d2a405a41731e6e73e2a01b7712fceb5
+state_head: 1667297b4c027f4b12b2b96d71921f67ab8f3388
 progress:
   total_phases: 12
   completed_phases: 8
   total_plans: 16
-  completed_plans: 8
-  percent: 50
+  completed_plans: 9
+  percent: 56
 ---
 
 # Project State
@@ -30,11 +30,11 @@ See: .planning/PROJECT.md (updated 2026-11-06)
 ## Current Position
 
 Phase: 23 (Network Connections: SFTP) — EXECUTING
-Plan: 8 of 15
+Plan: 9 of 15
 Status: Ready to execute
 Last activity: 2026-12-04 — Phase 23 execution started
 
-Progress: [█████░░░░░] 50% (0/20 phases complete)
+Progress: [██████░░░░] 56% (0/20 phases complete)
 
 ## Accumulated Context
 
@@ -75,8 +75,8 @@ None at initialization. Human system privacy prompts, iCloud account states, net
 
 ## Session Continuity
 
-**Last session:** 2026-12-04T09:34:16.529Z
-**Stopped at:** Completed 23-07-PLAN.md
+**Last session:** 2026-12-04T09:50:46.081Z
+**Stopped at:** Completed 23-08-PLAN.md
 **Resume file:** None
 
 Resume with gsd-autonomous at Phase 12. The task is all three groups, not planning alone. Preserve phase context/plans/summaries/verification and update this state after each phase.
@@ -92,6 +92,7 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 | Phase 23 P05 | 12min | 3 tasks | 23 files |
 | Phase 23 P06 | 15 min | 2 tasks | 25 files |
 | Phase 23 P07 | 25 min | 3 tasks | 12 files |
+| Phase 23 P08 | 25min | 3 tasks | 19 files |
 
 ## Decisions
 
@@ -111,3 +112,4 @@ Resume with gsd-autonomous at Phase 12. The task is all three groups, not planni
 - [Phase 23]: Search scope is pinned to This Folder in searchScope.didSet and currentURL.didSet, so every navigation path is covered
 - [Phase 23]: Leaving a server clears the typed filter so it does not start a local Spotlight search
 - [Phase 23]: Remote item menu is a separate remoteContextMenu; empty-space menu is gated inline
+- [Phase 23]: 23-08: Replace on a server deletes permanently (sheet says so); Replace on the Mac trashes and restores on failure; remote transfers record no undo
