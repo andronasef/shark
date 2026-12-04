@@ -38,11 +38,19 @@ struct DroppedURL: Transferable {
         }, importing: { data in
             // Another app can put this type on a drag too. Only a server the user already has can be named,
             // so a crafted drag cannot make Shark connect anywhere (T-23-30).
-            guard let location = RemoteItemPayload.location(from: data),
-                  await MainActor.run(body: { SFTPConnections.shared.knows(location.server) }) else { throw UnknownServer() }
-            return DroppedURL(url: location.url)
+            guard let location = RemoteItemPayload.location(from: data) else { throw UnknownServer() }
+            return try await accepting(location.url)
         })
-        ProxyRepresentation(exporting: { $0.url }, importing: { DroppedURL(url: $0) })
+        // A plain sftp:// link from a browser or chat app gets the same check.
+        ProxyRepresentation(exporting: { $0.url }, importing: { try await accepting($0) })
+    }
+
+    /// A file URL as it is; a server URL only when it parses and names a server the user already has.
+    static func accepting(_ url: URL) async throws -> DroppedURL {
+        guard url.scheme?.lowercased() == "sftp" else { return DroppedURL(url: url) }
+        guard let location = SFTPLocation(url: url),
+              await MainActor.run(body: { SFTPConnections.shared.knows(location.server) }) else { throw UnknownServer() }
+        return DroppedURL(url: location.url)
     }
 }
 

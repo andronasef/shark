@@ -40,8 +40,11 @@ struct SFTPLocation: Hashable, Sendable {
         self.path = Self.normalized(path)
     }
 
+    /// Only a host and user Connect to Server would accept: anything else (an IPv6 literal, a leading "-")
+    /// could not be turned back into this URL, or would reach ssh as an option.
     init?(url: URL) {
-        guard url.scheme?.lowercased() == "sftp", let host = url.host, !host.isEmpty else { return nil }
+        guard url.scheme?.lowercased() == "sftp", let host = url.host, SFTPAddress.isValidHost(host),
+              url.user.map(SFTPAddress.isValidUser) ?? true else { return nil }
         self.init(server: SFTPServer(user: url.user, host: host, port: url.port), path: url.path)
     }
 
@@ -53,7 +56,9 @@ struct SFTPLocation: Hashable, Sendable {
         parts.host = server.host
         parts.port = server.port == 22 ? nil : server.port
         parts.path = path
-        return parts.url ?? URL(fileURLWithPath: path)
+        // Never a file URL: the same path on this Mac is a different item. A host URLComponents refuses
+        // gets the reserved `.invalid` name, which no server answers to.
+        return parts.url ?? URL(string: "sftp://host.invalid")!
     }
 
     /// The folder above, nil at "/" and at the unresolved home (navigation resolves home before going up).
@@ -88,7 +93,8 @@ struct SFTPLocation: Hashable, Sendable {
     }
 
     private static func normalized(_ path: String) -> String {
-        var path = path
+        // A server path is absolute; a relative one would make no URL.
+        var path = path.isEmpty || path.hasPrefix("/") ? path : "/" + path
         while path.count > 1, path.hasSuffix("/") { path.removeLast() }
         return path
     }
@@ -174,11 +180,11 @@ enum SFTPAddress {
         }
     }
 
-    private static func isValidUser(_ user: String) -> Bool {
+    static func isValidUser(_ user: String) -> Bool {
         isClean(user) && !user.contains("@") && !user.contains(":") && !user.contains("/")
     }
 
-    private static func isValidHost(_ host: String) -> Bool {
+    static func isValidHost(_ host: String) -> Bool {
         isClean(host) && !host.contains(where: { "@:/[]".contains($0) })
     }
 

@@ -25,6 +25,38 @@ final class SFTPLocationTests: XCTestCase {
         XCTAssertNotEqual(explicit, SFTPServer(user: "alice", host: "example.com", port: 2222))
     }
 
+    /// A location that cannot be written back as an sftp URL is refused, and `url` is never a file URL.
+    func testLocationsNeverTurnIntoLocalFiles() throws {
+        XCTAssertNil(SFTPLocation(url: try XCTUnwrap(URL(string: "sftp://[::1]/tmp"))))
+        XCTAssertNil(SFTPLocation(url: try XCTUnwrap(URL(string: "sftp://-oProxyCommand=x/tmp"))))
+        let relative = SFTPLocation(server: SFTPServer(user: nil, host: "h", port: nil), path: "etc")
+        XCTAssertEqual(relative.path, "/etc")
+        XCTAssertEqual(relative.url.scheme, "sftp")
+        XCTAssertFalse(SFTPLocation(server: SFTPServer(user: nil, host: "::1", port: nil), path: "/etc").url.isFileURL)
+        let spaced = try XCTUnwrap(SFTPLocation(url: try XCTUnwrap(URL(string: "sftp://alice@h/a%20b"))))
+        XCTAssertEqual(SFTPLocation(url: spaced.url), spaced)
+    }
+
+    /// An sftp link dragged in from another app may only name a server the user already has (T-23-30).
+    @MainActor
+    func testDroppedLinkMustNameAKnownServer() async throws {
+        let known = SFTPServer(user: "alice", host: "known.example", port: nil)
+        SFTPConnections.shared.states[known] = .connected
+        defer { SFTPConnections.shared.states[known] = nil }
+
+        let file = URL(fileURLWithPath: "/tmp/x")
+        let accepted = try await DroppedURL.accepting(file)
+        XCTAssertEqual(accepted.url, file)
+        let ours = try await DroppedURL.accepting(try XCTUnwrap(URL(string: "sftp://alice@known.example:22/srv/a")))
+        XCTAssertEqual(ours.url, SFTPLocation(server: known, path: "/srv/a").url)
+        for text in ["sftp://evil.example/etc/passwd", "sftp://[::1]/etc"] {
+            do {
+                _ = try await DroppedURL.accepting(try XCTUnwrap(URL(string: text)))
+                XCTFail("\(text) must be refused")
+            } catch {}
+        }
+    }
+
     func testParsesUserAtHostAndAlias() throws {
         let p = try parsed("alice@example.com")
         XCTAssertEqual(p.server, SFTPServer(user: "alice", host: "example.com", port: nil))
