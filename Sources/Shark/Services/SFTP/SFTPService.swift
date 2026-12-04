@@ -1,0 +1,158 @@
+#if Sparkle
+import Foundation
+
+enum SFTPError: Error, Equatable {
+    case invalidLocation
+    case unsafePath
+    case connectFailed(status: Int32, stderr: String)
+    case batchFailed(status: Int32, output: String, stderr: String)
+}
+
+/// Turns a remote path into one safe argument of an sftp batch line.
+enum SFTPBatch {
+    /// A newline, carriage return or NUL would end the batch line and start another command.
+    static func quote(_ path: String) throws -> String {
+        guard !path.contains(where: { $0 == "\n" || $0 == "\r" || $0 == "\u{0}" }) else { throw SFTPError.unsafePath }
+        let escaped = path.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        return "\"" + escaped + "\""
+    }
+}
+
+/// Runs the system `ssh` and `sftp` against servers: one ControlMaster per server, and every
+/// operation an `sftp -b -` batch over it. ssh reads `~/.ssh/config`, the agent and known_hosts itself.
+actor SFTPService {
+    static let shared = SFTPService()
+
+    /// Test seam: the fixture's `-F`, key and known_hosts options. Production leaves it empty.
+    private(set) var extraOptions: [String] = []
+    private var controlDirectory: String?
+    private var connecting: [SFTPServer: Task<Void, Error>] = [:]
+
+    func setExtraOptions(_ options: [String]) { extraOptions = options }
+
+    // MARK: Control socket
+
+    private func makeControlDirectory() throws -> String {
+        if let controlDirectory { return controlDirectory }
+        let letters = Array("abcdefghijklmnopqrstuvwxyz0123456789")
+        let name = "sk-" + String((0..<6).map { _ in letters.randomElement()! })
+        let path = SFTPControlPath.userTempDirectory() + "/" + name
+        try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: false,
+                                                attributes: [.posixPermissions: 0o700])
+        controlDirectory = path
+        return path
+    }
+
+    /// Quit and tests: drop the control folder once every master is gone.
+    func removeControlDirectory() {
+        if let controlDirectory { try? FileManager.default.removeItem(atPath: controlDirectory) }
+        controlDirectory = nil
+    }
+
+    func controlPath(for server: SFTPServer) throws -> String {
+        let path = SFTPControlPath.path(for: server, in: try makeControlDirectory())
+        precondition(path.utf8.count <= SFTPControlPath.maxLength, "ControlPath too long for a Unix socket")
+        return path
+    }
+
+    // MARK: Connection
+
+    /// Starts the master when none is alive. Callers for one server share one attempt, so one server
+    /// gets one master and one prompt.
+    func ensureConnected(_ server: SFTPServer) async throws {
+        if let running = connecting[server] { return try await running.value }
+        let attempt = Task { try await self.connect(server) }
+        connecting[server] = attempt
+        defer { connecting[server] = nil }
+        try await attempt.value
+    }
+
+    private func connect(_ server: SFTPServer) async throws {
+        let path = try controlPath(for: server)
+        if await isAlive(server) { return }
+        // The master is non-interactive for now; the askpass plan replaces BatchMode with its prompts.
+        var args = ["-fNM", "-o", "ControlPath=\(path)", "-o", "ControlPersist=10m", "-o", "ConnectTimeout=15",
+                    "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3",
+                    "-o", "StrictHostKeyChecking=ask", "-o", "BatchMode=yes"]
+        args += extraOptions
+        if let port = server.port { args += ["-p", String(port)] }
+        args += ["--", server.destination]
+        let output = try scratchFile()
+        defer { try? FileManager.default.removeItem(at: output.url) }
+        let status = try await ProcessRunner.run("/usr/bin/ssh", args, standardOutput: .nullDevice,
+                                                 standardError: output.handle)
+        if status != 0 {
+            throw SFTPError.connectFailed(status: status, stderr: output.read())
+        }
+    }
+
+    func isAlive(_ server: SFTPServer) async -> Bool {
+        guard let path = try? controlPath(for: server) else { return false }
+        let args = ["-O", "check", "-o", "ControlPath=\(path)"] + extraOptions + ["--", server.destination]
+        let status = try? await ProcessRunner.run("/usr/bin/ssh", args, standardOutput: .nullDevice,
+                                                  standardError: .nullDevice)
+        return status == 0
+    }
+
+    func disconnect(_ server: SFTPServer) async {
+        guard let path = try? controlPath(for: server) else { return }
+        let args = ["-O", "exit", "-o", "ControlPath=\(path)"] + extraOptions + ["--", server.destination]
+        _ = try? await ProcessRunner.run("/usr/bin/ssh", args, standardOutput: .nullDevice, standardError: .nullDevice)
+    }
+
+    // MARK: Batches
+
+    /// Runs sftp commands over the server's master, starting or restarting it first. Returns stdout.
+    func runBatch(_ lines: [String], on server: SFTPServer) async throws -> String {
+        try await ensureConnected(server)
+        var args = ["-b", "-", "-o", "ControlPath=\(try controlPath(for: server))", "-o", "ControlMaster=no",
+                    "-o", "BatchMode=yes"]
+        args += extraOptions
+        if let port = server.port { args += ["-P", String(port)] }
+        args += ["--", server.destination]
+        // Pipes would block on a large listing, so both streams go to files.
+        let out = try scratchFile()
+        let err = try scratchFile()
+        defer {
+            try? FileManager.default.removeItem(at: out.url)
+            try? FileManager.default.removeItem(at: err.url)
+        }
+        // Without a UTF-8 locale sftp prints non-ASCII names as octal escapes.
+        let status = try await ProcessRunner.run("/usr/bin/sftp", args, standardOutput: out.handle,
+                                                 standardError: err.handle,
+                                                 environment: ["LC_ALL": "en_US.UTF-8"],
+                                                 standardInput: Data((lines.joined(separator: "\n") + "\n").utf8))
+        let output = out.read()
+        if status != 0 { throw SFTPError.batchFailed(status: status, output: output, stderr: err.read()) }
+        return output
+    }
+
+    func list(_ url: URL, showHidden: Bool) async throws -> [FileItem] {
+        guard let location = SFTPLocation(url: url), !location.isHome else { throw SFTPError.invalidLocation }
+        let output = try await runBatch(["ls -la " + (try SFTPBatch.quote(location.path))], on: location.server)
+        return LsParser.parse(output, in: location, showHidden: showHidden)
+    }
+
+    // MARK: Scratch files
+
+    /// A file in the private control folder, for output that must not sit in a Pipe: the forked
+    /// master inherits its stderr, so a Pipe would never reach end of file.
+    private func scratchFile() throws -> ScratchFile {
+        let url = URL(fileURLWithPath: try makeControlDirectory()).appendingPathComponent("io-\(UUID().uuidString)")
+        guard FileManager.default.createFile(atPath: url.path, contents: nil, attributes: [.posixPermissions: 0o600]) else {
+            throw SFTPError.connectFailed(status: -1, stderr: "Could not create a scratch file")
+        }
+        return ScratchFile(url: url, handle: try FileHandle(forWritingTo: url))
+    }
+}
+
+private struct ScratchFile {
+    let url: URL
+    let handle: FileHandle
+
+    func read() -> String {
+        try? handle.close()
+        return (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+    }
+}
+#endif

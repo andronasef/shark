@@ -362,7 +362,11 @@ public final class NavigationState {
         self.currentURL = initial.standardizedFileURL
         self.fileSystemService = fileSystemService
         self.readDirectory = { url, hidden, onBatch in
-            try await fileSystemService.contentsOfDirectory(at: url, showHidden: hidden, onBatch: onBatch)
+            #if Sparkle
+            // A server folder is read from the server on every load; there is no cache to go stale.
+            if url.scheme == "sftp" { return try await SFTPService.shared.list(url, showHidden: hidden) }
+            #endif
+            return try await fileSystemService.contentsOfDirectory(at: url, showHidden: hidden, onBatch: onBatch)
         }
         self.pathInputText = self.currentURL.path
         observeTagLibrary()
@@ -616,7 +620,7 @@ public final class NavigationState {
         isPermissionError = false
         let url = currentURL
         let hidden = showHiddenFiles
-        SecurityScopedBookmarkManager.shared.ensureAccess(to: url)
+        if url.isFileURL { SecurityScopedBookmarkManager.shared.ensureAccess(to: url) }
         let reader = readDirectory
         let isNewFolder = loadedURL != url
         // A new folder shows its first items while the rest load, rather than the old folder's.
@@ -647,7 +651,8 @@ public final class NavigationState {
             items = fetchedItems
             loadedURL = url
             applyPendingReveal()
-            if lastRecordedVisit != url {
+            // Remote locations never reach Recent Folders or Recents.
+            if lastRecordedVisit != url, url.isFileURL {
                 lastRecordedVisit = url
                 RecentFoldersService.shared.recordVisit(to: url)
                 RecentItems.record(url)
