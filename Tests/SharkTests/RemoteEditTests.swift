@@ -236,6 +236,39 @@ final class RemoteEditTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: second, encoding: .utf8), "two, changed elsewhere\n")
     }
 
+    /// Two opens of one file share a single fetch, and both get the copy.
+    func testOpeningTwiceAtOnceSharesOneFetch() async throws {
+        let (_, location) = try serverFile("twice.txt", "bytes\n")
+        func opening() -> Task<URL, Error> {
+            Task { @MainActor in
+                var opened: URL?
+                try await RemoteEditCache.shared.open(location) { opened = $0 }
+                return try XCTUnwrap(opened)
+            }
+        }
+        let first = opening(), second = opening()
+        let (a, b) = try await (first.value, second.value)
+        XCTAssertEqual(a, b)
+        XCTAssertEqual(try String(contentsOf: a, encoding: .utf8), "bytes\n")
+    }
+
+    /// A save made while the file is being fetched again is not overwritten by the server's bytes.
+    func testASaveDuringARefetchIsKept() async throws {
+        let (server, location) = try serverFile("refetch.bin", "")
+        try Data(count: 4 * 1024 * 1024).write(to: server)
+        let copy = try await open(location)
+        await SFTPService.shared.setBandwidthLimit(8_000)
+        defer { Task { await SFTPService.shared.setBandwidthLimit(nil) } }
+
+        let reopen = Task { @MainActor in try await RemoteEditCache.shared.open(location) { _ in } }
+        let staging = copy.deletingLastPathComponent().appendingPathComponent(".fetching")
+        let fetching = await waitUntil(10) { FileManager.default.fileExists(atPath: staging.path) }
+        XCTAssertTrue(fetching)
+        try Data("my edit\n".utf8).write(to: copy)
+        _ = try await reopen.value
+        XCTAssertEqual(try String(contentsOf: copy, encoding: .utf8), "my edit\n")
+    }
+
     private var notUploadedRows: [TransferOperation] { SFTPTransfers.shared.operations.filter(\.isNotUploaded) }
 
     /// Keep Server Copy leaves the server alone and asks again at the next save; Overwrite uploads, then stops asking.

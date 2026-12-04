@@ -49,6 +49,8 @@ final class RemoteEditCache {
         var notUploaded: TransferOperation?
         @ObservationIgnored var watcher: FSEventsWatcher?
         @ObservationIgnored var debounce: Task<Void, Never>?
+        /// The fetch running for an open; a second open of the same file waits for it rather than starting another.
+        @ObservationIgnored var fetching: Task<Void, Error>?
 
         init(location: SFTPLocation, name: String, folder: URL) {
             key = location.url.absoluteString
@@ -84,22 +86,36 @@ final class RemoteEditCache {
         guard !name.isEmpty, name != ".", name != ".." else { throw SFTPError.invalidLocation }
         let entry = try entries[location.url.absoluteString] ?? makeEntry(location, name: name)
         if entry.uploading || entry.holdsEdit { return launch(entry.file) }
+        if let fetching = entry.fetching { try await fetching.value; return launch(entry.file) }
 
-        guard let server = try await serverState(of: location) else {
+        let fetch = Task { @MainActor in try await self.fetch(entry, title: L10n.format("Opening “%@”", L10n.literal(name))) }
+        entry.fetching = fetch
+        defer { entry.fetching = nil }
+        try await withTaskCancellationHandler { try await fetch.value } onCancel: { fetch.cancel() }
+        launch(entry.file)
+    }
+
+    private func fetch(_ entry: Entry, title: String) async throws {
+        guard let server = try await serverState(of: entry.location) else {
             throw SFTPError.batchFailed(status: 1, output: "", stderr: "No such file or directory")
         }
         // The fetch lands beside the copy and replaces it only once whole, so a failed one costs nothing.
         let staging = entry.folder.appendingPathComponent(".fetching")
         try? FileManager.default.removeItem(at: staging)
-        let title = L10n.format("Opening “%@”", L10n.literal(name))
-        try await SFTPTransfers.shared.fulfilPromise(location, isDirectory: false, to: staging, title: title)
+        let before = Self.localState(entry.file)
+        try await SFTPTransfers.shared.fulfilPromise(entry.location, isDirectory: false, to: staging, title: title)
+        // A save not yet uploaded, or made while the fetch ran, is newer than the fetched bytes: it stays, and
+        // uploads as any save (it may already have).
+        if let local = Self.localState(entry.file), local != before || local != entry.synced {
+            try? FileManager.default.removeItem(at: staging)
+            return
+        }
         try? FileManager.default.removeItem(at: entry.file)
         try FileManager.default.moveItem(at: staging, to: entry.file)
 
         entry.baseline = server
         entry.synced = Self.localState(entry.file) ?? server
         watch(entry)
-        launch(entry.file)
     }
 
     private func makeEntry(_ location: SFTPLocation, name: String) throws -> Entry {
