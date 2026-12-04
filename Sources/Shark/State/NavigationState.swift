@@ -1352,8 +1352,15 @@ public final class NavigationState {
             return
         }
         var newName = newName
-        let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
-        let isFolder = (values?.isDirectory ?? false) && !(values?.isPackage ?? false)
+        let isFolder: Bool
+        if url.isFileURL {
+            let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+            isFolder = (values?.isDirectory ?? false) && !(values?.isPackage ?? false)
+        } else {
+            // A server item has no resource values: its kind comes from the listing.
+            let listed = items.first { $0.url == url }
+            isFolder = (listed?.isDirectory ?? false) && !(listed?.isPackage ?? false)
+        }
         if let change = ExtensionChange.check(oldName: url.lastPathComponent, newName: newName, isFolder: isFolder) {
             switch askExtensionChange(change) {
             case .keep:
@@ -1369,6 +1376,12 @@ public final class NavigationState {
                 return
             }
         }
+#if Sparkle
+        if !url.isFileURL {
+            await commitRemoteRename(url: url, newName: newName)
+            return
+        }
+#endif
         do {
             let newURL = try await FileOperationsService.shared.rename(item: url, to: newName)
             if newURL != url { FileUndoService.shared.record(.rename(original: url, current: newURL)) }
@@ -1381,6 +1394,30 @@ public final class NavigationState {
             renamingItemURL = nil
         }
     }
+
+#if Sparkle
+    /// Renames on the server. A server change is never added to Undo (UI-SPEC section 8).
+    private func commitRemoteRename(url: URL, newName: String) async {
+        renamingItemURL = nil
+        do {
+            try FileOperationsService.validateName(newName)
+            guard let from = SFTPLocation(url: url), let parent = from.parent else { throw SFTPError.invalidLocation }
+            // OpenSSH may rename over an existing file (posix-rename), so a taken name is looked for first, in a
+            // fresh listing. An exact match: a case-only change ("foo" to "Foo") is fine unless "Foo" really exists.
+            let taken = try await SFTPService.shared.list(parent.url, showHidden: true)
+            if taken.contains(where: { $0.name == newName }) { throw FileOperationError.alreadyExists(newName) }
+            let to = parent.appending(newName)
+            try await SFTPService.shared.rename(from, to: to)
+            await refreshAfterMutation()
+            selectedItemIDs = [to.url]
+            selectionAnchorID = to.url
+        } catch let error as FileOperationError {
+            operationError = L10n.format("Rename failed: %@", error.localizedDescription)
+        } catch {
+            operationError = L10n.format("Rename failed: %@", RemoteFailure.transferReason(error))
+        }
+    }
+#endif
 
     private enum ExtensionAnswer { case keep, use, cancel }
 

@@ -480,5 +480,41 @@ final class SFTPIntegrationTests: XCTestCase {
         let homeItems = try await service.list(SFTPLocation(server: fixture.server, path: "").url, showHidden: true)
         XCTAssertTrue(homeItems.allSatisfy { $0.url.path.hasPrefix(home + "/") })
     }
+
+    // MARK: Rename, New Folder, Delete (23-09)
+
+    func testRenameRemoteFile() async throws {
+        let dir = fixture.root.appendingPathComponent("ren")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try "a".write(to: dir.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
+        FileUndoService.shared.clear()
+
+        let nav = NavigationState(initialURL: location(dir.path).url)
+        await nav.reloadCurrentDirectory()
+        let old = try XCTUnwrap(nav.items.first { $0.name == "a.txt" }).url
+        await nav.commitRename(url: old, newName: "b.txt")
+
+        XCTAssertNil(nav.operationError)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("b.txt").path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent("a.txt").path))
+        XCTAssertTrue(nav.items.map(\.name).contains("b.txt"))
+        XCTAssertFalse(FileUndoService.shared.canUndo)
+    }
+
+    func testRenameRefusesTakenName() async throws {
+        let dir = fixture.root.appendingPathComponent("ren2")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try "c-bytes".write(to: dir.appendingPathComponent("c.txt"), atomically: true, encoding: .utf8)
+        try "d-bytes".write(to: dir.appendingPathComponent("d.txt"), atomically: true, encoding: .utf8)
+
+        let nav = NavigationState(initialURL: location(dir.path).url)
+        await nav.reloadCurrentDirectory()
+        let old = try XCTUnwrap(nav.items.first { $0.name == "c.txt" }).url
+        await nav.commitRename(url: old, newName: "d.txt")
+
+        XCTAssertTrue(try XCTUnwrap(nav.operationError).contains("already exists"))
+        XCTAssertEqual(try String(contentsOf: dir.appendingPathComponent("c.txt"), encoding: .utf8), "c-bytes")
+        XCTAssertEqual(try String(contentsOf: dir.appendingPathComponent("d.txt"), encoding: .utf8), "d-bytes")
+    }
 }
 #endif
