@@ -14,7 +14,7 @@ enum SFTPError: Error, Equatable {
 enum SFTPBatch {
     /// A newline, carriage return or NUL would end the batch line and start another command.
     static func quote(_ path: String) throws -> String {
-        guard !path.contains(where: { $0 == "\n" || $0 == "\r" || $0 == "\u{0}" }) else { throw SFTPError.unsafePath }
+        guard !path.unicodeScalars.contains(where: { $0 == "\n" || $0 == "\r" || $0 == "\u{0}" }) else { throw SFTPError.unsafePath }
         let escaped = path.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
         return "\"" + escaped + "\""
     }

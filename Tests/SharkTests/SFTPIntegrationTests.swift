@@ -335,7 +335,7 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertEqual(try SFTPBatch.quote("/back\\slash"), "\"/back\\\\slash\"")
         // Glob characters stay as they are: probed, sftp does not expand them inside double quotes.
         XCTAssertEqual(try SFTPBatch.quote("/f*[a]?"), "\"/f*[a]?\"")
-        for bad in ["/a\nrm /", "/a\rb", "/a\u{0}b"] {
+        for bad in ["/a\nrm /", "/a\rb", "/a\r\nrm /x", "/a\u{0}b"] {
             XCTAssertThrowsError(try SFTPBatch.quote(bad)) { XCTAssertEqual($0 as? SFTPError, .unsafePath) }
         }
     }
