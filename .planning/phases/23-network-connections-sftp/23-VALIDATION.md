@@ -1,9 +1,9 @@
 ---
 phase: "23"
 slug: "network-connections-sftp"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: complete
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-04"
 ---
 
@@ -36,18 +36,21 @@ created: "2026-12-04"
 
 ## Per-Task Verification Map
 
-| Req | Behavior | Test Type | Automated Command | File Exists | Status |
-|-----|----------|-----------|-------------------|-------------|--------|
-| SFTP-01 | URL / alias / `user@host` parsing, ControlPath length, ssh-config hosts | unit | `swift test --filter SFTPLocationTests` / `SSHConfigHostsTests` | ❌ W0 | ⬜ pending |
-| SFTP-01 | Master start, `-O check`, reconnect after `-O exit` | integration | `swift test --filter SFTPIntegrationTests` | ❌ W0 | ⬜ pending |
-| SFTP-01 | Askpass prompt classifier, fingerprint extraction | unit | `swift test --filter AskpassClassifierTests` | ❌ W0 | ⬜ pending |
-| SFTP-02 | `ls -la` parsing (symlinks, spaces, unicode, dates) | unit | `swift test --filter LsParserTests` | ❌ W0 | ⬜ pending |
-| SFTP-02 | Listing through `readDirectory` seam | unit | `swift test --filter NavigationStateTests` | partial | ⬜ pending |
-| SFTP-03 | Queue limit 2/server, get/put round trip, rename, mkdir, delete | integration | `swift test --filter SFTPIntegrationTests` | ❌ W0 | ⬜ pending |
-| SFTP-03 | `FileDragSelection.normalized` keeps sftp URLs | unit | `swift test --filter FileDragSelectionTests` | extend | ⬜ pending |
-| SFTP-04 | Edit-conflict decision | unit | `swift test --filter EditConflictTests` | ❌ W0 | ⬜ pending |
-| SFTP-04 | Save uploads; failed upload queued then retried | integration | `swift test --filter SFTPIntegrationTests` | ❌ W0 | ⬜ pending |
-| SFTP-05 | Recent/saved servers, session restore keeps sftp tabs | unit | `swift test --filter WorkspaceSnapshotTests` | extend | ⬜ pending |
+| Req | Behavior | Test Type | Automated Command | File | Status |
+|-----|----------|-----------|-------------------|------|--------|
+| SFTP-01 | URL / alias / `user@host` parsing, ControlPath length, ssh-config hosts, server address entry | unit | `swift test --filter SFTPLocationTests` / `SSHConfigHostsTests` / `ServerAddressTests` | SFTPLocationTests.swift, SSHConfigHostsTests.swift, ServerAddressTests.swift | ✅ green |
+| SFTP-01 | Master start, `-O check`, reconnect after `-O exit`, one master under concurrent calls, dropped/cancelled connect | integration | `swift test --filter SFTPIntegrationTests` | SFTPIntegrationTests.swift (+ ThrowawaySSHD.swift) | ✅ green |
+| SFTP-01 | Askpass prompt classifier, fingerprint extraction, askpass socket and flow | unit / integration | `swift test --filter AskpassClassifierTests` / `AskpassServerSocketTests` / `AskpassIntegrationTests` | AskpassClassifierTests.swift, AskpassIntegrationTests.swift | ✅ green |
+| SFTP-02 | `ls -la` parsing (symlinks, spaces, unicode, dates) | unit | `swift test --filter LsParserTests` | LsParserTests.swift | ✅ green |
+| SFTP-02 | Listing through `readDirectory` seam, remote path bar, pane navigation | unit / integration | `swift test --filter NavigationStateTests` / `SFTPIntegrationTests` | NavigationStateTests.swift, SFTPIntegrationTests.swift | ✅ green |
+| SFTP-03 | Queue limit 2/server (`SFTPTransferLimiter`), get/put round trip, paste/drop/promise, rename, mkdir, delete | unit / integration | `swift test --filter SFTPTransferTests` / `SFTPTransferUnitTests` / `SFTPIntegrationTests` / `CollisionTransferTests` | SFTPTransferTests.swift, SFTPIntegrationTests.swift, CollisionTransferTests.swift | ✅ green |
+| SFTP-03 | `FileDragSelection.normalized` keeps sftp URLs | unit | `swift test --filter FileDragSelectionTests` | FileDragSelectionTests.swift | ✅ green |
+| SFTP-03 | Failure paths (disconnect, cancel, partial transfers) | integration | `swift test --filter RemoteFailureTests` | RemoteFailureTests.swift | ✅ green |
+| SFTP-04 | Edit-conflict decision | unit | `swift test --filter EditConflictTests` | RemoteEditTests.swift | ✅ green |
+| SFTP-04 | Save uploads; failed upload queued then retried; conflict keep/overwrite; discard/clear cache | integration | `swift test --filter RemoteEditTests` | RemoteEditTests.swift | ✅ green |
+| SFTP-05 | Recent/saved servers, servers sidebar, session restore keeps sftp tabs | unit | `swift test --filter SavedServersTests` / `ServersSidebarTests` / `SessionStoreTests` / `RecentItemsTests` | SavedServersTests.swift, ServersSidebarTests.swift, SessionStoreTests.swift, RecentItemsTests.swift | ✅ green |
+
+Full `swift test`: 569 tests, 0 failures, 5 skipped (4 opt-in performance tests, 1 opt-in 100k-entry listing `SHARK_LARGE_SFTP=1`; none are SFTP-requirement rows). `swift build --disable-default-traits` compiles.
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -55,9 +58,9 @@ created: "2026-12-04"
 
 ## Wave 0 Requirements
 
-- [ ] `Tests/SharkTests/ThrowawaySSHD.swift` — user-level sshd fixture (keys, config, port, ready poll, teardown, skip if `/usr/sbin/sshd` missing)
-- [ ] Unit test files listed above
-- [ ] First-run probes for research assumptions A1–A4, A8 (recursive `-p`, quoting/glob, read-only overwrite, real prompt strings)
+- [x] `Tests/SharkTests/ThrowawaySSHD.swift` — user-level sshd fixture (keys, config, port, ready poll, teardown, skip if `/usr/sbin/sshd` missing)
+- [x] Unit test files listed above
+- [x] First-run probes for research assumptions A1–A4, A8 (recursive `-p`, quoting/glob, read-only overwrite, real prompt strings)
 
 ---
 
@@ -74,11 +77,11 @@ created: "2026-12-04"
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 120s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-12-04
