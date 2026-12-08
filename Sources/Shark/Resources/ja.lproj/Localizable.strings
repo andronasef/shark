@@ -756,6 +756,10 @@
 "Finder did not empty the Trash." = "Finderがゴミ箱を空にしませんでした。";
 "Right-click in the Trash" = "ゴミ箱で右クリック";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "Sharkがゴミ箱に入れた項目は元に戻せます（元の場所を記録）。ゴミ箱を空にする操作はFinderに依頼します。それ以外の項目はFinderで表示のみです。";
+"All items in the Trash will be deleted permanently. This can’t be undone." = "ゴミ箱の項目はすべて完全に削除されます。この操作は取り消せません。";
+"macOS keeps the Trash private. Choose Grant Access… and confirm the Trash folder, or use the Trash in Finder." = "macOSはゴミ箱を非公開にしています。「アクセスを許可...」を選んでゴミ箱フォルダを確定するか、Finderでゴミ箱を使ってください。";
+"Put Back for items Shark trashed (it knows where they came from), or Empty Trash. Other items offer Show in Finder." = "Sharkがゴミ箱に入れた項目は元に戻せます（元の場所を記録）。ゴミ箱を空にすることもできます。それ以外の項目はFinderで表示のみです。";
+"“%@” couldn’t be deleted: %@" = "「%@」を削除できませんでした: %@";
 "Remove the file extension?" = "拡張子を削除しますか？";
 "Change the file extension?" = "拡張子を変更しますか？";
 "Removing “.%@” may make the file open in a different app or not open at all." = "「.%@」を削除すると、ファイルが別のアプリで開くか、開けなくなる場合があります。";

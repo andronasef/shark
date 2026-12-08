@@ -756,6 +756,10 @@
 "Finder did not empty the Trash." = "El Finder no vació la papelera.";
 "Right-click in the Trash" = "Clic derecho en la papelera";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "Volver a poner para lo que Shark envió a la papelera (conoce su origen) o Vaciar la papelera, que pide al Finder hacerlo. Los demás elementos ofrecen Mostrar en el Finder.";
+"All items in the Trash will be deleted permanently. This can’t be undone." = "Todos los elementos de la papelera se eliminarán de forma permanente. No se puede deshacer.";
+"macOS keeps the Trash private. Choose Grant Access… and confirm the Trash folder, or use the Trash in Finder." = "macOS mantiene la papelera privada. Elige Conceder acceso… y confirma la carpeta de la papelera, o usa la papelera en el Finder.";
+"Put Back for items Shark trashed (it knows where they came from), or Empty Trash. Other items offer Show in Finder." = "Volver a poner para lo que Shark envió a la papelera (conoce su origen) o Vaciar la papelera. Los demás elementos ofrecen Mostrar en el Finder.";
+"“%@” couldn’t be deleted: %@" = "No se pudo eliminar “%@”: %@";
 "Remove the file extension?" = "¿Quitar la extensión del archivo?";
 "Change the file extension?" = "¿Cambiar la extensión del archivo?";
 "Removing “.%@” may make the file open in a different app or not open at all." = "Quitar “.%@” puede hacer que el archivo se abra en otra app o que no se abra.";

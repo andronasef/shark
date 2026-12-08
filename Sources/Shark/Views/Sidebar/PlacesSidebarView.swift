@@ -617,7 +617,7 @@ public struct PlacesSidebarView: View {
             SidebarItem(name: "Macintosh HD", url: URL(fileURLWithPath: "/"), iconName: "internaldrive", section: .places),
             SidebarItem(name: L10n.text("Network"), url: URL(fileURLWithPath: "/Network"), iconName: "network", section: .places),
             SidebarItem(name: L10n.text("AirDrop"), url: URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"), iconName: "airdrop", section: .places),
-            SidebarItem(name: L10n.text("Trash"), url: home.appendingPathComponent(".Trash"), iconName: "trash", section: .places)
+            SidebarItem(name: L10n.text("Trash"), url: TrashLocation.userTrash, iconName: "trash", section: .places)
         ]
     }
 

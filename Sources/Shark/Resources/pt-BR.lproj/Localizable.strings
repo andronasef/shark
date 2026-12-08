@@ -756,6 +756,10 @@
 "Finder did not empty the Trash." = "O Finder não esvaziou o Lixo.";
 "Right-click in the Trash" = "Clique direito no Lixo";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "Colocar de volta para itens que o Shark enviou ao Lixo (ele sabe de onde vieram) ou Esvaziar Lixo, que pede ao Finder. Outros itens oferecem Mostrar no Finder.";
+"All items in the Trash will be deleted permanently. This can’t be undone." = "Todos os itens do Lixo serão excluídos permanentemente. Isso não pode ser desfeito.";
+"macOS keeps the Trash private. Choose Grant Access… and confirm the Trash folder, or use the Trash in Finder." = "O macOS mantém o Lixo privado. Escolha Conceder acesso… e confirme a pasta do Lixo, ou use o Lixo no Finder.";
+"Put Back for items Shark trashed (it knows where they came from), or Empty Trash. Other items offer Show in Finder." = "Colocar de volta para itens que o Shark enviou ao Lixo (ele sabe de onde vieram) ou Esvaziar Lixo. Outros itens oferecem Mostrar no Finder.";
+"“%@” couldn’t be deleted: %@" = "Não foi possível excluir “%@”: %@";
 "Remove the file extension?" = "Remover a extensão do arquivo?";
 "Change the file extension?" = "Alterar a extensão do arquivo?";
 "Removing “.%@” may make the file open in a different app or not open at all." = "Remover “.%@” pode fazer o arquivo abrir em outro app ou não abrir.";

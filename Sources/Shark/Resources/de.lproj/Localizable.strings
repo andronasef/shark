@@ -756,6 +756,10 @@
 "Finder did not empty the Trash." = "Der Finder hat den Papierkorb nicht entleert.";
 "Right-click in the Trash" = "Rechtsklick im Papierkorb";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "Zurücklegen für Objekte, die Shark in den Papierkorb gelegt hat (es kennt ihren Ort), oder Papierkorb entleeren über den Finder. Andere Objekte bieten Im Finder zeigen.";
+"All items in the Trash will be deleted permanently. This can’t be undone." = "Alle Objekte im Papierkorb werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.";
+"macOS keeps the Trash private. Choose Grant Access… and confirm the Trash folder, or use the Trash in Finder." = "macOS hält den Papierkorb privat. Wähle „Zugriff gewähren …“ und bestätige den Papierkorb-Ordner, oder nutze den Papierkorb im Finder.";
+"Put Back for items Shark trashed (it knows where they came from), or Empty Trash. Other items offer Show in Finder." = "Zurücklegen für Objekte, die Shark in den Papierkorb gelegt hat (es kennt ihren Ort), oder Papierkorb entleeren. Andere Objekte bieten Im Finder zeigen.";
+"“%@” couldn’t be deleted: %@" = "„%@“ konnte nicht gelöscht werden: %@";
 "Remove the file extension?" = "Dateiendung entfernen?";
 "Change the file extension?" = "Dateiendung ändern?";
 "Removing “.%@” may make the file open in a different app or not open at all." = "Wenn „.%@“ entfernt wird, öffnet sich die Datei möglicherweise in einem anderen Programm oder gar nicht.";

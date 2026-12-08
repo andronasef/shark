@@ -756,6 +756,10 @@
 "Finder did not empty the Trash." = "访达未清倒废纸篓。";
 "Right-click in the Trash" = "在废纸篓中右键点按";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "对 Shark 移入废纸篓的项目可“放回原处”（它记得来源），或“清倒废纸篓”（由访达执行）。其他项目只提供“在访达中显示”。";
+"All items in the Trash will be deleted permanently. This can’t be undone." = "废纸篓中的所有项目将被永久删除，无法撤销。";
+"macOS keeps the Trash private. Choose Grant Access… and confirm the Trash folder, or use the Trash in Finder." = "macOS 将废纸篓设为私密。请选择“授予访问权限...”并确认废纸篓文件夹，或在访达中使用废纸篓。";
+"Put Back for items Shark trashed (it knows where they came from), or Empty Trash. Other items offer Show in Finder." = "对 Shark 移入废纸篓的项目可“放回原处”（它记得来源），或“清倒废纸篓”。其他项目只提供“在访达中显示”。";
+"“%@” couldn’t be deleted: %@" = "无法删除“%@”：%@";
 "Remove the file extension?" = "要移除文件扩展名吗？";
 "Change the file extension?" = "要更改文件扩展名吗？";
 "Removing “.%@” may make the file open in a different app or not open at all." = "移除“.%@”可能导致文件用其他 App 打开，或无法打开。";

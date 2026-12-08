@@ -756,6 +756,10 @@
 "Finder did not empty the Trash." = "Finder did not empty the Trash.";
 "Right-click in the Trash" = "Right-click in the Trash";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder.";
+"All items in the Trash will be deleted permanently. This can’t be undone." = "All items in the Trash will be deleted permanently. This can’t be undone.";
+"macOS keeps the Trash private. Choose Grant Access… and confirm the Trash folder, or use the Trash in Finder." = "macOS keeps the Trash private. Choose Grant Access… and confirm the Trash folder, or use the Trash in Finder.";
+"Put Back for items Shark trashed (it knows where they came from), or Empty Trash. Other items offer Show in Finder." = "Put Back for items Shark trashed (it knows where they came from), or Empty Trash. Other items offer Show in Finder.";
+"“%@” couldn’t be deleted: %@" = "“%@” couldn’t be deleted: %@";
 "Remove the file extension?" = "Remove the file extension?";
 "Change the file extension?" = "Change the file extension?";
 "Removing “.%@” may make the file open in a different app or not open at all." = "Removing “.%@” may make the file open in a different app or not open at all.";

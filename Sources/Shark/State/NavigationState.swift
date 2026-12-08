@@ -1638,30 +1638,56 @@ public final class NavigationState {
         await refreshAfterMutation()
     }
 
-    /// Confirms, then asks Finder to empty the Trash. Emptying cannot be undone.
+    /// Confirms, then empties the Trash: through Finder in the direct download, directly in the App Store build.
+    /// Emptying cannot be undone.
     public func emptyTrash() async {
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = L10n.text("Empty the Trash?")
-        alert.informativeText = L10n.text("All items in the Trash will be deleted permanently. This can’t be undone. Shark asks Finder to do it.")
+        alert.informativeText = TrashEmptier.usesFinder
+            ? L10n.text("All items in the Trash will be deleted permanently. This can’t be undone. Shark asks Finder to do it.")
+            : L10n.text("All items in the Trash will be deleted permanently. This can’t be undone.")
         alert.addButton(withTitle: L10n.text("Empty Trash"))
         alert.addButton(withTitle: L10n.text("Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        switch await TrashEmptier.emptyViaFinder() {
+        await runEmptyTrash()
+        await refreshAfterMutation()
+    }
+
+    private func runEmptyTrash() async {
+        switch await TrashEmptier.empty() {
         case .done:
             FileUndoService.shared.clear()  // what was in the Trash can no longer be restored
             TrashRecordStore.shared.prune(trashFolder: TrashLocation.userTrash)
-        case .notAllowed:
+        case .notAllowed where TrashEmptier.usesFinder:
             let denied = NSAlert()
             denied.messageText = L10n.text("Shark isn’t allowed to control Finder")
             denied.informativeText = L10n.text("Allow Shark under System Settings › Privacy & Security › Automation to empty the Trash from Shark. You can also empty it in Finder.")
             denied.addButton(withTitle: L10n.text("Show Trash in Finder"))
             denied.addButton(withTitle: L10n.text("Cancel"))
             if denied.runModal() == .alertFirstButtonReturn { Self.showTrashInFinder() }
+        case .notAllowed:
+            // App Store build: the sandbox keeps the Trash out of reach until the user grants Shark that folder.
+            let denied = NSAlert()
+            denied.messageText = L10n.text("Shark can’t read the Trash yet")
+            denied.informativeText = L10n.text("macOS keeps the Trash private. Choose Grant Access… and confirm the Trash folder, or use the Trash in Finder.")
+            denied.addButton(withTitle: L10n.text("Grant Access..."))
+            denied.addButton(withTitle: L10n.text("Show Trash in Finder"))
+            denied.addButton(withTitle: L10n.text("Cancel"))
+            switch denied.runModal() {
+            case .alertFirstButtonReturn:
+                // The user already confirmed emptying; access is what was missing, so carry on once it is granted.
+                if await SecurityScopedBookmarkManager.shared.promptUserForAccess(to: TrashLocation.userTrash) {
+                    await runEmptyTrash()
+                }
+            case .alertSecondButtonReturn:
+                Self.showTrashInFinder()
+            default:
+                break
+            }
         case .failed(let message):
             operationError = L10n.format("%@ failed: %@", L10n.text("Empty Trash"), message)
         }
-        await refreshAfterMutation()
     }
 
     public static func showTrashInFinder() {

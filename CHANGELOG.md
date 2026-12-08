@@ -4,6 +4,14 @@ All notable changes to the Shark file manager project are documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Mac App Store build: Shark no longer sends Apple Events to Finder, because App Review refused the `com.apple.security.temporary-exception.apple-events` entitlement for `com.apple.finder` (guideline 2.4.5(i)). The exception and `NSAppleEventsUsageDescription` are gone from that build, and Finder's Empty Trash and Trash listing compile only into the DMG and Homebrew versions. In the App Store build, Empty Trash deletes the items in the user's Trash folder itself after the confirmation; if Shark can't read the folder yet, it offers Grant Access… (then empties) or Show Trash in Finder. The Trash's access view offers Grant Access… instead of Full Disk Access, which a sandboxed app can't use. `package.sh` now refuses App Store entitlements that hold a temporary exception.
+
+### Fixed
+- Mac App Store build: the Trash location now comes from the real home folder, not the app's sandbox container, so the Trash row and Empty Trash point at `~/.Trash`.
+
 ## [1.1.0] - 2026-12-04
 
 ### User Changelog

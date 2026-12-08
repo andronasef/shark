@@ -98,8 +98,15 @@ public struct PutBackResult: Sendable {
 }
 
 public enum TrashLocation {
+    /// `~/.Trash` in the real home folder. Under App Sandbox `homeDirectoryForCurrentUser` is the app's container,
+    /// whose own `.Trash` is not the Trash, so the home folder comes from the user database.
     public static var userTrash: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash", isDirectory: true)
+        URL(fileURLWithPath: realHomePath, isDirectory: true).appendingPathComponent(".Trash", isDirectory: true)
+    }
+
+    static var realHomePath: String {
+        if let entry = getpwuid(getuid()), let dir = entry.pointee.pw_dir { return String(cString: dir) }
+        return FileManager.default.homeDirectoryForCurrentUser.path
     }
 
     public static func isTrash(_ url: URL) -> Bool {
@@ -148,7 +155,9 @@ extension FileOperationsService {
     }
 }
 
+#if Sparkle
 /// Finder owns the Trash and lists it over Apple Events, which needs Automation consent but not Full Disk Access.
+/// Direct download only: App Review does not allow the Mac App Store build to send Apple Events to Finder.
 public enum TrashFinderListing {
     static let script = """
         with timeout of 600 seconds
@@ -210,15 +219,63 @@ public enum TrashFinderListing {
     }
 }
 
-/// Empty Trash is done by Finder, which owns the Trash. Shark only asks, after the user confirmed.
+#endif
+
+/// Empties the Trash after the user confirmed. The direct download asks Finder, which owns the Trash and also empties
+/// the Trash on other volumes. The Mac App Store build may not send Apple Events to Finder (App Review guideline
+/// 2.4.5), so it deletes the items in the user's Trash folder itself, which needs access to that folder.
 public enum TrashEmptier {
     public enum Outcome: Sendable, Equatable {
         case done
-        /// The user (or policy) has not allowed Shark to control Finder.
+        /// Shark may not do it: Automation to Finder was denied, or (App Store) the Trash folder can't be read.
         case notAllowed
         case failed(String)
     }
 
+    /// Whether Empty Trash goes through Finder. Only true in the direct download.
+    public static var usesFinder: Bool {
+        #if Sparkle
+        true
+        #else
+        false
+        #endif
+    }
+
+    @MainActor
+    public static func empty() async -> Outcome {
+        #if Sparkle
+        return emptyViaFinder()
+        #else
+        return await emptyDirectly()
+        #endif
+    }
+
+    /// Deletes everything in `trash` for good, keeping the folder itself. It carries on past an item it can't delete
+    /// and reports the first such item. `.notAllowed` means the folder could not be listed at all.
+    static func emptyDirectly(_ trash: URL = TrashLocation.userTrash) async -> Outcome {
+        await Task.detached(priority: .userInitiated) { () -> Outcome in
+            let fileManager = FileManager.default
+            let items: [URL]
+            do {
+                items = try fileManager.contentsOfDirectory(at: trash, includingPropertiesForKeys: nil)
+            } catch {
+                return FileSystemService.isPermissionDenied(error) ? .notAllowed : .failed(error.localizedDescription)
+            }
+            var failure: String?
+            for item in items {
+                do {
+                    try fileManager.removeItem(at: item)
+                } catch {
+                    if failure == nil {
+                        failure = L10n.format("“%@” couldn’t be deleted: %@", L10n.literal(item.lastPathComponent), error.localizedDescription)
+                    }
+                }
+            }
+            return failure.map(Outcome.failed) ?? .done
+        }.value
+    }
+
+    #if Sparkle
     /// `errAEEventNotPermitted`: the user denied the Automation prompt.
     static let notPermittedCode = -1743
     /// `errAETimeout`: Finder did not answer within the Apple Event timeout, which a very large Trash can exceed.
@@ -226,7 +283,7 @@ public enum TrashEmptier {
 
     /// NSAppleScript is main-thread only, so this runs there; the call returns when Finder answers.
     @MainActor
-    public static func emptyViaFinder() async -> Outcome {
+    static func emptyViaFinder() -> Outcome {
         let failure = L10n.text("Finder did not empty the Trash.")
         guard let script = NSAppleScript(source: "tell application \"Finder\" to empty trash") else { return .failed(failure) }
         var error: NSDictionary?
@@ -238,4 +295,5 @@ public enum TrashEmptier {
         if code == timedOutCode { return .done }
         return .failed(error[NSAppleScript.errorMessage] as? String ?? failure)
     }
+    #endif
 }

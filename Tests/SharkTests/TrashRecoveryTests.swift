@@ -168,10 +168,32 @@ final class TrashRecoveryTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: file), "keep")
     }
 
+    #if Sparkle
     func testFinderTrashListingParsesOneFileURLPerLine() {
         let urls = TrashFinderListing.parse("file:///Users/a/.Trash/Funds%20Invoice.pdf\nfile:///Volumes/X/.Trashes/501/b.txt\n\nnot a url\n")
         XCTAssertEqual(urls.map(\.path), ["/Users/a/.Trash/Funds Invoice.pdf", "/Volumes/X/.Trashes/501/b.txt"])
         XCTAssertEqual(TrashFinderListing.parse(""), [])
+    }
+    #endif
+
+    func testUserTrashIsInTheRealHomeFolderNotTheSandboxContainer() {
+        XCTAssertEqual(TrashLocation.userTrash.lastPathComponent, ".Trash")
+        XCTAssertFalse(TrashLocation.userTrash.path.contains("/Library/Containers/"))
+    }
+
+    func testEmptyingDirectlyDeletesEverythingButKeepsTheTrashFolder() async throws {
+        _ = try make("Trash/a.txt")
+        _ = try make("Trash/.hidden")
+        _ = try make("Trash/folder/inner/b.txt")
+        let trash = root.appendingPathComponent("Trash")
+        let outcome = await TrashEmptier.emptyDirectly(trash)
+        XCTAssertEqual(outcome, .done)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: trash.path), [])
+    }
+
+    func testEmptyingDirectlyAMissingTrashFailsWithoutClaimingSuccess() async {
+        let outcome = await TrashEmptier.emptyDirectly(root.appendingPathComponent("NoTrash"))
+        guard case .failed = outcome else { return XCTFail("expected .failed, got \(outcome)") }
     }
 
     func testPermissionDeniedMatchesPrivacyAndPosixRefusals() {

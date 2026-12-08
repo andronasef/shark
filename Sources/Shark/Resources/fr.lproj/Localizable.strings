@@ -756,6 +756,10 @@
 "Finder did not empty the Trash." = "Le Finder n’a pas vidé la corbeille.";
 "Right-click in the Trash" = "Clic droit dans la corbeille";
 "Put Back for items Shark trashed (it knows where they came from), or Empty Trash, which asks Finder to do it. Other items offer Show in Finder." = "Remettre pour les éléments mis à la corbeille par Shark (il connaît leur origine), ou Vider la corbeille, que le Finder exécute. Les autres éléments proposent Afficher dans le Finder.";
+"All items in the Trash will be deleted permanently. This can’t be undone." = "Tous les éléments de la corbeille seront supprimés définitivement. Cette action est irréversible.";
+"macOS keeps the Trash private. Choose Grant Access… and confirm the Trash folder, or use the Trash in Finder." = "macOS garde la corbeille privée. Choisissez Accorder l’accès… et confirmez le dossier de la corbeille, ou utilisez la corbeille dans le Finder.";
+"Put Back for items Shark trashed (it knows where they came from), or Empty Trash. Other items offer Show in Finder." = "Remettre pour les éléments mis à la corbeille par Shark (il connaît leur origine), ou Vider la corbeille. Les autres éléments proposent Afficher dans le Finder.";
+"“%@” couldn’t be deleted: %@" = "« %@ » n’a pas pu être supprimé : %@";
 "Remove the file extension?" = "Supprimer l’extension du fichier ?";
 "Change the file extension?" = "Modifier l’extension du fichier ?";
 "Removing “.%@” may make the file open in a different app or not open at all." = "Supprimer « .%@ » peut faire ouvrir le fichier dans une autre app, ou ne plus l’ouvrir du tout.";

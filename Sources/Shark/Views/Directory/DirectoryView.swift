@@ -789,7 +789,8 @@ public struct DirectoryView: View {
         }
     }
 
-    /// macOS keeps the Trash private; only Full Disk Access lets Shark list it, and it applies after a relaunch.
+    /// macOS keeps the Trash private. In the direct download only Full Disk Access lets Shark list it, and it applies
+    /// after a relaunch. The App Store build is sandboxed, so Full Disk Access is not enough: the user grants the folder.
     private var trashAccessView: some View {
         VStack(spacing: 12) {
             Image(systemName: "trash.slash")
@@ -797,6 +798,7 @@ public struct DirectoryView: View {
                 .foregroundColor(.secondary)
             Text(L10n.text("Shark can’t read the Trash yet"))
                 .font(.headline)
+            #if Sparkle
             Text(L10n.text("macOS keeps the Trash private. Turn on Shark under Full Disk Access, then quit and reopen Shark. Until then you can open the Trash in Finder."))
                 .font(.caption)
                 .foregroundColor(.secondary)
@@ -810,6 +812,18 @@ public struct DirectoryView: View {
                 Button(L10n.text("Show Shark in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL]) }
                 Button(L10n.text("Show Trash in Finder")) { NavigationState.showTrashInFinder() }
             }
+            #else
+            Text(L10n.text("macOS keeps the Trash private. Choose Grant Access… and confirm the Trash folder, or use the Trash in Finder."))
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
+            HStack(spacing: 8) {
+                Button(L10n.text("Grant Access...")) { Task { await navigationState.requestFolderAccess() } }
+                    .buttonStyle(.borderedProminent)
+                Button(L10n.text("Show Trash in Finder")) { NavigationState.showTrashInFinder() }
+            }
+            #endif
             Button(L10n.text("Try Again")) { Task { await navigationState.reloadCurrentDirectory() } }
                 .buttonStyle(.bordered)
         }

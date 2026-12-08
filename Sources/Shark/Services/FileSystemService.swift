@@ -33,22 +33,30 @@ public actor FileSystemService {
         let normalizedURL = url.standardizedFileURL.resolvingSymlinksInPath()
         let fileManager = FileManager.default
 
-        let contents: [URL]
-        do {
-            contents = try fileManager.contentsOfDirectory(
+        let listing = {
+            try fileManager.contentsOfDirectory(
                 at: normalizedURL,
                 includingPropertiesForKeys: Array(Self.resourceKeys),
                 options: showHidden ? [] : [.skipsHiddenFiles]
             )
+        }
+        let contents: [URL]
+        #if Sparkle
+        do {
+            contents = try listing()
         } catch where TrashLocation.isTrash(normalizedURL) && Self.isPermissionDenied(error) {
             // Without Full Disk Access macOS won't list the Trash, but Finder will list it for Shark.
             // Finder is slow with a large Trash, so the last listing shows while it answers.
+            // Direct download only: the App Store build may not send Apple Events to Finder.
             let cached = TrashFinderListing.cachedURLs()
             if !cached.isEmpty { await onBatch?(cached.map { Self.makeItem($0) }, cached.count) }
             guard let viaFinder = await TrashFinderListing.itemURLs() else { throw error }
             try Task.checkCancellation()
             contents = viaFinder
         }
+        #else
+        contents = try listing()
+        #endif
 
         var items: [FileItem] = []
         items.reserveCapacity(contents.count)

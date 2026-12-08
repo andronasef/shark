@@ -47,7 +47,8 @@ cp Resources/Info.plist "$app/Contents/"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" -c "Set :CFBundleVersion ${BUILD_NUMBER:-$version}" "$app/Contents/Info.plist"
 cp "$bin/Shark" "$app/Contents/MacOS/"
 if [[ "${APP_SANDBOX:-0}" == 1 ]]; then
-  /usr/libexec/PlistBuddy -c "Delete :SUFeedURL" -c "Delete :SUPublicEDKey" "$app/Contents/Info.plist"
+  # The App Store build sends no Apple Events (App Review refused the Finder exception), so it declares no use for them.
+  /usr/libexec/PlistBuddy -c "Delete :SUFeedURL" -c "Delete :SUPublicEDKey" -c "Delete :NSAppleEventsUsageDescription" "$app/Contents/Info.plist"
 else
   [[ -d "$bin/Sparkle.framework" ]] || { echo "Sparkle.framework missing from $bin" >&2; exit 1; }
   mkdir -p "$app/Contents/Frameworks"
@@ -88,6 +89,10 @@ entitlements_args=()
 if [[ "${APP_SANDBOX:-0}" == 1 ]]; then
   entitlements_file="$staging/Shark.entitlements"
   cp Entitlements/Shark.entitlements "$entitlements_file"
+  # App Review rejects temporary exceptions (guideline 2.4.5(i)); fail here instead of in review.
+  if grep -q "temporary-exception" "$entitlements_file"; then
+    echo "Entitlements/Shark.entitlements holds a temporary exception, which App Review refuses." >&2; exit 1
+  fi
 
   # Ensure application-identifier and developer team-identifier match embedded provisioning profile (ITMS-90886)
   if [[ -f "$app/Contents/embedded.provisionprofile" ]]; then
