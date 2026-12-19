@@ -1222,3 +1222,6 @@
 "Open a new pane beside the active one" = "Open a new pane beside the active one";
 "Open a new pane below the active one" = "Open a new pane below the active one";
 "Close the active pane" = "Close the active pane";
+
+"Click a folder's arrow in List" = "Click a folder's arrow in List";
+"Open it in place, showing its items indented below it; click again to close. → and ← do the same." = "Open it in place, showing its items indented below it; click again to close. → and ← do the same.";

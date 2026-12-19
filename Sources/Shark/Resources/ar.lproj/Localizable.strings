@@ -1222,3 +1222,6 @@
 "Open a new pane beside the active one" = "فتح لوحة جديدة بجانب اللوحة النشطة";
 "Open a new pane below the active one" = "فتح لوحة جديدة أسفل اللوحة النشطة";
 "Close the active pane" = "إغلاق اللوحة النشطة";
+
+"Click a folder's arrow in List" = "انقر سهم المجلد في القائمة";
+"Open it in place, showing its items indented below it; click again to close. → and ← do the same." = "يفتحه في مكانه ويعرض عناصره بإزاحة تحته؛ انقر مرة أخرى للإغلاق. ‏→ و← يفعلان الشيء نفسه.";

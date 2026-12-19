@@ -115,6 +115,7 @@ Shark uses the macOS San Francisco system font family with tabular figures where
    - High-performance `NSTableView` backing for 100,000+ files.
    - Column sorting by Name, Date Modified, Size, Kind, and POSIX Permissions.
    - Optional asynchronous folder size calculation.
+   - Folders open in place: a `10` pt semibold secondary chevron in a `14 × 18` pt hit area before the icon turns `90°` when open; each level indents `16` pt. → opens, ← closes or moves to the parent folder's row. Open folders close when the pane leaves the folder or the view.
 3. **Miller Columns View (⌘3)**:
    - Horizontally cascading directory columns with 240pt default column width.
    - Auto-scrolling to trailing column on directory descent.

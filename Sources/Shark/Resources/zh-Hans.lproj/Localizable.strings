@@ -1222,3 +1222,6 @@
 "Open a new pane beside the active one" = "在当前窗格旁打开新窗格";
 "Open a new pane below the active one" = "在当前窗格下方打开新窗格";
 "Close the active pane" = "关闭当前窗格";
+
+"Click a folder's arrow in List" = "在列表中点按文件夹的箭头";
+"Open it in place, showing its items indented below it; click again to close. → and ← do the same." = "就地展开，其中的项目缩进显示在下方；再次点按即可收起。→ 和 ← 效果相同。";

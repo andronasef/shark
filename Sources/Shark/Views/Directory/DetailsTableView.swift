@@ -35,6 +35,7 @@ public struct DetailsTableView: View {
             TableColumn("Name", value: \.name) { item in
                 HoverReveal { hovering in
                     HStack(spacing: 8) {
+                        treeDisclosure(item)
                         FileItemIconView(item: item, size: 18)
                             .frame(width: 18, height: 18)
                             .cloudBadge(item, size: 18)
@@ -157,6 +158,28 @@ public struct DetailsTableView: View {
         .onTableMarginDoubleClick { navigationState.goUp() }
         .scrollContentBackground(ThemeStore.shared.theme == nil ? .automatic : .hidden)
         .overlay(TableScrollSynchronizer(index: navigationState.scrollToURL.flatMap(navigationState.visibleIndex(of:)), groups: navigationState.itemGroups))
+    }
+
+    /// Indent by depth, then a chevron that opens the folder in place (a spacer for files).
+    private func treeDisclosure(_ item: FileItem) -> some View {
+        let open = navigationState.expandedFolders.contains(item.url)
+        return HStack(spacing: 0) {
+            Spacer().frame(width: CGFloat(navigationState.treeDepths[item.url] ?? 0) * 16)
+            if item.isNavigableDirectory {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .rotationEffect(.degrees(open ? 90 : 0))
+                    .frame(width: 14, height: 18)
+                    .contentShape(Rectangle())
+                    .onTapGesture { Task { await navigationState.toggleExpanded(item) } }
+                    .accessibilityLabel(open ? L10n.text("Collapse") : L10n.text("Expand"))
+                    .accessibilityAddTraits(.isButton)
+            } else {
+                Spacer().frame(width: 14)
+            }
+        }
+        .padding(.trailing, -4)
     }
 
     private var keyPathComparator: KeyPathComparator<FileItem> {

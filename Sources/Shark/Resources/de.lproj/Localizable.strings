@@ -1222,3 +1222,6 @@
 "Open a new pane beside the active one" = "Neuen Bereich neben dem aktiven öffnen";
 "Open a new pane below the active one" = "Neuen Bereich unter dem aktiven öffnen";
 "Close the active pane" = "Aktiven Bereich schließen";
+
+"Click a folder's arrow in List" = "Pfeil eines Ordners in der Liste klicken";
+"Open it in place, showing its items indented below it; click again to close. → and ← do the same." = "Öffnet ihn an Ort und Stelle, seine Objekte eingerückt darunter; erneut klicken schließt ihn. → und ← tun dasselbe.";

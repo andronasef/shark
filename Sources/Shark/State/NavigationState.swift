@@ -132,6 +132,8 @@ public final class NavigationState {
                 statusBarTip = StatusBarTips.choose()
                 EngagementPromptService.shared.recordInteraction()
                 pinSearchScope(leaving: oldValue)
+                expandedFolders = []
+                treeChildren = [:]
                 applyFolderView(refresh: false)
             }
         }
@@ -147,7 +149,13 @@ public final class NavigationState {
         }
     }
     /// `items` after the filter and sort, recomputed only when one of them changes.
+    /// In List it also holds the items of every open folder, below that folder.
     public private(set) var filteredAndSortedItems: [FileItem] = []
+    /// Folders opened in place in List. Cleared when the pane goes to another folder or view.
+    public private(set) var expandedFolders: Set<URL> = []
+    /// How deep each List row sits; empty while no folder is open.
+    public private(set) var treeDepths: [URL: Int] = [:]
+    @ObservationIgnored private var treeChildren: [URL: [FileItem]] = [:]
     public var selectedItemIDs: Set<URL> = [] {
         didSet {
             invalidateSelectionSummary()
@@ -354,6 +362,11 @@ public final class NavigationState {
             guard oldValue != viewMode else { return }
             // Columns and Gallery draw no group headers, so they keep the plain sorted order.
             if groupField != .none, !updatingSort { refreshVisibleItems() }
+            if oldValue == .details, !expandedFolders.isEmpty {
+                expandedFolders = []
+                treeChildren = [:]
+                refreshVisibleItems()
+            }
             rememberFolderView()
         }
     }
@@ -773,6 +786,54 @@ public final class NavigationState {
         if isShowingSearchResults { restartSearch() }
     }
 
+    // MARK: - Folders opened in place (List)
+
+    /// Opens or closes `folder` in place in List. Its items are read when it opens.
+    public func toggleExpanded(_ folder: FileItem) async {
+        guard folder.isNavigableDirectory else { return }
+        if expandedFolders.contains(folder.url) {
+            expandedFolders.remove(folder.url)
+            refreshVisibleItems()
+            return
+        }
+        expandedFolders.insert(folder.url)
+        if treeChildren[folder.url] == nil {
+            let read = (try? await readDirectory(folder.url, showHiddenFiles, { _, _ in })) ?? []
+            guard expandedFolders.contains(folder.url) else { return }
+            treeChildren[folder.url] = read
+        }
+        refreshVisibleItems()
+    }
+
+    /// List's Right and Left arrows, like Finder: Right opens the selected folder, Left closes it,
+    /// or from inside a folder, goes to that folder's row. Otherwise they move like Up and Down.
+    public func treeArrow(right: Bool) async {
+        guard let lead = selectedItems.last else { return right ? selectNextItem(extendingSelection: false) : selectPreviousItem(extendingSelection: false) }
+        let open = expandedFolders.contains(lead.url)
+        if right, lead.isNavigableDirectory, !open {
+            await toggleExpanded(lead)
+        } else if !right, open {
+            await toggleExpanded(lead)
+        } else if !right, let depth = treeDepths[lead.url], let index = visibleIndices[lead.url],
+                  let parent = filteredAndSortedItems[..<index].last(where: { (treeDepths[$0.url] ?? 0) < depth }) {
+            selectOnly(parent)
+        } else if right {
+            selectNextItem(extendingSelection: false)
+        } else {
+            selectPreviousItem(extendingSelection: false)
+        }
+    }
+
+    /// Re-reads every open folder, dropping ones that are gone, so the tree follows changes.
+    private func reloadTreeChildren(hidden: Bool) async {
+        var fresh: [URL: [FileItem]] = [:]
+        for folder in expandedFolders {
+            if let read = try? await readDirectory(folder, hidden, { _, _ in }) { fresh[folder] = read }
+        }
+        treeChildren = fresh
+        expandedFolders.formIntersection(fresh.keys)
+    }
+
     public func reloadCurrentDirectory() async {
         scheduledReload?.cancel()
         scheduledReload = nil
@@ -844,6 +905,8 @@ public final class NavigationState {
                 try await task.value
             } onCancel: { task.cancel() }
             guard reloadID == id, url == currentURL, !Task.isCancelled, !task.isCancelled else { return }
+            if !expandedFolders.isEmpty { await reloadTreeChildren(hidden: hidden) }
+            guard reloadID == id, url == currentURL else { return }
             items = fetchedItems
             loadedURL = url
             applyPendingReveal()
@@ -955,11 +1018,16 @@ public final class NavigationState {
             sortedItems = result
             return refreshVisibleItems()
         }
+        sortedItems = sortedForDisplay(result)
+        refreshVisibleItems()
+    }
+
+    /// Folders first, then the pane's sort field and direction.
+    private func sortedForDisplay(_ unsorted: [FileItem]) -> [FileItem] {
         let field = sortField
         let ascending = sortAscending
         // Sorting indices moves Ints instead of copying whole FileItems on every swap.
-        let unsorted = result
-        result = unsorted.indices.sorted { a, b in
+        return unsorted.indices.sorted { a, b in
             let itemA = unsorted[a], itemB = unsorted[b]
             if itemA.isDirectory != itemB.isDirectory {
                 return itemA.isDirectory
@@ -988,17 +1056,31 @@ public final class NavigationState {
                 return ascending ? comp == .orderedAscending : comp == .orderedDescending
             }
         }.map { unsorted[$0] }
-
-        sortedItems = result
-        refreshVisibleItems()
     }
 
     private func refreshVisibleItems() {
         invalidateSelectionSummary()
         // Spotlight already matched a deep search; a tag or Recents list is narrowed by name instead.
         let narrowedByName = !filterText.isEmpty && (!isShowingSearchResults || activeTag != nil || showsRecents)
-        let visible = narrowedByName ? sortedItems.filter { $0.name.localizedStandardContains(filterText) } : sortedItems
+        var visible = narrowedByName ? sortedItems.filter { $0.name.localizedStandardContains(filterText) } : sortedItems
         itemGroups = Grouping.group(visible, by: [.grid, .details].contains(viewMode) ? groupField : .none)
+        if viewMode == .details, !expandedFolders.isEmpty, !isShowingSearchResults {
+            // Open folders list their items right below them, inside the same group.
+            var depths: [URL: Int] = [:]
+            func flatten(_ items: [FileItem]) -> [FileItem] {
+                let rows = TreeRows.flatten(items, children: treeChildren, expanded: expandedFolders, sort: sortedForDisplay)
+                for row in rows where row.depth > 0 { depths[row.item.url] = row.depth }
+                return rows.map(\.item)
+            }
+            if itemGroups.isEmpty {
+                visible = flatten(visible)
+            } else {
+                itemGroups = itemGroups.map { ItemGroup(title: $0.title, items: flatten($0.items)) }
+            }
+            treeDepths = depths
+        } else if !treeDepths.isEmpty {
+            treeDepths = [:]
+        }
         let result = itemGroups.isEmpty ? visible : itemGroups.flatMap(\.items)
         filteredAndSortedItems = result
         var indices: [URL: Int] = [:]

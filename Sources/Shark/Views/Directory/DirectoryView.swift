@@ -122,6 +122,13 @@ public struct DirectoryView: View {
                     }
 
                     let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+                    // List opens and closes folders in place with Right and Left. Its outline view takes
+                    // those keys before any SwiftUI shortcut, so they are caught here.
+                    if navigationState.viewMode == .details, event.keyCode == 123 || event.keyCode == 124,
+                       flags.subtracting([.numericPad, .function]).isEmpty {
+                        Task { await navigationState.treeArrow(right: event.keyCode == 124) }
+                        return nil
+                    }
                     if flags.isEmpty || flags == .shift {
                         if let chars = event.characters, let firstChar = chars.first, !firstChar.isWhitespace && !firstChar.isNewline {
                             TypeToSelectCoordinator.shared.appendCharacter(firstChar, in: navigationState)
