@@ -1,57 +1,93 @@
 import SwiftUI
 
 /// A tab's panes: one pane, or rows and columns of them split as often as the user likes.
+/// Every pane is drawn in one flat stack, keyed by the pane, and placed from `PanePlan`. Nested
+/// split views rebuilt every pane whenever the tree changed shape, so splitting felt slow.
 public struct DualPaneContainerView: View {
     @Bindable var tab: WorkspaceTab
+    /// Each split's shares, keyed by `PaneLayout.splitKey`. Kept per window; a new split starts equal.
+    @State private var weights: [String: [CGFloat]] = [:]
 
     public init(tab: WorkspaceTab) {
         self.tab = tab
     }
 
     public var body: some View {
-        PaneNodeView(tab: tab, node: tab.layout)
+        GeometryReader { geometry in
+            let plan = PanePlan(tab.layout, in: CGRect(origin: .zero, size: geometry.size), weights: weights)
+            let panes = tab.panes
+            let hits = plan.dividers.map(PaneDividerHandle.hitRect)
+            PaneFrames(frames: panes.map { plan.frames[$0.paneID] ?? .zero } + hits) {
+                ForEach(panes, id: \.paneID) { pane in
+                    PaneView(tab: tab, pane: pane)
+                        .zIndex(tab.activeNavigationState === pane ? 1 : 0)
+                }
+                ForEach(plan.dividers) { divider in
+                    PaneDividerHandle(divider: divider) { weights[divider.key] = $0 }
+                        .zIndex(2)
+                }
+            }
+            .coordinateSpace(name: PaneDividerHandle.space)
+        }
     }
 }
 
-private struct PaneNodeView: View {
-    let tab: WorkspaceTab
-    let node: PaneLayout
+/// Puts each subview at its frame, in order. A ZStack would also ask every pane for its
+/// alignment guides, laying each one out twice.
+private struct PaneFrames: Layout {
+    let frames: [CGRect]
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (subview, frame) in zip(subviews, frames) {
+            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                          anchor: .topLeading, proposal: ProposedViewSize(frame.size))
+        }
+    }
+}
+
+private extension NavigationState {
+    var paneID: ObjectIdentifier { ObjectIdentifier(self) }
+}
+
+/// An invisible strip over the line between two panes that drags it.
+private struct PaneDividerHandle: View {
+    static let space = "panes"
+    /// The line widened to 8 points so it is easy to grab.
+    static func hitRect(_ divider: PanePlan.Divider) -> CGRect {
+        divider.axis == .horizontal ? divider.line.insetBy(dx: -4, dy: 0) : divider.line.insetBy(dx: 0, dy: -4)
+    }
+    let divider: PanePlan.Divider
+    let onChange: ([CGFloat]) -> Void
+    @State private var hovering = false
+    @State private var dragStart: PanePlan.Divider?
 
     var body: some View {
-        switch node {
-        case .pane(let pane):
-            PaneView(tab: tab, pane: pane)
-        case .split(.horizontal, let children):
-            HSplitView {
-                ForEach(children, id: \.id) { child in
-                    PaneNodeView(tab: tab, node: child).frame(minWidth: child.minSize.width, minHeight: child.minSize.height)
-                }
+        let horizontal = divider.axis == .horizontal
+        Color.clear
+            .contentShape(Rectangle())
+            .onHover { inside in
+                guard inside != hovering else { return }
+                hovering = inside
+                if inside { (horizontal ? NSCursor.resizeLeftRight : NSCursor.resizeUpDown).push() } else { NSCursor.pop() }
             }
-        case .split(.vertical, let children):
-            VSplitView {
-                ForEach(children, id: \.id) { child in
-                    PaneNodeView(tab: tab, node: child).frame(minWidth: child.minSize.width, minHeight: child.minSize.height)
-                }
-            }
-        }
+            .onDisappear { if hovering { NSCursor.pop() } }
+            .gesture(
+                // The plan is rebuilt on every change, so the drag starts from the weights it began with.
+                DragGesture(minimumDistance: 1, coordinateSpace: .named(Self.space))
+                    .onChanged { value in
+                        let delta = horizontal ? value.location.x - value.startLocation.x : value.location.y - value.startLocation.y
+                        let start = dragStart ?? divider
+                        if dragStart == nil { dragStart = divider }
+                        onChange(start.dragged(by: delta))
+                    }
+                    .onEnded { _ in dragStart = nil }
+            )
     }
-}
 
-extension PaneLayout {
-    /// Stable among siblings: no pane is in two of them.
-    var id: ObjectIdentifier { ObjectIdentifier(panes[0]) }
-
-    /// Split views don't pass a nested split's minimum up, so each child asks for what its panes need.
-    var minSize: CGSize {
-        switch self {
-        case .pane: return CGSize(width: 200, height: 160)
-        case .split(let axis, let children):
-            let sizes = children.map(\.minSize)
-            return axis == .horizontal
-                ? CGSize(width: sizes.map(\.width).reduce(0, +), height: sizes.map(\.height).max() ?? 0)
-                : CGSize(width: sizes.map(\.width).max() ?? 0, height: sizes.map(\.height).reduce(0, +))
-        }
-    }
 }
 
 private struct PaneView: View {
@@ -62,27 +98,24 @@ private struct PaneView: View {
     var body: some View {
         let isActive = tab.activeNavigationState === pane
         let accent = ThemeStore.shared.accent
-        if !tab.isSplit {
-            DirectoryView(navigationState: pane)
-                .contentShape(Rectangle())
-                .onPaneInteraction(isActive: isActive && workspace?.sidebarHasKeyboardFocus != true) { focus() }
-        } else {
-            VStack(spacing: 0) {
+        let split = tab.isSplit
+        VStack(spacing: 0) {
+            if split {
                 header(isActive: isActive, accent: accent)
                 Divider()
-                DirectoryView(navigationState: pane)
-                    .contentShape(Rectangle())
             }
-            .frame(minWidth: 200, minHeight: 160)
-            .onPaneInteraction(isActive: isActive && workspace?.sidebarHasKeyboardFocus != true) { focus() }
-            // The active pane glows so you always know where you are.
-            .overlay {
+            DirectoryView(navigationState: pane)
+                .contentShape(Rectangle())
+        }
+        .onPaneInteraction(isActive: isActive && workspace?.sidebarHasKeyboardFocus != true) { focus() }
+        // The active pane glows so you always know where you are.
+        .overlay {
+            if split {
                 Rectangle()
                     .strokeBorder(isActive ? accent : Color(nsColor: .separatorColor), lineWidth: isActive ? 2 : 0.5)
                     .shadow(color: isActive ? accent.opacity(0.55) : .clear, radius: 6)
                     .allowsHitTesting(false)
             }
-            .zIndex(isActive ? 1 : 0)
         }
     }
 

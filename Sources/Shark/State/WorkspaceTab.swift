@@ -131,6 +131,7 @@ public final class WorkspaceTab: Identifiable {
     public func split(_ pane: NavigationState? = nil, axis: SplitAxis) -> NavigationState {
         let source = pane ?? activeNavigationState
         let new = NavigationState(initialURL: source.currentURL)
+        new.lastRecordedVisit = source.currentURL
         new.withoutRemembering {
             new.viewMode = source.viewMode
             new.sortField = source.sortField

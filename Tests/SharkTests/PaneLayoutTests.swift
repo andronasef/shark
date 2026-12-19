@@ -84,3 +84,32 @@ struct PaneLayoutTests {
         #expect(PaneLayout(shape: .pane(0), panes: panes) == nil)
     }
 }
+
+@MainActor
+struct PanePlanTests {
+    let home = FileManager.default.homeDirectoryForCurrentUser
+
+    @Test func aNewSplitSharesTheSpaceEqually() {
+        let tab = WorkspaceTab(initialURL: home)
+        tab.split(axis: .horizontal)
+        tab.split(axis: .vertical)
+        let plan = PanePlan(tab.layout, in: CGRect(x: 0, y: 0, width: 900, height: 600), weights: [:])
+        let frames = tab.panes.map { plan.frames[ObjectIdentifier($0)]! }
+        #expect(frames[0] == CGRect(x: 0, y: 0, width: 450, height: 600))
+        #expect(frames[1] == CGRect(x: 450, y: 0, width: 450, height: 300))
+        #expect(frames[2] == CGRect(x: 450, y: 300, width: 450, height: 300))
+        #expect(plan.dividers.count == 2)
+    }
+
+    @Test func draggingADividerStopsAtTheMinimumPaneSize() {
+        let tab = WorkspaceTab(initialURL: home)
+        tab.split(axis: .horizontal)
+        let rect = CGRect(x: 0, y: 0, width: 1000, height: 600)
+        let divider = PanePlan(tab.layout, in: rect, weights: [:]).dividers[0]
+        let moved = divider.dragged(by: 100)
+        let plan = PanePlan(tab.layout, in: rect, weights: [divider.key: moved])
+        #expect(plan.frames[ObjectIdentifier(tab.panes[0])]!.width == 600)
+        let squeezed = PanePlan(tab.layout, in: rect, weights: [divider.key: divider.dragged(by: 5000)])
+        #expect(squeezed.frames[ObjectIdentifier(tab.panes[1])]!.width == 200)
+    }
+}

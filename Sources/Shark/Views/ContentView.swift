@@ -435,20 +435,20 @@ public struct ContentView: View {
         }
         .background {
             Group {
-                Button("") { triggerQuickLook() }.keyboardShortcut(.space, modifiers: [])
-                Button("") {
+                Button(String()) { triggerQuickLook() }.keyboardShortcut(.space, modifiers: [])
+                Button(String()) {
                     if activeState.selectedItemIDs.count > 1 { showingBatchRenameSheet = true }
                 }.keyboardShortcut("r", modifiers: [.command, .shift])
-                Button("") { workspaceState.toggleSplit() }.keyboardShortcut("s", modifiers: [.command, .shift])
-                Button("") { workspaceState.previousTab() }.keyboardShortcut("[", modifiers: [.command, .shift])
-                Button("") { workspaceState.nextTab() }.keyboardShortcut("]", modifiers: [.command, .shift])
-                Button("") { isInspectorVisible.toggle() }.keyboardShortcut("i", modifiers: [.command, .option])
-                Button("") { workspaceState.toggleCommandPalette() }.keyboardShortcut("p", modifiers: [.command, .shift])
+                Button(String()) { workspaceState.toggleSplit() }.keyboardShortcut("s", modifiers: [.command, .shift])
+                Button(String()) { workspaceState.previousTab() }.keyboardShortcut("[", modifiers: [.command, .shift])
+                Button(String()) { workspaceState.nextTab() }.keyboardShortcut("]", modifiers: [.command, .shift])
+                Button(String()) { isInspectorVisible.toggle() }.keyboardShortcut("i", modifiers: [.command, .option])
+                Button(String()) { workspaceState.toggleCommandPalette() }.keyboardShortcut("p", modifiers: [.command, .shift])
                 // F4 often launches Launchpad or Spotlight, so the drawer also has ⌃`.
-                Button("") { toggleTerminalDrawer() }.keyboardShortcut("`", modifiers: .control)
-                Button("") { activeState.goBack() }.keyboardShortcut("[", modifiers: .command)
-                Button("") { activeState.goForward() }.keyboardShortcut("]", modifiers: .command)
-                Button("") { isInspectorVisible.toggle() }.keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF11FunctionKey)!)), modifiers: [])
+                Button(String()) { toggleTerminalDrawer() }.keyboardShortcut("`", modifiers: .control)
+                Button(String()) { activeState.goBack() }.keyboardShortcut("[", modifiers: .command)
+                Button(String()) { activeState.goForward() }.keyboardShortcut("]", modifiers: .command)
+                Button(String()) { isInspectorVisible.toggle() }.keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF11FunctionKey)!)), modifiers: [])
             }
             .opacity(0)
             .allowsHitTesting(false)

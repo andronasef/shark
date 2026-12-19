@@ -93,6 +93,7 @@ public final class RecentFoldersService {
     }
 
     private func load() {
+        Self.writes.sync {}  // a write still in flight lands first
         guard FileManager.default.fileExists(atPath: storageURL.path) else {
             return
         }
@@ -106,13 +107,24 @@ public final class RecentFoldersService {
         }
     }
 
+    /// Encodes here and writes off the main thread, so visiting a folder never waits on the disk.
     private func save() {
+        let data: Data
         do {
-            let records = Array(visitRecords.values)
-            let data = try JSONEncoder().encode(records)
-            try data.write(to: storageURL, options: .atomic)
+            data = try JSONEncoder().encode(Array(visitRecords.values))
         } catch {
-            logger.error("Failed to save recent folders: \(error, privacy: .public)")
+            logger.error("Failed to encode recent folders: \(error, privacy: .public)")
+            return
+        }
+        Self.writes.async { [storageURL, logger] in
+            do {
+                try data.write(to: storageURL, options: .atomic)
+            } catch {
+                logger.error("Failed to save recent folders: \(error, privacy: .public)")
+            }
         }
     }
+
+    /// Serial, so writes land in order.
+    private static let writes = DispatchQueue(label: "Shark.RecentFolders.save", qos: .utility)
 }

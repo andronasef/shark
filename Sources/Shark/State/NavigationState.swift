@@ -407,7 +407,8 @@ public final class NavigationState {
     public private(set) var transfers: [TransferOperation] = []
 
     private let fileSystemService: FileSystemService
-    private var lastRecordedVisit: URL?
+    /// Set by a new split pane too, so opening one doesn't count as visiting its folder.
+    var lastRecordedVisit: URL?
     @ObservationIgnored private var sortedItems: [FileItem] = []
     @ObservationIgnored private var visibleIndices: [URL: Int] = [:]
     @ObservationIgnored private var cachedSelectedItems: [FileItem]?

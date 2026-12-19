@@ -180,69 +180,70 @@ public struct DirectoryView: View {
             // A rename or path editor owns the keyboard too: these shortcuts are key equivalents and would
             // take the arrows, Return and Home/End before the text editor sees them.
             if navigationState.renamingItemURL == nil && !navigationState.isEditingPath && workspace?.isCommandPalettePresented != true && !TerminalKeyboardOwnership.shared.isFocused(in: NSApp.keyWindow) && workspace?.sidebarHasKeyboardFocus != true && (workspace == nil || workspace?.activeNavigationState === navigationState) {
-                // Local fallback keyboard shortcuts for instant responsiveness
+                // Local fallback keyboard shortcuts for instant responsiveness. Titles are `String()`, not "":
+                // a "" literal is a localized key, and SwiftUI re-reads the strings file for it on every update.
                 Group {
-                    Button("") { navigationState.zoomIn() }
+                    Button(String()) { navigationState.zoomIn() }
                         .defaultAlias(of: .zoomIn, "+", modifiers: .command)
-                    Button("") { navigationState.zoomIn() }
+                    Button(String()) { navigationState.zoomIn() }
                         .keyboardShortcut("=", modifiers: .command)
-                    Button("") { navigationState.zoomOut() }
+                    Button(String()) { navigationState.zoomOut() }
                         .defaultAlias(of: .zoomOut, "-", modifiers: .command)
-                    Button("") { navigationState.resetZoom() }
+                    Button(String()) { navigationState.resetZoom() }
                         .defaultAlias(of: .actualSize, "0", modifiers: .command)
 
                     // Windows Explorer Alt Navigation Shortcuts
-                    Button("") { navigationState.goBack() }
+                    Button(String()) { navigationState.goBack() }
                         .defaultAlias(of: .back, .leftArrow, modifiers: .option)
-                    Button("") { navigationState.goForward() }
+                    Button(String()) { navigationState.goForward() }
                         .defaultAlias(of: .forward, .rightArrow, modifiers: .option)
-                    Button("") { navigationState.goUp() }
+                    Button(String()) { navigationState.goUp() }
                         .keyboardShortcut(.upArrow, modifiers: .option)
-                    Button("") { navigationState.isEditingPath = true }
+                    Button(String()) { navigationState.isEditingPath = true }
                         .keyboardShortcut("d", modifiers: .option)
 
                     // Arrow / Home / End item navigation (Windows Explorer & Finder).
                     // SwiftUI resolves a Shift+Arrow to the plain-arrow shortcut, so one set of bindings reads
                     // the Shift state itself: Shift extends the selection, no Shift moves it.
                     // Up / Down move row by row in Grid and one item at a time in List.
-                    Button("") {
+                    Button(String()) {
                         guard canNavigateByKeyboard else { return }
                         navigationState.selectAboveItem(approximateColumns: navigationState.viewMode == .grid ? nil : 1, extendingSelection: shiftHeld)
                     }
                     .keyboardShortcut(.upArrow, modifiers: [])
 
-                    Button("") {
+                    Button(String()) {
                         guard canNavigateByKeyboard else { return }
                         navigationState.selectBelowItem(approximateColumns: navigationState.viewMode == .grid ? nil : 1, extendingSelection: shiftHeld)
                     }
                     .keyboardShortcut(.downArrow, modifiers: [])
 
-                    Button("") {
+                    Button(String()) {
                         guard canNavigateByKeyboard else { return }
                         navigationState.selectPreviousItem(extendingSelection: shiftHeld)
                     }
                     .keyboardShortcut(.leftArrow, modifiers: [])
 
-                    Button("") {
+                    Button(String()) {
                         guard canNavigateByKeyboard else { return }
                         navigationState.selectNextItem(extendingSelection: shiftHeld)
                     }
                     .keyboardShortcut(.rightArrow, modifiers: [])
 
-                    Button("") {
+                    Button(String()) {
                         guard canNavigateByKeyboard else { return }
                         navigationState.selectFirstItem(extendingSelection: shiftHeld)
                     }
                     .keyboardShortcut(.home, modifiers: [])
 
-                    Button("") {
+                    Button(String()) {
                         guard canNavigateByKeyboard else { return }
                         navigationState.selectLastItem(extendingSelection: shiftHeld)
                     }
                     .keyboardShortcut(.end, modifiers: [])
 
                     // Return starts inline rename (Finder standard, CMD-03)
-                    Button("") {
+                    Button(String()) {
                         guard !navigationState.isEditingPath && navigationState.renamingItemURL == nil else { return }
                         if let firstSelected = navigationState.selectedItems.first {
                             navigationState.startRenaming(url: firstSelected.url)
@@ -251,7 +252,7 @@ public struct DirectoryView: View {
                     .keyboardShortcut(.return, modifiers: [])
 
                     // F2 starts inline rename (Windows Explorer standard, CMD-03)
-                    Button("") {
+                    Button(String()) {
                         guard !navigationState.isEditingPath && navigationState.renamingItemURL == nil else { return }
                         if let firstSelected = navigationState.selectedItems.first {
                             navigationState.startRenaming(url: firstSelected.url)
@@ -260,7 +261,7 @@ public struct DirectoryView: View {
                     .defaultAlias(of: .rename, .f(2), modifiers: [])
 
                     // Cmd+Down to open selected item (Finder standard, CMD-03)
-                    Button("") {
+                    Button(String()) {
                         guard !navigationState.isEditingPath && navigationState.renamingItemURL == nil else { return }
                         if let firstSelected = navigationState.selectedItems.first {
                             handleActivate(firstSelected)
@@ -269,7 +270,7 @@ public struct DirectoryView: View {
                     .keyboardShortcut(.downArrow, modifiers: .command)
 
                     // Cmd+O to open selected item
-                    Button("") {
+                    Button(String()) {
                         guard !navigationState.isEditingPath && navigationState.renamingItemURL == nil else { return }
                         if let firstSelected = navigationState.selectedItems.first {
                             handleActivate(firstSelected)
@@ -278,7 +279,7 @@ public struct DirectoryView: View {
                     .defaultAlias(of: .openSelected, "o", modifiers: .command)
 
                     // Cmd+Up to navigate to enclosing folder (Finder standard, CMD-03)
-                    Button("") {
+                    Button(String()) {
                         guard !navigationState.isEditingPath && navigationState.renamingItemURL == nil else { return }
                         navigationState.goUp()
                     }

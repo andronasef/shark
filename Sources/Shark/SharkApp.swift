@@ -671,13 +671,13 @@ struct ExplorerCommands: Commands {
             Button("Split Down") { workspace.splitActivePane(.vertical) }
                 .shortcut(.splitDown)
 
+            // Not disabled with one pane: menu state isn't refreshed when a pane splits, so the shortcut
+            // would stay dead until the menu opened. Both do nothing with a single pane.
             Button("Close Pane") { workspace.closeActivePane() }
                 .shortcut(.closePane)
-                .disabled(!workspace.activeTab.isSplit)
 
             Button("Next Pane") { workspace.toggleActivePane() }
                 .shortcut(.nextPane)
-                .disabled(!workspace.activeTab.isSplit)
 
             Button("Toggle Terminal Drawer") {
                 workspace.isTerminalVisible.toggle()
