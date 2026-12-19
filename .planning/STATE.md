@@ -68,6 +68,12 @@ Progress: [███████░░░] 67% (0/20 phases complete)
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 261021-x6a | Add update-alert checker for DMG, Homebrew and App Store installs | 2026-10-22 | 48e1df2 | [261021-x6a-add-update-alert-checker-for-dmg-homebre](./quick/261021-x6a-add-update-alert-checker-for-dmg-homebre/) |
+| 261219-n0j | Read Default View Mode and show-hidden settings for new tabs/panes | 2026-12-19 | 8876c8b | .planning/quick/261219-n0j-fix-views-read-the-default-view-mode-and-show-hidden-files-s |
+| 261219-n0k | Remember view settings per folder | 2026-12-19 | 83296b1 | .planning/quick/261219-n0k-feat-views-remember-view-settings-per-folder-view-mode-sort |
+| 261219-n0l | Drag-to-reorder tabs + Move Tab Left/Right | 2026-12-19 | d1acde8 | .planning/quick/261219-n0l-fix-tabs-make-drag-to-reorder-tabs-work-tabitemview-swift-13 |
+| 261219-n0m | Calculate Size progress window with Cancel | 2026-12-19 | ee731e1 | .planning/quick/261219-n0m-fix-size-give-calculate-size-visible-feedback-progress-cance |
+| 261219-n0n | SFTP issue #1 follow-ups | 2026-12-19 | 299f389 | .planning/quick/261219-n0n-fix-sftp-github-issue-1-follow-ups-controlpersist-10m-to-1h |
+| 261219-n0o | Sidebar macOS 27 click/hover offset (#6) | 2026-12-19 | 32faeac | .planning/quick/261219-n0o-fix-sidebar-github-issue-6-macos-27-click-hover-one-row-offs |
 
 ## Blockers/Concerns
 
