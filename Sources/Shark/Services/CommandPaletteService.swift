@@ -302,9 +302,7 @@ public final class CommandPaletteService {
                 iconName: "scalemass",
                 category: .actions,
                 action: {
-                    for item in nav.items where item.isDirectory {
-                        FolderSizeCalculator.shared.requestSize(for: item.url)
-                    }
+                    FolderSizeWindowController.show(urls: nav.items.filter(\.isDirectory).map(\.url))
                 }
             ))
         }

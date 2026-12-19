@@ -79,6 +79,7 @@
 "Calculate All Folder Sizes" = "Calcule todos os tamanhos de pasta";
 "Calculate SHA-256" = "Calcular SHA-256";
 "Calculate Size" = "Calcular tamanho";
+"Calculating…" = "Calculando…";
 "Calculating SHA-256..." = "Calculando SHA-256...";
 "Cancel Path Editing" = "Cancelar edição de caminho";
 "Cancel" = "Cancelar";
@@ -239,6 +240,7 @@
 "Folder unavailable. Click to locate it." = "Pasta indisponível. Clique para localizá-lo.";
 "Folder" = "Pasta";
 "Folders" = "Pastas";
+"Folders in %@" = "Pastas em %@";
 "Forward (⌘])" = "Avançar (⌘])";
 "Forward" = "Avançar";
 "Frequent Folders" = "Pastas Frequentes";

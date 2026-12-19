@@ -79,6 +79,7 @@
 "Calculate All Folder Sizes" = "Calculate All Folder Sizes";
 "Calculate SHA-256" = "Calculate SHA-256";
 "Calculate Size" = "Calculate Size";
+"Calculating…" = "Calculating…";
 "Calculating SHA-256..." = "Calculating SHA-256...";
 "Cancel Path Editing" = "Cancel Path Editing";
 "Cancel" = "Cancel";
@@ -239,6 +240,7 @@
 "Folder unavailable. Click to locate it." = "Folder unavailable. Click to locate it.";
 "Folder" = "Folder";
 "Folders" = "Folders";
+"Folders in %@" = "Folders in %@";
 "Forward (⌘])" = "Forward (⌘])";
 "Forward" = "Forward";
 "Frequent Folders" = "Frequent Folders";

@@ -79,6 +79,7 @@
 "Calculate All Folder Sizes" = "计算所有文件夹大小";
 "Calculate SHA-256" = "计算SHA-256";
 "Calculate Size" = "计算尺寸";
+"Calculating…" = "正在计算…";
 "Calculating SHA-256..." = "正在计算 SHA-256...";
 "Cancel Path Editing" = "取消路径编辑";
 "Cancel" = "取消";
@@ -239,6 +240,7 @@
 "Folder unavailable. Click to locate it." = "文件夹不可用。单击以找到它。";
 "Folder" = "文件夹";
 "Folders" = "文件夹";
+"Folders in %@" = "%@ 中的文件夹";
 "Forward (⌘])" = "转发 (⌘])";
 "Forward" = "向前";
 "Frequent Folders" = "常用文件夹";

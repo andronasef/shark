@@ -79,6 +79,7 @@
 "Calculate All Folder Sizes" = "すべてのフォルダーのサイズを計算する";
 "Calculate SHA-256" = "SHA-256を計算する";
 "Calculate Size" = "サイズの計算";
+"Calculating…" = "計算中…";
 "Calculating SHA-256..." = "SHA-256 を計算中...";
 "Cancel Path Editing" = "パス編集のキャンセル";
 "Cancel" = "キャンセル";
@@ -239,6 +240,7 @@
 "Folder unavailable. Click to locate it." = "フォルダーが使用できません。クリックして見つけます。";
 "Folder" = "フォルダ";
 "Folders" = "フォルダー";
+"Folders in %@" = "%@ 内のフォルダ";
 "Forward (⌘])" = "進む (⌘])";
 "Forward" = "フォワード";
 "Frequent Folders" = "よく使うフォルダー";

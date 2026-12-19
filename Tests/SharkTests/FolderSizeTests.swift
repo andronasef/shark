@@ -17,14 +17,16 @@ struct FolderSizeTests {
         let folder = URL(fileURLWithPath: "/tmp/selected-folder")
         let file = URL(fileURLWithPath: "/tmp/selected-file")
         let reads = SizeReads()
-        let calculator = FolderSizeCalculator(concurrency: 1) { await reads.read($0) }
+        let calculator = FolderSizeCalculator(concurrency: 1) { url, _ in await reads.read(url) }
         let state = NavigationState(initialURL: folder.deletingLastPathComponent())
         state.items = [FileItem(url: folder, name: "folder", isDirectory: true),
                        FileItem(url: file, name: "file", isDirectory: false, fileSize: 12)]
         state.selectedItemIDs = [folder, file]
-        #expect(state.selectedTotalSize(using: calculator) == 12)
+        #expect(state.selectedTotalSize(using: calculator) == nil)
+        #expect(!state.isCalculatingSelection(using: calculator))
         for size: Int64 in [100, 250] {
             calculator.requestSize(for: folder)
+            #expect(state.isCalculatingSelection(using: calculator))
             while !(await reads.started(folder)) { await Task.yield() }
             await reads.finish(folder, size: size)
             while calculator.isCalculating(url: folder) { await Task.yield() }
@@ -34,7 +36,66 @@ struct FolderSizeTests {
         #expect(state.selectedTotalSize(using: calculator) == 12)
         state.selectedItemIDs = [folder]
         calculator.clearCache()
-        #expect(state.selectedTotalSize(using: calculator) == 0)
+        #expect(state.selectedTotalSize(using: calculator) == nil)
+    }
+
+    @Test func packageContentsCountTowardSizeAndItems() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let fm = FileManager.default
+        try fm.createDirectory(at: root.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: root.appendingPathComponent("Foo.app/Contents/MacOS"), withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: root) }
+        try Data(count: 3).write(to: root.appendingPathComponent("file"))
+        try Data(count: 5).write(to: root.appendingPathComponent("sub/file"))
+        try Data(count: 7).write(to: root.appendingPathComponent("Foo.app/Contents/MacOS/bin"))
+        let calculator = FolderSizeCalculator()
+        calculator.requestSize(for: root)
+        let deadline = ContinuousClock.now + .seconds(5)
+        while calculator.isCalculating(url: root), ContinuousClock.now < deadline { await Task.yield() }
+        #expect(calculator.size(for: root) == 15)
+        #expect(calculator.progress(for: root) == FolderSize(bytes: 15, items: 7))
+    }
+
+    @Test(.timeLimit(.minutes(1))) func liveProgressIsVisibleWhileCalculating() async {
+        let reads = SizeReads()
+        let url = URL(fileURLWithPath: "/tmp/size-live")
+        let calculator = FolderSizeCalculator(concurrency: 1) { url, progress in
+            progress.record(bytes: 10)
+            progress.record(bytes: 5)
+            return await reads.read(url)
+        }
+        calculator.requestSize(for: url)
+        while !(await reads.started(url)) { await Task.yield() }
+        #expect(calculator.isCalculating(url: url))
+        #expect(calculator.progress(for: url) == FolderSize(bytes: 15, items: 2))
+        await reads.finish(url, size: 15)
+        while calculator.isCalculating(url: url) { await Task.yield() }
+        #expect(calculator.progress(for: url) == FolderSize(bytes: 15, items: 2))
+        #expect(calculator.size(for: url) == 15)
+    }
+
+    @Test(.timeLimit(.minutes(1))) func cancelCachesNothingAndKeepsFinishedResults() async {
+        let reads = SizeReads()
+        let a = URL(fileURLWithPath: "/tmp/size-ca")
+        let b = URL(fileURLWithPath: "/tmp/size-cb")
+        let c = URL(fileURLWithPath: "/tmp/size-cc")
+        let calculator = FolderSizeCalculator(concurrency: 1) { url, _ in await reads.read(url) }
+        calculator.requestSize(for: a)
+        calculator.requestSize(for: b)
+        while !(await reads.started(a)) { await Task.yield() }
+        calculator.cancel(b)
+        calculator.cancel(a)
+        #expect(!calculator.isCalculating(url: a) && !calculator.isCalculating(url: b))
+        #expect(calculator.progress(for: a) == nil)
+        calculator.requestSize(for: c)
+        await reads.finish(a, size: 100)
+        while !(await reads.started(c)) { await Task.yield() }
+        #expect(await !reads.started(b))
+        #expect(calculator.size(for: a) == nil)
+        await reads.finish(c, size: 7)
+        while calculator.isCalculating(url: c) { await Task.yield() }
+        calculator.cancel(c)
+        #expect(calculator.size(for: c) == 7)
     }
 
     @Test func independentCalculatorReceivesItsOwnResult() async throws {
@@ -56,7 +117,7 @@ struct FolderSizeTests {
         let reads = SizeReads()
         let a = URL(fileURLWithPath: "/tmp/size-a")
         let b = URL(fileURLWithPath: "/tmp/size-b")
-        let calculator = FolderSizeCalculator(concurrency: 1) { await reads.read($0) }
+        let calculator = FolderSizeCalculator(concurrency: 1) { url, _ in await reads.read(url) }
         calculator.requestSize(for: a)
         while !(await reads.started(a)) { await Task.yield() }
         calculator.clearCache()

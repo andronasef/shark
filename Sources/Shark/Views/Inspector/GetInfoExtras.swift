@@ -52,7 +52,7 @@ struct GetInfoExtras: View {
     @ViewBuilder private var openWithRows: some View {
         if urls.count > 1, let state = navigationState {
             let items = state.selectedItems
-            Text(L10n.format("%d items, %@", items.count, ByteCountFormatter.string(fromByteCount: state.selectedTotalSize, countStyle: .file)))
+            Text(state.selectedTotalSize.map { L10n.format("%d items, %@", items.count, ByteCountFormatter.string(fromByteCount: $0, countStyle: .file)) } ?? L10n.items(items.count))
                 .font(.system(size: 11, weight: .semibold))
             Text(FileInfoService.kindSummary(items)).font(.system(size: 11)).foregroundColor(.secondary)
         }

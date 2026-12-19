@@ -510,15 +510,27 @@ public final class NavigationState {
         return result
     }
 
-    public var selectedTotalSize: Int64 {
+    /// nil means unknown: a selected folder has no calculated size yet, so it is never shown as Zero KB.
+    public var selectedTotalSize: Int64? {
         selectedTotalSize(using: .shared)
     }
 
     /// Read the observable calculator every time so completed/repeated scans refresh the status bar.
-    func selectedTotalSize(using calculator: FolderSizeCalculator) -> Int64 {
-        selectedItems.reduce(Int64(0)) { total, item in
-            total + (item.isDirectory ? (calculator.size(for: item.url) ?? 0) : item.fileSize)
+    func selectedTotalSize(using calculator: FolderSizeCalculator) -> Int64? {
+        var total: Int64 = 0
+        for item in selectedItems {
+            if item.isDirectory {
+                guard let size = calculator.size(for: item.url) else { return nil }
+                total += size
+            } else {
+                total += item.fileSize
+            }
         }
+        return total
+    }
+
+    func isCalculatingSelection(using calculator: FolderSizeCalculator = .shared) -> Bool {
+        selectedItems.contains { $0.isDirectory && calculator.isCalculating(url: $0.url) }
     }
 
     func contextItems(for clicked: FileItem) -> [FileItem] {

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### User Changelog
 - **Your Default View, Every Time**: new tabs, split panes and server folders now open in the view you picked in Settings.
 - **Tab Reordering**: drag tabs into a new order again, or move them with Option-Shift-Command and the arrow keys.
+- **Watch Folder Sizes Add Up**: Calculate Size opens a small window with a running total, item count and Cancel.
 
 ### Added
 - Tab › Move Tab Left and Move Tab Right (`⌥⇧⌘←` / `⌥⇧⌘→`), rebindable in Settings › Shortcuts, disabled at the ends of the pinned or unpinned group.
@@ -17,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Mac App Store build: Shark no longer sends Apple Events to Finder, because App Review refused the `com.apple.security.temporary-exception.apple-events` entitlement for `com.apple.finder` (guideline 2.4.5(i)). The exception and `NSAppleEventsUsageDescription` are gone from that build, and Finder's Empty Trash and Trash listing compile only into the DMG and Homebrew versions. In the App Store build, Empty Trash deletes the items in the user's Trash folder itself after the confirmation; if Shark can't read the folder yet, it offers Grant Access… (then empties) or Show Trash in Finder. The Trash's access view offers Grant Access… instead of Full Disk Access, which a sandboxed app can't use. `package.sh` now refuses App Store entitlements that hold a temporary exception.
 
 ### Fixed
+- Calculate Size now opens a small window with the running total and item count, Cancel while it counts, then the final size and Done; Calculate All Folder Sizes in the command palette opens the same window for every folder in the current location. Apps and other packages now count toward a folder's size. The status bar reads Calculating… instead of Zero KB while a selected folder is measured, and leaves the size out for folders not yet calculated (Get Info's multi-item summary too).
 - Dragging tabs to reorder them works again: the spring-loading drop target no longer swallows tab drags, the other tabs slide aside live, a move to the right no longer lands one slot too far, drag state is cleared when a drag ends outside the strip, and text dragged in from other apps is refused.
 - Settings › Browsing › Default View Mode and "Show hidden files and dotfiles by default" now apply to every new tab and split pane, including tabs opened by Connect to Server, which before always opened in Icons with hidden files off. Restored and duplicated tabs keep their saved view, a saved view that can't be read falls back to the setting, and applying a saved hidden-files value no longer reads a folder (or connects to a server) for a tab that isn't shown.
 - Mac App Store build: the Trash location now comes from the real home folder, not the app's sandbox container, so the Trash row and Empty Trash point at `~/.Trash`.

@@ -117,7 +117,7 @@ final class ExplorerServicesTests: XCTestCase {
         // Selection & Total Size
         nav.selectedItemIDs = Set(nav.items.map(\.url))
         XCTAssertEqual(nav.selectedItems.count, 2)
-        XCTAssertGreaterThan(nav.selectedTotalSize, 0)
+        XCTAssertGreaterThan(nav.selectedTotalSize ?? 0, 0)
 
         // Rename alpha.txt to gamma.txt
         let itemA = nav.items.first { $0.name == "alpha.txt" }!

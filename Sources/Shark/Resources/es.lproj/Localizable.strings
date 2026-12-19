@@ -79,6 +79,7 @@
 "Calculate All Folder Sizes" = "Calcular todos los tamaños de carpetas";
 "Calculate SHA-256" = "Calcular SHA-256";
 "Calculate Size" = "Calcular tamaño";
+"Calculating…" = "Calculando…";
 "Calculating SHA-256..." = "Calculando SHA-256...";
 "Cancel Path Editing" = "Cancelar edición de ruta";
 "Cancel" = "Cancelar";
@@ -239,6 +240,7 @@
 "Folder unavailable. Click to locate it." = "Carpeta no disponible. Haga clic para localizarlo.";
 "Folder" = "Carpeta";
 "Folders" = "Carpetas";
+"Folders in %@" = "Carpetas en %@";
 "Forward (⌘])" = "Adelante (⌘])";
 "Forward" = "Adelante";
 "Frequent Folders" = "Carpetas frecuentes";

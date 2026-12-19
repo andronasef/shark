@@ -79,6 +79,7 @@
 "Calculate All Folder Sizes" = "Berechnen Sie alle Ordnergrößen";
 "Calculate SHA-256" = "Berechnen Sie SHA-256";
 "Calculate Size" = "Größe berechnen";
+"Calculating…" = "Wird berechnet…";
 "Calculating SHA-256..." = "Berechnung SHA-256...";
 "Cancel Path Editing" = "Pfadbearbeitung abbrechen";
 "Cancel" = "Stornieren";
@@ -239,6 +240,7 @@
 "Folder unavailable. Click to locate it." = "Ordner nicht verfügbar. Klicken Sie, um es zu finden.";
 "Folder" = "Ordner";
 "Folders" = "Ordner";
+"Folders in %@" = "Ordner in %@";
 "Forward (⌘])" = "Vorwärts (⌘])";
 "Forward" = "Nach vorne";
 "Frequent Folders" = "Häufige Ordner";

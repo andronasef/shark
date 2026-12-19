@@ -761,7 +761,7 @@ public struct DirectoryView: View {
             Button(L10n.text("POSIX Quoted Path")) { copyContextText(urls.map { $0.path.shellQuoted }.joined(separator: " ")) }
         }
         if !isMultiple && item.isDirectory {
-            Button(L10n.text("Calculate Size"), systemImage: "chart.pie") { FolderSizeCalculator.shared.requestSize(for: item.url) }
+            Button(L10n.text("Calculate Size"), systemImage: "chart.pie") { FolderSizeWindowController.show(urls: [item.url]) }
         }
         Divider()
         Button(isMultiple ? L10n.format("Move %d Items to Trash", targets.count) : L10n.text("Move to Trash"), systemImage: "trash", role: .destructive) {
@@ -1133,8 +1133,11 @@ private struct DirectoryStatusBar: View {
                 }
 
                 if selectedCount > 0 {
-                    let sizeStr = ByteCountFormatter.string(fromByteCount: navigationState.selectedTotalSize, countStyle: .file)
-                    Text("• " + L10n.format("%@ (%@)", L10n.format("%d selected", selectedCount), sizeStr))
+                    let selectedText = L10n.format("%d selected", selectedCount)
+                    let sizeStr: String? = navigationState.isCalculatingSelection()
+                        ? L10n.text("Calculating…")
+                        : navigationState.selectedTotalSize.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
+                    Text("• " + (sizeStr.map { L10n.format("%@ (%@)", selectedText, $0) } ?? selectedText))
                         .foregroundColor(.primary)
                 }
 

@@ -79,6 +79,7 @@
 "Calculate All Folder Sizes" = "حساب كافة أحجام المجلدات";
 "Calculate SHA-256" = "احسب SHA-256";
 "Calculate Size" = "حساب الحجم";
+"Calculating…" = "جارٍ الحساب…";
 "Calculating SHA-256..." = "جارٍ حساب SHA-256...";
 "Cancel Path Editing" = "إلغاء تحرير المسار";
 "Cancel" = "إلغاء";
@@ -239,6 +240,7 @@
 "Folder unavailable. Click to locate it." = "المجلد غير متاح. انقر لتحديد موقعه.";
 "Folder" = "مجلد";
 "Folders" = "المجلدات";
+"Folders in %@" = "المجلدات في %@";
 "Forward (⌘])" = "إلى الأمام (⌘])";
 "Forward" = "تقدّم";
 "Frequent Folders" = "المجلدات المتكررة";
