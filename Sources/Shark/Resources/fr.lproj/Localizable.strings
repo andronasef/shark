@@ -1163,3 +1163,9 @@
 "Show options when compressing" = "Afficher les options lors de la compression";
 "Off: Compress makes a ZIP right away, like Finder." = "Désactivé : Compresser crée un ZIP immédiatement, comme le Finder.";
 "Normal" = "Normal";
+"Extract Here" = "Extraire ici";
+"Extract to “%@/”" = "Extraire dans « %@/ »";
+"Extract Each to Its Own Folder" = "Extraire chacun dans son dossier";
+"“%@” is protected with a password." = "« %@ » est protégé par un mot de passe.";
+"That password doesn’t open “%@”." = "Ce mot de passe n’ouvre pas « %@ ».";
+"Enter the password to extract it." = "Saisissez le mot de passe pour l’extraire.";

@@ -251,4 +251,28 @@ final class ArchiveExtractorTests: XCTestCase {
         do { _ = try await ArchiveExtractor.extract(archive, resolve: keepAll); XCTFail() }
         catch let error as ArchiveError { XCTAssertEqual(error, .empty("empty.tar")) }
     }
+
+    func testIntoFolderWrapsEvenASingleItem() async throws {
+        let archive = try makeZip(named: "one.zip", files: ["note.txt": "hello"])
+        let result = try await ArchiveExtractor.extract(archive, intoFolder: true, resolve: keepAll)
+        XCTAssertNil(result.error)
+        XCTAssertEqual(text("one/note.txt"), "hello")
+        XCTAssertNil(text("note.txt"))
+    }
+
+    func testPasswordProtectedZipAsksThenRejectsThenOpens() async throws {
+        let scratch = root.appendingPathComponent("pw")
+        try write("secret text", "note.txt", in: scratch)
+        let archive = root.appendingPathComponent("locked.zip")
+        XCTAssertEqual(try tool("/usr/bin/bsdtar", ["-c", "-f", archive.path, "--format", "zip", "--options", "zip:encryption=aes256",
+                                                   "--passphrase", "right", "-C", scratch.path, "note.txt"]), 0)
+        do { _ = try await ArchiveExtractor.extract(archive, resolve: keepAll); XCTFail("expected needsPassword") }
+        catch let error as ArchiveError { XCTAssertEqual(error, .needsPassword("locked.zip")) }
+        do { _ = try await ArchiveExtractor.extract(archive, password: "wrong", resolve: keepAll); XCTFail("expected wrongPassword") }
+        catch let error as ArchiveError { XCTAssertEqual(error, .wrongPassword("locked.zip")) }
+        XCTAssertNil(text("note.txt"))
+        let result = try await ArchiveExtractor.extract(archive, password: "right", resolve: keepAll)
+        XCTAssertNil(result.error)
+        XCTAssertEqual(text("note.txt"), "secret text")
+    }
 }

@@ -1163,3 +1163,9 @@
 "Show options when compressing" = "عرض الخيارات عند الضغط";
 "Off: Compress makes a ZIP right away, like Finder." = "عند الإيقاف: يُنشئ الضغط ملف ZIP فورًا، مثل Finder.";
 "Normal" = "عادي";
+"Extract Here" = "فك هنا";
+"Extract to “%@/”" = "فك إلى “%@/”";
+"Extract Each to Its Own Folder" = "فك كل أرشيف في مجلد خاص به";
+"“%@” is protected with a password." = "“%@” محمي بكلمة سر.";
+"That password doesn’t open “%@”." = "كلمة السر هذه لا تفتح “%@”.";
+"Enter the password to extract it." = "أدخل كلمة السر لفك الأرشيف.";

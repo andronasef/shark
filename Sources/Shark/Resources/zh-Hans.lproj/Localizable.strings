@@ -1163,3 +1163,9 @@
 "Show options when compressing" = "压缩时显示选项";
 "Off: Compress makes a ZIP right away, like Finder." = "关闭时：像“访达”一样，压缩会立即创建 ZIP。";
 "Normal" = "标准";
+"Extract Here" = "解压到此处";
+"Extract to “%@/”" = "解压到“%@/”";
+"Extract Each to Its Own Folder" = "分别解压到各自的文件夹";
+"“%@” is protected with a password." = "“%@”受密码保护。";
+"That password doesn’t open “%@”." = "该密码无法打开“%@”。";
+"Enter the password to extract it." = "输入密码以解压。";

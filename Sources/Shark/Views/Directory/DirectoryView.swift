@@ -905,7 +905,11 @@ public struct DirectoryView: View {
         if SystemFileActions.canAirDrop(urls) { Button(L10n.text("AirDrop…"), systemImage: "airplayaudio") { SystemFileActions.airDrop(urls) } }
         if SystemFileActions.canPrint(urls) { Button(L10n.text("Print…"), systemImage: "printer") { SystemFileActions.print(urls) } }
         if urls.allSatisfy(ArchiveExtractor.isArchive) {
-            Button(L10n.text("Extract"), systemImage: "tray.and.arrow.up") { Task { await navigationState.extract(urls) } }
+            Button(L10n.text("Extract Here"), systemImage: "tray.and.arrow.up") { Task { await navigationState.extract(urls) } }
+            Button(urls.count == 1 ? L10n.format("Extract to “%@/”", L10n.literal(ArchiveExtractor.baseName(of: urls[0])))
+                                   : L10n.text("Extract Each to Its Own Folder"), systemImage: "folder.badge.plus") {
+                Task { await navigationState.extract(urls, intoFolder: true) }
+            }
         }
     }
 

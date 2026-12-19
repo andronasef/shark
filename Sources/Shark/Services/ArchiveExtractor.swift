@@ -6,6 +6,9 @@ public enum ArchiveError: LocalizedError, Equatable {
     case empty(String)
     case unsupported(String)
     case failed(String, String)
+    /// The archive holds encrypted items and no password was given.
+    case needsPassword(String)
+    case wrongPassword(String)
 
     public var errorDescription: String? {
         switch self {
@@ -17,6 +20,10 @@ public enum ArchiveError: LocalizedError, Equatable {
             return L10n.format("Shark can’t read “%@”.", L10n.literal(archive))
         case .failed(let archive, let reason):
             return L10n.format("“%@” couldn’t be extracted: %@", L10n.literal(archive), L10n.literal(reason))
+        case .needsPassword(let archive):
+            return L10n.format("“%@” is protected with a password.", L10n.literal(archive))
+        case .wrongPassword(let archive):
+            return L10n.format("That password doesn’t open “%@”.", L10n.literal(archive))
         }
     }
 
@@ -63,8 +70,11 @@ public enum ArchiveExtractor {
         return nil
     }
 
-    /// Extracts `archive` beside itself. The result's actions are ready for one undo step.
-    public static func extract(_ archive: URL, resolve: @escaping CollisionHandler) async throws -> TransferResult {
+    /// Extracts `archive` beside itself: one top-level item as it is, several in a folder named after
+    /// the archive, or always that folder with `intoFolder`. The result's actions are ready for one undo step.
+    /// Encrypted items throw `.needsPassword` (no `password`) or `.wrongPassword`.
+    public static func extract(_ archive: URL, password: String? = nil, intoFolder: Bool = false,
+                               resolve: @escaping CollisionHandler) async throws -> TransferResult {
         let fileManager = FileManager.default
         let directory = archive.deletingLastPathComponent()
         let name = archive.lastPathComponent
@@ -87,17 +97,21 @@ public enum ArchiveExtractor {
             let text = (try? String(contentsOf: errors, encoding: .utf8)) ?? ""
             let reason = text.split(separator: "\n").first.map(String.init) ?? ""
             if reason.localizedCaseInsensitiveContains("Unrecognized archive format") { return .unsupported(name) }
+            if text.localizedCaseInsensitiveContains("passphrase") { return password == nil ? .needsPassword(name) : .wrongPassword(name) }
             return .failed(name, reason.isEmpty ? L10n.format("tar failed with status %d", status) : reason)
         }
 
-        let listStatus = try await run(["-tf", archive.path], output: listing, errors: errors)
+        // Always pass a passphrase: without one bsdtar keeps asking on a terminal it doesn't have. A random
+        // one opens nothing and turns encrypted items into a clean "Incorrect passphrase" error.
+        let passphrase = ["--passphrase", password ?? UUID().uuidString]
+        let listStatus = try await run(["-tf", archive.path] + passphrase, output: listing, errors: errors)
         guard listStatus == 0 else { throw failure(listStatus) }
         let names = (try? String(contentsOf: listing, encoding: .utf8)) ?? ""
         if unsafeEntry(in: names) != nil { throw ArchiveError.unsafePath(name) }
 
         let payload = staging.appendingPathComponent("payload", isDirectory: true)
         try fileManager.createDirectory(at: payload, withIntermediateDirectories: false)
-        let status = try await run(["-xf", archive.path, "-C", payload.path], output: nil, errors: errors)
+        let status = try await run(["-xf", archive.path, "-C", payload.path] + passphrase, output: nil, errors: errors)
         // bsdtar exits 1 when it cannot apply a Mac metadata entry (__MACOSX/._name) although every file
         // was written. That alone is not a failed extraction.
         let warnings = ((try? String(contentsOf: errors, encoding: .utf8)) ?? "").split(separator: "\n")
@@ -114,7 +128,7 @@ public enum ArchiveExtractor {
         // before anything leaves staging.
         carryQuarantine(from: archive, to: payload)
         let item: URL
-        if children.count == 1 {
+        if children.count == 1 && !intoFolder {
             item = children[0]
         } else {
             // Its own folder, so a name like "payload" or "errors.txt" can't collide with the scratch files.

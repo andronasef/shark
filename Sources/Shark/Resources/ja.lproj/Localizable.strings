@@ -1163,3 +1163,9 @@
 "Show options when compressing" = "圧縮時にオプションを表示";
 "Off: Compress makes a ZIP right away, like Finder." = "オフ: Finder と同じように、圧縮するとすぐに ZIP を作成します。";
 "Normal" = "標準";
+"Extract Here" = "ここに展開";
+"Extract to “%@/”" = "“%@/”に展開";
+"Extract Each to Its Own Folder" = "それぞれ個別のフォルダに展開";
+"“%@” is protected with a password." = "“%@”はパスワードで保護されています。";
+"That password doesn’t open “%@”." = "そのパスワードでは“%@”を開けません。";
+"Enter the password to extract it." = "展開するにはパスワードを入力してください。";

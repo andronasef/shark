@@ -1596,7 +1596,9 @@ public final class NavigationState {
         renamingItemURL = nil
     }
 
-    public func extract(_ urls: [URL]) async {
+    /// Extracts each archive beside itself (`intoFolder`: always into a folder named after it),
+    /// asking for a password when one is needed and again when it is wrong.
+    public func extract(_ urls: [URL], intoFolder: Bool = false) async {
         guard cancelActiveOperation == nil else { return }
         let archives = urls.filter(ArchiveExtractor.isArchive)
         guard !archives.isEmpty else { return }
@@ -1605,32 +1607,54 @@ public final class NavigationState {
             activeOperationTitle = nil
             cancelActiveOperation = nil
         }
-        for archive in archives {
+        archiveLoop: for archive in archives {
             activeOperationTitle = L10n.format("Extracting “%@”…", L10n.literal(archive.lastPathComponent))
-            let task = Task {
-                try await ArchiveExtractor.extract(archive) { [weak self] prompt in await self?.askCollision(prompt) ?? (.stop, false) }
-            }
-            cancelActiveOperation = { task.cancel() }
-            do {
-                let result = try await task.value
-                if let action = result.undoAction(for: .move) { FileUndoService.shared.record(action) }
-                for case .create(let urls, _) in result.actions { created += urls }
-                if let error = result.error {
-                    operationError = L10n.format("%@ failed: %@", L10n.text("Extract"), error.localizedDescription)
+            var password: String? = nil
+            while true {
+                let task = Task { [password] in
+                    try await ArchiveExtractor.extract(archive, password: password, intoFolder: intoFolder) { [weak self] prompt in
+                        await self?.askCollision(prompt) ?? (.stop, false)
+                    }
                 }
-                if result.stopped || result.error != nil { break }
-            } catch is CancellationError {
-                break
-            } catch let error as ArchiveError where error.offersArchiveUtility {
-                archiveFallback = ArchiveFallback(archive: archive, message: error.localizedDescription)
-                break
-            } catch {
-                operationError = error.localizedDescription
-                break
+                cancelActiveOperation = { task.cancel() }
+                do {
+                    let result = try await task.value
+                    if let action = result.undoAction(for: .move) { FileUndoService.shared.record(action) }
+                    for case .create(let urls, _) in result.actions { created += urls }
+                    if let error = result.error {
+                        operationError = L10n.format("%@ failed: %@", L10n.text("Extract"), error.localizedDescription)
+                    }
+                    if result.stopped || result.error != nil { break archiveLoop }
+                    continue archiveLoop
+                } catch is CancellationError {
+                    break archiveLoop
+                } catch let error as ArchiveError where error == .needsPassword(archive.lastPathComponent) || error == .wrongPassword(archive.lastPathComponent) {
+                    guard let entered = askArchivePassword(error.localizedDescription) else { break archiveLoop }
+                    password = entered
+                } catch let error as ArchiveError where error.offersArchiveUtility {
+                    archiveFallback = ArchiveFallback(archive: archive, message: error.localizedDescription)
+                    break archiveLoop
+                } catch {
+                    operationError = error.localizedDescription
+                    break archiveLoop
+                }
             }
         }
         await refreshAfterMutation()
         if !created.isEmpty { selectedItemIDs = Set(created.map(\.standardizedFileURL)) }
+    }
+
+    /// Asks for an archive's password; nil when the user cancels.
+    private func askArchivePassword(_ message: String) -> String? {
+        let alert = NSAlert()
+        alert.messageText = message
+        alert.informativeText = L10n.text("Enter the password to extract it.")
+        let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        alert.accessoryView = field
+        alert.addButton(withTitle: L10n.text("Extract"))
+        alert.addButton(withTitle: L10n.text("Cancel"))
+        alert.window.initialFirstResponder = field
+        return alert.runModal() == .alertFirstButtonReturn ? field.stringValue : nil
     }
 
     /// Compresses `urls` beside them: with `options` through bsdtar (any format, level, password),
