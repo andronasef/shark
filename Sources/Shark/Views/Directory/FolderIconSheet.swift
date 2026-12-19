@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// The folders a Customize Icon… sheet acts on.
-struct FolderIconTargets: Identifiable {
+/// The items a sheet (Customize Icon…, Compress…) acts on.
+struct URLSheetTargets: Identifiable {
     let id = UUID()
     let urls: [URL]
 }
@@ -10,7 +10,7 @@ struct FolderIconTargets: Identifiable {
 /// Picks a color and a symbol or emoji, or an image, for one or more folders. Writes it the way Finder's
 /// Get Info does (so Finder shows it too) or as a hidden `.folder-icon.png` inside the folder, or removes both.
 struct FolderIconSheet: View {
-    let targets: FolderIconTargets
+    let targets: URLSheetTargets
     let onChanged: () -> Void
     @Environment(\.dismiss) private var dismiss
 

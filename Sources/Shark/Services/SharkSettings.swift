@@ -75,6 +75,8 @@ public final class SharkSettings: ObservableObject {
     @AppStorage("defaultViewMode") public var defaultViewMode: String = DefaultViewModeSetting.list.rawValue
     @AppStorage("startupLocation") public var startupLocation: String = DefaultStartupLocation.home.rawValue
     @AppStorage("statusBarTipsEnabled") public var statusBarTipsEnabled: Bool = true
+    /// Compress opens the options sheet; off, it makes a ZIP right away like Finder.
+    @AppStorage("askCompressionOptions") public var askCompressionOptions: Bool = true
     @AppStorage("showHiddenFilesByDefault") public var showHiddenFilesByDefault: Bool = false
     @AppStorage("hoverPreviewEnabled") public var hoverPreviewEnabled: Bool = true
     @AppStorage("hoverPreviewDelayMs") public var hoverPreviewDelayMs: Double = 350.0

@@ -198,6 +198,11 @@ private struct BrowsingSettingsTab: View {
                     }
                 }
             }
+            Section(L10n.text("Archives")) {
+                Toggle(L10n.text("Show options when compressing"), isOn: $settings.askCompressionOptions)
+                Text(L10n.text("Off: Compress makes a ZIP right away, like Finder."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
 
             Text(L10n.text("All mouse actions are listed in Help › Shark Help."))
                 .font(.caption)

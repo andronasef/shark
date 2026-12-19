@@ -14,7 +14,8 @@ public struct DirectoryView: View {
     @State private var showingBatchRenameSheet: Bool = false
     @State private var contextRenameItems: [FileItem]?
     @State private var previewItem: FileItem? = nil
-    @State private var folderIconTargets: FolderIconTargets?
+    @State private var folderIconTargets: URLSheetTargets?
+    @State private var compressTargets: URLSheetTargets?
     @State private var filmstripClicks = DoubleClickTracker()
 
     private var shiftHeld: Bool { NSEvent.clickModifiers.contains(.shift) }
@@ -140,6 +141,9 @@ public struct DirectoryView: View {
         .popover(item: $previewItem, arrowEdge: .trailing) { item in
             HoverPreviewCard(item: item)
                 .padding(4)
+        }
+        .sheet(item: $compressTargets) { targets in
+            CompressSheet(urls: targets.urls) { options in Task { await navigationState.compress(targets.urls, options: options) } }
         }
         .sheet(item: $folderIconTargets) { targets in
             FolderIconSheet(targets: targets) { Task { await navigationState.reloadCurrentDirectory() } }
@@ -777,7 +781,7 @@ public struct DirectoryView: View {
             Button(L10n.text("Calculate Size"), systemImage: "chart.pie") { FolderSizeWindowController.show(urls: [item.url]) }
         }
         if targets.allSatisfy({ $0.isDirectory && !$0.isPackage && !$0.isRemote }) {
-            Button(L10n.text("Customize Icon…"), systemImage: "paintpalette") { folderIconTargets = FolderIconTargets(urls: urls) }
+            Button(L10n.text("Customize Icon…"), systemImage: "paintpalette") { folderIconTargets = URLSheetTargets(urls: urls) }
         }
         Divider()
         Button(isMultiple ? L10n.format("Move %d Items to Trash", targets.count) : L10n.text("Move to Trash"), systemImage: "trash", role: .destructive) {
@@ -893,7 +897,10 @@ public struct DirectoryView: View {
     private func fileActionItems(_ urls: [URL]) -> some View {
         Button(L10n.text("Duplicate"), systemImage: "plus.square.on.square") { performContextOperation(.duplicate, urls: urls) }
         linkMenuItem(urls)
-        Button(L10n.text("Compress"), systemImage: "archivebox") { performContextOperation(.compress, urls: urls) }
+        Button(SharkSettings.shared.askCompressionOptions ? L10n.text("Compress…") : L10n.text("Compress"), systemImage: "archivebox") {
+            if SharkSettings.shared.askCompressionOptions { compressTargets = URLSheetTargets(urls: urls) }
+            else { Task { await navigationState.compress(urls) } }
+        }
         quickActionsMenu(urls)
         if SystemFileActions.canAirDrop(urls) { Button(L10n.text("AirDrop…"), systemImage: "airplayaudio") { SystemFileActions.airDrop(urls) } }
         if SystemFileActions.canPrint(urls) { Button(L10n.text("Print…"), systemImage: "printer") { SystemFileActions.print(urls) } }
@@ -951,7 +958,7 @@ public struct DirectoryView: View {
         }
     }
 
-    private enum ContextOperation { case duplicate, compress, trash, alias, symlink }
+    private enum ContextOperation { case duplicate, trash, alias, symlink }
     private func performContextOperation(_ operation: ContextOperation, urls: [URL]) {
         guard !urls.isEmpty else { return }
         Task {
@@ -963,9 +970,6 @@ public struct DirectoryView: View {
                 case .alias, .symlink:
                     let created = try await FileOperationsService.shared.makeLinks(items: urls, symbolic: operation == .symlink)
                     FileUndoService.shared.record(.create(urls: created, name: L10n.text(operation == .symlink ? "Make Symbolic Link" : "Make Alias")))
-                case .compress:
-                    let archive = try await FileOperationsService.shared.compress(items: urls)
-                    FileUndoService.shared.record(.create(urls: [archive], name: L10n.text("Compress")))
                 case .trash:
                     let restored = try await FileOperationsService.shared.trash(items: urls)
                     FileUndoService.shared.record(.trash(restorations: restored))

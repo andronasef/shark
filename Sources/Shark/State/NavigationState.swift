@@ -1633,13 +1633,16 @@ public final class NavigationState {
         if !created.isEmpty { selectedItemIDs = Set(created.map(\.standardizedFileURL)) }
     }
 
-    public func compressSelected() async {
-        guard cancelActiveOperation == nil else { return }
-        let urls = selectedItems.map(\.url)
-        guard !urls.isEmpty else { return }
+    /// Compresses `urls` beside them: with `options` through bsdtar (any format, level, password),
+    /// without as a plain ZIP made by ditto, like Finder's Compress. Selects what it made; one undo step.
+    public func compress(_ urls: [URL], options: CompressionOptions? = nil) async {
+        guard cancelActiveOperation == nil, !urls.isEmpty else { return }
         activeOperationTitle = L10n.text("Compressing...")
         activeOperationProgress = 0.5
-        let task = Task { try await FileOperationsService.shared.compress(items: urls) }
+        let task = Task {
+            if let options { return try await ArchiveCompressor.compress(urls, options: options) }
+            return [try await FileOperationsService.shared.compress(items: urls)]
+        }
         cancelActiveOperation = { task.cancel() }
         defer {
             activeOperationTitle = nil
@@ -1647,10 +1650,10 @@ public final class NavigationState {
             cancelActiveOperation = nil
         }
         do {
-            let archiveURL = try await task.value
-            FileUndoService.shared.record(.create(urls: [archiveURL], name: L10n.text("Compress")))
+            let archives = try await task.value
+            FileUndoService.shared.record(.create(urls: archives, name: L10n.text("Compress")))
             await refreshAfterMutation()
-            selectedItemIDs = [archiveURL]
+            selectedItemIDs = Set(archives)
         } catch is CancellationError {
             await refreshAfterMutation()
         } catch {

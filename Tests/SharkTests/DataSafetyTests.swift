@@ -308,10 +308,10 @@ extension DataSafetyTests {
         let nav = NavigationState(initialURL: dir)
         await nav.reloadCurrentDirectory()
         nav.selectAll()
-        let first = Task { await nav.compressSelected() }
+        let first = Task { await nav.compress(nav.selectedItems.map(\.url)) }
         // Wait for the model to expose the stop control, without depending on ditto's speed.
         while nav.cancelActiveOperation == nil { await Task.yield() }
-        let second = Task { await nav.compressSelected() }
+        let second = Task { await nav.compress(nav.selectedItems.map(\.url)) }
         await Task.yield()
         nav.cancelActiveOperation?()
         await second.value
