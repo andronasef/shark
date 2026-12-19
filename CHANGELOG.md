@@ -6,10 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### User Changelog
+- **Your Default View, Every Time**: new tabs, split panes and server folders now open in the view you picked in Settings.
+
 ### Changed
 - Mac App Store build: Shark no longer sends Apple Events to Finder, because App Review refused the `com.apple.security.temporary-exception.apple-events` entitlement for `com.apple.finder` (guideline 2.4.5(i)). The exception and `NSAppleEventsUsageDescription` are gone from that build, and Finder's Empty Trash and Trash listing compile only into the DMG and Homebrew versions. In the App Store build, Empty Trash deletes the items in the user's Trash folder itself after the confirmation; if Shark can't read the folder yet, it offers Grant Access… (then empties) or Show Trash in Finder. The Trash's access view offers Grant Access… instead of Full Disk Access, which a sandboxed app can't use. `package.sh` now refuses App Store entitlements that hold a temporary exception.
 
 ### Fixed
+- Settings › Browsing › Default View Mode and "Show hidden files and dotfiles by default" now apply to every new tab and split pane, including tabs opened by Connect to Server, which before always opened in Icons with hidden files off. Restored and duplicated tabs keep their saved view, a saved view that can't be read falls back to the setting, and applying a saved hidden-files value no longer reads a folder (or connects to a server) for a tab that isn't shown.
 - Mac App Store build: the Trash location now comes from the real home folder, not the app's sandbox container, so the Trash row and Empty Trash point at `~/.Trash`.
 
 ## [1.1.0] - 2026-12-04

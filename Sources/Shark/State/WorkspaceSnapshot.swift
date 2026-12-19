@@ -44,7 +44,7 @@ public struct PaneSnapshot: Codable, Equatable, Sendable {
     }
 
     public var decodedViewMode: ViewMode {
-        ViewMode.allCases.first { "\($0)" == viewMode } ?? .grid
+        ViewMode.allCases.first { "\($0)" == viewMode } ?? DefaultViewModeSetting.preferredViewMode()
     }
 
     public var decodedSortField: SortField {

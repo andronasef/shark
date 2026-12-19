@@ -83,6 +83,7 @@ final class NavigationStateTests: XCTestCase {
             FileItem(url: URL(fileURLWithPath: "/test/item\(i)"), name: "item\(i)", isDirectory: false)
         }
         state.items = items
+        state.viewMode = .grid
         state.gridColumnCount = 4
 
         XCTAssertTrue(state.selectedItemIDs.isEmpty)

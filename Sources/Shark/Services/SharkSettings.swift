@@ -60,6 +60,11 @@ public enum DefaultViewModeSetting: String, CaseIterable, Identifiable, Sendable
         case .gallery: return .gallery
         }
     }
+
+    /// The view a new pane opens in: the Settings › Browsing choice, or Details when unset or unreadable.
+    public nonisolated static func preferredViewMode(in defaults: UserDefaults = .standard) -> ViewMode {
+        (defaults.string(forKey: "defaultViewMode").flatMap(DefaultViewModeSetting.init(rawValue:)) ?? .list).viewMode
+    }
 }
 
 @MainActor

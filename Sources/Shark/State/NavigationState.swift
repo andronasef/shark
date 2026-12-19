@@ -203,7 +203,9 @@ public final class NavigationState {
 
     public var showHiddenFiles: Bool = false {
         didSet {
-            guard oldValue != showHiddenFiles else { return }
+            // A pane that has not loaded yet reads its folder with the new value when shown, so restore
+            // and duplicate must not start a read (restored server tabs would connect at launch).
+            guard oldValue != showHiddenFiles, loadedURL != nil || isLoading else { return }
             Task { await refreshAfterMutation() }
         }
     }
@@ -399,10 +401,13 @@ public final class NavigationState {
 
     public init(
         initialURL: URL? = nil,
-        fileSystemService: FileSystemService = .shared
+        fileSystemService: FileSystemService = .shared,
+        defaults: UserDefaults = .standard
     ) {
         let initial = initialURL ?? FileManager.default.homeDirectoryForCurrentUser
         self.currentURL = Self.canonical(initial)
+        self.viewMode = DefaultViewModeSetting.preferredViewMode(in: defaults)
+        self.showHiddenFiles = defaults.bool(forKey: "showHiddenFilesByDefault")
         self.fileSystemService = fileSystemService
         self.readDirectory = { url, hidden, onBatch in
             #if Sparkle
@@ -416,8 +421,10 @@ public final class NavigationState {
         observeTagLibrary()
     }
 
-    init(initialURL: URL, readDirectory: @escaping @Sendable (URL, Bool) async throws -> [FileItem]) {
+    init(initialURL: URL, readDirectory: @escaping @Sendable (URL, Bool) async throws -> [FileItem], defaults: UserDefaults = .standard) {
         currentURL = Self.canonical(initialURL)
+        viewMode = DefaultViewModeSetting.preferredViewMode(in: defaults)
+        showHiddenFiles = defaults.bool(forKey: "showHiddenFilesByDefault")
         fileSystemService = .shared
         self.readDirectory = { url, hidden, _ in try await readDirectory(url, hidden) }
         pathInputText = editablePathText
