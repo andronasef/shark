@@ -1132,3 +1132,13 @@
 "Open in Terminal on a server folder starts an ssh session there." = "サーバのフォルダで「ターミナルで開く」を選ぶと、そこでsshセッションが始まります。";
 "Check for Updates finds new versions reliably." = "「アップデートを確認」で新しいバージョンを確実に見つけます。";
 "Two Folder integration settings now follow the app language." = "フォルダ統合の2つの設定がアプリの言語に従うようになりました。";
+"Customize Icon…" = "アイコンをカスタマイズ…";
+"Customize Folder Icon" = "フォルダアイコンをカスタマイズ";
+"Symbol" = "記号";
+"Emoji" = "絵文字";
+"Emoji & Symbols" = "絵文字と記号";
+"Could not change the icon of %@." = "%@ のアイコンを変更できませんでした。";
+"Reset to Default" = "デフォルトに戻す";
+"Apply" = "適用";
+"Lime" = "ライム";
+"Black" = "ブラック";

@@ -23,6 +23,9 @@ public struct FileItem: Identifiable, Hashable, Sendable {
     public let cloudState: CloudState
     public let isCloudShared: Bool
     public let tags: [FileTag]
+    /// When a folder's own icon (the `Icon\r` file inside it) last changed; nil when it has none.
+    /// A date rather than a flag, so a re-customized folder compares unequal and redraws.
+    public let customIconDate: Date?
 
     public init(
         url: URL,
@@ -42,7 +45,8 @@ public struct FileItem: Identifiable, Hashable, Sendable {
         groupName: String = "",
         cloudState: CloudState = .notCloud,
         isCloudShared: Bool = false,
-        tags: [FileTag] = []
+        tags: [FileTag] = [],
+        customIconDate: Date? = nil
     ) {
         self.url = url
         self.name = name
@@ -62,6 +66,7 @@ public struct FileItem: Identifiable, Hashable, Sendable {
         self.cloudState = cloudState
         self.isCloudShared = isCloudShared
         self.tags = tags
+        self.customIconDate = customIconDate
     }
 
     /// Sort key for the Tags column.

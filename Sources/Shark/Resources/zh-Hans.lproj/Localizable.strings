@@ -1132,3 +1132,13 @@
 "Open in Terminal on a server folder starts an ssh session there." = "在服务器文件夹上选择“在终端中打开”会在那里启动 ssh 会话。";
 "Check for Updates finds new versions reliably." = "“检查更新”能可靠地找到新版本。";
 "Two Folder integration settings now follow the app language." = "两项文件夹集成设置现在跟随应用语言。";
+"Customize Icon…" = "自定义图标…";
+"Customize Folder Icon" = "自定义文件夹图标";
+"Symbol" = "符号";
+"Emoji" = "表情";
+"Emoji & Symbols" = "表情与符号";
+"Could not change the icon of %@." = "无法更改“%@”的图标。";
+"Reset to Default" = "恢复默认";
+"Apply" = "应用";
+"Lime" = "青柠色";
+"Black" = "黑色";

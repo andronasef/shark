@@ -1132,3 +1132,13 @@
 "Open in Terminal on a server folder starts an ssh session there." = "Open in Terminal on a server folder starts an ssh session there.";
 "Check for Updates finds new versions reliably." = "Check for Updates finds new versions reliably.";
 "Two Folder integration settings now follow the app language." = "Two Folder integration settings now follow the app language.";
+"Customize Icon…" = "Customize Icon…";
+"Customize Folder Icon" = "Customize Folder Icon";
+"Symbol" = "Symbol";
+"Emoji" = "Emoji";
+"Emoji & Symbols" = "Emoji & Symbols";
+"Could not change the icon of %@." = "Could not change the icon of %@.";
+"Reset to Default" = "Reset to Default";
+"Apply" = "Apply";
+"Lime" = "Lime";
+"Black" = "Black";

@@ -11,9 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Tab Reordering**: drag tabs into a new order again, or move them with Option-Shift-Command and the arrow keys.
 - **Watch Folder Sizes Add Up**: Calculate Size opens a small window with a running total, item count and Cancel.
 - **Easier Server Work**: each server folder gets its own sidebar row, opens in your split pane, and stays connected longer.
-- **Sidebar Clicks on macOS 27**: clicking a place in the sidebar opens that place, not the one below it.
+- **Custom Folder Icons**: give any folder a color and a symbol or emoji; Finder shows it too.
 
 ### Added
+- Right-click › Customize Icon… on one or more folders picks one of Shark's nine folder colors and a symbol (42 to choose from) or an emoji, previewed live, and writes it as the folder's own icon the way Finder's Get Info does, so Finder and other apps show it too. Reset to Default removes it. Not offered for server folders or packages.
 - Each folder remembers its own view mode, sort field and direction, icon size and Group By, for Mac and server folders. They are kept in `~/Library/Application Support/Shark/folder-views.json` (the 1,000 most recently used folders; a server folder is stored as `user@host[:port]:/path`, never with a password). A folder you never changed opens with the defaults, and only a change you make is saved: Search, tags, Recents and AirDrop never write to the folder underneath. Renames, moves and Undo/Redo done in Shark carry a folder's entry, and its subfolders', to the new path. View › Use as Defaults sets the defaults from the current pane (rebindable in Settings › Shortcuts), and Settings › Browsing › Apply to All Folders… asks first, then resets every folder to the defaults.
 - Add to Sidebar on a server folder's context menu and on a server pane's background menu saves that folder to Servers (DMG and Homebrew versions).
 - Tab › Move Tab Left and Move Tab Right (`⌥⇧⌘←` / `⌥⇧⌘→`), rebindable in Settings › Shortcuts, disabled at the ends of the pinned or unpinned group.
@@ -23,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Mac App Store build: Shark no longer sends Apple Events to Finder, because App Review refused the `com.apple.security.temporary-exception.apple-events` entitlement for `com.apple.finder` (guideline 2.4.5(i)). The exception and `NSAppleEventsUsageDescription` are gone from that build, and Finder's Empty Trash and Trash listing compile only into the DMG and Homebrew versions. In the App Store build, Empty Trash deletes the items in the user's Trash folder itself after the confirmation; if Shark can't read the folder yet, it offers Grant Access… (then empties) or Show Trash in Finder. The Trash's access view offers Grant Access… instead of Full Disk Access, which a sandboxed app can't use. `package.sh` now refuses App Store entitlements that hold a temporary exception.
 
 ### Fixed
+- Folders with a custom icon (set in Finder, by another app, or with Customize Icon…) now show that icon in every view instead of Shark's plain blue folder.
 - Sidebar clicks and hover act on the row under the pointer on macOS 27 (GitHub #6). The sidebar took the toolbar's top inset when drawing but not when hit-testing, so both landed one row low. It now adds the inset as plain padding and uses ordinary per-row hover, so the sidebar looks and behaves the same on macOS 26.
 - Connecting to a second folder on a saved server no longer replaces the first: Servers keeps one row per folder, labelled `folder — host` when a server has several, and existing saved servers carry over. Remove from Servers deletes the saved password only with that server's last row (GitHub #1).
 - Connect to Server opens the server in the active pane when the tab is split, instead of a new tab (GitHub #1).

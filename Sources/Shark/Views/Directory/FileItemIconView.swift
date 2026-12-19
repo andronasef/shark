@@ -12,7 +12,7 @@ public struct FileItemIconView: View {
 
     public var body: some View {
         Group {
-            if item.isDirectory && !item.isPackage {
+            if item.isDirectory && !item.isPackage && item.customIconDate == nil {
                 if let customFolder = FolderIconService.shared.folderIcon(color: .blue) {
                     Image(nsImage: customFolder)
                         .resizable()
@@ -24,8 +24,8 @@ public struct FileItemIconView: View {
                         .foregroundColor(.accentColor)
                         .frame(width: size, height: size)
                 }
-            } else if item.isPackage || item.isAlias {
-                // Apps and other bundles carry their own icon; an alias shows its target's, with an arrow, as in Finder.
+            } else if item.isPackage || item.isAlias || item.customIconDate != nil {
+                // Apps, bundles and folders with a custom icon carry their own; an alias shows its target's, with an arrow, as in Finder.
                 PackageIconView(item: item, size: size)
                     .overlay(alignment: .bottomLeading) { if item.isAlias { AliasBadge(size: size) } }
             } else {
@@ -52,7 +52,7 @@ private struct PackageIconView: View {
                     .resizable()
                     .aspectRatio(contentMode: .fit)
             } else {
-                Image(systemName: "shippingbox")
+                Image(systemName: item.isDirectory && !item.isPackage ? "folder" : "shippingbox")
                     .font(.system(size: size * 0.8))
                     .foregroundColor(.secondary)
             }
@@ -65,13 +65,13 @@ private struct PackageIconView: View {
 }
 
 /// NSWorkspace icons for bundles, cached so scrolling a long Applications folder stays cheap.
-/// The key holds the modification date, so a bundle replaced at the same path misses the cache.
+/// The key holds the modification and custom-icon dates, so a replaced bundle or a re-customized folder misses the cache.
 @MainActor
 enum PackageIconCache {
     private static let cache = NSCache<NSString, NSImage>()
 
     static func key(for item: FileItem) -> String {
-        "\(item.url.path)|\(item.dateModified.timeIntervalSinceReferenceDate)"
+        "\(item.url.path)|\(item.dateModified.timeIntervalSinceReferenceDate)|\(item.customIconDate?.timeIntervalSinceReferenceDate ?? 0)"
     }
 
     static func cached(for item: FileItem) -> NSImage? {

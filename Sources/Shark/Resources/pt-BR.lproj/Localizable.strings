@@ -1132,3 +1132,13 @@
 "Open in Terminal on a server folder starts an ssh session there." = "Abrir no Terminal em uma pasta do servidor inicia uma sessão ssh nela.";
 "Check for Updates finds new versions reliably." = "Buscar Atualizações encontra novas versões de forma confiável.";
 "Two Folder integration settings now follow the app language." = "Dois ajustes de integração de pastas agora seguem o idioma do app.";
+"Customize Icon…" = "Personalizar Ícone…";
+"Customize Folder Icon" = "Personalizar Ícone da Pasta";
+"Symbol" = "Símbolo";
+"Emoji" = "Emoji";
+"Emoji & Symbols" = "Emoji e Símbolos";
+"Could not change the icon of %@." = "Não foi possível alterar o ícone de %@.";
+"Reset to Default" = "Restaurar Padrão";
+"Apply" = "Aplicar";
+"Lime" = "Lima";
+"Black" = "Preto";

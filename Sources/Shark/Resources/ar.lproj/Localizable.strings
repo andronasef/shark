@@ -1132,3 +1132,13 @@
 "Open in Terminal on a server folder starts an ssh session there." = "فتح في الطرفية على مجلد خادم يبدأ جلسة ssh هناك.";
 "Check for Updates finds new versions reliably." = "التحقق من التحديثات يجد الإصدارات الجديدة بشكل موثوق.";
 "Two Folder integration settings now follow the app language." = "إعدادان لتكامل المجلدات يتبعان الآن لغة التطبيق.";
+"Customize Icon…" = "تخصيص الأيقونة…";
+"Customize Folder Icon" = "تخصيص أيقونة المجلد";
+"Symbol" = "رمز";
+"Emoji" = "رمز تعبيري";
+"Emoji & Symbols" = "الرموز التعبيرية والرموز";
+"Could not change the icon of %@." = "تعذّر تغيير أيقونة %@.";
+"Reset to Default" = "استعادة الافتراضي";
+"Apply" = "تطبيق";
+"Lime" = "ليموني";
+"Black" = "أسود";

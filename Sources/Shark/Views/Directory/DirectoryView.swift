@@ -14,6 +14,7 @@ public struct DirectoryView: View {
     @State private var showingBatchRenameSheet: Bool = false
     @State private var contextRenameItems: [FileItem]?
     @State private var previewItem: FileItem? = nil
+    @State private var folderIconTargets: FolderIconTargets?
     @State private var filmstripClicks = DoubleClickTracker()
 
     private var shiftHeld: Bool { NSEvent.clickModifiers.contains(.shift) }
@@ -139,6 +140,9 @@ public struct DirectoryView: View {
         .popover(item: $previewItem, arrowEdge: .trailing) { item in
             HoverPreviewCard(item: item)
                 .padding(4)
+        }
+        .sheet(item: $folderIconTargets) { targets in
+            FolderIconSheet(targets: targets) { Task { await navigationState.reloadCurrentDirectory() } }
         }
         .sheet(item: $showingNewItemSheet) { itemType in
             NewItemSheet(
@@ -771,6 +775,9 @@ public struct DirectoryView: View {
         }
         if !isMultiple && item.isDirectory {
             Button(L10n.text("Calculate Size"), systemImage: "chart.pie") { FolderSizeWindowController.show(urls: [item.url]) }
+        }
+        if targets.allSatisfy({ $0.isDirectory && !$0.isPackage && !$0.isRemote }) {
+            Button(L10n.text("Customize Icon…"), systemImage: "paintpalette") { folderIconTargets = FolderIconTargets(urls: urls) }
         }
         Divider()
         Button(isMultiple ? L10n.format("Move %d Items to Trash", targets.count) : L10n.text("Move to Trash"), systemImage: "trash", role: .destructive) {
