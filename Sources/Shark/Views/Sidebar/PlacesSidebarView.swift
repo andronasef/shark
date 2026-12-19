@@ -26,7 +26,9 @@ public struct PlacesSidebarView: View {
     @State private var favoritesStore = SidebarFavoritesStore.shared
     @FocusState private var sidebarFocus: String?
     @State private var hoveredRow: String?
-    @State private var hoverTracker = SidebarHoverTracker()
+    /// The toolbar's top safe-area inset, added as plain padding because the scroll view ignores that
+    /// safe area (GitHub #6). Starts at the unified toolbar height so the first frame does not jump.
+    @State private var topInset: CGFloat = 52
     @State private var dropTargetRow: String?
     @State private var locations: [SidebarItem] = Self.standardLocations
     @AppStorage(SidebarStyle.storageKey) private var sidebarStyleValue = SidebarStyle.places.rawValue
@@ -207,11 +209,14 @@ public struct PlacesSidebarView: View {
                 }
             }
             .padding(.horizontal, 14)
-            .padding(.top, 9)
+            .padding(.top, 9 + topInset)
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
-        .sidebarHoverTracking(hoverTracker)
+        // macOS 27 applied the scroll view's top inset when drawing but not when hit-testing, so clicks
+        // and hover landed a row low (GitHub #6); as padding, both use one layout.
+        .ignoresSafeArea(.container, edges: .top)
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
         .background {
             sidebarBackdrop
                 .padding(.horizontal, 6)

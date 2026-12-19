@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Tab Reordering**: drag tabs into a new order again, or move them with Option-Shift-Command and the arrow keys.
 - **Watch Folder Sizes Add Up**: Calculate Size opens a small window with a running total, item count and Cancel.
 - **Easier Server Work**: each server folder gets its own sidebar row, opens in your split pane, and stays connected longer.
+- **Sidebar Clicks on macOS 27**: clicking a place in the sidebar opens that place, not the one below it.
 
 ### Added
 - Add to Sidebar on a server folder's context menu and on a server pane's background menu saves that folder to Servers (DMG and Homebrew versions).
@@ -21,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Mac App Store build: Shark no longer sends Apple Events to Finder, because App Review refused the `com.apple.security.temporary-exception.apple-events` entitlement for `com.apple.finder` (guideline 2.4.5(i)). The exception and `NSAppleEventsUsageDescription` are gone from that build, and Finder's Empty Trash and Trash listing compile only into the DMG and Homebrew versions. In the App Store build, Empty Trash deletes the items in the user's Trash folder itself after the confirmation; if Shark can't read the folder yet, it offers Grant Access… (then empties) or Show Trash in Finder. The Trash's access view offers Grant Access… instead of Full Disk Access, which a sandboxed app can't use. `package.sh` now refuses App Store entitlements that hold a temporary exception.
 
 ### Fixed
+- Sidebar clicks and hover act on the row under the pointer on macOS 27 (GitHub #6). The sidebar took the toolbar's top inset when drawing but not when hit-testing, so both landed one row low. It now adds the inset as plain padding and uses ordinary per-row hover, so the sidebar looks and behaves the same on macOS 26.
 - Connecting to a second folder on a saved server no longer replaces the first: Servers keeps one row per folder, labelled `folder — host` when a server has several, and existing saved servers carry over. Remove from Servers deletes the saved password only with that server's last row (GitHub #1).
 - Connect to Server opens the server in the active pane when the tab is split, instead of a new tab (GitHub #1).
 - Calculate Size now opens a small window with the running total and item count, Cancel while it counts, then the final size and Done; Calculate All Folder Sizes in the command palette opens the same window for every folder in the current location. Apps and other packages now count toward a folder's size. The status bar reads Calculating… instead of Zero KB while a selected folder is measured, and leaves the size out for folders not yet calculated (Get Info's multi-item summary too).
