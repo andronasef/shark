@@ -22,6 +22,10 @@ public struct SettingsView: View {
                 .tabItem { Label(L10n.text("Browsing"), systemImage: "folder") }
                 .tag(1)
 
+            ThemesSettingsTab()
+                .tabItem { Label(L10n.text("Themes"), systemImage: "paintpalette") }
+                .tag(5)
+
             TagsSettingsTab()
                 .tabItem { Label(L10n.text("Tags"), systemImage: "tag") }
                 .tag(Self.tagsTab)
@@ -34,7 +38,7 @@ public struct SettingsView: View {
                 .tabItem { Label(L10n.text("Privacy"), systemImage: "hand.raised") }
                 .tag(3)
         }
-        .frame(width: 520, height: 480)
+        .frame(width: 600, height: 500)
         .padding(20)
     }
 

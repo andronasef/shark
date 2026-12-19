@@ -72,6 +72,12 @@ Shark delivers native macOS translucency with desktop wallpaper bleed-through ac
 - Back, Forward, and Up share a glass navigation capsule; Split and Terminal have matching glass toolbar buttons with active-state highlights. Existing shortcuts and menu actions remain available. Tab Groups are also available by right-clicking the add button.
 - The legacy material table above describes the remaining visual-effect wrappers; those are vibrancy, distinct from native Liquid Glass.
 
+### Themes
+
+- `Services/Themes.swift` holds `SharkTheme` (hex colors: accent, sidebar gradient, content, chrome, pane header, selection, text, secondary text, separator; optional translucency 0.2–1) and `ThemeStore`. Shark (System) is the default and changes nothing.
+- With a theme set, its flat colors replace the material and glass fills on the sidebar, content, toolbar capsules, status and path bars; the window appearance follows the theme's light/dark mode. See-through themes put a behind-window blur under the content colors at the chosen alpha.
+- Known limits: List view's native table selection keeps the system highlight; popovers, sheets and alerts stay system-colored.
+
 ### Specular Strokes & Separators
 - Separator line: `Color(nsColor: .separatorColor)` with `0.5pt` thickness.
 - Glass edge highlight: White stroke at `0.12` opacity (Dark Mode) or `0.4` opacity (Light Mode).

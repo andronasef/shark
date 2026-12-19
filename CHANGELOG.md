@@ -7,13 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### User Changelog
-- **Your View, Every Time**: new tabs open in your default view, and each folder remembers its own view and sorting.
+- **Themes**: pick Midnight, Ocean, See-through, Dracula, Nord and more, or design and share your own.
 - **Compress Your Way**: pick ZIP, 7z, tar.gz or tar.xz, the compression level and an optional ZIP password.
 - **Look Inside Archives**: double-click a ZIP, 7z or RAR to browse it, drag out just what you need.
 - **Easier Server Work**: each server folder gets its own sidebar row, opens in your split pane, and stays connected longer.
 - **Custom Folder Icons**: give any folder a color and symbol, an emoji or your own image; Finder shows it too.
 
 ### Added
+- Settings › Themes: a gallery of live previews to restyle Shark: Midnight, Ocean, See-through (the desktop shows through; a slider sets how much), Dracula, Nord, Catppuccin, Tokyo Night, Gruvbox, Solarized Light, One Dark and GitHub Light. Shark (System) keeps the native look and stays the default. A theme colors the sidebar, folder views, selection, toolbar capsules, status and path bars, and sets light or dark mode.
+- Theme designer: New Theme… or Duplicate and Edit… opens an editor with a color for each surface, light or dark, an optional see-through window and a live preview. Custom themes are kept in `~/Library/Application Support/Shark/themes.json`; Export… saves a `.sharktheme` file and Import… loads one.
 - Right-click › Compress… opens a small options window: archive name, format (ZIP, 7z, tar.gz, tar.xz), compression (No Compression, Fast, Normal, Smallest), an optional ZIP password (AES-256; Mac's Archive Utility can't open those, Shark, Keka, 7-Zip and WinRAR can), One archive per item, and Leave out Mac-only files (`.DS_Store`, `._` files, `__MACOSX`). Format, compression and the leave-out choice are remembered; the password never is. Archives get a free name (`Archive 2.zip`) instead of overwriting, are built in a temporary folder so a failure leaves nothing half-written, and can be undone.
 - Right-click on an archive offers Extract Here (one item beside the archive, several in a folder) and Extract to “name/” (always into a folder named after the archive); with several archives selected, Extract Each to Its Own Folder.
 - Extracting a password-protected archive asks for the password, and asks again when it is wrong, instead of sending it to Archive Utility.
