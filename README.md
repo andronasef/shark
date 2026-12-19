@@ -20,33 +20,39 @@
   Created by <a href="https://andronasef.com/">Andrew Nasef</a>
 </p>
 
-Shark brings tabs, split panes, an embedded terminal, and quick previews into a familiar Mac interface. Keep your project folders open, move files between locations, and look inside things without losing your place.
+Shark brings cascading folders, a command palette, cut and paste, split panes, and a built-in terminal into a familiar Mac interface. Keep your project folders open, move files between locations, and look inside things without losing your place.
 
-## Four things to try first
+## Five things to try first
 
-### 1. Keep folders side by side
+### 1. Jump anywhere in the folder tree
 
-Open folders in tabs, then press **F3** for a second pane. Drag files between the panes to move them, or hold **Option** to copy. Pin the tabs you use all day; Shark restores your session when you return.
-
-![Shark showing multiple folder tabs and two panes, with folders on the left and photo thumbnails on the right](docs/screenshots/tabs-and-split.png)
-
-### 2. Bring the terminal to your files
-
-Press **F4** to open a real terminal below your files. It follows the active folder, so you can browse to a project and start working from the same window.
-
-![Shark's embedded terminal drawer open beneath the current folder](docs/screenshots/terminal.png)
-
-### 3. Preview without opening another app
-
-Hover over a file to see what's inside: images, text, documents, video, and audio. Media previews have playback controls. Adjust the delay, require Shift to preview, or turn previews off in **Settings → Previews**.
-
-![A photo hover preview floating over Shark's file browser](docs/screenshots/hover-preview.png)
-
-### 4. Browse deeper without leaving your folder
-
-Hover over a folder and click its little arrow to browse a cascading menu of its contents. Keep going into subfolders, then click to open an item. **Command-click** a folder to open it in a new tab; **Option-click** to copy an item for pasting elsewhere.
+Hover over any path segment or folder to open a cascading menu. Browse nested contents, drill straight into deep directories, or open any subfolder in a new tab, without losing your place. Press **⌘L** to go to a path.
 
 ![A cascading subfolder menu in Shark, showing nested project folders](docs/screenshots/subfolder-menu.png)
+
+### 2. Every action, one keystroke away
+
+Press **⌘K** to search actions, jump to recent or frequent locations, restore saved tab groups, or go straight to any path, without taking your hands off the keyboard.
+
+![The Shark command palette open, showing action search, recent folders, and paths](docs/screenshots/command-palette.png)
+
+### 3. Cut and paste, finally
+
+Press **⌘X** to cut and **⌘V** to paste. Cut items stay dimmed until you paste, a name that already exists gets a Replace, Keep Both, Skip or Stop choice instead of an overwrite, and every move can be undone with **⌘Z**.
+
+![Shark showing dimmed cut files ready to paste](docs/screenshots/cut-paste.png)
+
+### 4. Two folders, one window
+
+Keep your project folders in tabs, or press **F3** to split the window into two panes side by side. Drag files straight across, pin the tabs you use all day, and pick up where you left off.
+
+![Shark with pinned folder tabs and two file panes side by side](docs/screenshots/tabs-and-split.png)
+
+### 5. A terminal right under your files
+
+Your files above, a real interactive shell below. Browse to a repository and press **F4** to open a terminal in that exact folder. It stays with you across tabs.
+
+![The built-in terminal open below Shark's file browser](docs/screenshots/terminal.png)
 
 ## Get started
 
@@ -95,6 +101,7 @@ Prefer the mouse? **Help → Shark Help** lists what clicks, hovering, dragging,
 ## More for everyday work
 
 - **Four views:** icons, details, columns, and gallery.
+- **Quick previews on hover:** peek inside images, documents, video, and code, or press Space for Quick Look.
 - **Find your way:** filename filtering, editable paths, favorites, and a command palette.
 - **File tools:** batch rename, duplicate, compress, drag and drop, and move to Trash.
 - **Inspect files:** sizes, permissions, metadata, and SHA-256 checksums.
