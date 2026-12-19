@@ -132,6 +132,7 @@ public final class NavigationState {
                 statusBarTip = StatusBarTips.choose()
                 EngagementPromptService.shared.recordInteraction()
                 pinSearchScope(leaving: oldValue)
+                applyFolderView(refresh: false)
             }
         }
     }
@@ -349,20 +350,38 @@ public final class NavigationState {
     }
 
     public var viewMode: ViewMode = .grid {
-        // Columns and Gallery draw no group headers, so they keep the plain sorted order.
-        didSet { if oldValue != viewMode, groupField != .none { refreshVisibleItems() } }
+        didSet {
+            guard oldValue != viewMode else { return }
+            // Columns and Gallery draw no group headers, so they keep the plain sorted order.
+            if groupField != .none, !updatingSort { refreshVisibleItems() }
+            rememberFolderView()
+        }
     }
-    public var iconSize: CGFloat = 80.0
+    public var iconSize: CGFloat = 80.0 {
+        didSet { if oldValue != iconSize { rememberFolderView() } }
+    }
 
     public var sortField: SortField = .name {
-        didSet { if oldValue != sortField && !updatingSort { bestMatchOrder = false; refreshSortedItems() } }
+        didSet {
+            guard oldValue != sortField else { return }
+            if !updatingSort { bestMatchOrder = false; refreshSortedItems() }
+            rememberFolderView()
+        }
     }
     public var sortAscending: Bool = true {
-        didSet { if oldValue != sortAscending && !updatingSort { bestMatchOrder = false; refreshSortedItems() } }
+        didSet {
+            guard oldValue != sortAscending else { return }
+            if !updatingSort { bestMatchOrder = false; refreshSortedItems() }
+            rememberFolderView()
+        }
     }
     public var gridColumnCount: Int = 1
     public var groupField: GroupField = .none {
-        didSet { if oldValue != groupField { refreshVisibleItems() } }
+        didSet {
+            guard oldValue != groupField else { return }
+            if !updatingSort { refreshVisibleItems() }
+            rememberFolderView()
+        }
     }
     /// Non-empty only while grouping is on; `filteredAndSortedItems` is already in this visible order.
     public private(set) var itemGroups: [ItemGroup] = []
@@ -392,7 +411,12 @@ public final class NavigationState {
     @ObservationIgnored private var sortedItems: [FileItem] = []
     @ObservationIgnored private var visibleIndices: [URL: Int] = [:]
     @ObservationIgnored private var cachedSelectedItems: [FileItem]?
+    /// Set while several view settings change at once (a sort change, a folder's remembered view): none refreshes alone.
     @ObservationIgnored private var updatingSort = false
+    @ObservationIgnored private let folderViews: FolderViewStore?
+    /// False while a change comes from the app (a folder's remembered view, a restored session), not the user.
+    @ObservationIgnored private var remembersChanges = true
+    @ObservationIgnored private var folderViewObserver: NSObjectProtocol?
     @ObservationIgnored private var reloadTask: Task<[FileItem], any Error>?
     @ObservationIgnored private var reloadID = UUID()
     @ObservationIgnored private var downloadRefreshID = UUID()
@@ -402,8 +426,10 @@ public final class NavigationState {
     public init(
         initialURL: URL? = nil,
         fileSystemService: FileSystemService = .shared,
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        folderViews: FolderViewStore? = FolderViewStore.shared
     ) {
+        self.folderViews = folderViews
         let initial = initialURL ?? FileManager.default.homeDirectoryForCurrentUser
         self.currentURL = Self.canonical(initial)
         self.viewMode = DefaultViewModeSetting.preferredViewMode(in: defaults)
@@ -419,9 +445,17 @@ public final class NavigationState {
         self.pathInputText = self.editablePathText
         if isRemote { searchScope = .folder }
         observeTagLibrary()
+        applyFolderView(refresh: false)
+        observeFolderViews()
     }
 
-    init(initialURL: URL, readDirectory: @escaping @Sendable (URL, Bool) async throws -> [FileItem], defaults: UserDefaults = .standard) {
+    init(
+        initialURL: URL,
+        readDirectory: @escaping @Sendable (URL, Bool) async throws -> [FileItem],
+        defaults: UserDefaults = .standard,
+        folderViews: FolderViewStore? = FolderViewStore.shared
+    ) {
+        self.folderViews = folderViews
         currentURL = Self.canonical(initialURL)
         viewMode = DefaultViewModeSetting.preferredViewMode(in: defaults)
         showHiddenFiles = defaults.bool(forKey: "showHiddenFilesByDefault")
@@ -430,6 +464,52 @@ public final class NavigationState {
         pathInputText = editablePathText
         if isRemote { searchScope = .folder }
         observeTagLibrary()
+        applyFolderView(refresh: false)
+        observeFolderViews()
+    }
+
+    var viewSettings: FolderViewSettings {
+        FolderViewSettings(viewMode: viewMode, sortField: sortField, sortAscending: sortAscending, iconSize: iconSize, groupField: groupField)
+    }
+
+    /// Shows this folder's remembered view, or the defaults. A folder load follows every navigation and re-sorts
+    /// through `items`, so only a reset of open panes (`refresh`) sorts again here.
+    private func applyFolderView(refresh: Bool) {
+        guard let folderViews, let key = FolderViewStore.key(for: currentURL) else { return }
+        let settings = folderViews.settings(for: key) ?? folderViews.globalDefault
+        guard settings != viewSettings else { return }
+        remembersChanges = false
+        updatingSort = true
+        viewMode = settings.viewMode
+        sortField = settings.sortField
+        sortAscending = settings.sortAscending
+        iconSize = settings.iconSize
+        groupField = settings.groupField
+        updatingSort = false
+        remembersChanges = true
+        if refresh { refreshSortedItems() }
+    }
+
+    /// Saves a change the user made, but never for a place that is not one folder.
+    private func rememberFolderView() {
+        guard remembersChanges, let folderViews, !isShowingSearchResults, !showsAirDrop,
+              let key = FolderViewStore.key(for: currentURL) else { return }
+        folderViews.set(viewSettings, for: key)
+    }
+
+    /// Runs `change` without saving it as the folder's choice (restoring a session, copying a tab).
+    func withoutRemembering(_ change: () -> Void) {
+        let before = remembersChanges
+        remembersChanges = false
+        change()
+        remembersChanges = before
+    }
+
+    private func observeFolderViews() {
+        guard let folderViews else { return }
+        folderViewObserver = NotificationCenter.default.addObserver(forName: FolderViewStore.didReset, object: folderViews, queue: nil) { [weak self] _ in
+            MainActor.assumeIsolated { self?.applyFolderView(refresh: true) }
+        }
     }
 
     @ObservationIgnored private var tagObserver: NSObjectProtocol?
@@ -458,6 +538,7 @@ public final class NavigationState {
         searchDebounce?.cancel()
         scheduledReload?.cancel()
         tagObserver.map(NotificationCenter.default.removeObserver)
+        folderViewObserver.map(NotificationCenter.default.removeObserver)
     }
 
     public func setSort(field: SortField, ascending: Bool) {
@@ -1449,6 +1530,7 @@ public final class NavigationState {
             // is fine unless "Foo" really exists.
             let to = parent.appending(newName)
             try await SFTPService.shared.rename(from, to: to)
+            folderViews?.move(from: url, to: to.url)
             await refreshAfterMutation()
             selectedItemIDs = [to.url]
             selectionAnchorID = to.url

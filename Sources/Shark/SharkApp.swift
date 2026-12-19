@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     override init() {
         AppLocalization.configureAtStartup()
         SharkSettings.shared.applyAppearance()
+        FolderViewStore.shared = FolderViewStore()
         let store = SessionStore()
         if let restored = store.restore() {
             self.workspace = restored
@@ -116,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     func applicationWillTerminate(_ notification: Notification) {
         // Flush final snapshot immediately
         sessionStore?.saveNow(workspace)
+        FolderViewStore.shared?.saveNow()
         NameIndex.shared.stop()
     }
 
@@ -689,6 +691,13 @@ struct ExplorerCommands: Commands {
                 nav.resetZoom()
             }
             .shortcut(.actualSize)
+
+            Divider()
+
+            Button("Use as Defaults") {
+                FolderViewStore.shared?.useAsDefaults(nav.viewSettings)
+            }
+            .shortcut(.useAsDefaults)
         }
     }
 }

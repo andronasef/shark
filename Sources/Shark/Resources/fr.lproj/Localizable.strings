@@ -169,6 +169,11 @@
 "Decrease icon and thumbnail size" = "Réduire la taille des icônes et des vignettes";
 "Default Folder App" = "Application de dossier par défaut";
 "Default View Mode:" = "Mode d'affichage par défaut :";
+"Use as Defaults" = "Utiliser par défaut";
+"Apply to All Folders…" = "Appliquer à tous les dossiers…";
+"Apply to All Folders?" = "Appliquer à tous les dossiers ?";
+"Apply to All Folders" = "Appliquer à tous les dossiers";
+"This will apply your preferred view settings (view mode, sorting, icon size and grouping) to all folders and replace per-folder settings." = "Cela appliquera vos réglages d'affichage préférés (mode d'affichage, tri, taille des icônes et regroupement) à tous les dossiers et remplacera les réglages propres à chaque dossier.";
 "Default folder app" = "Application de dossier par défaut";
 "Delete Group" = "Supprimer le groupe";
 "Descending" = "Descendant";

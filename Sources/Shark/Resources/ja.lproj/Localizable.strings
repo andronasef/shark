@@ -169,6 +169,11 @@
 "Decrease icon and thumbnail size" = "アイコンとサムネイルのサイズを小さくする";
 "Default Folder App" = "デフォルトのフォルダーアプリ";
 "Default View Mode:" = "デフォルトの表示モード:";
+"Use as Defaults" = "デフォルトとして使用";
+"Apply to All Folders…" = "すべてのフォルダに適用…";
+"Apply to All Folders?" = "すべてのフォルダに適用しますか?";
+"Apply to All Folders" = "すべてのフォルダに適用";
+"This will apply your preferred view settings (view mode, sorting, icon size and grouping) to all folders and replace per-folder settings." = "お気に入りの表示設定(表示モード、並べ替え、アイコンサイズ、グループ化)をすべてのフォルダに適用し、フォルダごとの設定を置き換えます。";
 "Default folder app" = "デフォルトのフォルダーアプリ";
 "Delete Group" = "グループの削除";
 "Descending" = "降順";

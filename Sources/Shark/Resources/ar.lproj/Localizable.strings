@@ -169,6 +169,11 @@
 "Decrease icon and thumbnail size" = "تقليل حجم الرمز وحجم الصورة المصغرة";
 "Default Folder App" = "تطبيق المجلد الافتراضي";
 "Default View Mode:" = "وضع العرض الافتراضي:";
+"Use as Defaults" = "استخدام كإعداد افتراضي";
+"Apply to All Folders…" = "تطبيق على كل المجلدات…";
+"Apply to All Folders?" = "تطبيق على كل المجلدات؟";
+"Apply to All Folders" = "تطبيق على كل المجلدات";
+"This will apply your preferred view settings (view mode, sorting, icon size and grouping) to all folders and replace per-folder settings." = "سيؤدي هذا إلى تطبيق إعدادات العرض المفضلة لديك (وضع العرض والترتيب وحجم الأيقونات والتجميع) على كل المجلدات واستبدال إعدادات كل مجلد.";
 "Default folder app" = "تطبيق المجلد الافتراضي";
 "Delete Group" = "حذف المجموعة";
 "Descending" = "تنازلي";

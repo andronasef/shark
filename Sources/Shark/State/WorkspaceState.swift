@@ -238,19 +238,23 @@ public final class WorkspaceState {
             color: source.color
         )
 
-        copy.primaryPane.viewMode = source.primaryPane.viewMode
-        copy.primaryPane.sortField = source.primaryPane.sortField
-        copy.primaryPane.sortAscending = source.primaryPane.sortAscending
-        copy.primaryPane.showHiddenFiles = source.primaryPane.showHiddenFiles
-        copy.primaryPane.iconSize = source.primaryPane.iconSize
+        copy.primaryPane.withoutRemembering {
+            copy.primaryPane.viewMode = source.primaryPane.viewMode
+            copy.primaryPane.sortField = source.primaryPane.sortField
+            copy.primaryPane.sortAscending = source.primaryPane.sortAscending
+            copy.primaryPane.showHiddenFiles = source.primaryPane.showHiddenFiles
+            copy.primaryPane.iconSize = source.primaryPane.iconSize
+        }
 
         if source.isSplit {
             copy.secondaryPane.navigateTo(source.secondaryPane.currentURL)
-            copy.secondaryPane.viewMode = source.secondaryPane.viewMode
-            copy.secondaryPane.sortField = source.secondaryPane.sortField
-            copy.secondaryPane.sortAscending = source.secondaryPane.sortAscending
-            copy.secondaryPane.showHiddenFiles = source.secondaryPane.showHiddenFiles
-            copy.secondaryPane.iconSize = source.secondaryPane.iconSize
+            copy.secondaryPane.withoutRemembering {
+                copy.secondaryPane.viewMode = source.secondaryPane.viewMode
+                copy.secondaryPane.sortField = source.secondaryPane.sortField
+                copy.secondaryPane.sortAscending = source.secondaryPane.sortAscending
+                copy.secondaryPane.showHiddenFiles = source.secondaryPane.showHiddenFiles
+                copy.secondaryPane.iconSize = source.secondaryPane.iconSize
+            }
             copy.activePane = source.activePane
         }
 
@@ -509,18 +513,22 @@ public final class WorkspaceState {
         )
         tab.activePane = snap.activePane
 
-        tab.primaryPane.viewMode = snap.primary.decodedViewMode
-        tab.primaryPane.sortField = snap.primary.decodedSortField
-        tab.primaryPane.sortAscending = snap.primary.sortAscending
-        tab.primaryPane.showHiddenFiles = snap.primary.showHidden
-        tab.primaryPane.iconSize = snap.primary.iconSize
+        tab.primaryPane.withoutRemembering {
+            tab.primaryPane.viewMode = snap.primary.decodedViewMode
+            tab.primaryPane.sortField = snap.primary.decodedSortField
+            tab.primaryPane.sortAscending = snap.primary.sortAscending
+            tab.primaryPane.showHiddenFiles = snap.primary.showHidden
+            tab.primaryPane.iconSize = snap.primary.iconSize
+        }
 
         tab.secondaryPane.navigateTo(validSecondaryURL)
-        tab.secondaryPane.viewMode = snap.secondary.decodedViewMode
-        tab.secondaryPane.sortField = snap.secondary.decodedSortField
-        tab.secondaryPane.sortAscending = snap.secondary.sortAscending
-        tab.secondaryPane.showHiddenFiles = snap.secondary.showHidden
-        tab.secondaryPane.iconSize = snap.secondary.iconSize
+        tab.secondaryPane.withoutRemembering {
+            tab.secondaryPane.viewMode = snap.secondary.decodedViewMode
+            tab.secondaryPane.sortField = snap.secondary.decodedSortField
+            tab.secondaryPane.sortAscending = snap.secondary.sortAscending
+            tab.secondaryPane.showHiddenFiles = snap.secondary.showHidden
+            tab.secondaryPane.iconSize = snap.secondary.iconSize
+        }
 
         return tab
     }

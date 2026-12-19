@@ -96,6 +96,8 @@ Shark uses the macOS San Francisco system font family with tabular figures where
 
 ## 4. View Modes (Finder Parity)
 
+- **Per-folder memory**: view mode, sort field and direction, icon size and Group By are remembered per folder and applied whenever a pane's folder changes. Only user changes are saved, never virtual places (Search, tags, Recents, AirDrop). A folder without an entry uses the defaults (View › Use as Defaults). Column view keeps the settings of the folder it was opened on while you browse its columns.
+
 1. **Icons View (⌘1)**:
    - Flexible grid with variable zoom (48pt to 192pt) via `⌘+` / `⌘-` / `⌘0` or `⌘-scroll`.
    - Two-line centered filename with middle truncation.

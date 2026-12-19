@@ -137,6 +137,7 @@ private struct BrowsingSettingsTab: View {
     @AppStorage(MouseSetting.tabDoubleClickPin.key) private var tabPin = true
     @AppStorage(MouseSetting.sideButtons.key) private var sideButtons = true
     @AppStorage(MouseSetting.tabStripScroll.key) private var tabScroll = true
+    @State private var confirmApplyToAll = false
 
     var body: some View {
         Form {
@@ -146,6 +147,7 @@ private struct BrowsingSettingsTab: View {
                         Text(mode.displayName).tag(mode.rawValue)
                     }
                 }
+                Button(L10n.text("Apply to All Folders…")) { confirmApplyToAll = true }
                 Toggle(L10n.text("Show hidden files and dotfiles by default"), isOn: $settings.showHiddenFilesByDefault)
                 Toggle(L10n.text("Double-click empty space to go up one level"), isOn: $marginUp)
                 Toggle(L10n.text("Side buttons go back and forward (⌃ + side button switches tabs)"), isOn: $sideButtons)
@@ -202,5 +204,11 @@ private struct BrowsingSettingsTab: View {
                 .foregroundColor(.secondary)
         }
         .formStyle(.grouped)
+        .alert(L10n.text("Apply to All Folders?"), isPresented: $confirmApplyToAll) {
+            Button(L10n.text("Apply to All Folders"), role: .destructive) { FolderViewStore.shared?.resetAll() }
+            Button(L10n.text("Cancel"), role: .cancel) {}
+        } message: {
+            Text(L10n.text("This will apply your preferred view settings (view mode, sorting, icon size and grouping) to all folders and replace per-folder settings."))
+        }
     }
 }

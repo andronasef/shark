@@ -11,7 +11,7 @@ enum MenuCommand: String, CaseIterable, Identifiable {
     case undo, redo, cut, copy, paste, selectAll, rename, find, searchThisMac
     // View
     case commandPalette, asIcons, asList, asColumns, asGallery, togglePathBar, toggleSplit, toggleTerminal
-    case toggleHiddenFiles, zoomIn, zoomOut, actualSize, share, airDrop, saveSmartFolder, customizeToolbar
+    case toggleHiddenFiles, zoomIn, zoomOut, actualSize, useAsDefaults, share, airDrop, saveSmartFolder, customizeToolbar
     // Go
     case back, forward, enclosingFolder, focusAddressBar, goToFolder, home, desktop, documents, downloads
     case applications, computer, connectToServer
@@ -34,7 +34,7 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         case .newTab, .newFolder, .newFile, .openSelected, .moveToTrash, .print, .closeTab, .closeWindow: .file
         case .undo, .redo, .cut, .copy, .paste, .selectAll, .rename, .find, .searchThisMac: .edit
         case .commandPalette, .asIcons, .asList, .asColumns, .asGallery, .togglePathBar, .toggleSplit, .toggleTerminal,
-             .toggleHiddenFiles, .zoomIn, .zoomOut, .actualSize, .share, .airDrop, .saveSmartFolder, .customizeToolbar: .view
+             .toggleHiddenFiles, .zoomIn, .zoomOut, .actualSize, .useAsDefaults, .share, .airDrop, .saveSmartFolder, .customizeToolbar: .view
         case .back, .forward, .enclosingFolder, .focusAddressBar, .goToFolder, .home, .desktop, .documents, .downloads,
              .applications, .computer, .connectToServer: .go
         case .sharkHelp: .help
@@ -76,6 +76,7 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         case .zoomIn: "Zoom In"
         case .zoomOut: "Zoom Out"
         case .actualSize: "Actual Size"
+        case .useAsDefaults: "Use as Defaults"
         case .share: "Share…"
         case .airDrop: "AirDrop…"
         case .saveSmartFolder: "Save Search as Smart Folder…"

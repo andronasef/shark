@@ -169,6 +169,11 @@
 "Decrease icon and thumbnail size" = "Verringern Sie die Größe des Symbols und der Miniaturansicht";
 "Default Folder App" = "Standardordner-App";
 "Default View Mode:" = "Standardansichtsmodus:";
+"Use as Defaults" = "Als Standard verwenden";
+"Apply to All Folders…" = "Auf alle Ordner anwenden …";
+"Apply to All Folders?" = "Auf alle Ordner anwenden?";
+"Apply to All Folders" = "Auf alle Ordner anwenden";
+"This will apply your preferred view settings (view mode, sorting, icon size and grouping) to all folders and replace per-folder settings." = "Dadurch werden deine bevorzugten Darstellungseinstellungen (Ansichtsmodus, Sortierung, Symbolgröße und Gruppierung) auf alle Ordner angewendet und die Einstellungen einzelner Ordner ersetzt.";
 "Default folder app" = "Standardordner-App";
 "Delete Group" = "Gruppe löschen";
 "Descending" = "Absteigend";

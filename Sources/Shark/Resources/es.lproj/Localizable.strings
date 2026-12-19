@@ -169,6 +169,11 @@
 "Decrease icon and thumbnail size" = "Disminuir el tamaño del icono y de la miniatura";
 "Default Folder App" = "Aplicación de carpeta predeterminada";
 "Default View Mode:" = "Modo de visualización predeterminado:";
+"Use as Defaults" = "Usar como predeterminado";
+"Apply to All Folders…" = "Aplicar a todas las carpetas…";
+"Apply to All Folders?" = "¿Aplicar a todas las carpetas?";
+"Apply to All Folders" = "Aplicar a todas las carpetas";
+"This will apply your preferred view settings (view mode, sorting, icon size and grouping) to all folders and replace per-folder settings." = "Esto aplicará tus ajustes de visualización preferidos (modo de vista, orden, tamaño de iconos y agrupación) a todas las carpetas y sustituirá los ajustes de cada carpeta.";
 "Default folder app" = "Aplicación de carpeta predeterminada";
 "Delete Group" = "Eliminar grupo";
 "Descending" = "Descendente";

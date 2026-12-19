@@ -169,6 +169,11 @@
 "Decrease icon and thumbnail size" = "Decrease icon and thumbnail size";
 "Default Folder App" = "Default Folder App";
 "Default View Mode:" = "Default View Mode:";
+"Use as Defaults" = "Use as Defaults";
+"Apply to All Folders…" = "Apply to All Folders…";
+"Apply to All Folders?" = "Apply to All Folders?";
+"Apply to All Folders" = "Apply to All Folders";
+"This will apply your preferred view settings (view mode, sorting, icon size and grouping) to all folders and replace per-folder settings." = "This will apply your preferred view settings (view mode, sorting, icon size and grouping) to all folders and replace per-folder settings.";
 "Default folder app" = "Default folder app";
 "Delete Group" = "Delete Group";
 "Descending" = "Descending";

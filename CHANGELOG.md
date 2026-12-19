@@ -7,13 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### User Changelog
-- **Your Default View, Every Time**: new tabs, split panes and server folders now open in the view you picked in Settings.
+- **Your View, Every Time**: new tabs open in your default view, and each folder remembers its own view and sorting.
 - **Tab Reordering**: drag tabs into a new order again, or move them with Option-Shift-Command and the arrow keys.
 - **Watch Folder Sizes Add Up**: Calculate Size opens a small window with a running total, item count and Cancel.
 - **Easier Server Work**: each server folder gets its own sidebar row, opens in your split pane, and stays connected longer.
 - **Sidebar Clicks on macOS 27**: clicking a place in the sidebar opens that place, not the one below it.
 
 ### Added
+- Each folder remembers its own view mode, sort field and direction, icon size and Group By, for Mac and server folders. They are kept in `~/Library/Application Support/Shark/folder-views.json` (the 1,000 most recently used folders; a server folder is stored as `user@host[:port]:/path`, never with a password). A folder you never changed opens with the defaults, and only a change you make is saved: Search, tags, Recents and AirDrop never write to the folder underneath. Renames, moves and Undo/Redo done in Shark carry a folder's entry, and its subfolders', to the new path. View › Use as Defaults sets the defaults from the current pane (rebindable in Settings › Shortcuts), and Settings › Browsing › Apply to All Folders… asks first, then resets every folder to the defaults.
 - Add to Sidebar on a server folder's context menu and on a server pane's background menu saves that folder to Servers (DMG and Homebrew versions).
 - Tab › Move Tab Left and Move Tab Right (`⌥⇧⌘←` / `⌥⇧⌘→`), rebindable in Settings › Shortcuts, disabled at the ends of the pinned or unpinned group.
 

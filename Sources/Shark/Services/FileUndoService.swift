@@ -57,6 +57,7 @@ public final class FileUndoService {
         historyRevision += 1
         undoStack.append(action)
         redoStack.removeAll()
+        FolderViewStore.shared?.follow(action)
     }
 
     public func clear() {
@@ -76,6 +77,7 @@ public final class FileUndoService {
         let position = undoStack.count
         do {
             let inverse = try await Self.reverse(action)
+            FolderViewStore.shared?.follow(action, undoing: true)
             // A new operation invalidates Redo, even if this undo was still in flight.
             if revision == historyRevision { redoStack.append(inverse) }
         } catch {
@@ -95,6 +97,7 @@ public final class FileUndoService {
         let position = undoStack.count
         do {
             let inverse = try await Self.replay(action)
+            FolderViewStore.shared?.follow(action)
             if generation == resetGeneration {
                 undoStack.insert(inverse, at: min(position, undoStack.count))
             }

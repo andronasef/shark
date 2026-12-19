@@ -450,6 +450,7 @@ final class SFTPTransfers {
         case (let from?, let to?) where from.server == to.server && run.mode == .move:
             if let existing { try await removeBeforeRename(existing, for: item) }
             try await SFTPService.shared.rename(from, to: to, replacing: existing != nil)
+            FolderViewStore.shared?.move(from: item.url, to: target)
             return
         case (let from, let to?):
             try await send(item, from: from, to: to, replacing: existing, run: run)
@@ -458,6 +459,7 @@ final class SFTPTransfers {
         default:
             throw SFTPError.invalidLocation
         }
+        if run.mode == .move { FolderViewStore.shared?.move(from: item.url, to: target) }
         run.copied.append(item)
     }
 

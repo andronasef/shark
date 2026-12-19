@@ -169,6 +169,11 @@
 "Decrease icon and thumbnail size" = "减小图标和缩略图大小";
 "Default Folder App" = "默认文件夹应用程序";
 "Default View Mode:" = "默认查看模式：";
+"Use as Defaults" = "用作默认值";
+"Apply to All Folders…" = "应用于所有文件夹…";
+"Apply to All Folders?" = "应用于所有文件夹？";
+"Apply to All Folders" = "应用于所有文件夹";
+"This will apply your preferred view settings (view mode, sorting, icon size and grouping) to all folders and replace per-folder settings." = "这会将你偏好的显示设置（查看模式、排序、图标大小和分组）应用于所有文件夹,并替换各文件夹单独的设置。";
 "Default folder app" = "默认文件夹应用程序";
 "Delete Group" = "删除组";
 "Descending" = "降序";
