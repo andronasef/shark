@@ -275,7 +275,7 @@ public struct PlacesSidebarView: View {
             .overlay {
                 shape.strokeBorder(
                     LinearGradient(
-                        colors: [Color.accentColor.opacity(0.55), Color.primary.opacity(0.12), Color.primary.opacity(0.18)],
+                        colors: [ThemeStore.shared.accent.opacity(0.55), Color.primary.opacity(0.12), Color.primary.opacity(0.18)],
                         startPoint: .top,
                         endPoint: .bottom
                     ),
@@ -369,7 +369,7 @@ public struct PlacesSidebarView: View {
                         .foregroundStyle(.secondary)
                         .accessibilityLabel(L10n.text("Folder unavailable"))
                 } else if isAncestor && !isSelected {
-                    Circle().fill(Color.accentColor.opacity(0.7)).frame(width: 5, height: 5)
+                    Circle().fill(ThemeStore.shared.accent.opacity(0.7)).frame(width: 5, height: 5)
                         .accessibilityLabel(L10n.text("Contains current folder"))
                 }
             }
@@ -385,11 +385,11 @@ public struct PlacesSidebarView: View {
         )
         .overlay {
             if dropTargetRow == rowID {
-                RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor, lineWidth: 2)
-                    .background(Color.accentColor.opacity(0.08))
+                RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeStore.shared.accent, lineWidth: 2)
+                    .background(ThemeStore.shared.accent.opacity(0.08))
             }
             if sidebarFocus == rowID {
-                RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor, lineWidth: 1.5)
+                RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeStore.shared.accent, lineWidth: 1.5)
             }
         }
         .focusable()

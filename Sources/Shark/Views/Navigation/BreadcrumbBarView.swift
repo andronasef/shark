@@ -34,7 +34,7 @@ public struct BreadcrumbBarView: View {
                         navigationState.commitPathInput()
                     }) {
                         Image(systemName: "arrow.right.circle.fill")
-                            .foregroundColor(.accentColor)
+                            .foregroundColor(ThemeStore.shared.accent)
                     }
                     .buttonStyle(.plain)
 
@@ -55,7 +55,7 @@ public struct BreadcrumbBarView: View {
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 6)
-                        .stroke(Color.accentColor.opacity(0.6), lineWidth: 1)
+                        .stroke(ThemeStore.shared.accent.opacity(0.6), lineWidth: 1)
                 )
                 .onAppear {
                     isFieldFocused = true
@@ -83,7 +83,7 @@ public struct BreadcrumbBarView: View {
                                 .padding(.vertical, 4)
                                 .background(
                                     RoundedRectangle(cornerRadius: 4)
-                                        .fill(segment.isLast ? Color.accentColor.opacity(0.15) : Color.clear)
+                                        .fill(segment.isLast ? ThemeStore.shared.accent.opacity(0.15) : Color.clear)
                                     )
                             }
                             .buttonStyle(.plain)

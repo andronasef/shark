@@ -126,10 +126,10 @@ struct FolderTreeRows: View {
     @ViewBuilder
     private func highlight(_ rowID: String) -> some View {
         if dropTarget == rowID {
-            RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor, lineWidth: 2)
-                .background(Color.accentColor.opacity(0.08))
+            RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeStore.shared.accent, lineWidth: 2)
+                .background(ThemeStore.shared.accent.opacity(0.08))
         }
-        if focus == rowID { RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor, lineWidth: 1.5) }
+        if focus == rowID { RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeStore.shared.accent, lineWidth: 1.5) }
     }
 
     @ViewBuilder

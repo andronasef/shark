@@ -42,7 +42,7 @@ public struct BottomPathBarView: View {
             HStack(spacing: 5) {
                 Image(systemName: navigationState.locationSymbol)
                     .font(.system(size: 11))
-                    .foregroundStyle(inToolbar ? (colorScheme == .dark ? Color.white.opacity(0.8) : Color.secondary) : Color.accentColor)
+                    .foregroundStyle(inToolbar ? (colorScheme == .dark ? Color.white.opacity(0.8) : Color.secondary) : ThemeStore.shared.accent)
                 Text(title)
                     .font(.system(size: inToolbar ? 12 : 11, weight: .semibold))
                     .foregroundStyle(colorScheme == .dark ? Color.white : Color.primary)
@@ -119,7 +119,7 @@ public struct BottomPathBarView: View {
                                     Image(systemName: seg.isServer ? "server.rack" : (seg.isRoot ? "internaldrive" : (seg.isLast ? "folder.fill" : "folder")))
                                         .font(.system(size: 11))
                                         .frame(width: 14)
-                                        .foregroundStyle(inToolbar ? (colorScheme == .dark ? Color.white.opacity(0.8) : Color.secondary) : (seg.isLast ? Color.accentColor : Color.secondary))
+                                        .foregroundStyle(inToolbar ? (colorScheme == .dark ? Color.white.opacity(0.8) : Color.secondary) : (seg.isLast ? ThemeStore.shared.accent : Color.secondary))
                                 }
                                 Text(seg.title)
                                     .font(.system(size: inToolbar ? 12 : 11, weight: seg.isLast ? .semibold : .regular))
@@ -135,7 +135,7 @@ public struct BottomPathBarView: View {
                                     if inToolbar {
                                         Capsule().fill(colorScheme == .dark ? Color.white.opacity(0.18) : Color.primary.opacity(0.08))
                                     } else {
-                                        RoundedRectangle(cornerRadius: 3).fill(Color.accentColor.opacity(0.12))
+                                        RoundedRectangle(cornerRadius: 3).fill(ThemeStore.shared.accent.opacity(0.12))
                                     }
                                 }
                             }

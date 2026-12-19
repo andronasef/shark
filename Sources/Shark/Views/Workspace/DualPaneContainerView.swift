@@ -42,7 +42,7 @@ public struct DualPaneContainerView: View {
             // Pane Header Status
             HStack(spacing: 8) {
                 Circle()
-                    .fill(isActive ? Color.accentColor : Color.secondary.opacity(0.4))
+                    .fill(isActive ? ThemeStore.shared.accent : Color.secondary.opacity(0.4))
                     .frame(width: 8, height: 8)
 
                 Text(state.remoteTitle ?? (state.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : state.currentURL.lastPathComponent))
@@ -70,7 +70,7 @@ public struct DualPaneContainerView: View {
             .padding(.vertical, 5)
             .background(
                 isActive
-                    ? Color.accentColor.opacity(0.12)
+                    ? ThemeStore.shared.accent.opacity(0.12)
                     : Color(nsColor: .controlBackgroundColor).opacity(0.6)
             )
 
@@ -85,7 +85,7 @@ public struct DualPaneContainerView: View {
         }
         .overlay(
             RoundedRectangle(cornerRadius: 0)
-                .stroke(isActive ? Color.accentColor.opacity(0.4) : Color.clear, lineWidth: 1.5)
+                .stroke(isActive ? ThemeStore.shared.accent.opacity(0.4) : Color.clear, lineWidth: 1.5)
         )
     }
 }

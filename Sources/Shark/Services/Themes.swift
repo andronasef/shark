@@ -63,6 +63,11 @@ public struct SharkTheme: Codable, Identifiable, Hashable, Sendable {
     var chromeColor: Color { Color(hex: chrome).opacity(translucency == nil ? 1 : min(1, alpha + 0.15)) }
     var paneHeaderColor: Color { Color(hex: paneHeader).opacity(alpha) }
     var selectionColor: Color { Color(hex: selection) }
+    /// White text would be hard to read on this selection color.
+    var selectionIsLight: Bool {
+        let v = UInt64(selection.dropFirst(), radix: 16) ?? 0
+        return 0.299 * Double((v >> 16) & 0xFF) + 0.587 * Double((v >> 8) & 0xFF) + 0.114 * Double(v & 0xFF) > 150
+    }
     var textColor: Color { Color(hex: text) }
     var secondaryTextColor: Color { Color(hex: secondaryText) }
     var separatorColor: Color { Color(hex: separator) }
@@ -163,6 +168,10 @@ public final class ThemeStore {
     /// The accent every themed surface uses: the theme's, or the system accent.
     var accent: Color { theme?.accentColor ?? .accentColor }
     var selection: Color { theme?.selectionColor ?? .accentColor }
+    /// Text on the selection fill: dark on a light selection (Dracula's purple, Nord's frost), else white.
+    var selectedText: Color {
+        theme?.selectionIsLight == true ? Color.black.opacity(0.85) : .white
+    }
 
     /// Adds or replaces a custom theme and saves.
     func save(_ theme: SharkTheme) {
@@ -224,13 +233,15 @@ extension Color {
 /// Makes the window see-through when the theme asks for it, and opaque again otherwise.
 struct ThemeWindowConfigurator: NSViewRepresentable {
     let translucent: Bool
+    /// The theme's chrome color, painted behind the toolbar and tab strip; nil keeps the system background.
+    let chrome: Color?
 
     func makeNSView(context: Context) -> NSView { NSView() }
     func updateNSView(_ view: NSView, context: Context) {
         DispatchQueue.main.async {
             guard let window = view.window else { return }
             window.isOpaque = !translucent
-            window.backgroundColor = translucent ? .clear : .windowBackgroundColor
+            window.backgroundColor = translucent ? .clear : chrome.map { NSColor($0) } ?? .windowBackgroundColor
         }
     }
 }
@@ -259,9 +270,11 @@ private struct ThemedWindow: ViewModifier {
             .background {
                 if translucent {
                     VisualEffectBlur(material: .underWindowBackground, blendingMode: .behindWindow).ignoresSafeArea()
+                } else if let theme {
+                    theme.chromeColor.ignoresSafeArea()
                 }
             }
-            .background(ThemeWindowConfigurator(translucent: translucent))
+            .background(ThemeWindowConfigurator(translucent: translucent, chrome: theme?.chromeColor))
     }
 }
 

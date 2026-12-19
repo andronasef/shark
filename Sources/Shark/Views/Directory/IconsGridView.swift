@@ -17,10 +17,10 @@ private struct MarqueeBoxView: View {
     var body: some View {
         if let rect = marquee.rect, rect.width > 2 || rect.height > 2 {
             Rectangle()
-                .fill(Color.accentColor.opacity(0.18))
+                .fill(ThemeStore.shared.accent.opacity(0.18))
                 .overlay(
                     Rectangle()
-                        .stroke(Color.accentColor.opacity(0.65), lineWidth: 1)
+                        .stroke(ThemeStore.shared.accent.opacity(0.65), lineWidth: 1)
                 )
                 .frame(width: rect.width, height: rect.height)
                 .offset(x: rect.minX, y: rect.minY)
@@ -406,7 +406,7 @@ struct IconGridItemView: View {
             // The editor floats over the label slot so the cell keeps its normal height.
             Text(item.name)
                 .font(.system(size: 11, weight: isSelected ? .medium : .regular))
-                .foregroundColor(isSelected ? .white : .primary)
+                .foregroundColor(isSelected ? ThemeStore.shared.selectedText : .primary)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 6)

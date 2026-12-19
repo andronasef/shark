@@ -119,7 +119,7 @@ private struct ServerRow: View {
                         .truncationMode(.tail)
                     Spacer(minLength: 0)
                     if isInside {
-                        Circle().fill(Color.accentColor.opacity(0.7)).frame(width: 5, height: 5)
+                        Circle().fill(ThemeStore.shared.accent.opacity(0.7)).frame(width: 5, height: 5)
                             .accessibilityLabel(L10n.text("Contains current folder"))
                     }
                 }
@@ -142,7 +142,7 @@ private struct ServerRow: View {
         .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(isSelected ? 0.09 : isHovered || ejectHovered ? 0.045 : 0)))
         .overlay {
             if focus == rowID {
-                RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor, lineWidth: 1.5)
+                RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeStore.shared.accent, lineWidth: 1.5)
             }
         }
         .sidebarHover { isHovered = $0 }

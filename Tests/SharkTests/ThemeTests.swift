@@ -30,6 +30,13 @@ struct ThemeTests {
         }
     }
 
+    @Test func selectedNamesStayReadable() {
+        #expect(SharkTheme.dracula.selectionIsLight)
+        #expect(SharkTheme.catppuccin.selectionIsLight)
+        #expect(!SharkTheme.midnight.selectionIsLight)
+        #expect(!SharkTheme.githubLight.selectionIsLight)
+    }
+
     @Test func aPartialOrBrokenFileFallsBackPerField() throws {
         let json = ##"{"name":"Mine","isDark":false,"accent":"#FF0000","content":"nope","translucency":5}"##
         let theme = try JSONDecoder().decode(SharkTheme.self, from: Data(json.utf8))

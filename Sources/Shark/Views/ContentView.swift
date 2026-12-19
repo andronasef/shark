@@ -322,6 +322,8 @@ public struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .toolbar(id: ToolbarConfiguration.identifier) { finderToolbar(for: activeState) }
+            .toolbarBackground(ThemeStore.shared.theme?.chromeColor ?? .clear, for: .windowToolbar)
+            .toolbarBackground(ThemeStore.shared.theme == nil ? .automatic : .visible, for: .windowToolbar)
             .background(ToolbarLayoutObserver(layout: toolbarLayout))
         }
         .environment(workspaceState)
@@ -526,7 +528,7 @@ private struct BreadcrumbPopoverView: View {
                             .frame(width: 16, height: 16)
                         Text(url.lastPathComponent.isEmpty ? "Macintosh HD" : url.lastPathComponent)
                             .font(.system(size: 12, weight: isCurrent ? .bold : .regular))
-                            .foregroundColor(isCurrent ? .accentColor : .primary)
+                            .foregroundColor(isCurrent ? ThemeStore.shared.accent : .primary)
                         Spacer()
                     }
                     .padding(.horizontal, 10)
@@ -587,7 +589,7 @@ private struct GroupPopoverView: View {
                         if isSelected {
                             Image(systemName: "checkmark")
                                 .font(.system(size: 11, weight: .bold))
-                                .foregroundColor(.accentColor)
+                                .foregroundColor(ThemeStore.shared.accent)
                         }
                     }
                     .padding(.horizontal, 10)
@@ -616,7 +618,7 @@ private struct GroupPopoverView: View {
                         if navigationState.groupField == field {
                             Image(systemName: "checkmark")
                                 .font(.system(size: 11, weight: .bold))
-                                .foregroundColor(.accentColor)
+                                .foregroundColor(ThemeStore.shared.accent)
                         }
                     }
                     .padding(.horizontal, 10)

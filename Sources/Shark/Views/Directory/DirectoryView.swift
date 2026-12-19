@@ -510,7 +510,7 @@ public struct DirectoryView: View {
 
                             Text(item.name)
                                 .font(.system(size: 10, weight: isSelected ? .medium : .regular))
-                                .foregroundColor(isSelected ? .white : .primary)
+                                .foregroundColor(isSelected ? ThemeStore.shared.selectedText : .primary)
                                 .lineLimit(1)
                                 .frame(width: 60)
                                 .padding(.horizontal, 4)

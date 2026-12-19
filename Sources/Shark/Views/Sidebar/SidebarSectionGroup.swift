@@ -46,7 +46,7 @@ struct SidebarSectionGroup<Content: View>: View {
                 .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(isHovered ? 0.05 : 0)))
                 .overlay {
                     if focus == headerID {
-                        RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor, lineWidth: 1.5)
+                        RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeStore.shared.accent, lineWidth: 1.5)
                     }
                 }
             }

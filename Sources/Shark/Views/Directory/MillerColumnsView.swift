@@ -120,7 +120,7 @@ public struct MillerColumnsView: View {
                                 Text(item.name)
                                     .font(.system(size: 12))
                                     .lineLimit(1)
-                                    .foregroundColor(isSelected ? .white : .primary)
+                                    .foregroundColor(isSelected ? ThemeStore.shared.selectedText : .primary)
                                 TagDots(tags: item.tags)
 
                                 Spacer()
@@ -128,7 +128,7 @@ public struct MillerColumnsView: View {
                                 if item.isDirectory {
                                     Image(systemName: "chevron.right")
                                         .font(.system(size: 10, weight: .semibold))
-                                        .foregroundColor(isSelected ? .white.opacity(0.8) : .secondary.opacity(0.6))
+                                        .foregroundColor(isSelected ? ThemeStore.shared.selectedText.opacity(0.8) : .secondary.opacity(0.6))
                                 }
                             }
                             .padding(.horizontal, 8)

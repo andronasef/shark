@@ -48,7 +48,7 @@ struct FavoriteInsertionTarget: View {
             .frame(height: 8)
             .overlay {
                 if isTargeted {
-                    Capsule().fill(Color.accentColor).frame(height: 2)
+                    Capsule().fill(ThemeStore.shared.accent).frame(height: 2)
                         .padding(.horizontal, 10)
                 }
             }
@@ -73,7 +73,7 @@ struct SidebarRowFeedback: ViewModifier {
             .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(isHovered ? 0.045 : 0)))
             .overlay {
                 if isFocused {
-                    RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor, lineWidth: 1.5)
+                    RoundedRectangle(cornerRadius: 6).strokeBorder(ThemeStore.shared.accent, lineWidth: 1.5)
                 }
             }
             .sidebarHover { isHovered = $0 }
