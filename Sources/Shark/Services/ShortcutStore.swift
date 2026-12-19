@@ -10,7 +10,7 @@ enum MenuCommand: String, CaseIterable, Identifiable {
     // Edit
     case undo, redo, cut, copy, paste, selectAll, rename, find, searchThisMac
     // View
-    case commandPalette, asIcons, asList, asColumns, asGallery, togglePathBar, toggleSplit, splitRight, splitDown, closePane, nextPane, toggleTerminal
+    case commandPalette, asIcons, asList, asColumns, asGallery, asDiskUsage, togglePathBar, toggleSplit, splitRight, splitDown, closePane, nextPane, toggleTerminal
     case toggleHiddenFiles, zoomIn, zoomOut, actualSize, useAsDefaults, share, airDrop, saveSmartFolder, customizeToolbar
     // Go
     case back, forward, enclosingFolder, focusAddressBar, goToFolder, home, desktop, documents, downloads
@@ -33,7 +33,7 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         switch self {
         case .newTab, .newFolder, .newFile, .openSelected, .moveToTrash, .print, .closeTab, .closeWindow: .file
         case .undo, .redo, .cut, .copy, .paste, .selectAll, .rename, .find, .searchThisMac: .edit
-        case .commandPalette, .asIcons, .asList, .asColumns, .asGallery, .togglePathBar, .toggleSplit, .splitRight, .splitDown, .closePane, .nextPane, .toggleTerminal,
+        case .commandPalette, .asIcons, .asList, .asColumns, .asGallery, .asDiskUsage, .togglePathBar, .toggleSplit, .splitRight, .splitDown, .closePane, .nextPane, .toggleTerminal,
              .toggleHiddenFiles, .zoomIn, .zoomOut, .actualSize, .useAsDefaults, .share, .airDrop, .saveSmartFolder, .customizeToolbar: .view
         case .back, .forward, .enclosingFolder, .focusAddressBar, .goToFolder, .home, .desktop, .documents, .downloads,
              .applications, .computer, .connectToServer: .go
@@ -69,6 +69,7 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         case .asList: "as List"
         case .asColumns: "as Columns"
         case .asGallery: "as Gallery"
+        case .asDiskUsage: "as Disk Usage"
         case .togglePathBar: "Show Path Bar"
         case .toggleSplit: "Toggle Dual Split View"
         case .splitRight: "Split Right"
@@ -147,6 +148,7 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         case .asList: return KeyboardShortcut("2", modifiers: cmd)
         case .asColumns: return KeyboardShortcut("3", modifiers: cmd)
         case .asGallery: return KeyboardShortcut("4", modifiers: cmd)
+        case .asDiskUsage: return KeyboardShortcut("5", modifiers: cmd)
         case .togglePathBar: return KeyboardShortcut("p", modifiers: optCmd)
         case .toggleSplit: return KeyboardShortcut(.f(3), modifiers: [])
         case .splitRight: return KeyboardShortcut("d", modifiers: cmd)

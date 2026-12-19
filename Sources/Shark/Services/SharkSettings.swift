@@ -61,6 +61,7 @@ public enum DefaultViewModeSetting: String, CaseIterable, Identifiable, Sendable
     case list = "Details (List)"
     case compact = "Columns (Compact)"
     case gallery = "Gallery"
+    case diskUsage = "Disk Usage"
 
     public var id: String { rawValue }
     public var displayName: String { L10n.text(rawValue) }
@@ -71,6 +72,7 @@ public enum DefaultViewModeSetting: String, CaseIterable, Identifiable, Sendable
         case .list: return .details
         case .compact: return .compact
         case .gallery: return .gallery
+        case .diskUsage: return .diskUsage
         }
     }
 

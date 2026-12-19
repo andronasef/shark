@@ -121,6 +121,7 @@ public struct ContentView: View {
                     viewModeButton(.compact, symbol: "rectangle.split.3x1", label: "Columns")
                     Divider().frame(height: 16)
                     viewModeButton(.gallery, symbol: "rectangle.bottomthird.inset.filled", label: "Gallery")
+                    viewModeButton(.diskUsage, symbol: "chart.pie", label: "Disk Usage")
                 }
                 .padding(.horizontal, 3)
                 .frame(height: 28)

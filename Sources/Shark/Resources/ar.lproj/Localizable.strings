@@ -1225,3 +1225,12 @@
 
 "Click a folder's arrow in List" = "انقر سهم المجلد في القائمة";
 "Open it in place, showing its items indented below it; click again to close. → and ← do the same." = "يفتحه في مكانه ويعرض عناصره بإزاحة تحته؛ انقر مرة أخرى للإغلاق. ‏→ و← يفعلان الشيء نفسه.";
+
+"Disk Usage" = "استخدام القرص";
+"as Disk Usage" = "كاستخدام القرص";
+"View as Disk Usage" = "العرض كاستخدام القرص";
+"Items sized by how much space they take" = "العناصر بحجم المساحة التي تشغلها";
+"Measuring %d folders…" = "جارٍ قياس %d من المجلدات…";
+
+"Hover a tile in Disk Usage" = "مرّر فوق مربع في استخدام القرص";
+"Shows its name and size. Bigger tiles take more space." = "يعرض اسمه وحجمه. المربعات الأكبر تشغل مساحة أكبر.";

@@ -1225,3 +1225,12 @@
 
 "Click a folder's arrow in List" = "Click a folder's arrow in List";
 "Open it in place, showing its items indented below it; click again to close. → and ← do the same." = "Open it in place, showing its items indented below it; click again to close. → and ← do the same.";
+
+"Disk Usage" = "Disk Usage";
+"as Disk Usage" = "as Disk Usage";
+"View as Disk Usage" = "View as Disk Usage";
+"Items sized by how much space they take" = "Items sized by how much space they take";
+"Measuring %d folders…" = "Measuring %d folders…";
+
+"Hover a tile in Disk Usage" = "Hover a tile in Disk Usage";
+"Shows its name and size. Bigger tiles take more space." = "Shows its name and size. Bigger tiles take more space.";

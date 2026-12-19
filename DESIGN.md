@@ -116,6 +116,9 @@ Shark uses the macOS San Francisco system font family with tabular figures where
    - Column sorting by Name, Date Modified, Size, Kind, and POSIX Permissions.
    - Optional asynchronous folder size calculation.
    - Folders open in place: a `10` pt semibold secondary chevron in a `14 × 18` pt hit area before the icon turns `90°` when open; each level indents `16` pt. → opens, ← closes or moves to the parent folder's row. Open folders close when the pane leaves the folder or the view.
+5. **Disk Usage View (⌘5)**:
+   - Squarified treemap (`Treemap.layout`) of the folder's items by size, under a `28` pt header with the total (`13` pt semibold) and a small spinner with "Measuring N folders…" (`11` pt secondary) while folders are sized.
+   - Tiles have `3` pt corners, `1` pt gaps, a kind color gradient and a `0.5` pt dark edge; the selected tile gets a `2.5` pt accent border. Name (`11` pt semibold) and size (`10` pt) in white show when a tile is wider than `56` and taller than `30` pt. Tiles move into place over `0.25` s ease-out as sizes arrive.
 3. **Miller Columns View (⌘3)**:
    - Horizontally cascading directory columns with 240pt default column width.
    - Auto-scrolling to trailing column on directory descent.

@@ -1225,3 +1225,12 @@
 
 "Click a folder's arrow in List" = "リストでフォルダの矢印をクリック";
 "Open it in place, showing its items indented below it; click again to close. → and ← do the same." = "その場で開き、中の項目をインデントして下に表示します。もう一度クリックすると閉じます。→ と ← でも同じです。";
+
+"Disk Usage" = "ディスク使用量";
+"as Disk Usage" = "ディスク使用量で表示";
+"View as Disk Usage" = "ディスク使用量で表示";
+"Items sized by how much space they take" = "使用している容量に応じた大きさで表示";
+"Measuring %d folders…" = "%d 個のフォルダを計測中…";
+
+"Hover a tile in Disk Usage" = "ディスク使用量のタイルにポインタを置く";
+"Shows its name and size. Bigger tiles take more space." = "名前とサイズが表示されます。大きいタイルほど容量を使っています。";

@@ -1225,3 +1225,12 @@
 
 "Click a folder's arrow in List" = "Pfeil eines Ordners in der Liste klicken";
 "Open it in place, showing its items indented below it; click again to close. → and ← do the same." = "Öffnet ihn an Ort und Stelle, seine Objekte eingerückt darunter; erneut klicken schließt ihn. → und ← tun dasselbe.";
+
+"Disk Usage" = "Speicherbelegung";
+"as Disk Usage" = "als Speicherbelegung";
+"View as Disk Usage" = "Als Speicherbelegung anzeigen";
+"Items sized by how much space they take" = "Objekte so groß wie der Platz, den sie belegen";
+"Measuring %d folders…" = "%d Ordner werden gemessen …";
+
+"Hover a tile in Disk Usage" = "Auf eine Kachel in der Speicherbelegung zeigen";
+"Shows its name and size. Bigger tiles take more space." = "Zeigt Name und Größe. Größere Kacheln belegen mehr Platz.";

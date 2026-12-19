@@ -653,6 +653,11 @@ struct ExplorerCommands: Commands {
             }
             .shortcut(.asGallery)
 
+            Button { nav.viewMode = .diskUsage } label: {
+                Label("as Disk Usage", systemImage: ViewMode.diskUsage.iconName)
+            }
+            .shortcut(.asDiskUsage)
+
             Divider()
 
             Button(nav.isBottomPathBarVisible ? "Hide Path Bar" : "Show Path Bar") {

@@ -223,6 +223,16 @@ public final class CommandPaletteService {
         ))
 
         items.append(CommandPaletteItem(
+            id: "action-view-disk-usage",
+            title: L10n.text("View as Disk Usage"),
+            subtitle: L10n.text("Items sized by how much space they take"),
+            iconName: "chart.pie",
+            category: .actions,
+            shortcut: shortcuts.label(for: .asDiskUsage),
+            action: { nav.viewMode = .diskUsage }
+        ))
+
+        items.append(CommandPaletteItem(
             id: "action-zoom-in",
             title: L10n.text("Zoom In"),
             subtitle: L10n.text("Increase icon and thumbnail size"),

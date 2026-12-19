@@ -468,6 +468,12 @@ public struct DirectoryView: View {
                 )
             case .gallery:
                 galleryView
+            case .diskUsage:
+                DiskUsageView(
+                    navigationState: navigationState,
+                    onActivate: handleActivate,
+                    contextMenu: contextMenu
+                )
             }
         }
     }

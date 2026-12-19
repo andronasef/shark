@@ -1225,3 +1225,12 @@
 
 "Click a folder's arrow in List" = "Clique na seta de uma pasta na Lista";
 "Open it in place, showing its items indented below it; click again to close. → and ← do the same." = "Abre-a no lugar, com os itens recuados abaixo; clique de novo para fechar. → e ← fazem o mesmo.";
+
+"Disk Usage" = "Uso do disco";
+"as Disk Usage" = "como uso do disco";
+"View as Disk Usage" = "Ver como uso do disco";
+"Items sized by how much space they take" = "Itens do tamanho do espaço que ocupam";
+"Measuring %d folders…" = "Medindo %d pastas…";
+
+"Hover a tile in Disk Usage" = "Passe o ponteiro sobre um bloco em Uso do disco";
+"Shows its name and size. Bigger tiles take more space." = "Mostra o nome e o tamanho. Blocos maiores ocupam mais espaço.";

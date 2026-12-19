@@ -1225,3 +1225,12 @@
 
 "Click a folder's arrow in List" = "在列表中点按文件夹的箭头";
 "Open it in place, showing its items indented below it; click again to close. → and ← do the same." = "就地展开，其中的项目缩进显示在下方；再次点按即可收起。→ 和 ← 效果相同。";
+
+"Disk Usage" = "磁盘用量";
+"as Disk Usage" = "按磁盘用量";
+"View as Disk Usage" = "以磁盘用量显示";
+"Items sized by how much space they take" = "按占用空间大小显示项目";
+"Measuring %d folders…" = "正在计算 %d 个文件夹…";
+
+"Hover a tile in Disk Usage" = "将指针悬停在磁盘用量的方块上";
+"Shows its name and size. Bigger tiles take more space." = "显示其名称和大小。方块越大，占用空间越多。";

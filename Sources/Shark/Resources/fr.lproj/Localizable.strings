@@ -1225,3 +1225,12 @@
 
 "Click a folder's arrow in List" = "Cliquer sur la flèche d’un dossier en Liste";
 "Open it in place, showing its items indented below it; click again to close. → and ← do the same." = "L’ouvre sur place, avec ses éléments en retrait en dessous ; cliquez à nouveau pour le fermer. → et ← font de même.";
+
+"Disk Usage" = "Utilisation du disque";
+"as Disk Usage" = "par utilisation du disque";
+"View as Disk Usage" = "Afficher par utilisation du disque";
+"Items sized by how much space they take" = "Éléments à la taille de l’espace qu’ils occupent";
+"Measuring %d folders…" = "Mesure de %d dossiers…";
+
+"Hover a tile in Disk Usage" = "Survoler une tuile en Utilisation du disque";
+"Shows its name and size. Bigger tiles take more space." = "Affiche son nom et sa taille. Les tuiles plus grandes occupent plus d’espace.";
