@@ -130,6 +130,37 @@ public enum ArchiveBrowser {
         }
     }
 
+    /// Extracts `entries` (all in one folder) to a new private temporary folder right away, for a drag, which
+    /// must hand over real files the moment it starts.
+    ///
+    /// ponytail: blocks the caller while it runs, a beat for everyday files; a file promise would avoid that,
+    /// but Finder would not take ours.
+    public static func extractForDrag(_ entries: [ArchiveEntry], from archive: URL, password: String? = nil) throws -> [URL] {
+        guard let parent = entries.first?.parent else { return [] }
+        let fileManager = FileManager.default
+        let base = fileManager.temporaryDirectory.appendingPathComponent("Shark Archive Items/\(UUID().uuidString)", isDirectory: true)
+        let folder = base.appendingPathComponent("items", isDirectory: true)
+        try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+        let errors = base.appendingPathComponent("errors.txt")
+        fileManager.createFile(atPath: errors.path, contents: nil)
+        let errorHandle = try FileHandle(forWritingTo: errors)
+        defer { try? errorHandle.close() }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/bsdtar")
+        let strip = parent.isEmpty ? [] : ["--strip-components", String(parent.split(separator: "/").count)]
+        process.arguments = ["-xf", archive.path, "-C", folder.path] + strip + passphrase(password) + ["--"] + entries.map(\.path)
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = errorHandle
+        try process.run()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else {
+            throw ArchiveExtractor.error(for: archive, status: process.terminationStatus, errors: errors, password: password)
+        }
+        ArchiveExtractor.carryQuarantine(from: archive, to: folder)
+        return entries.map { folder.appendingPathComponent($0.name) }
+    }
+
     /// Rewrites the archive without `removing` (paths inside it, folders with everything in them) and with
     /// `adding` (files or folders on disk) placed in `folder`. An added name that already exists there replaces it.
     /// The original is swapped for the new archive only once that is complete.

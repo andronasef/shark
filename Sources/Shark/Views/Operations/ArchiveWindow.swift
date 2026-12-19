@@ -2,11 +2,6 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-extension UTType {
-    /// An item dragged out of an archive window, read by Shark's own panes. Other apps take the file promise.
-    static let sharkArchiveEntry = UTType(exportedAs: "org.shark.archive-entry")
-}
-
 extension ArchiveError {
     /// Fixed by asking for (another) password.
     var isPasswordProblem: Bool {
@@ -218,97 +213,20 @@ final class ArchiveModel {
         }
     }
 
-    /// What a drag of `entry` carries: the selection when the entry is part of it, else just the entry.
-    func dragItems(for entry: ArchiveEntry) -> [NSPasteboardWriting] {
+    /// What a drag of `entry` carries: the selection when the entry is part of it, else just the entry, extracted
+    /// to a private temporary folder as plain files, which Finder, Shark's panes and any app take.
+    /// A missing or wrong password asks for it and drops this drag; the next one works.
+    func dragURLs(for entry: ArchiveEntry) -> [URL] {
         let dragged = selection.contains(entry.id) ? selectedRows : [entry]
         if !selection.contains(entry.id) { selection = [entry.id] }
-        return dragged.map { ArchiveEntryPromiseProvider(archive: archive, entry: $0) }
-    }
-
-    /// Extracts one entry into `folder` for a drop, asking for the password if needed.
-    func extractForDrop(_ entry: ArchiveEntry, into folder: URL) async throws -> URL {
-        guard let urls = await run({ [archive] password in try await ArchiveBrowser.extract([entry], from: archive, password: password, into: folder) }),
-              let url = urls.first else { throw CocoaError(.userCancelled) }
-        return url
-    }
-}
-
-/// What `org.shark.archive-entry` carries. No password: Shark finds it in the open archive window.
-struct ArchiveDragPayload: Codable {
-    var archive: String
-    var path: String
-    var isDirectory: Bool
-
-    /// The entry extracted to a private temporary folder, for a drop on one of Shark's panes. Only archives shown in
-    /// an archive window are read, so another app's crafted drag can't make Shark open anything.
-    static func extracted(from data: Data) async throws -> URL {
-        let payload = try JSONDecoder().decode(ArchiveDragPayload.self, from: data)
-        let entry = ArchiveEntry(path: payload.path, isDirectory: payload.isDirectory, size: 0, modified: nil)
-        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("Shark Archive Items/\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
-        return try await MainActor.run {
-            guard let model = ArchiveWindowController.model(for: URL(fileURLWithPath: payload.archive)) else { throw CocoaError(.fileReadNoPermission) }
-            return model
-        }.extractForDrop(entry, into: scratch)
-    }
-}
-
-/// One archive entry on the drag pasteboard: a file promise for Finder and other apps, plus Shark's own type.
-final class ArchiveEntryPromiseProvider: NSFilePromiseProvider {
-    private var payload: Data?
-    /// NSFilePromiseProvider.delegate is weak, so the provider owns its delegate.
-    private var promiseDelegate: ArchiveEntryPromiseDelegate?
-
-    convenience init(archive: URL, entry: ArchiveEntry) {
-        let delegate = ArchiveEntryPromiseDelegate(archive: archive, entry: entry)
-        let type: UTType = entry.isDirectory ? .folder : UTType(filenameExtension: (entry.name as NSString).pathExtension) ?? .data
-        self.init(fileType: type.identifier, delegate: delegate)
-        promiseDelegate = delegate
-        payload = try? JSONEncoder().encode(ArchiveDragPayload(archive: archive.path, path: entry.path, isDirectory: entry.isDirectory))
-    }
-
-    override func writableTypes(for pasteboard: NSPasteboard) -> [NSPasteboard.PasteboardType] {
-        super.writableTypes(for: pasteboard) + [NSPasteboard.PasteboardType(UTType.sharkArchiveEntry.identifier)]
-    }
-
-    override func pasteboardPropertyList(forType type: NSPasteboard.PasteboardType) -> Any? {
-        if type.rawValue == UTType.sharkArchiveEntry.identifier { return payload }
-        return super.pasteboardPropertyList(forType: type)
-    }
-}
-
-final class ArchiveEntryPromiseDelegate: NSObject, NSFilePromiseProviderDelegate, @unchecked Sendable {
-    private let archive: URL
-    private let entry: ArchiveEntry
-    private let queue: OperationQueue = {
-        let queue = OperationQueue()
-        queue.maxConcurrentOperationCount = 1
-        queue.qualityOfService = .userInitiated
-        return queue
-    }()
-
-    init(archive: URL, entry: ArchiveEntry) {
-        self.archive = archive
-        self.entry = entry
-    }
-
-    func filePromiseProvider(_ filePromiseProvider: NSFilePromiseProvider, fileNameForType fileType: String) -> String { entry.name }
-
-    func operationQueue(for filePromiseProvider: NSFilePromiseProvider) -> OperationQueue { queue }
-
-    func filePromiseProvider(_ filePromiseProvider: NSFilePromiseProvider, writePromiseTo url: URL,
-                             completionHandler: @escaping @Sendable (Error?) -> Void) {
-        let archive = archive, entry = entry
-        Task { @MainActor in
-            do {
-                guard let model = ArchiveWindowController.model(for: archive) else { throw CocoaError(.fileReadNoPermission) }
-                let landed = try await model.extractForDrop(entry, into: url.deletingLastPathComponent())
-                if landed.standardizedFileURL != url.standardizedFileURL { try FileManager.default.moveItem(at: landed, to: url) }
-                completionHandler(nil)
-            } catch {
-                completionHandler(error)
-            }
+        do {
+            return try ArchiveBrowser.extractForDrag(dragged, from: archive, password: password)
+        } catch let error as ArchiveError where error.isPasswordProblem {
+            if let entered = ArchivePasswordPrompt.ask(error.localizedDescription) { password = entered }
+        } catch {
+            message = error.localizedDescription
         }
+        return []
     }
 }
 
@@ -344,7 +262,7 @@ private struct ArchiveView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
-                    .pasteboardDragSource { model.dragItems(for: entry) }
+                    .fileURLDragSource { model.dragURLs(for: entry) }
                     .onTapGesture {
                         if clicks.isDoubleClick(on: URL(fileURLWithPath: "/" + entry.id)) {
                             Task { await model.open([entry.id]) }
@@ -388,7 +306,8 @@ private struct ArchiveView: View {
                 if dropTargeted { RoundedRectangle(cornerRadius: 4).stroke(Color.accentColor, lineWidth: 3).padding(2) }
             }
             .dropDestination(for: URL.self) { urls, _ in
-                guard model.canEdit else { return false }
+                // An entry dragged out of this window and dropped back on it is no change.
+                guard model.canEdit, !urls.contains(where: { $0.path.contains("/Shark Archive Items/") }) else { return false }
                 Task { await model.add(urls) }
                 return true
             } isTargeted: { dropTargeted = $0 && model.canEdit }

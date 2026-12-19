@@ -84,16 +84,6 @@
 			<key>UTTypeIdentifier</key>
 			<string>org.shark.remote-item</string>
 		</dict>
-		<dict>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>public.data</string>
-			</array>
-			<key>UTTypeDescription</key>
-			<string>Shark archive item</string>
-			<key>UTTypeIdentifier</key>
-			<string>org.shark.archive-entry</string>
-		</dict>
 	</array>
 </dict>
 </plist>

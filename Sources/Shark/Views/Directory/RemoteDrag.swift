@@ -46,9 +46,6 @@ struct DroppedURL: Transferable {
             return try await accepting(location.url)
         })
 #endif
-        DataRepresentation(importedContentType: .sharkArchiveEntry) { data in
-            DroppedURL(url: try await ArchiveDragPayload.extracted(from: data))
-        }
         // A plain sftp:// link from a browser or chat app gets the same check.
         ProxyRepresentation(exporting: { $0.url }, importing: { try await accepting($0) })
     }

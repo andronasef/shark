@@ -54,6 +54,20 @@ struct ArchiveBrowserTests {
         #expect(twice == [out.appendingPathComponent("a 2.txt")])
     }
 
+    @Test func dragHandsOverJustTheDraggedItemsAsFiles() async throws {
+        let (root, archive) = try makeArchive("d.zip", password: "pw")
+        defer { try? fm.removeItem(at: root) }
+        let entries = try await ArchiveBrowser.list(archive, password: "pw")
+        let deep = try #require(entries.first { $0.path == "photos/deep" })
+        let a = try #require(entries.first { $0.path == "photos/a.txt" })
+        #expect(throws: ArchiveError.needsPassword("d.zip")) { try ArchiveBrowser.extractForDrag([a], from: archive) }
+        let urls = try ArchiveBrowser.extractForDrag([deep, a], from: archive, password: "pw")
+        defer { urls.forEach { try? fm.removeItem(at: $0.deletingLastPathComponent().deletingLastPathComponent()) } }
+        #expect(urls.map(\.lastPathComponent) == ["deep", "a.txt"])
+        #expect(try String(contentsOf: urls[0].appendingPathComponent("b.txt"), encoding: .utf8) == "b")
+        #expect(try fm.contentsOfDirectory(atPath: urls[0].deletingLastPathComponent().path).sorted() == ["a.txt", "deep"])
+    }
+
     @Test(arguments: ["e.zip", "e.7z", "e.tar.gz", "e.tar.xz"])
     func rewriteRemovesAndAdds(_ name: String) async throws {
         let (root, archive) = try makeArchive(name)
