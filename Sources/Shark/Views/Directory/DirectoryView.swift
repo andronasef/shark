@@ -602,6 +602,12 @@ public struct DirectoryView: View {
     }
 
     #if Sparkle
+    /// Add to Sidebar: saves a server folder as a Servers row.
+    private func addServerFolderToSidebar(_ url: URL) {
+        guard let location = SFTPLocation(url: url) else { return }
+        SavedServers.shared.remember(location.server, path: location.path)
+    }
+
     private func openRemoteFile(_ item: FileItem) {
         guard let location = SFTPLocation(url: item.url) else { return }
         Task {
@@ -638,6 +644,9 @@ public struct DirectoryView: View {
         }
         if !isMultiple && item.isNavigableDirectory {
             Button(L10n.text("Open in New Tab"), systemImage: "plus.rectangle.on.rectangle") { workspace?.newTab(url: item.url) }
+            #if Sparkle
+            Button(L10n.text("Add to Sidebar"), systemImage: "sidebar.left") { addServerFolderToSidebar(item.url) }
+            #endif
         }
         Button(L10n.text("Quick Look"), systemImage: "eye") { QuickLookCoordinator.shared.toggleQuickLook(for: urls) }
         Divider()
@@ -1038,6 +1047,11 @@ public struct DirectoryView: View {
         Button(L10n.text("Reload"), systemImage: "arrow.clockwise") {
             Task { await navigationState.reloadCurrentDirectory() }
         }
+        #if Sparkle
+        if remote {
+            Button(L10n.text("Add to Sidebar"), systemImage: "sidebar.left") { addServerFolderToSidebar(navigationState.currentURL) }
+        }
+        #endif
         Button(navigationState.showHiddenFiles ? L10n.text("Hide Hidden Files") : L10n.text("Show Hidden Files"),
                systemImage: navigationState.showHiddenFiles ? "eye.slash" : "eye") {
             navigationState.showHiddenFiles.toggle()

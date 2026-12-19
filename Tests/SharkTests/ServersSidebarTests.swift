@@ -8,25 +8,47 @@ final class ServersSidebarTests: XCTestCase {
     private let db = SFTPServer(user: nil, host: "db", port: nil)
 
     func testLabelsAddTheUserOnlyWhenAHostIsShared() {
-        XCTAssertEqual(ServerRowLabel.labels(for: [a, b, db]), ["a@web", "b@web", "db"])
-        XCTAssertEqual(ServerRowLabel.labels(for: [db]), ["db"])
+        func entries(_ servers: [SFTPServer]) -> [SavedServer] { servers.map { SavedServer(server: $0, path: "/srv") } }
+        XCTAssertEqual(ServerRowLabel.labels(for: entries([a, b, db])), ["a@web", "b@web", "db"])
+        XCTAssertEqual(ServerRowLabel.labels(for: entries([db])), ["db"])
+    }
+
+    func testAServerWithSeveralFoldersNamesEachFolder() {
+        let entries = [SavedServer(server: db, path: "/var/www"), SavedServer(server: db, path: ""),
+                       SavedServer(server: db, path: "/")]
+        XCTAssertEqual(ServerRowLabel.labels(for: entries), ["www — db", "db", "/ — db"])
+    }
+
+    func testEachFolderHasItsOwnRowID() {
+        let www = SavedServer(server: a, path: "/var/www")
+        XCTAssertNotEqual(ServerRowLabel.rowID(www), ServerRowLabel.rowID(SavedServer(server: a, path: "/srv")))
+        XCTAssertEqual(ServerRowLabel.rowID(SavedServer(server: a, path: "/srv")),
+                       ServerRowLabel.rowID(SavedServer(server: a, path: "/srv/")))
+    }
+
+    func testInsideMeansThisFolderOrBelowAndHomeMeansAnywhere() {
+        let deeper = SFTPLocation(server: a, path: "/srv/www/x").url
+        XCTAssertTrue(ServerRowLabel.isInside(server: a, savedPath: "/srv", paneURL: deeper))
+        XCTAssertTrue(ServerRowLabel.isInside(server: a, savedPath: "/srv/www", paneURL: deeper))
+        XCTAssertFalse(ServerRowLabel.isInside(server: a, savedPath: "/other", paneURL: deeper))
+        XCTAssertTrue(ServerRowLabel.isInside(server: a, savedPath: "", paneURL: deeper))
     }
 
     func testSelectionIsExactAndInsideIsAnywhereOnTheServer() {
         let at = SFTPLocation(server: a, path: "/srv").url
         XCTAssertTrue(ServerRowLabel.isSelected(server: a, savedPath: "/srv", paneURL: at))
-        XCTAssertTrue(ServerRowLabel.isInside(server: a, paneURL: at))
+        XCTAssertTrue(ServerRowLabel.isInside(server: a, savedPath: "/srv", paneURL: at))
 
         let deeper = SFTPLocation(server: a, path: "/srv/www").url
         XCTAssertFalse(ServerRowLabel.isSelected(server: a, savedPath: "/srv", paneURL: deeper))
-        XCTAssertTrue(ServerRowLabel.isInside(server: a, paneURL: deeper))
+        XCTAssertTrue(ServerRowLabel.isInside(server: a, savedPath: "/srv", paneURL: deeper))
 
         // Another server on the same host, and a Mac folder, are neither.
         XCTAssertFalse(ServerRowLabel.isSelected(server: b, savedPath: "/srv", paneURL: at))
-        XCTAssertFalse(ServerRowLabel.isInside(server: b, paneURL: at))
+        XCTAssertFalse(ServerRowLabel.isInside(server: b, savedPath: "/srv", paneURL: at))
         let local = URL(fileURLWithPath: "/srv")
         XCTAssertFalse(ServerRowLabel.isSelected(server: a, savedPath: "/srv", paneURL: local))
-        XCTAssertFalse(ServerRowLabel.isInside(server: a, paneURL: local))
+        XCTAssertFalse(ServerRowLabel.isInside(server: a, savedPath: "/srv", paneURL: local))
     }
 
     func testTheTrailingSlotFollowsTheConnectionState() {
@@ -65,12 +87,35 @@ final class ServersSidebarTests: XCTestCase {
         try keychain.save("pp", account: passphrase)
         try keychain.save("other", account: other)
 
-        ServerRowLabel.forget(a, saved: saved, keychain: keychain)
+        ServerRowLabel.forget(SavedServer(server: a, path: "/srv"), saved: saved, keychain: keychain)
 
         XCTAssertEqual(saved.servers.map(\.server), [kept])
         XCTAssertNil(keychain.secret(account: password))
         XCTAssertNil(keychain.secret(account: passphrase))
         XCTAssertEqual(keychain.secret(account: other), "other")
+    }
+
+    /// The server's secrets go with its last row, not before.
+    @MainActor
+    func testSecretsStayUntilTheServersLastRowIsRemoved() throws {
+        let keychain = KeychainStore(service: "Shark SFTP unit test \(UUID().uuidString)")
+        let suite = "sk-servers-test-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let saved = SavedServers(defaults: defaults)
+        saved.remember(a, path: "/srv")
+        saved.remember(a, path: "/var/www")
+        let password = AskpassAccount.password(server: a.askpassLabel)
+        defer { keychain.delete(account: password) }
+        try keychain.save("pw", account: password)
+
+        ServerRowLabel.forget(SavedServer(server: a, path: "/srv"), saved: saved, keychain: keychain)
+        XCTAssertEqual(saved.servers.map(\.path), ["/var/www"])
+        XCTAssertEqual(keychain.secret(account: password), "pw")
+
+        ServerRowLabel.forget(SavedServer(server: a, path: "/var/www"), saved: saved, keychain: keychain)
+        XCTAssertTrue(saved.servers.isEmpty)
+        XCTAssertNil(keychain.secret(account: password))
     }
 }
 #endif

@@ -547,7 +547,7 @@ public struct PlacesSidebarView: View {
         let servers = SavedServers.shared.servers
         if !servers.isEmpty {
             order.append("Servers:header")
-            if expanded("Servers") { order += servers.map { ServerRowLabel.rowID($0.server) } }
+            if expanded("Servers") { order += servers.map { ServerRowLabel.rowID($0) } }
         }
         #endif
         order.append("Tags:header")

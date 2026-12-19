@@ -29,6 +29,8 @@ actor SFTPService {
     private(set) var extraOptions: [String] = []
     private var controlDirectory: String?
     private var connecting: [SFTPServer: Task<Void, Error>] = [:]
+    /// Servers whose master this service started (or found alive in its own control folder).
+    private var masters: Set<SFTPServer> = []
 
     /// Answers ssh's prompts. Without one the master runs in BatchMode, so ssh never reaches for a terminal.
     private(set) var askpassHandler: (any AskpassHandling)?
@@ -106,15 +108,22 @@ actor SFTPService {
         try await attempt.value
     }
 
-    private func connect(_ server: SFTPServer) async throws {
-        let path = try controlPath(for: server)
-        if await isAlive(server) { return }
-        var args = ["-fNM", "-o", "ControlPath=\(path)", "-o", "ControlPersist=10m", "-o", "ConnectTimeout=15",
+    /// The master's ssh arguments. It idles for an hour, so leaving a server and coming back needs no new
+    /// sign-in; quit and Disconnect still close it at once.
+    static func masterArguments(server: SFTPServer, controlPath: String, extraOptions: [String]) -> [String] {
+        var args = ["-fNM", "-o", "ControlPath=\(controlPath)", "-o", "ControlPersist=1h", "-o", "ConnectTimeout=15",
                     "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3",
                     "-o", "StrictHostKeyChecking=ask"]
         args += extraOptions
         if let port = server.port { args += ["-p", String(port)] }
         args += ["--", server.destination]
+        return args
+    }
+
+    private func connect(_ server: SFTPServer) async throws {
+        let path = try controlPath(for: server)
+        if await isAlive(server) { masters.insert(server); return }
+        var args = Self.masterArguments(server: server, controlPath: path, extraOptions: extraOptions)
 
         // These variables belong to this one ssh child, never to Shark's own environment.
         var environment: [String: String]?
@@ -152,6 +161,7 @@ actor SFTPService {
             }
             throw SFTPError.connectFailed(status: status, stderr: output.read())
         }
+        masters.insert(server)
     }
 
     /// The token dies with its attempt, and the handler hears how it ended.
@@ -173,6 +183,13 @@ actor SFTPService {
         guard let path = try? controlPath(for: server) else { return }
         let args = ["-O", "exit", "-o", "ControlPath=\(path)"] + extraOptions + ["--", server.destination]
         _ = try? await ProcessRunner.run("/usr/bin/ssh", args, standardOutput: .nullDevice, standardError: .nullDevice)
+        masters.remove(server)
+    }
+
+    /// Quit closes every master this process started, whichever path started it (a pane, or a batch on its
+    /// own), so no authenticated connection outlives Shark by the persist hour.
+    func disconnectAll() async {
+        for server in masters { await disconnect(server) }
     }
 
     // MARK: Batches

@@ -64,7 +64,7 @@ final class SFTPConnections {
     /// and removes the control and askpass sockets, so no authenticated connection outlives Shark.
     func shutDown() async {
         await SFTPTransfers.shared.cancelAll()
-        for server in states.keys { await SFTPService.shared.disconnect(server) }
+        await SFTPService.shared.disconnectAll()
         await SFTPService.shared.removeControlDirectory()
     }
 

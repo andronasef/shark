@@ -297,4 +297,26 @@ final class WorkspaceStateTests: XCTestCase {
         XCTAssertNotEqual(workspace.activeTabID, originalID, "Locked tab must route to new foreground tab")
         XCTAssertEqual(workspace.activeNavigationState.currentURL.path, music.path)
     }
+
+    #if Sparkle
+    /// Connect to Server fills the active pane of a split tab, and opens a new tab otherwise.
+    func testOpenServerUsesTheActivePaneWhenSplit() throws {
+        let server = SFTPServer(user: "u", host: "split.invalid", port: nil)
+
+        workspace.toggleSplit()
+        workspace.toggleActivePane()
+        let primaryBefore = workspace.activeTab.primaryPane.currentURL
+        workspace.openServer(server, path: "/srv")
+        XCTAssertEqual(workspace.tabs.count, 1)
+        XCTAssertEqual(SFTPLocation(url: workspace.activeTab.secondaryPane.currentURL),
+                       SFTPLocation(server: server, path: "/srv"))
+        XCTAssertEqual(workspace.activeTab.primaryPane.currentURL, primaryBefore)
+
+        workspace.toggleSplit()
+        workspace.openServer(server, path: nil)
+        XCTAssertEqual(workspace.tabs.count, 2)
+        XCTAssertEqual(workspace.activeTabID, workspace.tabs.last?.id)
+        XCTAssertEqual(SFTPLocation(url: workspace.activeNavigationState.currentURL), SFTPLocation(server: server, path: ""))
+    }
+    #endif
 }

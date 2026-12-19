@@ -145,9 +145,15 @@ public final class WorkspaceState {
     }
 
     #if Sparkle
-    /// Opens a server folder in a new selected tab. No path means the user's home folder on the server.
+    /// Opens a server folder in a new selected tab, or in the active pane when the tab is split. No path means
+    /// the user's home folder on the server.
     func openServer(_ server: SFTPServer, path: String?) {
-        newTab(url: SFTPLocation(server: server, path: path ?? "").url)
+        let url = SFTPLocation(server: server, path: path ?? "").url
+        if activeTab.isSplit {
+            open(url, from: activeNavigationState, newTab: false)
+        } else {
+            newTab(url: url)
+        }
     }
     #endif
 

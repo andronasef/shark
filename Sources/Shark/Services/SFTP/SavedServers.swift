@@ -2,17 +2,18 @@
 import Foundation
 import Observation
 
-/// A server the user connected to, and the folder they asked for (empty = home). Never a credential.
+/// A server folder the user connected to (empty path = home). One entry per server folder. Never a credential.
 struct SavedServer: Codable, Hashable, Identifiable {
     var server: SFTPServer
     var path: String
-    var id: SFTPServer { server }
+    var id: SFTPLocation { SFTPLocation(server: server, path: path) }
 
     /// What the Connect to Server field shows for this entry.
     var address: String { SFTPLocation(server: server, path: path).url.absoluteString }
 }
 
-/// Servers remembered by Connect to Server, newest first. Only Remove deletes one.
+/// Server folders remembered by Connect to Server and Add to Sidebar: one row per folder, newest first.
+/// Only Remove deletes one.
 @MainActor @Observable
 final class SavedServers {
     static let shared = SavedServers()
@@ -27,13 +28,14 @@ final class SavedServers {
     }
 
     func remember(_ server: SFTPServer, path: String) {
-        servers.removeAll { $0.server == server }
-        servers.insert(SavedServer(server: server, path: path), at: 0)
+        let location = SFTPLocation(server: server, path: path)
+        servers.removeAll { $0.id == location }
+        servers.insert(SavedServer(server: server, path: location.path), at: 0)
         save()
     }
 
-    func remove(_ server: SFTPServer) {
-        servers.removeAll { $0.server == server }
+    func remove(_ entry: SavedServer) {
+        servers.removeAll { $0.id == entry.id }
         save()
     }
 

@@ -4,16 +4,24 @@ import AppKit
 
 /// The pure rules behind a server row: its name and whether the active pane is on it.
 enum ServerRowLabel {
-    /// The alias or host; `user@host` for every server whose host another saved server shares.
-    static func labels(for servers: [SFTPServer]) -> [String] {
+    /// The alias or host; `user@host` for every server whose host another saved server shares. A server with
+    /// several saved folders names each one `folder — host`; its home row keeps just the host.
+    static func labels(for entries: [SavedServer]) -> [String] {
         var count: [String: Int] = [:]
-        for server in servers { count[server.host, default: 0] += 1 }
-        return servers.map { count[$0.host, default: 0] > 1 ? $0.destination : $0.displayName }
+        for server in Set(entries.map(\.server)) { count[server.host, default: 0] += 1 }
+        return entries.map { entry in
+            let base = count[entry.server.host, default: 0] > 1 ? entry.server.destination : entry.server.displayName
+            let path = entry.id.path
+            guard !path.isEmpty, entries.filter({ $0.server == entry.server }).count > 1 else { return base }
+            return L10n.format("%@ — %@", (path as NSString).lastPathComponent.isEmpty ? "/" : (path as NSString).lastPathComponent, base)
+        }
     }
 
-    /// The pane is on this server, at any folder.
-    static func isInside(server: SFTPServer, paneURL: URL) -> Bool {
-        SFTPLocation(url: paneURL)?.server == server
+    /// The pane is in this row's folder or below it (anywhere on the server for the home row).
+    static func isInside(server: SFTPServer, savedPath: String, paneURL: URL) -> Bool {
+        guard let pane = SFTPLocation(url: paneURL), pane.server == server else { return false }
+        let saved = SFTPLocation(server: server, path: savedPath)
+        return saved.path.isEmpty || pane.ancestors.contains(saved)
     }
 
     /// The pane is exactly at the folder the server opens on.
@@ -22,7 +30,9 @@ enum ServerRowLabel {
         return pane.path == SFTPLocation(server: server, path: savedPath).path
     }
 
-    static func rowID(_ server: SFTPServer) -> String { "Servers:\(server.destination):\(server.effectivePort)" }
+    static func rowID(_ entry: SavedServer) -> String {
+        "Servers:\(entry.server.destination):\(entry.server.effectivePort):\(entry.id.path)"
+    }
 
     /// What the fixed trailing slot of a row shows for a connection state.
     enum Slot: Equatable {
@@ -45,11 +55,12 @@ enum ServerRowLabel {
         if case .disconnected = state { true } else { false }
     }
 
-    /// Remove from Servers: the entry, and the password and key passphrases saved for it. Nothing on the server or disk is touched.
+    /// Remove from Servers: the row, and the password and key passphrases saved for its server once that server
+    /// has no other row. Nothing on the server or disk is touched.
     @MainActor
-    static func forget(_ server: SFTPServer, saved: SavedServers = .shared, keychain: KeychainStore = .shared) {
-        saved.remove(server)
-        keychain.deleteAll(for: server)
+    static func forget(_ entry: SavedServer, saved: SavedServers = .shared, keychain: KeychainStore = .shared) {
+        saved.remove(entry)
+        if !saved.servers.contains(where: { $0.server == entry.server }) { keychain.deleteAll(for: entry.server) }
     }
 }
 
@@ -62,7 +73,7 @@ struct ServersSidebarSection: View {
     var body: some View {
         let saved = SavedServers.shared.servers
         if !saved.isEmpty {
-            let labels = ServerRowLabel.labels(for: saved.map(\.server))
+            let labels = ServerRowLabel.labels(for: saved)
             SidebarSectionGroup("Servers", focus: $focus) {
                 ForEach(Array(saved.enumerated()), id: \.element.id) { index, entry in
                     ServerRow(entry: entry, label: labels[index], navigationState: navigationState,
@@ -83,13 +94,13 @@ private struct ServerRow: View {
     @State private var isHovered = false
     @State private var ejectHovered = false
 
-    private var rowID: String { ServerRowLabel.rowID(entry.server) }
+    private var rowID: String { ServerRowLabel.rowID(entry) }
     private var location: SFTPLocation { SFTPLocation(server: entry.server, path: entry.path) }
 
     var body: some View {
         let paneURL = navigationState.currentURL
         let isSelected = ServerRowLabel.isSelected(server: entry.server, savedPath: entry.path, paneURL: paneURL)
-        let isInside = !isSelected && ServerRowLabel.isInside(server: entry.server, paneURL: paneURL)
+        let isInside = !isSelected && ServerRowLabel.isInside(server: entry.server, savedPath: entry.path, paneURL: paneURL)
         let state = SFTPConnections.shared.state(for: entry.server)
         let tint: HierarchicalShapeStyle = ServerRowLabel.isDimmed(state) ? .secondary : .primary
 
@@ -153,7 +164,7 @@ private struct ServerRow: View {
                 Button(L10n.text("Disconnect"), systemImage: "eject") { disconnect() }
             }
             Divider()
-            Button(L10n.text("Remove from Servers"), systemImage: "minus.circle") { ServerRowLabel.forget(entry.server) }
+            Button(L10n.text("Remove from Servers"), systemImage: "minus.circle") { ServerRowLabel.forget(entry) }
         }
     }
 

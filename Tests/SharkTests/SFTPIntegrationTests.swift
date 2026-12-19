@@ -494,6 +494,18 @@ final class SFTPIntegrationTests: XCTestCase {
         XCTAssertTrue(revived)
     }
 
+    /// A master a batch started on its own is still closed by quit.
+    func testDisconnectAllClosesAMasterNoPaneStarted() async throws {
+        let dir = try makeDir("disconnect-all")
+        let service = SFTPService.shared
+        _ = try await service.list(location(dir.path).url, showHidden: true)
+        let alive = await service.isAlive(fixture.server)
+        XCTAssertTrue(alive)
+        await service.disconnectAll()
+        let dead = await service.isAlive(fixture.server)
+        XCTAssertFalse(dead)
+    }
+
     func testOneMasterPerServerUnderConcurrentCalls() async throws {
         let dir = try makeDir("concurrent")
         try "x".write(to: dir.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)

@@ -22,7 +22,7 @@ struct ConnectToServerView: View {
     private struct Row: Identifiable {
         enum Kind {
             #if Sparkle
-            case saved(SFTPServer)
+            case saved(SavedServer)
             #endif
             case mount(String), alias
         }
@@ -38,7 +38,7 @@ struct ConnectToServerView: View {
         #if Sparkle
         rows += saved.servers.map {
             Row(id: "saved:" + $0.address, title: $0.address.replacingOccurrences(of: "sftp://", with: ""),
-                fill: $0.address, symbol: "server.rack", kind: .saved($0.server))
+                fill: $0.address, symbol: "server.rack", kind: .saved($0))
         }
         #endif
         rows += recents.map {
@@ -146,8 +146,8 @@ struct ConnectToServerView: View {
     private func remove(_ row: Row) {
         switch row.kind {
         #if Sparkle
-        case .saved(let server):
-            ServerRowLabel.forget(server, saved: saved)
+        case .saved(let entry):
+            ServerRowLabel.forget(entry, saved: saved)
         #endif
         case .mount(let text):
             RecentServers.remove(text)

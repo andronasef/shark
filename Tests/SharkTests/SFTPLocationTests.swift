@@ -105,6 +105,17 @@ final class SFTPLocationTests: XCTestCase {
         XCTAssertNil(SFTPLocation(url: URL(string: "https://u@h/x")!))
     }
 
+    /// The master idles for an hour, once, and the rest of the argv is unchanged in shape.
+    func testMasterArgumentsKeepTheConnectionForAnHour() throws {
+        let server = SFTPServer(user: "u", host: "h", port: 2222)
+        let args = SFTPService.masterArguments(server: server, controlPath: "/tmp/x", extraOptions: [])
+        let index = try XCTUnwrap(args.firstIndex(of: "ControlPersist=1h"))
+        XCTAssertEqual(args[index - 1], "-o")
+        XCTAssertEqual(args.filter { $0.hasPrefix("ControlPersist=") }.count, 1)
+        XCTAssertEqual(args[try XCTUnwrap(args.firstIndex(of: "-p")) + 1], "2222")
+        XCTAssertEqual(Array(args.suffix(2)), ["--", "u@h"])
+    }
+
     func testControlPathStaysWithinTheSocketLimit() {
         let server = SFTPServer(user: String(repeating: "u", count: 60), host: String(repeating: "h", count: 200), port: 65535)
         let path = SFTPControlPath.path(for: server, in: SFTPControlPath.userTempDirectory() + "/sk-abc123")
