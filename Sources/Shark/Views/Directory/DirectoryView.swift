@@ -49,6 +49,7 @@ public struct DirectoryView: View {
 
             DirectoryStatusBar(navigationState: navigationState, diskSpaceSummary: diskSpaceSummary)
         }
+        .themedContent()
         .task(id: navigationState.currentURL) {
             let url = navigationState.currentURL
             await navigationState.reloadCurrentDirectory()
@@ -517,7 +518,7 @@ public struct DirectoryView: View {
                                 .overlay(alignment: .bottom) { TagDots(tags: item.tags).offset(y: 7) }
                                 .background(
                                     RoundedRectangle(cornerRadius: 3)
-                                        .fill(isSelected ? Color.accentColor : Color.clear)
+                                        .fill(isSelected ? ThemeStore.shared.selection : Color.clear)
                                 )
                         }
                         .contentShape(Rectangle())
@@ -1272,7 +1273,7 @@ private struct DirectoryStatusBar: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .liquidGlassBackground(material: .headerView)
+        .themedBar()
         .overlay(Divider(), alignment: .top)
     }
 }

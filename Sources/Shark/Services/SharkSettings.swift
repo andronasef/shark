@@ -108,8 +108,10 @@ public final class SharkSettings: ObservableObject {
         AppAppearance(rawValue: appAppearance) ?? .system
     }
 
+    /// A theme sets light or dark itself; the System theme follows this setting.
     public func applyAppearance() {
-        NSApp?.appearance = selectedAppearance.nsAppearance
+        NSApp?.appearance = ThemeStore.shared.theme.map { NSAppearance(named: $0.isDark ? .darkAqua : .aqua) }
+            ?? selectedAppearance.nsAppearance
     }
 
     private init() {}

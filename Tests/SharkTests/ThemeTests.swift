@@ -1,0 +1,70 @@
+import Foundation
+import SwiftUI
+import Testing
+@testable import Shark
+
+@MainActor
+struct ThemeTests {
+    private func makeStore() -> (ThemeStore, URL, UserDefaults) {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("themes-\(UUID().uuidString).json")
+        let suite = "ThemeTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        return (ThemeStore(fileURL: file, defaults: defaults), file, defaults)
+    }
+
+    @Test func hexRoundTripsAndRejectsJunk() {
+        #expect(Color(hex: "#BD93F9").hexString == "#BD93F9")
+        #expect(Color.hexValid("#00ff7A"))
+        #expect(!Color.hexValid("#12345"))
+        #expect(!Color.hexValid("purple"))
+    }
+
+    @Test func builtInsHaveUniqueIDsAndValidColors() {
+        let ids = SharkTheme.builtIns.map(\.id)
+        #expect(Set(ids).count == ids.count)
+        for theme in SharkTheme.builtIns {
+            for hex in [theme.accent, theme.sidebarTop, theme.sidebarBottom, theme.content, theme.chrome,
+                        theme.paneHeader, theme.selection, theme.text, theme.secondaryText, theme.separator] {
+                #expect(Color.hexValid(hex), "\(theme.name) \(hex)")
+            }
+        }
+    }
+
+    @Test func aPartialOrBrokenFileFallsBackPerField() throws {
+        let json = ##"{"name":"Mine","isDark":false,"accent":"#FF0000","content":"nope","translucency":5}"##
+        let theme = try JSONDecoder().decode(SharkTheme.self, from: Data(json.utf8))
+        #expect(theme.name == "Mine" && !theme.isDark && theme.accent == "#FF0000")
+        #expect(theme.content == SharkTheme.midnight.content)
+        #expect(theme.translucency == 1)
+    }
+
+    @Test func customThemesSaveExportImportAndDelete() throws {
+        let (store, file, _) = makeStore()
+        defer { try? FileManager.default.removeItem(at: file) }
+        var mine = SharkTheme.dracula
+        mine.id = "mine"
+        mine.name = "Mine"
+        store.save(mine)
+        store.themeID = "mine"
+        #expect(store.theme?.name == "Mine")
+        #expect(ThemeStore(fileURL: file, defaults: UserDefaults(suiteName: UUID().uuidString)!).custom.map(\.id) == ["mine"])
+
+        let exported = file.deletingLastPathComponent().appendingPathComponent("\(UUID().uuidString).sharktheme")
+        defer { try? FileManager.default.removeItem(at: exported) }
+        try store.export(mine, to: exported)
+        let imported = try store.importTheme(from: exported)
+        #expect(imported.id != "mine" && imported.name == "Mine" && store.custom.count == 2)
+
+        store.delete(mine)
+        #expect(store.themeID == ThemeStore.systemID && store.theme == nil)
+    }
+
+    @Test func seeThroughSettingOverridesOnlySeeThroughThemes() {
+        let (store, _, _) = makeStore()
+        store.translucency = 0.3
+        store.themeID = SharkTheme.seeThrough.id
+        #expect(store.theme?.translucency == 0.3)
+        store.themeID = SharkTheme.nord.id
+        #expect(store.theme?.translucency == nil)
+    }
+}

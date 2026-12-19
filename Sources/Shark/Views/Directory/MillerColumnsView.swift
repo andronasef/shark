@@ -39,7 +39,7 @@ public struct MillerColumnsView: View {
                     }
                 }
             }
-            .background(Color(NSColor.controlBackgroundColor))
+            .background(ThemeStore.shared.theme?.contentColor ?? Color(NSColor.controlBackgroundColor))
             .onChange(of: coordinator.columns.count) { _, newCount in
                 withAnimation(.easeOut(duration: 0.2)) {
                     if coordinator.previewItem != nil {
@@ -137,7 +137,7 @@ public struct MillerColumnsView: View {
                                 RoundedRectangle(cornerRadius: 4)
                                     .fill(
                                         isSelected
-                                            ? (isActiveColumn ? Color.accentColor : Color.secondary.opacity(0.3))
+                                            ? (isActiveColumn ? ThemeStore.shared.selection : Color.secondary.opacity(0.3))
                                             : Color.clear
                                     )
                             )
@@ -243,7 +243,7 @@ public struct MillerColumnsView: View {
             .padding(.bottom, 24)
         }
         .frame(width: 280)
-        .background(Color(NSColor.windowBackgroundColor).opacity(0.5))
+        .background(ThemeStore.shared.theme?.paneHeaderColor ?? Color(NSColor.windowBackgroundColor).opacity(0.5))
     }
 
     /// A server item shows its folder on the server, not the sftp URL's path.

@@ -155,6 +155,7 @@ public struct DetailsTableView: View {
             }
         }
         .onTableMarginDoubleClick { navigationState.goUp() }
+        .scrollContentBackground(ThemeStore.shared.theme == nil ? .automatic : .hidden)
         .overlay(TableScrollSynchronizer(index: navigationState.scrollToURL.flatMap(navigationState.visibleIndex(of:)), groups: navigationState.itemGroups))
     }
 

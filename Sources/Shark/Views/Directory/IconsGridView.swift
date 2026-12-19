@@ -413,7 +413,7 @@ struct IconGridItemView: View {
                 .padding(.vertical, 2)
                 .background(
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(isSelected ? Color.accentColor : Color.clear)
+                        .fill(isSelected ? ThemeStore.shared.selection : Color.clear)
                 )
                 .opacity(isRenaming ? 0 : 1)
                 .overlay(alignment: .bottom) { TagDots(tags: item.tags).offset(y: 8) }

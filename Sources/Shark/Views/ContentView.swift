@@ -325,6 +325,7 @@ public struct ContentView: View {
             .background(ToolbarLayoutObserver(layout: toolbarLayout))
         }
         .environment(workspaceState)
+        .themedWindow()
         .background(FileServicesInstaller(selection: { workspaceState.activeNavigationState.selectedItems.map(\.url) }))
         .onChange(of: workspaceState.isTerminalVisible) { _, visible in
             TelemetryService.shared.logTerminalToggled(isVisible: visible)

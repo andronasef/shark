@@ -13,6 +13,10 @@ struct FinderGlassModifier: ViewModifier {
     func body(content: Content) -> some View {
         if !enabled {
             content
+        } else if let theme = ThemeStore.shared.theme {
+            content
+                .background(isSelected ? theme.accentColor.opacity(0.35) : theme.chromeColor, in: Capsule())
+                .overlay(Capsule().strokeBorder(theme.separatorColor, lineWidth: 0.75))
         } else if !translucency || reduceTransparency || contrast == .increased {
             content
                 .background(Color(nsColor: isSelected ? .selectedControlColor : .controlBackgroundColor), in: Capsule())

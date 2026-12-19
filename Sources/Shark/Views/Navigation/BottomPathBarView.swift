@@ -23,7 +23,7 @@ public struct BottomPathBarView: View {
             } else {
                 pathContent
                     .frame(height: 22)
-                    .liquidGlassBackground(material: .headerView)
+                    .themedBar()
                     .overlay(Divider(), alignment: .top)
             }
         }

@@ -247,9 +247,19 @@ public struct PlacesSidebarView: View {
         .enableInjection()
     }
 
+    @ViewBuilder
     private var sidebarBackdrop: some View {
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-        return shape
+        if let theme = ThemeStore.shared.theme {
+            shape.fill(theme.sidebarGradient)
+                .overlay { shape.strokeBorder(theme.separatorColor, lineWidth: 0.75) }
+        } else {
+            systemSidebarBackdrop(shape)
+        }
+    }
+
+    private func systemSidebarBackdrop(_ shape: RoundedRectangle) -> some View {
+        shape
             .fill(reduceTransparency ? AnyShapeStyle(Color(nsColor: .windowBackgroundColor)) : AnyShapeStyle(.ultraThinMaterial))
             .overlay {
                 if colorScheme == .dark {
@@ -465,7 +475,7 @@ public struct PlacesSidebarView: View {
         .onKeyPress(.space) { activate(); return .handled }
         .onKeyPress(.return) { activate(); return .handled }
         .padding(.horizontal, 10)
-        .background(selected ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .background(selected ? ThemeStore.shared.accent.opacity(0.22) : .clear, in: RoundedRectangle(cornerRadius: 8))
         .modifier(SidebarRowFeedback(isFocused: sidebarFocus == rowID))
         .contextMenu {
             Button(L10n.text("Rename…"), systemImage: "pencil") {
@@ -499,7 +509,7 @@ public struct PlacesSidebarView: View {
         .onKeyPress(.space) { activate(); return .handled }
         .onKeyPress(.return) { activate(); return .handled }
         .padding(.horizontal, 10)
-        .background(selected ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .background(selected ? ThemeStore.shared.accent.opacity(0.22) : .clear, in: RoundedRectangle(cornerRadius: 8))
         .modifier(SidebarRowFeedback(isFocused: sidebarFocus == rowID))
         .accessibilityLabel(L10n.format("Files tagged %@", tag.displayName))
         .contextMenu { TagEditMenu(tag: tag) }
