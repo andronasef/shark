@@ -97,6 +97,23 @@ final class ArchiveModel {
 
     var rows: [ArchiveEntry] { ArchiveBrowser.children(of: folder, in: entries) }
     var selectedRows: [ArchiveEntry] { rows.filter { selection.contains($0.id) } }
+    private var anchor: String?
+
+    /// Click selection for the Name cell, which takes clicks itself so the table's drag-select can't swallow a drag out.
+    func click(_ entry: ArchiveEntry, command: Bool, shift: Bool) {
+        let ids = rows.map(\.id)
+        if shift, let from = anchor.flatMap(ids.firstIndex(of:)), let to = ids.firstIndex(of: entry.id) {
+            let range = Set(ids[min(from, to)...max(from, to)])
+            selection = command ? selection.union(range) : range
+            return
+        }
+        if command {
+            if selection.remove(entry.id) == nil { selection.insert(entry.id) }
+        } else {
+            selection = [entry.id]
+        }
+        anchor = entry.id
+    }
 
     func load() async {
         if let listed = await run({ [archive] password in try await ArchiveBrowser.list(archive, password: password) }) {
@@ -298,6 +315,7 @@ final class ArchiveEntryPromiseDelegate: NSObject, NSFilePromiseProviderDelegate
 private struct ArchiveView: View {
     @Bindable var model: ArchiveModel
     @State private var dropTargeted = false
+    @State private var clicks = DoubleClickTracker()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -325,7 +343,16 @@ private struct ArchiveView: View {
                         Text(entry.name).lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                     .pasteboardDragSource { model.dragItems(for: entry) }
+                    .onTapGesture {
+                        if clicks.isDoubleClick(on: URL(fileURLWithPath: "/" + entry.id)) {
+                            Task { await model.open([entry.id]) }
+                        } else {
+                            model.click(entry, command: NSEvent.clickModifiers.contains(.command),
+                                        shift: NSEvent.clickModifiers.contains(.shift))
+                        }
+                    }
                 }
                 TableColumn(L10n.text("Size")) { entry in
                     Text(entry.isDirectory ? "--" : ByteCountFormatter.string(fromByteCount: entry.size, countStyle: .file))
