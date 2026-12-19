@@ -60,7 +60,7 @@ struct ShortcutStoreTests {
         #expect(store.conflict(for: KeyboardShortcut("[", modifiers: .command)) == .shark)
         #expect(store.conflict(for: KeyboardShortcut("x", modifiers: [])) == .needsModifier)
         #expect(store.conflict(for: KeyboardShortcut("x", modifiers: .shift)) == .needsModifier)
-        #expect(store.conflict(for: KeyboardShortcut(.f(6), modifiers: [])) == nil)
+        #expect(store.conflict(for: KeyboardShortcut(.f(8), modifiers: [])) == nil)
     }
 
     @Test func labels() {

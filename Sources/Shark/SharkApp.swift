@@ -665,6 +665,20 @@ struct ExplorerCommands: Commands {
             }
             .shortcut(.toggleSplit)
 
+            Button("Split Right") { workspace.splitActivePane(.horizontal) }
+                .shortcut(.splitRight)
+
+            Button("Split Down") { workspace.splitActivePane(.vertical) }
+                .shortcut(.splitDown)
+
+            Button("Close Pane") { workspace.closeActivePane() }
+                .shortcut(.closePane)
+                .disabled(!workspace.activeTab.isSplit)
+
+            Button("Next Pane") { workspace.toggleActivePane() }
+                .shortcut(.nextPane)
+                .disabled(!workspace.activeTab.isSplit)
+
             Button("Toggle Terminal Drawer") {
                 workspace.isTerminalVisible.toggle()
             }

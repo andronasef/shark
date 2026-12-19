@@ -10,7 +10,7 @@ enum MenuCommand: String, CaseIterable, Identifiable {
     // Edit
     case undo, redo, cut, copy, paste, selectAll, rename, find, searchThisMac
     // View
-    case commandPalette, asIcons, asList, asColumns, asGallery, togglePathBar, toggleSplit, toggleTerminal
+    case commandPalette, asIcons, asList, asColumns, asGallery, togglePathBar, toggleSplit, splitRight, splitDown, closePane, nextPane, toggleTerminal
     case toggleHiddenFiles, zoomIn, zoomOut, actualSize, useAsDefaults, share, airDrop, saveSmartFolder, customizeToolbar
     // Go
     case back, forward, enclosingFolder, focusAddressBar, goToFolder, home, desktop, documents, downloads
@@ -33,7 +33,7 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         switch self {
         case .newTab, .newFolder, .newFile, .openSelected, .moveToTrash, .print, .closeTab, .closeWindow: .file
         case .undo, .redo, .cut, .copy, .paste, .selectAll, .rename, .find, .searchThisMac: .edit
-        case .commandPalette, .asIcons, .asList, .asColumns, .asGallery, .togglePathBar, .toggleSplit, .toggleTerminal,
+        case .commandPalette, .asIcons, .asList, .asColumns, .asGallery, .togglePathBar, .toggleSplit, .splitRight, .splitDown, .closePane, .nextPane, .toggleTerminal,
              .toggleHiddenFiles, .zoomIn, .zoomOut, .actualSize, .useAsDefaults, .share, .airDrop, .saveSmartFolder, .customizeToolbar: .view
         case .back, .forward, .enclosingFolder, .focusAddressBar, .goToFolder, .home, .desktop, .documents, .downloads,
              .applications, .computer, .connectToServer: .go
@@ -71,6 +71,10 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         case .asGallery: "as Gallery"
         case .togglePathBar: "Show Path Bar"
         case .toggleSplit: "Toggle Dual Split View"
+        case .splitRight: "Split Right"
+        case .splitDown: "Split Down"
+        case .closePane: "Close Pane"
+        case .nextPane: "Next Pane"
         case .toggleTerminal: "Toggle Terminal Drawer"
         case .toggleHiddenFiles: "Show Hidden Files"
         case .zoomIn: "Zoom In"
@@ -145,6 +149,10 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         case .asGallery: return KeyboardShortcut("4", modifiers: cmd)
         case .togglePathBar: return KeyboardShortcut("p", modifiers: optCmd)
         case .toggleSplit: return KeyboardShortcut(.f(3), modifiers: [])
+        case .splitRight: return KeyboardShortcut("d", modifiers: cmd)
+        case .splitDown: return KeyboardShortcut("d", modifiers: [.command, .option, .shift])
+        case .closePane: return KeyboardShortcut("w", modifiers: optCmd)
+        case .nextPane: return KeyboardShortcut(.f(6), modifiers: [])
         case .toggleTerminal: return KeyboardShortcut(.f(4), modifiers: [])
         case .toggleHiddenFiles: return KeyboardShortcut(".", modifiers: shiftCmd)
         case .zoomIn: return KeyboardShortcut("+", modifiers: cmd)

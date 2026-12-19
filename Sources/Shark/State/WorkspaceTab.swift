@@ -20,13 +20,15 @@ public enum TabColor: String, Codable, CaseIterable, Sendable {
 @MainActor
 public final class WorkspaceTab: Identifiable {
     public let id: UUID
-    public var isSplit: Bool
     public var isPinned: Bool
     public var isLocked: Bool
     public var color: TabColor?
-    public var activePane: PaneIdentifier
-    public let primaryPane: NavigationState
-    public let secondaryPane: NavigationState
+    /// The tab's panes, split right and down as often as the user likes.
+    public private(set) var layout: PaneLayout
+    /// The pane that file actions, the toolbar and the keyboard act on.
+    public var activeNavigationState: NavigationState
+    /// The second pane F3 brings back: it keeps its folder while the split is closed, as before multi-split.
+    private let spare: NavigationState
 
     public init(
         id: UUID = UUID(),
@@ -37,24 +39,51 @@ public final class WorkspaceTab: Identifiable {
         color: TabColor? = nil
     ) {
         self.id = id
-        self.isSplit = isSplit
         self.isPinned = isPinned
         self.isLocked = isLocked
         self.color = color
-        self.activePane = .primary
-        self.primaryPane = NavigationState(initialURL: initialURL)
-        self.secondaryPane = NavigationState(initialURL: initialURL)
+        let primary = NavigationState(initialURL: initialURL)
+        spare = NavigationState(initialURL: initialURL)
+        layout = isSplit ? .split(.horizontal, [.pane(primary), .pane(spare)]) : .pane(primary)
+        activeNavigationState = primary
     }
 
-    public var activeNavigationState: NavigationState {
-        switch activePane {
-        case .primary: return primaryPane
-        case .secondary: return secondaryPane
+    public var panes: [NavigationState] { layout.panes }
+
+    /// The first pane in reading order.
+    public var primaryPane: NavigationState { panes[0] }
+
+    /// The second pane, or the one F3 would bring back.
+    public var secondaryPane: NavigationState {
+        let panes = panes
+        return panes.count > 1 ? panes[1] : spare
+    }
+
+    public var isSplit: Bool {
+        get { panes.count > 1 }
+        set {
+            guard newValue != isSplit else { return }
+            if newValue {
+                layout = .split(.horizontal, [layout, .pane(spare)])
+            } else {
+                layout = .pane(primaryPane)
+                activeNavigationState = primaryPane
+            }
         }
     }
 
+    /// Which of the first two panes is active; `.secondary` for any pane after the first.
+    public var activePane: PaneIdentifier {
+        get { activeNavigationState === primaryPane ? .primary : .secondary }
+        set { activeNavigationState = newValue == .primary ? primaryPane : secondaryPane }
+    }
+
+    public func contains(_ pane: NavigationState) -> Bool {
+        panes.contains { $0 === pane } || pane === spare
+    }
+
     /// The pane's place: a virtual one (Recents, a tag, a Smart Folder) or its folder.
-    private func name(of pane: NavigationState) -> String {
+    func name(of pane: NavigationState) -> String {
         pane.locationTitle ?? pane.remoteTitle ?? (pane.currentURL.lastPathComponent.isEmpty ? "Macintosh HD" : pane.currentURL.lastPathComponent)
     }
 
@@ -63,18 +92,16 @@ public final class WorkspaceTab: Identifiable {
     }
 
     public var title: String {
-        let pName = name(of: primaryPane)
-        if isSplit { return "\(pName) | \(name(of: secondaryPane))" }
-        return pName
+        panes.map(name(of:)).joined(separator: " | ")
     }
 
     public var tooltipText: String {
+        let panes = panes
         var lines: [String]
-        if isSplit {
-            lines = [
-                "Left: \(place(of: primaryPane))",
-                "Right: \(place(of: secondaryPane))"
-            ]
+        if panes.count == 2, case .split(.horizontal, _) = layout {
+            lines = ["Left: \(place(of: panes[0]))", "Right: \(place(of: panes[1]))"]
+        } else if panes.count > 1 {
+            lines = panes.map(place(of:))
         } else {
             lines = [place(of: activeNavigationState)]
         }
@@ -87,21 +114,61 @@ public final class WorkspaceTab: Identifiable {
         return lines.joined(separator: "\n")
     }
 
+    /// F3: opens the second pane beside the first, or closes every pane but the first.
     public func toggleSplit() {
-        isSplit.toggle()
         if isSplit {
-            // When opening secondary pane, navigate to same or related directory
-            if secondaryPane.items.isEmpty {
-                secondaryPane.navigateTo(primaryPane.currentURL)
-            }
+            isSplit = false
         } else {
-            // Revert active pane to primary if secondary was active
-            activePane = .primary
+            if spare.items.isEmpty {
+                spare.navigateTo(primaryPane.currentURL)
+            }
+            isSplit = true
         }
     }
 
+    /// Opens a new pane at the same folder beside `pane` (or below it), and makes it active.
+    @discardableResult
+    public func split(_ pane: NavigationState? = nil, axis: SplitAxis) -> NavigationState {
+        let source = pane ?? activeNavigationState
+        let new = NavigationState(initialURL: source.currentURL)
+        new.withoutRemembering {
+            new.viewMode = source.viewMode
+            new.sortField = source.sortField
+            new.sortAscending = source.sortAscending
+            new.showHiddenFiles = source.showHiddenFiles
+            new.iconSize = source.iconSize
+        }
+        layout = layout.splitting(source, axis: axis, with: new)
+        activeNavigationState = new
+        return new
+    }
+
+    /// Closes `pane` unless it is the last one; the pane before it (or the first) becomes active.
+    public func close(_ pane: NavigationState? = nil) {
+        let target = pane ?? activeNavigationState
+        let order = panes
+        guard order.count > 1, let index = order.firstIndex(where: { $0 === target }),
+              let rest = layout.removing(target) else { return }
+        layout = rest
+        if activeNavigationState === target {
+            activeNavigationState = rest.panes[max(index - 1, 0)]
+        }
+    }
+
+    /// Moves focus to the next pane, wrapping around.
     public func toggleActivePane() {
-        guard isSplit else { return }
-        activePane = (activePane == .primary) ? .secondary : .primary
+        let order = panes
+        guard order.count > 1 else { return }
+        let index = order.firstIndex { $0 === activeNavigationState } ?? -1
+        activeNavigationState = order[(index + 1) % order.count]
+    }
+
+    /// Restores a saved layout. Returns false, changing nothing, when the shape doesn't fit `panes`.
+    @discardableResult
+    func restore(_ shape: PaneShape, panes: [NavigationState], activeIndex: Int) -> Bool {
+        guard let restored = PaneLayout(shape: shape, panes: panes) else { return false }
+        layout = restored
+        activeNavigationState = panes.indices.contains(activeIndex) ? panes[activeIndex] : panes[0]
+        return true
     }
 }

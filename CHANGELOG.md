@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Themes**: pick Midnight, Ocean, See-through, Dracula, Nord and more, or design and share your own.
 - **Compress Your Way**: pick ZIP, 7z, tar.gz or tar.xz, the compression level and an optional ZIP password.
 - **Look Inside Archives**: double-click a ZIP, 7z or RAR to browse it, drag out just what you need.
-- **Easier Server Work**: each server folder gets its own sidebar row, opens in your split pane, and stays connected longer.
+- **Split as You Like**: split any pane right or down again and again; the pane you're in glows.
 - **Custom Folder Icons**: give any folder a color and symbol, an emoji or your own image; Finder shows it too.
 
 ### Added
@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A folder holding a `.folder-icon.png` shows that image as its icon in Shark, with nothing to set, like Windows' desktop.ini; it takes precedence over the Finder icon.
 - Each folder remembers its own view mode, sort field and direction, icon size and Group By, for Mac and server folders. They are kept in `~/Library/Application Support/Shark/folder-views.json` (the 1,000 most recently used folders; a server folder is stored as `user@host[:port]:/path`, never with a password). A folder you never changed opens with the defaults, and only a change you make is saved: Search, tags, Recents and AirDrop never write to the folder underneath. Renames, moves and Undo/Redo done in Shark carry a folder's entry, and its subfolders', to the new path. View › Use as Defaults sets the defaults from the current pane (rebindable in Settings › Shortcuts), and Settings › Browsing › Apply to All Folders… asks first, then resets every folder to the defaults.
 - Add to Sidebar on a server folder's context menu and on a server pane's background menu saves that folder to Servers (DMG and Homebrew versions).
+- Split any pane again: View › Split Right (`⌘D`) and Split Down (`⌥⇧⌘D`), also on each pane's header with a Close button, build rows and columns of panes. View › Close Pane (`⌥⌘W`) and Next Pane (F6) close or move between them, and the command palette has all three. The active pane has an accent border and glow. F3 still opens or closes a second pane. All are rebindable in Settings › Shortcuts, and the layout comes back with the session (older sessions still open their two panes).
 - Tab › Move Tab Left and Move Tab Right (`⌥⇧⌘←` / `⌥⇧⌘→`), rebindable in Settings › Shortcuts, disabled at the ends of the pinned or unpinned group.
 
 ### Changed

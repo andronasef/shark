@@ -1214,3 +1214,11 @@
 "Toolbar and bars" = "شريط الأدوات والأشرطة";
 "Untitled Theme" = "سمة بلا عنوان";
 "“%@” is not a Shark theme." = "‏“%@” ليس سمة Shark.";
+
+"Split Right" = "تقسيم لليمين";
+"Split Down" = "تقسيم للأسفل";
+"Close Pane" = "إغلاق اللوحة";
+"Next Pane" = "اللوحة التالية";
+"Open a new pane beside the active one" = "فتح لوحة جديدة بجانب اللوحة النشطة";
+"Open a new pane below the active one" = "فتح لوحة جديدة أسفل اللوحة النشطة";
+"Close the active pane" = "إغلاق اللوحة النشطة";

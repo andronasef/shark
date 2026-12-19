@@ -1214,3 +1214,11 @@
 "Toolbar and bars" = "Barre d’outils et barres";
 "Untitled Theme" = "Thème sans titre";
 "“%@” is not a Shark theme." = "« %@ » n’est pas un thème Shark.";
+
+"Split Right" = "Diviser à droite";
+"Split Down" = "Diviser en bas";
+"Close Pane" = "Fermer le panneau";
+"Next Pane" = "Panneau suivant";
+"Open a new pane beside the active one" = "Ouvrir un panneau à côté du panneau actif";
+"Open a new pane below the active one" = "Ouvrir un panneau sous le panneau actif";
+"Close the active pane" = "Fermer le panneau actif";

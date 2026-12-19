@@ -1214,3 +1214,11 @@
 "Toolbar and bars" = "工具栏和栏";
 "Untitled Theme" = "未命名主题";
 "“%@” is not a Shark theme." = "“%@”不是 Shark 主题。";
+
+"Split Right" = "向右拆分";
+"Split Down" = "向下拆分";
+"Close Pane" = "关闭窗格";
+"Next Pane" = "下一个窗格";
+"Open a new pane beside the active one" = "在当前窗格旁打开新窗格";
+"Open a new pane below the active one" = "在当前窗格下方打开新窗格";
+"Close the active pane" = "关闭当前窗格";

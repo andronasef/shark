@@ -52,6 +52,27 @@ public struct PaneSnapshot: Codable, Equatable, Sendable {
     }
 }
 
+@MainActor
+extension PaneSnapshot {
+    init(_ pane: NavigationState) {
+        self.init(url: pane.currentURL, viewMode: String(describing: pane.viewMode),
+                  sortField: String(describing: pane.sortField), sortAscending: pane.sortAscending,
+                  showHidden: pane.showHiddenFiles, iconSize: pane.iconSize)
+    }
+
+    /// Puts the saved view settings on `pane` without remembering them for its folder.
+    func apply(to pane: NavigationState, navigate: Bool) {
+        if navigate { pane.navigateTo(existingAncestor(url)) }
+        pane.withoutRemembering {
+            pane.viewMode = decodedViewMode
+            pane.sortField = decodedSortField
+            pane.sortAscending = sortAscending
+            pane.showHiddenFiles = showHidden
+            pane.iconSize = iconSize
+        }
+    }
+}
+
 public struct TabSnapshot: Codable, Equatable, Sendable {
     public var id: UUID
     public var isPinned: Bool
@@ -61,6 +82,12 @@ public struct TabSnapshot: Codable, Equatable, Sendable {
     public var activePane: PaneIdentifier
     public var primary: PaneSnapshot
     public var secondary: PaneSnapshot
+    /// Every pane in reading order, when there are more than two. Older sessions have none.
+    public var panes: [PaneSnapshot]?
+    /// How the panes are split; nil for one pane or older sessions (one row of two when split).
+    public var layout: PaneShape?
+    /// The active pane's index in reading order.
+    public var activeIndex: Int?
 
     public init(
         id: UUID,
@@ -70,7 +97,10 @@ public struct TabSnapshot: Codable, Equatable, Sendable {
         isSplit: Bool,
         activePane: PaneIdentifier,
         primary: PaneSnapshot,
-        secondary: PaneSnapshot
+        secondary: PaneSnapshot,
+        panes: [PaneSnapshot]? = nil,
+        layout: PaneShape? = nil,
+        activeIndex: Int? = nil
     ) {
         self.id = id
         self.isPinned = isPinned
@@ -80,6 +110,9 @@ public struct TabSnapshot: Codable, Equatable, Sendable {
         self.activePane = activePane
         self.primary = primary
         self.secondary = secondary
+        self.panes = panes
+        self.layout = layout
+        self.activeIndex = activeIndex
     }
 }
 

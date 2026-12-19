@@ -64,6 +64,38 @@ public final class CommandPaletteService {
         ))
 
         items.append(CommandPaletteItem(
+            id: "action-split-right",
+            title: L10n.text("Split Right"),
+            subtitle: L10n.text("Open a new pane beside the active one"),
+            iconName: "rectangle.split.2x1",
+            category: .actions,
+            shortcut: shortcuts.label(for: .splitRight),
+            action: { workspace.splitActivePane(.horizontal) }
+        ))
+
+        items.append(CommandPaletteItem(
+            id: "action-split-down",
+            title: L10n.text("Split Down"),
+            subtitle: L10n.text("Open a new pane below the active one"),
+            iconName: "rectangle.split.1x2",
+            category: .actions,
+            shortcut: shortcuts.label(for: .splitDown),
+            action: { workspace.splitActivePane(.vertical) }
+        ))
+
+        if workspace.activeTab.isSplit {
+            items.append(CommandPaletteItem(
+                id: "action-close-pane",
+                title: L10n.text("Close Pane"),
+                subtitle: L10n.text("Close the active pane"),
+                iconName: "xmark.square",
+                category: .actions,
+                shortcut: shortcuts.label(for: .closePane),
+                action: { workspace.closeActivePane() }
+            ))
+        }
+
+        items.append(CommandPaletteItem(
             id: "action-toggle-terminal",
             title: L10n.text("Toggle Embedded Terminal Drawer"),
             subtitle: L10n.text("Open interactive bottom terminal shell"),

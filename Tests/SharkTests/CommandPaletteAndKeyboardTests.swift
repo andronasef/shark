@@ -54,7 +54,8 @@ final class CommandPaletteAndKeyboardTests: XCTestCase {
         // Search "split"
         let splitResults = CommandPaletteService.shared.filter(query: "split", for: workspace)
         XCTAssertFalse(splitResults.isEmpty)
-        XCTAssertEqual(splitResults.first?.id, "action-toggle-split")
+        XCTAssertEqual(splitResults.first?.id, "action-split-right")
+        XCTAssertTrue(splitResults.contains { $0.id == "action-toggle-split" })
 
         // Search "term"
         let termResults = CommandPaletteService.shared.filter(query: "term", for: workspace)

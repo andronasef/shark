@@ -1214,3 +1214,11 @@
 "Toolbar and bars" = "ツールバーとバー";
 "Untitled Theme" = "名称未設定テーマ";
 "“%@” is not a Shark theme." = "“%@”はSharkのテーマではありません。";
+
+"Split Right" = "右に分割";
+"Split Down" = "下に分割";
+"Close Pane" = "ペインを閉じる";
+"Next Pane" = "次のペイン";
+"Open a new pane beside the active one" = "アクティブなペインの横に新しいペインを開く";
+"Open a new pane below the active one" = "アクティブなペインの下に新しいペインを開く";
+"Close the active pane" = "アクティブなペインを閉じる";

@@ -31,9 +31,9 @@ public final class WorkspaceState {
 
     public func openEmbeddedTerminal(at url: URL, from source: NavigationState) throws {
         let directory = try TerminalOpener.directory(for: url)
-        if let owner = tabs.first(where: { $0.primaryPane === source || $0.secondaryPane === source }) {
+        if let owner = tabs.first(where: { $0.contains(source) }) {
             activeTabID = owner.id
-            owner.activePane = owner.primaryPane === source ? .primary : .secondary
+            owner.activeNavigationState = source
         }
         embeddedTerminalRequest = EmbeddedTerminalRequest(directory: directory)
         isTerminalVisible = true
@@ -47,9 +47,9 @@ public final class WorkspaceState {
         if !isFolder, let parent = location.parent { location = parent }
         try await SFTPConnections.shared.ensureConnected(location.server)
         let arguments = try await SFTPService.shared.terminalArguments(for: location)
-        if let owner = tabs.first(where: { $0.primaryPane === source || $0.secondaryPane === source }) {
+        if let owner = tabs.first(where: { $0.contains(source) }) {
             activeTabID = owner.id
-            owner.activePane = owner.primaryPane === source ? .primary : .secondary
+            owner.activeNavigationState = source
         }
         embeddedTerminalRequest = EmbeddedTerminalRequest(directory: location.url, sshArguments: arguments,
                                                           remoteLabel: location.displayPath)
@@ -131,12 +131,13 @@ public final class WorkspaceState {
             }
             let target = url.standardizedFileURL
             let canonical = target.resolvingSymlinksInPath()
-            if let tab = tabs.first(where: {
-                $0.primaryPane.currentURL.standardizedFileURL.resolvingSymlinksInPath() == canonical ||
-                ($0.isSplit && $0.secondaryPane.currentURL.standardizedFileURL.resolvingSymlinksInPath() == canonical)
-            }) {
+            let showing = { (pane: NavigationState) in
+                pane.currentURL.standardizedFileURL.resolvingSymlinksInPath() == canonical
+            }
+            if let tab = tabs.first(where: { $0.panes.contains(where: showing) }),
+               let pane = tab.panes.first(where: showing) {
                 activeTabID = tab.id
-                tab.activePane = tab.primaryPane.currentURL.standardizedFileURL.resolvingSymlinksInPath() == canonical ? .primary : .secondary
+                tab.activeNavigationState = pane
             } else {
                 newTab(url: target)
             }
@@ -230,33 +231,10 @@ public final class WorkspaceState {
         guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
         let source = tabs[index]
 
-        let copy = WorkspaceTab(
-            initialURL: source.primaryPane.currentURL,
-            isSplit: source.isSplit,
-            isPinned: source.isPinned,
-            isLocked: false,
-            color: source.color
-        )
-
-        copy.primaryPane.withoutRemembering {
-            copy.primaryPane.viewMode = source.primaryPane.viewMode
-            copy.primaryPane.sortField = source.primaryPane.sortField
-            copy.primaryPane.sortAscending = source.primaryPane.sortAscending
-            copy.primaryPane.showHiddenFiles = source.primaryPane.showHiddenFiles
-            copy.primaryPane.iconSize = source.primaryPane.iconSize
-        }
-
-        if source.isSplit {
-            copy.secondaryPane.navigateTo(source.secondaryPane.currentURL)
-            copy.secondaryPane.withoutRemembering {
-                copy.secondaryPane.viewMode = source.secondaryPane.viewMode
-                copy.secondaryPane.sortField = source.secondaryPane.sortField
-                copy.secondaryPane.sortAscending = source.secondaryPane.sortAscending
-                copy.secondaryPane.showHiddenFiles = source.secondaryPane.showHiddenFiles
-                copy.secondaryPane.iconSize = source.secondaryPane.iconSize
-            }
-            copy.activePane = source.activePane
-        }
+        var snap = snapshotForTab(source)
+        snap.id = UUID()
+        snap.isLocked = false
+        let copy = Self.buildTab(from: snap)
 
         let destIndex = index + 1
         let clamped = source.isPinned ? min(destIndex, pinnedCount) : max(pinnedCount, destIndex)
@@ -406,7 +384,7 @@ public final class WorkspaceState {
     }
 
     public func open(_ url: URL, from pane: NavigationState, newTab: Bool) {
-        guard let owner = tabs.first(where: { $0.primaryPane === pane || $0.secondaryPane === pane }) else {
+        guard let owner = tabs.first(where: { $0.contains(pane) }) else {
             pane.navigateTo(url)
             return
         }
@@ -449,6 +427,14 @@ public final class WorkspaceState {
         activeTab.toggleActivePane()
     }
 
+    public func splitActivePane(_ axis: SplitAxis) {
+        activeTab.split(axis: axis)
+    }
+
+    public func closeActivePane() {
+        activeTab.close()
+    }
+
     public func toggleCommandPalette() {
         isCommandPalettePresented.toggle()
     }
@@ -462,24 +448,7 @@ public final class WorkspaceState {
         // No per-pane bookmarks: access comes from the folders the user granted, which the bookmark
         // manager resolves for any path beneath them. Creating one per autosave grew bookmarks.json
         // without bound and slowed launch.
-        let primarySnap = PaneSnapshot(
-            url: tab.primaryPane.currentURL,
-            viewMode: String(describing: tab.primaryPane.viewMode),
-            sortField: String(describing: tab.primaryPane.sortField),
-            sortAscending: tab.primaryPane.sortAscending,
-            showHidden: tab.primaryPane.showHiddenFiles,
-            iconSize: tab.primaryPane.iconSize,
-            bookmarkData: nil
-        )
-        let secondarySnap = PaneSnapshot(
-            url: tab.secondaryPane.currentURL,
-            viewMode: String(describing: tab.secondaryPane.viewMode),
-            sortField: String(describing: tab.secondaryPane.sortField),
-            sortAscending: tab.secondaryPane.sortAscending,
-            showHidden: tab.secondaryPane.showHiddenFiles,
-            iconSize: tab.secondaryPane.iconSize,
-            bookmarkData: nil
-        )
+        let panes = tab.panes
         return TabSnapshot(
             id: tab.id,
             isPinned: tab.isPinned,
@@ -487,8 +456,11 @@ public final class WorkspaceState {
             color: tab.color,
             isSplit: tab.isSplit,
             activePane: tab.activePane,
-            primary: primarySnap,
-            secondary: secondarySnap
+            primary: PaneSnapshot(tab.primaryPane),
+            secondary: PaneSnapshot(tab.secondaryPane),
+            panes: panes.count > 2 ? panes.map(PaneSnapshot.init) : nil,
+            layout: tab.isSplit ? tab.layout.shape : nil,
+            activeIndex: panes.firstIndex { $0 === tab.activeNavigationState }
         )
     }
 
@@ -506,28 +478,30 @@ public final class WorkspaceState {
         let tab = WorkspaceTab(
             id: snap.id,
             initialURL: validPrimaryURL,
-            isSplit: snap.isSplit,
             isPinned: snap.isPinned,
             isLocked: snap.isLocked,
             color: snap.color
         )
-        tab.activePane = snap.activePane
-
-        tab.primaryPane.withoutRemembering {
-            tab.primaryPane.viewMode = snap.primary.decodedViewMode
-            tab.primaryPane.sortField = snap.primary.decodedSortField
-            tab.primaryPane.sortAscending = snap.primary.sortAscending
-            tab.primaryPane.showHiddenFiles = snap.primary.showHidden
-            tab.primaryPane.iconSize = snap.primary.iconSize
-        }
-
+        snap.primary.apply(to: tab.primaryPane, navigate: false)
         tab.secondaryPane.navigateTo(validSecondaryURL)
-        tab.secondaryPane.withoutRemembering {
-            tab.secondaryPane.viewMode = snap.secondary.decodedViewMode
-            tab.secondaryPane.sortField = snap.secondary.decodedSortField
-            tab.secondaryPane.sortAscending = snap.secondary.sortAscending
-            tab.secondaryPane.showHiddenFiles = snap.secondary.showHidden
-            tab.secondaryPane.iconSize = snap.secondary.iconSize
+        snap.secondary.apply(to: tab.secondaryPane, navigate: false)
+
+        // Three or more panes, or a split other than one row of two: the saved tree. Older sessions have none.
+        let saved = snap.panes ?? (snap.isSplit ? [snap.primary, snap.secondary] : [])
+        if let shape = snap.layout, saved.count > 1 {
+            let extra = saved.dropFirst(2).map { saved -> NavigationState in
+                let pane = NavigationState(initialURL: existingAncestor(saved.url))
+                saved.apply(to: pane, navigate: false)
+                return pane
+            }
+            let panes = [tab.primaryPane, tab.secondaryPane] + extra
+            if !tab.restore(shape, panes: panes, activeIndex: snap.activeIndex ?? 0) {
+                tab.isSplit = snap.isSplit
+                tab.activePane = snap.activePane
+            }
+        } else {
+            tab.isSplit = snap.isSplit
+            tab.activePane = snap.activePane
         }
 
         return tab
