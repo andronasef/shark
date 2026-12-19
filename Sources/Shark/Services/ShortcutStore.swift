@@ -19,7 +19,7 @@ enum MenuCommand: String, CaseIterable, Identifiable {
     case disconnectFromServer
     #endif
     // Tab
-    case reopenClosedTab, nextTab, previousTab
+    case reopenClosedTab, nextTab, previousTab, moveTabLeft, moveTabRight
     case selectTab1, selectTab2, selectTab3, selectTab4, selectTab5, selectTab6, selectTab7, selectTab8, selectLastTab
     case pinTab, duplicateTab, lockTab, copyPath, saveTabsAsGroup
     // Help
@@ -98,6 +98,8 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         case .reopenClosedTab: "Reopen Closed Tab"
         case .nextTab: "Show Next Tab"
         case .previousTab: "Show Previous Tab"
+        case .moveTabLeft: "Move Tab Left"
+        case .moveTabRight: "Move Tab Right"
         case .selectTab1: "Select Tab 1"
         case .selectTab2: "Select Tab 2"
         case .selectTab3: "Select Tab 3"
@@ -162,6 +164,8 @@ enum MenuCommand: String, CaseIterable, Identifiable {
         case .reopenClosedTab: return KeyboardShortcut("t", modifiers: shiftCmd)
         case .nextTab: return KeyboardShortcut(.tab, modifiers: .control)
         case .previousTab: return KeyboardShortcut(.tab, modifiers: [.control, .shift])
+        case .moveTabLeft: return KeyboardShortcut(.leftArrow, modifiers: [.command, .option, .shift])
+        case .moveTabRight: return KeyboardShortcut(.rightArrow, modifiers: [.command, .option, .shift])
         case .selectTab1: return KeyboardShortcut("1", modifiers: optCmd)
         case .selectTab2: return KeyboardShortcut("2", modifiers: optCmd)
         case .selectTab3: return KeyboardShortcut("3", modifiers: optCmd)

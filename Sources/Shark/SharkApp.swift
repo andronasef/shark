@@ -770,6 +770,20 @@ struct TabCommands: Commands {
 
             Divider()
 
+            Button("Move Tab Left") {
+                workspace.moveTab(id: workspace.activeTabID, by: -1)
+            }
+            .shortcut(.moveTabLeft)
+            .disabled(!workspace.canMoveTab(id: workspace.activeTabID, by: -1))
+
+            Button("Move Tab Right") {
+                workspace.moveTab(id: workspace.activeTabID, by: 1)
+            }
+            .shortcut(.moveTabRight)
+            .disabled(!workspace.canMoveTab(id: workspace.activeTabID, by: 1))
+
+            Divider()
+
             Button(workspace.activeTab.isPinned ? "Unpin Tab" : "Pin Tab") {
                 workspace.togglePin(id: workspace.activeTabID)
             }

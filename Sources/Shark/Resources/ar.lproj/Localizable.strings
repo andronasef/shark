@@ -450,7 +450,7 @@
 "Rename..." = "إعادة تسمية...";
 "Reopen Closed Tab" = "إعادة فتح علامة التبويب المغلقة";
 "Reorder it. Release it outside the sidebar to remove the shortcut; the folder stays." = "يعيد ترتيبه. أفلته خارج الشريط الجانبي لإزالة الاختصار، ويبقى المجلد.";
-"Reorder tabs." = "إعادة ترتيب علامات التبويب.";
+"Reorder tabs. The others slide aside as you drag." = "إعادة ترتيب علامات التبويب. تتنحى العلامات الأخرى أثناء السحب.";
 "Replace:" = "يستبدل:";
 "Replacement text" = "نص بديل";
 "Reset Text Size" = "إعادة ضبط حجم النص";
@@ -528,6 +528,8 @@
 "Show Path Hierarchy" = "إظهار التسلسل الهرمي للمسار";
 "Show Photo Information" = "عرض معلومات الصورة";
 "Show Previous Tab" = "إظهار علامة التبويب السابقة";
+"Move Tab Left" = "نقل علامة التبويب إلى اليسار";
+"Move Tab Right" = "نقل علامة التبويب إلى اليمين";
 "Show Shark in Finder" = "إظهار Shark في Finder";
 "Show Thumbnails" = "إظهار الصور المصغرة";
 "Show a drop-down arrow beside hovered folders" = "إظهار سهم القائمة المنسدلة بجانب المجلدات التي تم تمريرها";

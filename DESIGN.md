@@ -123,6 +123,7 @@ Shark uses the macOS San Francisco system font family with tabular figures where
   - Middle-click to close tab.
   - Double-click empty tab strip area to open new tab (`⌘T`).
   - Pinning (`⌘P`), Tab Locking, and Tab Tint colors (Red, Orange, Yellow, Green, Blue, Purple, Gray).
+  - Drag a tab to reorder: the other tabs slide aside live (no insertion bar) with the strip animation, off under Reduce Motion. Tab › Move Tab Left / Move Tab Right (`⌥⇧⌘←` / `⌥⇧⌘→`) move the active tab one place within its pinned or unpinned group. A dragged file held over a tab spring-loads it and is never dropped on it.
   - Closed-tab stack (last 20 tabs) restored via `⇧⌘T`.
   - Tab groups: Save current tab layout by name, restore or append instantly.
 - **Explorer Clipboard Operations**:

@@ -450,7 +450,7 @@
 "Rename..." = "Rebautizar...";
 "Reopen Closed Tab" = "Reabrir pestaña cerrada";
 "Reorder it. Release it outside the sidebar to remove the shortcut; the folder stays." = "Lo reordena. Suéltalo fuera de la barra lateral para quitar el acceso directo; la carpeta se conserva.";
-"Reorder tabs." = "Reordenar pestañas.";
+"Reorder tabs. The others slide aside as you drag." = "Reordenar pestañas. Las demás se apartan mientras arrastras.";
 "Replace:" = "Reemplazar:";
 "Replacement text" = "Texto de reemplazo";
 "Reset Text Size" = "Restablecer tamaño de texto";
@@ -528,6 +528,8 @@
 "Show Path Hierarchy" = "Mostrar jerarquía de ruta";
 "Show Photo Information" = "Mostrar información de la foto";
 "Show Previous Tab" = "Mostrar pestaña anterior";
+"Move Tab Left" = "Mover pestaña a la izquierda";
+"Move Tab Right" = "Mover pestaña a la derecha";
 "Show Shark in Finder" = "Mostrar Shark en Finder";
 "Show Thumbnails" = "Mostrar miniaturas";
 "Show a drop-down arrow beside hovered folders" = "Mostrar una flecha desplegable junto a las carpetas flotantes";

@@ -450,7 +450,7 @@
 "Rename..." = "重命名...";
 "Reopen Closed Tab" = "重新打开关闭的选项卡";
 "Reorder it. Release it outside the sidebar to remove the shortcut; the folder stays." = "重新排序。在边栏外松开可移除快捷方式，文件夹保留。";
-"Reorder tabs." = "重新排序选项卡。";
+"Reorder tabs. The others slide aside as you drag." = "重新排序选项卡。拖动时其他选项卡会让出位置。";
 "Replace:" = "代替：";
 "Replacement text" = "替换文本";
 "Reset Text Size" = "重置文字大小";
@@ -528,6 +528,8 @@
 "Show Path Hierarchy" = "显示路径层次结构";
 "Show Photo Information" = "显示照片信息";
 "Show Previous Tab" = "显示上一个选项卡";
+"Move Tab Left" = "向左移动选项卡";
+"Move Tab Right" = "向右移动选项卡";
 "Show Shark in Finder" = "在 Finder 中显示 Shark";
 "Show Thumbnails" = "显示缩略图";
 "Show a drop-down arrow beside hovered folders" = "在悬停的文件夹旁边显示下拉箭头";

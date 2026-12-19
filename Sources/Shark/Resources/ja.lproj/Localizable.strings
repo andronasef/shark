@@ -450,7 +450,7 @@
 "Rename..." = "名前を変更...";
 "Reopen Closed Tab" = "閉じたタブを再度開く";
 "Reorder it. Release it outside the sidebar to remove the shortcut; the folder stays." = "並べ替えます。サイドバーの外で離すとショートカットが削除されます（フォルダは残ります）。";
-"Reorder tabs." = "タブを並べ替えます。";
+"Reorder tabs. The others slide aside as you drag." = "タブを並べ替えます。ドラッグ中は他のタブが場所を空けます。";
 "Replace:" = "交換する：";
 "Replacement text" = "置換テキスト";
 "Reset Text Size" = "テキストサイズをリセット";
@@ -528,6 +528,8 @@
 "Show Path Hierarchy" = "パス階層の表示";
 "Show Photo Information" = "写真情報を表示";
 "Show Previous Tab" = "前のタブを表示";
+"Move Tab Left" = "タブを左に移動";
+"Move Tab Right" = "タブを右に移動";
 "Show Shark in Finder" = "ファインダーにSharkを表示";
 "Show Thumbnails" = "サムネイルを表示する";
 "Show a drop-down arrow beside hovered folders" = "カーソルを置いたフォルダーの横にドロップダウン矢印を表示する";

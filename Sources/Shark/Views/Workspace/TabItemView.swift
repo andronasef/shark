@@ -19,61 +19,55 @@ extension TabColor {
     }
 }
 
+/// The single drop target on a tab. A tab drag reorders the strip live as the pointer enters
+/// other tabs; a file drag only spring-loads the tab (files are not dropped onto a tab, like
+/// Finder); text dragged in from another app is refused.
 public struct TabDropDelegate: DropDelegate {
     let targetTab: WorkspaceTab
     let workspace: WorkspaceState
-    let targetWidth: CGFloat
     @Binding var draggedTabID: UUID?
-    @Binding var dropTargetID: UUID?
-    @Binding var dropBefore: Bool
 
-    public init(
-        targetTab: WorkspaceTab,
-        workspace: WorkspaceState,
-        draggedTabID: Binding<UUID?>,
-        dropTargetID: Binding<UUID?>,
-        dropBefore: Binding<Bool>,
-        targetWidth: CGFloat = 120
-    ) {
-        self.targetWidth = targetWidth
+    public init(targetTab: WorkspaceTab, workspace: WorkspaceState, draggedTabID: Binding<UUID?>) {
         self.targetTab = targetTab
         self.workspace = workspace
         self._draggedTabID = draggedTabID
-        self._dropTargetID = dropTargetID
-        self._dropBefore = dropBefore
     }
 
+    private func isFileDrag(_ info: DropInfo) -> Bool {
+        info.hasItemsConforming(to: [.fileURL])
+    }
+
+    public func validateDrop(info: DropInfo) -> Bool {
+        isFileDrag(info) || draggedTabID != nil
+    }
+
+    @MainActor
     public func dropEntered(info: DropInfo) {
-        dropTargetID = targetTab.id
+        if isFileDrag(info) {
+            SpringLoader.shared.target(true, id: targetTab.id) { workspace.selectTab(id: targetTab.id) }
+            return
+        }
+        guard let sourceID = draggedTabID, sourceID != targetTab.id,
+              let sourceIndex = workspace.tabs.firstIndex(where: { $0.id == sourceID }),
+              let targetIndex = workspace.tabs.firstIndex(where: { $0.id == targetTab.id }) else { return }
+        // Take the target's place: moving right the insertion slot is after the target.
+        workspace.moveTab(id: sourceID, to: sourceIndex < targetIndex ? targetIndex + 1 : targetIndex)
     }
 
     public func dropUpdated(info: DropInfo) -> DropProposal? {
-        let isLeading = info.location.x < targetWidth / 2
-        dropBefore = isLeading
-        return DropProposal(operation: .move)
+        DropProposal(operation: isFileDrag(info) ? .forbidden : .move)
     }
 
+    @MainActor
     public func dropExited(info: DropInfo) {
-        if dropTargetID == targetTab.id {
-            dropTargetID = nil
-        }
+        SpringLoader.shared.target(false, id: targetTab.id) {}
     }
 
+    @MainActor
     public func performDrop(info: DropInfo) -> Bool {
-        defer {
-            draggedTabID = nil
-            dropTargetID = nil
-        }
-        guard let sourceID = draggedTabID,
-              let targetIndex = workspace.tabs.firstIndex(where: { $0.id == targetTab.id }) else {
-            return false
-        }
-
-        let destinationIndex = dropBefore ? targetIndex : targetIndex + 1
-        withAnimation(.easeOut(duration: 0.15)) {
-            workspace.moveTab(id: sourceID, to: destinationIndex)
-        }
-        return true
+        SpringLoader.shared.target(false, id: targetTab.id) {}
+        draggedTabID = nil
+        return !isFileDrag(info)
     }
 }
 
@@ -83,8 +77,6 @@ public struct TabItemView: View {
     let isActive: Bool
     let workspace: WorkspaceState
     @Binding var draggedTabID: UUID?
-    @Binding var dropTargetID: UUID?
-    @Binding var dropBefore: Bool
 
     @State private var isHovered = false
     @State private var isCloseHovered = false
@@ -95,17 +87,13 @@ public struct TabItemView: View {
         width: CGFloat? = nil,
         isActive: Bool,
         workspace: WorkspaceState,
-        draggedTabID: Binding<UUID?>,
-        dropTargetID: Binding<UUID?>,
-        dropBefore: Binding<Bool>
+        draggedTabID: Binding<UUID?>
     ) {
         self.tab = tab
         self.width = width
         self.isActive = isActive
         self.workspace = workspace
         self._draggedTabID = draggedTabID
-        self._dropTargetID = dropTargetID
-        self._dropBefore = dropBefore
     }
 
     public var body: some View {
@@ -130,10 +118,6 @@ public struct TabItemView: View {
         }
         .frame(height: 28)
         .contentShape(Rectangle())
-        // Files are not dropped onto a tab (like Finder); hovering one only spring-loads the tab open.
-        .dropDestination(for: URL.self) { _, _ in false } isTargeted: { targeted in
-            SpringLoader.shared.target(targeted, id: tab.id) { workspace.selectTab(id: tab.id) }
-        }
         .onTapGesture {
             workspace.selectTab(id: tab.id)
         }
@@ -152,33 +136,15 @@ public struct TabItemView: View {
         }
         .onDrag {
             draggedTabID = tab.id
+            let id = tab.id
+            // ponytail: SwiftUI's onDrag has no end callback on macOS 14, so poll the mouse button at 10 Hz during a tab drag; use a drag-end callback once the minimum macOS has one.
+            Task { @MainActor in
+                while NSEvent.pressedMouseButtons & 1 != 0 { try? await Task.sleep(for: .milliseconds(100)) }
+                if draggedTabID == id { draggedTabID = nil }
+            }
             return NSItemProvider(object: tab.id.uuidString as NSString)
         }
-        .onDrop(
-            of: [.text, .plainText],
-            delegate: TabDropDelegate(
-                targetTab: tab,
-                workspace: workspace,
-                draggedTabID: $draggedTabID,
-                dropTargetID: $dropTargetID,
-                dropBefore: $dropBefore,
-                targetWidth: tab.isPinned ? 40 : (width ?? 120)
-            )
-        )
-        .overlay(alignment: .leading) {
-            if dropTargetID == tab.id && dropBefore {
-                Rectangle()
-                    .fill(Color.accentColor)
-                    .frame(width: 2)
-            }
-        }
-        .overlay(alignment: .trailing) {
-            if dropTargetID == tab.id && !dropBefore {
-                Rectangle()
-                    .fill(Color.accentColor)
-                    .frame(width: 2)
-            }
-        }
+        .onDrop(of: [.fileURL, .plainText], delegate: TabDropDelegate(targetTab: tab, workspace: workspace, draggedTabID: $draggedTabID))
     }
 
     // MARK: - Pinned Tab

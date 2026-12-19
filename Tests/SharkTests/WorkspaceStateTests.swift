@@ -125,6 +125,55 @@ final class WorkspaceStateTests: XCTestCase {
         XCTAssertEqual(workspace.tabs[0].id, pTab)
     }
 
+    private func fourTabIDs() -> [UUID] {
+        workspace.newTab()
+        workspace.newTab()
+        workspace.newTab()
+        return workspace.tabs.map(\.id)
+    }
+
+    func testMoveTabRightByOneSlot() {
+        let ids = fourTabIDs()
+        workspace.moveTab(id: ids[0], to: 2)
+        XCTAssertEqual(workspace.tabs.map(\.id), [ids[1], ids[0], ids[2], ids[3]])
+    }
+
+    func testMoveTabLeftByOneSlot() {
+        let ids = fourTabIDs()
+        workspace.moveTab(id: ids[2], to: 1)
+        XCTAssertEqual(workspace.tabs.map(\.id), [ids[0], ids[2], ids[1], ids[3]])
+    }
+
+    func testMoveTabToEndSlot() {
+        let ids = fourTabIDs()
+        workspace.moveTab(id: ids[0], to: 4)
+        XCTAssertEqual(workspace.tabs.last?.id, ids[0])
+    }
+
+    func testMoveTabByOffsetAndBounds() {
+        let ids = fourTabIDs()
+        workspace.moveTab(id: ids[1], by: 1)
+        XCTAssertEqual(workspace.tabs.map(\.id), [ids[0], ids[2], ids[1], ids[3]])
+        workspace.moveTab(id: ids[1], by: -1)
+        XCTAssertEqual(workspace.tabs.map(\.id), ids)
+
+        workspace.togglePin(id: ids[0])
+        XCTAssertFalse(workspace.canMoveTab(id: ids[1], by: -1))
+        XCTAssertFalse(workspace.canMoveTab(id: ids[3], by: 1))
+        XCTAssertFalse(workspace.canMoveTab(id: ids[0], by: 1))
+        XCTAssertTrue(workspace.canMoveTab(id: ids[2], by: -1))
+
+        workspace.moveTab(id: ids[1], by: -1)
+        XCTAssertEqual(workspace.tabs.map(\.id), ids)
+    }
+
+    func testMovedOrderSurvivesSnapshot() {
+        let ids = fourTabIDs()
+        workspace.moveTab(id: ids[0], to: 3)
+        let restored = WorkspaceState(snapshot: workspace.snapshot())
+        XCTAssertEqual(restored.tabs.map(\.id), workspace.tabs.map(\.id))
+    }
+
     func testCloseTabHistoryAndCap20() {
         for i in 0..<25 {
             let dir = homeURL.appendingPathComponent("dir\(i)")

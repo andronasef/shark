@@ -450,7 +450,7 @@
 "Rename..." = "Rename...";
 "Reopen Closed Tab" = "Reopen Closed Tab";
 "Reorder it. Release it outside the sidebar to remove the shortcut; the folder stays." = "Reorder it. Release it outside the sidebar to remove the shortcut; the folder stays.";
-"Reorder tabs." = "Reorder tabs.";
+"Reorder tabs. The others slide aside as you drag." = "Reorder tabs. The others slide aside as you drag.";
 "Replace:" = "Replace:";
 "Replacement text" = "Replacement text";
 "Reset Text Size" = "Reset Text Size";
@@ -528,6 +528,8 @@
 "Show Path Hierarchy" = "Show Path Hierarchy";
 "Show Photo Information" = "Show Photo Information";
 "Show Previous Tab" = "Show Previous Tab";
+"Move Tab Left" = "Move Tab Left";
+"Move Tab Right" = "Move Tab Right";
 "Show Shark in Finder" = "Show Shark in Finder";
 "Show Thumbnails" = "Show Thumbnails";
 "Show a drop-down arrow beside hovered folders" = "Show a drop-down arrow beside hovered folders";

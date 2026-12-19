@@ -362,23 +362,37 @@ public final class WorkspaceState {
         }
     }
 
+    /// Final index for moving the tab at `currIndex` into insertion slot `slot` (the gap before the
+    /// element now at that index, 0...tabs.count, like `Array.move(fromOffsets:toOffset:)`),
+    /// clamped to the tab's pinned or unpinned group.
+    private func clampedFinalIndex(of tab: WorkspaceTab, at currIndex: Int, slot: Int) -> Int {
+        let dest = slot > currIndex ? slot - 1 : slot
+        if tab.isPinned {
+            return max(0, min(dest, max(0, pinnedCount - 1)))
+        }
+        return max(pinnedCount, min(dest, max(pinnedCount, tabs.count - 1)))
+    }
+
+    /// Moves a tab into insertion slot `destinationIndex` (the gap before the tab currently at that index).
     public func moveTab(id: UUID, to destinationIndex: Int) {
         guard let currIndex = tabs.firstIndex(where: { $0.id == id }) else { return }
         let tab = tabs[currIndex]
-
-        let clampedDest: Int
-        if tab.isPinned {
-            let maxPinnedIndex = max(0, pinnedCount - 1)
-            clampedDest = max(0, min(destinationIndex, maxPinnedIndex))
-        } else {
-            let minUnpinnedIndex = pinnedCount
-            let maxUnpinnedIndex = max(pinnedCount, tabs.count - 1)
-            clampedDest = max(minUnpinnedIndex, min(destinationIndex, maxUnpinnedIndex))
-        }
-
-        if currIndex == clampedDest { return }
+        let finalIndex = clampedFinalIndex(of: tab, at: currIndex, slot: destinationIndex)
+        if currIndex == finalIndex { return }
         tabs.remove(at: currIndex)
-        tabs.insert(tab, at: clampedDest)
+        tabs.insert(tab, at: finalIndex)
+    }
+
+    /// Moves a tab `offset` places (+1 right, -1 left) within its pinned or unpinned group.
+    public func moveTab(id: UUID, by offset: Int) {
+        guard let currIndex = tabs.firstIndex(where: { $0.id == id }) else { return }
+        moveTab(id: id, to: offset > 0 ? currIndex + offset + 1 : currIndex + offset)
+    }
+
+    public func canMoveTab(id: UUID, by offset: Int) -> Bool {
+        guard let currIndex = tabs.firstIndex(where: { $0.id == id }) else { return false }
+        let slot = offset > 0 ? currIndex + offset + 1 : currIndex + offset
+        return clampedFinalIndex(of: tabs[currIndex], at: currIndex, slot: slot) != currIndex
     }
 
     public func open(_ url: URL, from pane: NavigationState, newTab: Bool) {

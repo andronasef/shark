@@ -95,7 +95,7 @@ enum MouseHelp {
                 HelpBinding(gesture: L10n.text("Click"), action: L10n.text("Switch to the tab.")),
                 HelpBinding(gesture: L10n.text("Middle-click"), action: L10n.text("Close the tab.")),
                 HelpBinding(gesture: L10n.text("Double-click"), action: L10n.text("Pin or unpin the tab.")),
-                HelpBinding(gesture: L10n.text("Drag"), action: L10n.text("Reorder tabs.")),
+                HelpBinding(gesture: L10n.text("Drag"), action: L10n.text("Reorder tabs. The others slide aside as you drag.")),
                 HelpBinding(gesture: L10n.text("Hold a dragged item over a tab"), action: L10n.text("Switch to that tab after the system spring-loading delay.")),
                 HelpBinding(gesture: L10n.text("Right-click"), action: L10n.text("Tab menu: Duplicate, Pin, Lock, Colour, Close Others, Reopen Closed Tab.")),
             ]

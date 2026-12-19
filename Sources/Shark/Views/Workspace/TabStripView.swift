@@ -4,8 +4,6 @@ public struct TabStripView: View {
     let workspace: WorkspaceState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var draggedTabID: UUID?
-    @State private var dropTargetID: UUID?
-    @State private var dropBefore: Bool = true
     @State private var isShowingSaveGroupAlert: Bool = false
     @State private var newGroupName: String = ""
 
@@ -117,9 +115,7 @@ public struct TabStripView: View {
             width: width,
             isActive: tab.id == workspace.activeTabID,
             workspace: workspace,
-            draggedTabID: $draggedTabID,
-            dropTargetID: $dropTargetID,
-            dropBefore: $dropBefore
+            draggedTabID: $draggedTabID
         )
         .id(tab.id)
         .transition(reduceMotion ? .identity : .opacity.combined(with: .scale(scale: 0.96)))
