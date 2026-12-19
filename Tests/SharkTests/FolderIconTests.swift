@@ -34,4 +34,22 @@ struct FolderIconTests {
             #expect(NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil, "\(name) is not an SF Symbol on this macOS")
         }
     }
+
+    @Test func hiddenIconFileWinsAndResetTrashesIt() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("shark-hidden-icon-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let service = FolderIconService.shared
+        let icon = try #require(service.composedIcon(color: .purple, badge: .emoji("🚀")))
+
+        #expect(service.setHiddenIcon(icon, on: [folder]).isEmpty)
+        let hidden = folder.appendingPathComponent(FolderIconService.hiddenIconName)
+        let written = try #require(NSImage(contentsOf: hidden))
+        #expect(written.representations.first?.pixelsWide == 1024)
+        #expect(FileSystemService.makeItem(folder).customIconDate != nil)
+
+        #expect(service.resetIcon(on: [folder]).isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: hidden.path))
+        #expect(FileSystemService.makeItem(folder).customIconDate == nil)
+    }
 }

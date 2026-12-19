@@ -97,12 +97,17 @@ public actor FileSystemService {
         return path.hasPrefix(library + "/Mobile Documents") || path.hasPrefix(library + "/CloudStorage")
     }
 
-    /// When the folder's custom icon last changed: Finder and `NSWorkspace.setIcon` keep it in the
-    /// resource fork of an `Icon\r` file inside the folder, so a rewrite moves its ctime, not its mtime.
+    /// When the folder's custom icon last changed, nil when it has none. A `.folder-icon.png` inside the
+    /// folder wins (it travels with Git and sync, like Windows' desktop.ini); otherwise the icon Finder and
+    /// `NSWorkspace.setIcon` keep in the resource fork of an `Icon\r` file, whose rewrite moves its ctime, not its mtime.
     nonisolated static func customIconDate(_ folder: URL) -> Date? {
-        var info = stat()
-        guard lstat(folder.path + "/Icon\r", &info) == 0 else { return nil }
-        return Date(timeIntervalSince1970: TimeInterval(info.st_ctimespec.tv_sec) + TimeInterval(info.st_ctimespec.tv_nsec) / 1e9)
+        for name in [FolderIconService.hiddenIconName, "Icon\r"] {
+            var info = stat()
+            if lstat(folder.path + "/" + name, &info) == 0 {
+                return Date(timeIntervalSince1970: TimeInterval(info.st_ctimespec.tv_sec) + TimeInterval(info.st_ctimespec.tv_nsec) / 1e9)
+            }
+        }
+        return nil
     }
 
     /// One listing row for `fileURL`; also used for search results.

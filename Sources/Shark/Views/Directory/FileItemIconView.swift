@@ -82,7 +82,10 @@ enum PackageIconCache {
         if let cached = cached(for: item) { return cached }
         // An alias shows what it points to; a broken one keeps its own (blank) icon.
         let path = item.isAlias ? ((try? URL(resolvingAliasFileAt: item.url, options: [.withoutUI, .withoutMounting]))?.path ?? item.url.path) : item.url.path
-        let icon = await Task.detached(priority: .utility) { NSWorkspace.shared.icon(forFile: path) }.value
+        let hidden = item.customIconDate == nil ? nil : item.url.appendingPathComponent(FolderIconService.hiddenIconName)
+        let icon = await Task.detached(priority: .utility) {
+            hidden.flatMap(NSImage.init(contentsOf:)) ?? NSWorkspace.shared.icon(forFile: path)
+        }.value
         cache.setObject(icon, forKey: key(for: item) as NSString)
         return icon
     }

@@ -72,6 +72,9 @@ public final class FolderIconService {
 
     // MARK: - Custom folder icons
 
+    /// A hidden image inside a folder that Shark shows as the folder's icon. Finder ignores it.
+    nonisolated public static let hiddenIconName = ".folder-icon.png"
+
     /// What goes on the front of a customized folder.
     public enum Badge: Equatable {
         case none
@@ -114,5 +117,34 @@ public final class FolderIconService {
     @discardableResult
     public func setCustomIcon(_ icon: NSImage?, on folders: [URL]) -> [URL] {
         folders.filter { !NSWorkspace.shared.setIcon(icon, forFile: $0.path, options: []) }
+    }
+
+    /// Writes `icon` as `.folder-icon.png` (1024 px, aspect-fit) inside each folder. Returns the folders that refused.
+    @discardableResult
+    public func setHiddenIcon(_ icon: NSImage, on folders: [URL]) -> [URL] {
+        let side = 1024
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8,
+                                         samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                         bytesPerRow: 0, bitsPerPixel: 0) else { return folders }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        let fit = min(CGFloat(side) / max(icon.size.width, 1), CGFloat(side) / max(icon.size.height, 1))
+        let size = NSSize(width: icon.size.width * fit, height: icon.size.height * fit)
+        icon.draw(in: NSRect(x: (CGFloat(side) - size.width) / 2, y: (CGFloat(side) - size.height) / 2, width: size.width, height: size.height))
+        NSGraphicsContext.restoreGraphicsState()
+        guard let png = rep.representation(using: .png, properties: [:]) else { return folders }
+        return folders.filter { (try? png.write(to: $0.appendingPathComponent(Self.hiddenIconName), options: .atomic)) == nil }
+    }
+
+    /// Removes both kinds of custom icon. The hidden image goes to the Trash, since someone may have put it there by hand.
+    @discardableResult
+    public func resetIcon(on folders: [URL]) -> [URL] {
+        var failed = Set(setCustomIcon(nil, on: folders))
+        for folder in folders {
+            let hidden = folder.appendingPathComponent(Self.hiddenIconName)
+            guard FileManager.default.fileExists(atPath: hidden.path) else { continue }
+            if (try? FileManager.default.trashItem(at: hidden, resultingItemURL: nil)) == nil { failed.insert(folder) }
+        }
+        return folders.filter(failed.contains)
     }
 }

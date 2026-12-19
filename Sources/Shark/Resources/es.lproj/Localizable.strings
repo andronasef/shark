@@ -1142,3 +1142,8 @@
 "Apply" = "Aplicar";
 "Lime" = "Lima";
 "Black" = "Negro";
+"Choose Image…" = "Elegir imagen…";
+"Save As" = "Guardar como";
+"Folder Icon" = "Icono de carpeta";
+"A hidden image inside the folder. It goes wherever the folder goes, including Git and sync, but only Shark shows it." = "Una imagen oculta dentro de la carpeta. Viaja con la carpeta, también por Git y sincronización, pero solo Shark la muestra.";
+"The folder's own icon, shown in Finder and other apps too." = "El icono propio de la carpeta, visible también en el Finder y otras apps.";

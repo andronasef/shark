@@ -7,19 +7,22 @@ struct FolderIconTargets: Identifiable {
     let urls: [URL]
 }
 
-/// Picks a color and a symbol or emoji for one or more folders, writes the icon the way Finder's
-/// Get Info does (so Finder shows it too), or removes it.
+/// Picks a color and a symbol or emoji, or an image, for one or more folders. Writes it the way Finder's
+/// Get Info does (so Finder shows it too) or as a hidden `.folder-icon.png` inside the folder, or removes both.
 struct FolderIconSheet: View {
     let targets: FolderIconTargets
     let onChanged: () -> Void
     @Environment(\.dismiss) private var dismiss
 
-    private enum BadgeKind: Hashable { case none, symbol, emoji }
+    private enum BadgeKind: Hashable { case none, symbol, emoji, image }
 
     @State private var color: FolderIconService.FolderColor = .blue
     @State private var kind: BadgeKind = .symbol
     @State private var symbol = "star.fill"
     @State private var emoji = "🚀"
+    @State private var image: NSImage?
+    /// Saves a hidden `.folder-icon.png` inside the folder instead of the Finder icon.
+    @State private var saveHidden = false
     @State private var failed: [URL] = []
 
     /// A short, general set; the common kinds of folder people mark.
@@ -35,10 +38,15 @@ struct FolderIconSheet: View {
 
     private var badge: FolderIconService.Badge {
         switch kind {
-        case .none: return .none
+        case .none, .image: return .none
         case .symbol: return .symbol(symbol)
         case .emoji: return emoji.isEmpty ? .none : .emoji(String(emoji.prefix(1)))
         }
+    }
+
+    /// The icon Apply writes: the chosen image as is, or a Shark folder with its badge.
+    private var icon: NSImage? {
+        kind == .image ? image : FolderIconService.shared.composedIcon(color: color, badge: badge)
     }
 
     private var hasCustomIcon: Bool { targets.urls.contains { FileSystemService.customIconDate($0) != nil } }
@@ -46,9 +54,14 @@ struct FolderIconSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
-                if let preview = FolderIconService.shared.composedIcon(color: color, badge: badge) {
-                    Image(nsImage: preview).resizable().frame(width: 96, height: 96)
+                Group {
+                    if let preview = icon {
+                        Image(nsImage: preview).resizable().aspectRatio(contentMode: .fit)
+                    } else {
+                        Image(systemName: "photo").font(.system(size: 40)).foregroundStyle(.secondary)
+                    }
                 }
+                .frame(width: 96, height: 96)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.text("Customize Folder Icon")).font(.headline)
                     Text(targets.urls.count == 1
@@ -58,6 +71,7 @@ struct FolderIconSheet: View {
                 }
             }
 
+            if kind != .image {
             Text(L10n.text("Color")).font(.subheadline.weight(.semibold))
             HStack(spacing: 6) {
                 ForEach(FolderIconService.FolderColor.allCases) { option in
@@ -78,10 +92,12 @@ struct FolderIconSheet: View {
                     .accessibilityLabel(L10n.text(option.displayName))
                 }
             }
+            }
 
             Picker("", selection: $kind) {
                 Text(L10n.text("Symbol")).tag(BadgeKind.symbol)
                 Text(L10n.text("Emoji")).tag(BadgeKind.emoji)
+                Text(L10n.text("Image")).tag(BadgeKind.image)
                 Text(L10n.text("None")).tag(BadgeKind.none)
             }
             .pickerStyle(.segmented)
@@ -108,9 +124,21 @@ struct FolderIconSheet: View {
                         .frame(width: 80)
                     Button(L10n.text("Emoji & Symbols")) { NSApp.orderFrontCharacterPalette(nil) }
                 }
+            case .image:
+                Button(L10n.text("Choose Image…")) { chooseImage() }
             case .none:
                 EmptyView()
             }
+
+            Picker(L10n.text("Save As"), selection: $saveHidden) {
+                Text(L10n.text("Folder Icon")).tag(false)
+                Text(FolderIconService.hiddenIconName).tag(true)
+            }
+            .pickerStyle(.radioGroup)
+            Text(saveHidden
+                 ? L10n.text("A hidden image inside the folder. It goes wherever the folder goes, including Git and sync, but only Shark shows it.")
+                 : L10n.text("The folder's own icon, shown in Finder and other apps too."))
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
 
             if !failed.isEmpty {
                 Text(L10n.format("Could not change the icon of %@.", L10n.literal(failed.map(\.lastPathComponent).joined(separator: ", "))))
@@ -119,21 +147,39 @@ struct FolderIconSheet: View {
 
             HStack {
                 if hasCustomIcon {
-                    Button(L10n.text("Reset to Default")) { apply(nil) }
+                    Button(L10n.text("Reset to Default")) { finish(FolderIconService.shared.resetIcon(on: targets.urls)) }
                 }
                 Spacer()
                 Button(L10n.text("Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(L10n.text("Apply")) { apply(FolderIconService.shared.composedIcon(color: color, badge: badge)) }
+                Button(L10n.text("Apply")) { apply() }
                     .keyboardShortcut(.defaultAction)
+                    .disabled(icon == nil)
             }
         }
         .padding(20)
         .frame(width: 460)
     }
 
-    private func apply(_ icon: NSImage?) {
-        failed = FolderIconService.shared.setCustomIcon(icon, on: targets.urls)
+    private func apply() {
+        guard let icon else { return }
+        let service = FolderIconService.shared
+        // One kind at a time: the hidden image would hide a new Finder icon, and an old Finder icon would
+        // leave an `Icon\r` file in a Git folder that now carries its icon as an image.
+        service.resetIcon(on: targets.urls)
+        finish(saveHidden ? service.setHiddenIcon(icon, on: targets.urls) : service.setCustomIcon(icon, on: targets.urls))
+    }
+
+    private func finish(_ refused: [URL]) {
+        failed = refused
         onChanged()
-        if failed.isEmpty { dismiss() }
+        if refused.isEmpty { dismiss() }
+    }
+
+    private func chooseImage() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url, let picked = NSImage(contentsOf: url) else { return }
+        image = picked
     }
 }
