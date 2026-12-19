@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### User Changelog
 - **Themes**: pick Midnight, Ocean, See-through, Dracula, Nord and more, or design and share your own.
+- **Compress Your Way**: pick ZIP, 7z, tar.gz or tar.xz, the compression level and an optional ZIP password.
 - **Folders Open in Place**: in List view, click a folder's arrow to see its contents without leaving the folder.
 - **Look Inside Archives**: double-click a ZIP, 7z or RAR to browse it, drag out just what you need.
 - **Split as You Like**: split any pane right or down again and again; the pane you're in glows.
