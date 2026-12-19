@@ -93,13 +93,7 @@ public enum ArchiveExtractor {
 
         let listing = staging.appendingPathComponent("listing.txt")
         let errors = staging.appendingPathComponent("errors.txt")
-        func failure(_ status: Int32) -> ArchiveError {
-            let text = (try? String(contentsOf: errors, encoding: .utf8)) ?? ""
-            let reason = text.split(separator: "\n").first.map(String.init) ?? ""
-            if reason.localizedCaseInsensitiveContains("Unrecognized archive format") { return .unsupported(name) }
-            if text.localizedCaseInsensitiveContains("passphrase") { return password == nil ? .needsPassword(name) : .wrongPassword(name) }
-            return .failed(name, reason.isEmpty ? L10n.format("tar failed with status %d", status) : reason)
-        }
+        func failure(_ status: Int32) -> ArchiveError { error(for: archive, status: status, errors: errors, password: password) }
 
         // Always pass a passphrase: without one bsdtar keeps asking on a terminal it doesn't have. A random
         // one opens nothing and turns encrypted items into a clean "Incorrect passphrase" error.
@@ -150,6 +144,16 @@ public enum ArchiveExtractor {
         return result
     }
 
+    /// What a failed bsdtar run on `archive` means, from its error output.
+    static func error(for archive: URL, status: Int32, errors: URL, password: String?) -> ArchiveError {
+        let name = archive.lastPathComponent
+        let text = (try? String(contentsOf: errors, encoding: .utf8)) ?? ""
+        let reason = text.split(separator: "\n").first.map(String.init) ?? ""
+        if reason.localizedCaseInsensitiveContains("Unrecognized archive format") { return .unsupported(name) }
+        if text.localizedCaseInsensitiveContains("passphrase") { return password == nil ? .needsPassword(name) : .wrongPassword(name) }
+        return .failed(name, reason.isEmpty ? L10n.format("tar failed with status %d", status) : reason)
+    }
+
     private static let quarantineKey = "com.apple.quarantine"
 
     /// Copies the archive's quarantine attribute onto everything extracted from it (links themselves, not their targets).
@@ -164,7 +168,7 @@ public enum ArchiveExtractor {
     }
 
     /// One bsdtar run. Output goes to files so a large listing can never fill a pipe and stall it.
-    private static func run(_ arguments: [String], output: URL?, errors: URL) async throws -> Int32 {
+    static func run(_ arguments: [String], output: URL?, errors: URL) async throws -> Int32 {
         try Task.checkCancellation()
         let fileManager = FileManager.default
         func handle(_ url: URL?) throws -> FileHandle? {

@@ -13,7 +13,17 @@ public enum ArchiveFormat: String, CaseIterable, Identifiable, Sendable {
     /// bsdtar writes AES-256 encryption for ZIP only.
     public var supportsPassword: Bool { self == .zip }
 
-    fileprivate var formatArguments: [String] {
+    /// The format of an existing archive Shark can rewrite, from its name; nil for read-only kinds (RAR, plain tar…).
+    public static func of(_ url: URL) -> ArchiveFormat? {
+        let name = url.lastPathComponent.lowercased()
+        if name.hasSuffix(".zip") { return .zip }
+        if name.hasSuffix(".7z") { return .sevenZip }
+        if name.hasSuffix(".tar.gz") || name.hasSuffix(".tgz") { return .tarGz }
+        if name.hasSuffix(".tar.xz") || name.hasSuffix(".txz") { return .tarXz }
+        return nil
+    }
+
+    var formatArguments: [String] {
         switch self {
         case .zip: return ["--format", "zip"]
         case .sevenZip: return ["--format", "7zip"]

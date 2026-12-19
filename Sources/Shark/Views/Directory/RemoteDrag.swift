@@ -24,13 +24,17 @@ enum RemoteItemPayload {
     }
 }
 
-/// One dropped item: a file URL from anywhere, or a server item dragged inside Shark.
+#endif
+
+/// One dropped item: a file URL from anywhere, an item dragged out of an archive window (extracted first),
+/// or, in the direct download, a server item dragged inside Shark.
 struct DroppedURL: Transferable {
     let url: URL
 
     struct UnknownServer: Error {}
 
     static var transferRepresentation: some TransferRepresentation {
+#if Sparkle
         // In-app server items first, so they are read before the URL form.
         DataRepresentation(contentType: .sharkRemoteItem, exporting: { item in
             guard let location = SFTPLocation(url: item.url) else { throw UnknownServer() }
@@ -41,19 +45,29 @@ struct DroppedURL: Transferable {
             guard let location = RemoteItemPayload.location(from: data) else { throw UnknownServer() }
             return try await accepting(location.url)
         })
+#endif
+        DataRepresentation(importedContentType: .sharkArchiveEntry) { data in
+            DroppedURL(url: try await ArchiveDragPayload.extracted(from: data))
+        }
         // A plain sftp:// link from a browser or chat app gets the same check.
         ProxyRepresentation(exporting: { $0.url }, importing: { try await accepting($0) })
     }
 
     /// A file URL as it is; a server URL only when it parses and names a server the user already has.
     static func accepting(_ url: URL) async throws -> DroppedURL {
+#if Sparkle
         guard url.scheme?.lowercased() == "sftp" else { return DroppedURL(url: url) }
         guard let location = SFTPLocation(url: url),
               await MainActor.run(body: { SFTPConnections.shared.knows(location.server) }) else { throw UnknownServer() }
         return DroppedURL(url: location.url)
+#else
+        guard url.scheme?.lowercased() != "sftp" else { throw UnknownServer() }
+        return DroppedURL(url: url)
+#endif
     }
 }
 
+#if Sparkle
 /// A server item offered to any drop: Finder and other apps take a file promise and ask Shark to write it
 /// (the download runs then), while Shark's own panes read `org.shark.remote-item`. It adds no public.url:
 /// Finder would make a link file from that instead of using the promise (RESEARCH A6).
@@ -119,13 +133,9 @@ final class RemoteFilePromiseDelegate: NSObject, NSFilePromiseProviderDelegate, 
 #endif
 
 extension View {
-    /// A drop site for files and, in the direct download, for server items dragged inside Shark.
+    /// A drop site for files, items dragged out of an archive window and, in the direct download, server items dragged inside Shark.
     func fileDropDestination(action: @escaping ([URL], CGPoint) -> Bool,
                              isTargeted: @escaping (Bool) -> Void = { _ in }) -> some View {
-#if Sparkle
         dropDestination(for: DroppedURL.self, action: { items, point in action(items.map(\.url), point) }, isTargeted: isTargeted)
-#else
-        dropDestination(for: URL.self, action: action, isTargeted: isTargeted)
-#endif
     }
 }

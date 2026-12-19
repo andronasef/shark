@@ -18,6 +18,19 @@ public enum AppAppearance: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// What double-clicking an archive does.
+public enum ArchiveOpenAction: String, CaseIterable, Identifiable, Sendable {
+    case window, extractHere, systemApp
+    public var id: String { rawValue }
+    public var title: String {
+        switch self {
+        case .window: return L10n.text("Show its contents")
+        case .extractHere: return L10n.text("Extract Here")
+        case .systemApp: return L10n.text("Open with the default app")
+        }
+    }
+}
+
 public enum DefaultStartupLocation: String, CaseIterable, Identifiable, Sendable {
     case home = "Home"
     case desktop = "Desktop"
@@ -77,6 +90,7 @@ public final class SharkSettings: ObservableObject {
     @AppStorage("statusBarTipsEnabled") public var statusBarTipsEnabled: Bool = true
     /// Compress opens the options sheet; off, it makes a ZIP right away like Finder.
     @AppStorage("askCompressionOptions") public var askCompressionOptions: Bool = true
+    @AppStorage("archiveOpenAction") public var archiveOpenAction: ArchiveOpenAction = .window
     @AppStorage("showHiddenFilesByDefault") public var showHiddenFilesByDefault: Bool = false
     @AppStorage("hoverPreviewEnabled") public var hoverPreviewEnabled: Bool = true
     @AppStorage("hoverPreviewDelayMs") public var hoverPreviewDelayMs: Double = 350.0

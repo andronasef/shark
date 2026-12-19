@@ -627,6 +627,18 @@ public struct DirectoryView: View {
     #endif
 
     private func openFile(_ item: FileItem) {
+        if ArchiveBrowser.canBrowse(item.url) {
+            switch SharkSettings.shared.archiveOpenAction {
+            case .window:
+                RecentItems.record(item.url)
+                ArchiveWindowController.show(item.url)
+                return
+            case .extractHere:
+                Task { await navigationState.extract([item.url]) }
+                return
+            case .systemApp: break
+            }
+        }
         if UserDefaults.standard.bool(forKey: "openImagesInShark"), PhotoViewerWindowController.supports(url: item.url) {
             RecentItems.record(item.url)
             PhotoViewerWindowController.open(items: navigationState.filteredAndSortedItems, initialURL: item.url)
@@ -905,6 +917,9 @@ public struct DirectoryView: View {
         if SystemFileActions.canAirDrop(urls) { Button(L10n.text("AirDrop…"), systemImage: "airplayaudio") { SystemFileActions.airDrop(urls) } }
         if SystemFileActions.canPrint(urls) { Button(L10n.text("Print…"), systemImage: "printer") { SystemFileActions.print(urls) } }
         if urls.allSatisfy(ArchiveExtractor.isArchive) {
+            if urls.count == 1, ArchiveBrowser.canBrowse(urls[0]) {
+                Button(L10n.text("Show Contents"), systemImage: "list.bullet.rectangle") { ArchiveWindowController.show(urls[0]) }
+            }
             Button(L10n.text("Extract Here"), systemImage: "tray.and.arrow.up") { Task { await navigationState.extract(urls) } }
             Button(urls.count == 1 ? L10n.format("Extract to “%@/”", L10n.literal(ArchiveExtractor.baseName(of: urls[0])))
                                    : L10n.text("Extract Each to Its Own Folder"), systemImage: "folder.badge.plus") {

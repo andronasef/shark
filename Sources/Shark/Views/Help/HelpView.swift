@@ -72,6 +72,8 @@ enum MouseHelp {
                 HelpBinding(gesture: L10n.text("Hold a dragged item over a folder"), action: L10n.text("Opens it after the system spring-loading delay. Moving away or letting go cancels it.")),
                 HelpBinding(gesture: L10n.text("Drop onto a name that exists"), action: L10n.text("A sheet asks whether to Replace, Keep Both, Skip or Stop. Replace sends the old item to the Trash, and Undo brings it back.")),
                 HelpBinding(gesture: L10n.text("Drag a selected item"), action: L10n.text("Carry the whole selection. Dragging an item that is not selected moves only that item.")),
+                HelpBinding(gesture: L10n.text("Double-click an archive"), action: L10n.text("Show what is inside in an archive window (or extract it, or open it in its app: Settings › Browsing › Archives).")),
+                HelpBinding(gesture: L10n.text("In an archive window"), action: L10n.text("Double-click a folder to open it, a file to open a copy. Drag an item out to extract just that; drop files in to add them.")),
                 HelpBinding(gesture: L10n.text("Double-click an image"), action: L10n.text("Open it as usual, or in Shark Photo Viewer when that is switched on in Settings › Browsing.")),
                 HelpBinding(gesture: L10n.text("Right-click"), action: L10n.text("Item menu.")),
                 HelpBinding(gesture: L10n.text("Right-click in the Trash"), action: TrashEmptier.usesFinder

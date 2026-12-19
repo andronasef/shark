@@ -1628,8 +1628,8 @@ public final class NavigationState {
                     continue archiveLoop
                 } catch is CancellationError {
                     break archiveLoop
-                } catch let error as ArchiveError where error == .needsPassword(archive.lastPathComponent) || error == .wrongPassword(archive.lastPathComponent) {
-                    guard let entered = askArchivePassword(error.localizedDescription) else { break archiveLoop }
+                } catch let error as ArchiveError where error.isPasswordProblem {
+                    guard let entered = ArchivePasswordPrompt.ask(error.localizedDescription) else { break archiveLoop }
                     password = entered
                 } catch let error as ArchiveError where error.offersArchiveUtility {
                     archiveFallback = ArchiveFallback(archive: archive, message: error.localizedDescription)
@@ -1642,19 +1642,6 @@ public final class NavigationState {
         }
         await refreshAfterMutation()
         if !created.isEmpty { selectedItemIDs = Set(created.map(\.standardizedFileURL)) }
-    }
-
-    /// Asks for an archive's password; nil when the user cancels.
-    private func askArchivePassword(_ message: String) -> String? {
-        let alert = NSAlert()
-        alert.messageText = message
-        alert.informativeText = L10n.text("Enter the password to extract it.")
-        let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
-        alert.accessoryView = field
-        alert.addButton(withTitle: L10n.text("Extract"))
-        alert.addButton(withTitle: L10n.text("Cancel"))
-        alert.window.initialFirstResponder = field
-        return alert.runModal() == .alertFirstButtonReturn ? field.stringValue : nil
     }
 
     /// Compresses `urls` beside them: with `options` through bsdtar (any format, level, password),

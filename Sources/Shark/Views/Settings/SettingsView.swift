@@ -199,6 +199,9 @@ private struct BrowsingSettingsTab: View {
                 }
             }
             Section(L10n.text("Archives")) {
+                Picker(L10n.text("Double-clicking an archive:"), selection: $settings.archiveOpenAction) {
+                    ForEach(ArchiveOpenAction.allCases) { Text($0.title).tag($0) }
+                }
                 Toggle(L10n.text("Show options when compressing"), isOn: $settings.askCompressionOptions)
                 Text(L10n.text("Off: Compress makes a ZIP right away, like Finder."))
                     .font(.caption).foregroundStyle(.secondary)

@@ -110,6 +110,36 @@ private final class FileDragNSView: DragSourceNSView {
     }
 }
 
+/// Drags whatever pasteboard writers `items` returns, as a copy (archive entries out of an archive window).
+@MainActor
+private final class PasteboardDragNSView: DragSourceNSView {
+    var items: () -> [NSPasteboardWriting] = { [] }
+
+    override func startDrag(_ event: NSEvent, from origin: CGPoint) {
+        let writers = items()
+        guard !writers.isEmpty else { return }
+        let point = convert(origin, from: nil)
+        let draggingItems = writers.enumerated().map { index, writer in
+            let item = NSDraggingItem(pasteboardWriter: writer)
+            let type = (writer as? NSFilePromiseProvider).flatMap { UTType($0.fileType) } ?? .data
+            item.setDraggingFrame(CGRect(x: point.x - 16 + CGFloat(min(index, 5) * 3), y: point.y - 16, width: 32, height: 32),
+                                  contents: NSWorkspace.shared.icon(for: type))
+            return item
+        }
+        let session = beginDraggingSession(with: draggingItems, event: event, source: self)
+        session.draggingFormation = .pile
+        session.animatesToStartingPositionsOnCancelOrFail = true
+    }
+
+    override func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation { [.copy] }
+}
+
+private struct PasteboardDragSource: NSViewRepresentable {
+    let items: () -> [NSPasteboardWriting]
+    func makeNSView(context: Context) -> PasteboardDragNSView { let view = PasteboardDragNSView(); view.items = items; return view }
+    func updateNSView(_ view: PasteboardDragNSView, context: Context) { view.items = items }
+}
+
 /// A sidebar favorite drags as a shortcut, never as a file, so reordering can't move the folder.
 /// Released outside the sidebar with no taker (like Finder), the shortcut is removed.
 @MainActor
@@ -167,6 +197,10 @@ private struct FileDragSource: NSViewRepresentable {
 }
 
 extension View {
+    func pasteboardDragSource(_ items: @escaping () -> [NSPasteboardWriting]) -> some View {
+        background(PasteboardDragSource(items: items))
+    }
+
     func favoriteDragSource(url: URL, onRemove: @escaping () -> Void) -> some View {
         background(FavoriteDragSource(url: url, onRemove: onRemove))
     }
