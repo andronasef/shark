@@ -72,12 +72,12 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --silent
 
-      - name: Use corrected hover timing tests for an existing tag
+      - name: Use corrected tests for an existing tag
         if: github.event_name == 'workflow_dispatch'
         run: |
-          # Only the test harness comes from this workflow revision; app sources stay at the tag.
+          # Only the tests come from this workflow revision; app sources stay at the tag.
           git fetch --no-tags origin "$GITHUB_SHA"
-          git show "$GITHUB_SHA:Tests/SharkTests/HoverPreviewTests.swift" > Tests/SharkTests/HoverPreviewTests.swift
+          git checkout "$GITHUB_SHA" -- Tests
 
       - name: Run tests
         run: swift test
