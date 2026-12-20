@@ -658,6 +658,11 @@ struct ExplorerCommands: Commands {
             }
             .shortcut(.asDiskUsage)
 
+            Button { nav.viewMode = .mosaic } label: {
+                Label("as Mosaic", systemImage: ViewMode.mosaic.iconName)
+            }
+            .shortcut(.asMosaic)
+
             Divider()
 
             Button(nav.isBottomPathBarVisible ? "Hide Path Bar" : "Show Path Bar") {

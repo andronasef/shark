@@ -1234,3 +1234,8 @@
 
 "Hover a tile in Disk Usage" = "ディスク使用量のタイルにポインタを置く";
 "Shows its name and size. Bigger tiles take more space." = "名前とサイズが表示されます。大きいタイルほど容量を使っています。";
+
+"Mosaic" = "モザイク";
+"as Mosaic" = "モザイクで表示";
+"View as Mosaic" = "モザイクで表示";
+"Whole pictures in rows, nothing cropped" = "画像全体を行に並べ、切り取りなし";

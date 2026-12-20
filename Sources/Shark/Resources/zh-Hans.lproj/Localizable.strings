@@ -1234,3 +1234,8 @@
 
 "Hover a tile in Disk Usage" = "将指针悬停在磁盘用量的方块上";
 "Shows its name and size. Bigger tiles take more space." = "显示其名称和大小。方块越大，占用空间越多。";
+
+"Mosaic" = "马赛克";
+"as Mosaic" = "按马赛克";
+"View as Mosaic" = "以马赛克显示";
+"Whole pictures in rows, nothing cropped" = "整张图片成行排列，不裁剪";

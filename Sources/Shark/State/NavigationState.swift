@@ -104,6 +104,7 @@ public enum ViewMode: String, CaseIterable, Identifiable, Sendable {
     case compact = "Columns"
     case gallery = "Gallery"
     case diskUsage = "Disk Usage"
+    case mosaic = "Mosaic"
 
     public var id: String { rawValue }
 
@@ -114,6 +115,7 @@ public enum ViewMode: String, CaseIterable, Identifiable, Sendable {
         case .compact: return "rectangle.split.3x1"
         case .gallery: return "macwindow"
         case .diskUsage: return "chart.pie"
+        case .mosaic: return "rectangle.3.group"
         }
     }
 }

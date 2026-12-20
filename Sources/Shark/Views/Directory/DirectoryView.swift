@@ -468,6 +468,12 @@ public struct DirectoryView: View {
                 )
             case .gallery:
                 galleryView
+            case .mosaic:
+                MosaicView(
+                    navigationState: navigationState,
+                    onActivate: handleActivate,
+                    contextMenu: contextMenu
+                )
             case .diskUsage:
                 DiskUsageView(
                     navigationState: navigationState,
@@ -1270,7 +1276,7 @@ private struct DirectoryStatusBar: View {
                 .layoutPriority(-1)
             }
 
-            if navigationState.viewMode == .grid {
+            if navigationState.viewMode == .grid || navigationState.viewMode == .mosaic {
                 HStack(spacing: 6) {
                     Image(systemName: "photo")
                         .font(.system(size: 10))

@@ -233,6 +233,16 @@ public final class CommandPaletteService {
         ))
 
         items.append(CommandPaletteItem(
+            id: "action-view-mosaic",
+            title: L10n.text("View as Mosaic"),
+            subtitle: L10n.text("Whole pictures in rows, nothing cropped"),
+            iconName: "rectangle.3.group",
+            category: .actions,
+            shortcut: shortcuts.label(for: .asMosaic),
+            action: { nav.viewMode = .mosaic }
+        ))
+
+        items.append(CommandPaletteItem(
             id: "action-zoom-in",
             title: L10n.text("Zoom In"),
             subtitle: L10n.text("Increase icon and thumbnail size"),

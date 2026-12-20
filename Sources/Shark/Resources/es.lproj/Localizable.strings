@@ -1234,3 +1234,8 @@
 
 "Hover a tile in Disk Usage" = "Pasa el puntero sobre un bloque en Uso del disco";
 "Shows its name and size. Bigger tiles take more space." = "Muestra su nombre y tamaño. Los bloques más grandes ocupan más espacio.";
+
+"Mosaic" = "Mosaico";
+"as Mosaic" = "como mosaico";
+"View as Mosaic" = "Ver como mosaico";
+"Whole pictures in rows, nothing cropped" = "Imágenes completas en filas, sin recortes";

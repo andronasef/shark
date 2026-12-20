@@ -1234,3 +1234,8 @@
 
 "Hover a tile in Disk Usage" = "مرّر فوق مربع في استخدام القرص";
 "Shows its name and size. Bigger tiles take more space." = "يعرض اسمه وحجمه. المربعات الأكبر تشغل مساحة أكبر.";
+
+"Mosaic" = "فسيفساء";
+"as Mosaic" = "كفسيفساء";
+"View as Mosaic" = "العرض كفسيفساء";
+"Whole pictures in rows, nothing cropped" = "صور كاملة في صفوف بلا قص";

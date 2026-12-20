@@ -1234,3 +1234,8 @@
 
 "Hover a tile in Disk Usage" = "Auf eine Kachel in der Speicherbelegung zeigen";
 "Shows its name and size. Bigger tiles take more space." = "Zeigt Name und Größe. Größere Kacheln belegen mehr Platz.";
+
+"Mosaic" = "Mosaik";
+"as Mosaic" = "als Mosaik";
+"View as Mosaic" = "Als Mosaik anzeigen";
+"Whole pictures in rows, nothing cropped" = "Ganze Bilder in Reihen, nichts beschnitten";
