@@ -1281,3 +1281,4 @@
 "Delete the theme “%@”?" = "删除主题“%@”？";
 "This can’t be undone. Export it first to keep a copy." = "此操作无法撤销。请先导出以保留副本。";
 "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "%@ 主题决定浅色或深色。要使用此设置，请在“主题”中选择 Shark（系统）。";
+"Ready. Drag it again to drop it." = "已就绪。请再次拖移以放下。";

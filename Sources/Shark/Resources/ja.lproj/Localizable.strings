@@ -1281,3 +1281,4 @@
 "Delete the theme “%@”?" = "テーマ“%@”を削除しますか？";
 "This can’t be undone. Export it first to keep a copy." = "この操作は取り消せません。コピーを残すには先に書き出してください。";
 "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "テーマ「%@」がライト/ダークを決めます。この設定を使うには、テーマで Shark（システム）を選択してください。";
+"Ready. Drag it again to drop it." = "準備できました。もう一度ドラッグしてドロップしてください。";

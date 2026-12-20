@@ -86,6 +86,8 @@ final class ArchiveModel {
     var busy = false
     var message: String?
     private(set) var password: String?
+    /// Files the last drag extracted after its mouse button was already up.
+    private var readyDrag: (ids: Set<String>, urls: [URL])?
     var canEdit: Bool { ArchiveBrowser.canEdit(archive) }
 
     init(archive: URL) { self.archive = archive }
@@ -220,8 +222,30 @@ final class ArchiveModel {
     func dragURLs(for entry: ArchiveEntry) -> [URL] {
         let dragged = selection.contains(entry.id) ? selectedRows : [entry]
         if !selection.contains(entry.id) { selection = [entry.id] }
+        let ids = Set(dragged.map(\.id))
+        // Extracted by the last drag, which ended before the files were ready: hand them over at once.
+        if let ready = readyDrag, ready.ids == ids, ready.urls.allSatisfy({ FileManager.default.fileExists(atPath: $0.path) }) {
+            readyDrag = nil
+            message = nil
+            return ready.urls
+        }
+        let total = entries.filter { item in
+            !item.isDirectory && dragged.contains { item.path == $0.path || item.path.hasPrefix($0.path + "/") }
+        }.reduce(Int64(0)) { $0 + $1.size }
+        let title = dragged.count == 1 ? dragged[0].name : L10n.format("%d items", dragged.count)
         do {
-            return try ArchiveBrowser.extractForDrag(dragged, from: archive, password: password)
+            let urls = try ArchiveBrowser.extractForDrag(dragged, from: archive, password: password) { process, folder in
+                DragExtractionProgress.wait(for: process, filling: folder, total: total, title: title)
+            }
+            // A long extraction can outlast the drag: if the button is up, the drop is gone. Keep the files for the next drag.
+            if NSEvent.pressedMouseButtons & 1 == 0 {
+                readyDrag = (ids, urls)
+                message = L10n.text("Ready. Drag it again to drop it.")
+                return []
+            }
+            return urls
+        } catch is CancellationError {
+            return []
         } catch let error as ArchiveError where error.isPasswordProblem {
             if let entered = ArchivePasswordPrompt.ask(error.localizedDescription) { password = entered }
         } catch {
@@ -334,5 +358,64 @@ private struct ArchiveView: View {
 
     private func icon(for entry: ArchiveEntry) -> NSImage {
         NSWorkspace.shared.icon(for: entry.isDirectory ? .folder : UTType(filenameExtension: (entry.name as NSString).pathExtension) ?? .data)
+    }
+}
+
+/// Waits for a drag's extraction. The first two seconds pass without a word, as before; after that a small
+/// window shows how far it got (bytes written against the entries' sizes) with Cancel.
+@MainActor
+enum DragExtractionProgress {
+    private final class Box: NSObject {
+        var cancelled = false
+        @objc func cancel() { cancelled = true; NSApp.stopModal() }
+    }
+
+    static func wait(for process: Process, filling folder: URL, total: Int64, title: String) -> Bool {
+        let quiet = Date().addingTimeInterval(2)
+        while process.isRunning && Date() < quiet { usleep(20_000) }
+        guard process.isRunning else { return true }
+
+        let bar = NSProgressIndicator()
+        bar.style = .bar
+        bar.isIndeterminate = total <= 0
+        bar.minValue = 0
+        bar.maxValue = 1
+        bar.startAnimation(nil)
+        bar.widthAnchor.constraint(equalToConstant: 300).isActive = true
+        let label = NSTextField(labelWithString: L10n.format("Extracting “%@”…", title))
+        label.lineBreakMode = .byTruncatingMiddle
+        label.widthAnchor.constraint(lessThanOrEqualToConstant: 300).isActive = true
+        let box = Box()
+        let cancel = NSButton(title: L10n.text("Cancel"), target: box, action: #selector(Box.cancel))
+        cancel.keyEquivalent = "\u{1b}"
+        let stack = NSStackView(views: [label, bar, cancel])
+        stack.orientation = .vertical
+        stack.alignment = .trailing
+        stack.spacing = 10
+        stack.edgeInsets = NSEdgeInsets(top: 16, left: 20, bottom: 16, right: 20)
+        label.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        let panel = NSPanel(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
+        panel.title = L10n.text("Extract")
+        panel.contentView = stack
+        panel.center()
+
+        let timer = Timer(timeInterval: 0.2, repeats: true) { _ in
+            MainActor.assumeIsolated {
+                guard process.isRunning else { NSApp.stopModal(); return }
+                if total > 0 { bar.doubleValue = min(1, Double(bytes(in: folder)) / Double(total)) }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .modalPanel)
+        NSApp.runModal(for: panel)
+        timer.invalidate()
+        panel.orderOut(nil)
+        return !box.cancelled
+    }
+
+    private static func bytes(in folder: URL) -> Int64 {
+        guard let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.fileSizeKey]) else { return 0 }
+        var sum: Int64 = 0
+        for case let url as URL in files { sum += Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0) }
+        return sum
     }
 }

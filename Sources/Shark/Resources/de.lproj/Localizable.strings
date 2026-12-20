@@ -1281,3 +1281,4 @@
 "Delete the theme “%@”?" = "Thema „%@“ löschen?";
 "This can’t be undone. Export it first to keep a copy." = "Das kann nicht widerrufen werden. Exportiere es zuerst, um eine Kopie zu behalten.";
 "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "Das Thema %@ legt hell oder dunkel fest. Wähle unter Themen „Shark (System)“, um diese Einstellung zu nutzen.";
+"Ready. Drag it again to drop it." = "Fertig. Zieh es noch einmal, um es abzulegen.";

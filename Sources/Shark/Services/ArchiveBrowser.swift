@@ -133,9 +133,10 @@ public enum ArchiveBrowser {
     /// Extracts `entries` (all in one folder) to a new private temporary folder right away, for a drag, which
     /// must hand over real files the moment it starts.
     ///
-    /// ponytail: blocks the caller while it runs, a beat for everyday files; a file promise would avoid that,
-    /// but Finder would not take ours.
-    public static func extractForDrag(_ entries: [ArchiveEntry], from archive: URL, password: String? = nil) throws -> [URL] {
+    /// `wait` blocks until bsdtar is done (it gets the process and the folder being filled) and returns false to
+    /// cancel; by default it just waits. A file promise would avoid blocking, but Finder would not take ours.
+    public static func extractForDrag(_ entries: [ArchiveEntry], from archive: URL, password: String? = nil,
+                                      wait: (Process, URL) -> Bool = { process, _ in process.waitUntilExit(); return true }) throws -> [URL] {
         guard let parent = entries.first?.parent else { return [] }
         let fileManager = FileManager.default
         let base = tempItemsFolder.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -157,6 +158,11 @@ public enum ArchiveBrowser {
         process.standardOutput = FileHandle.nullDevice
         process.standardError = errorHandle
         try process.run()
+        guard wait(process, folder) else {
+            process.terminate()
+            process.waitUntilExit()
+            throw CancellationError()
+        }
         process.waitUntilExit()
         guard process.terminationStatus == 0 else {
             throw ArchiveExtractor.error(for: archive, status: process.terminationStatus, errors: errors, password: password)

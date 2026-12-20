@@ -151,4 +151,16 @@ struct ArchiveBrowserTests {
         ArchiveBrowser.removeStaleTempItems(now: Date().addingTimeInterval(2 * 86_400))
         #expect(!fm.fileExists(atPath: old.path))
     }
+
+    @Test func aCancelledDragExtractionLeavesNothingBehind() async throws {
+        let (root, archive) = try makeArchive("c.zip")
+        defer { try? fm.removeItem(at: root) }
+        let entry = try #require(try await ArchiveBrowser.list(archive).first { $0.path == "readme.txt" })
+        var filled: URL?
+        #expect(throws: CancellationError.self) {
+            try ArchiveBrowser.extractForDrag([entry], from: archive) { _, folder in filled = folder; return false }
+        }
+        let base = try #require(filled).deletingLastPathComponent()
+        #expect(!fm.fileExists(atPath: base.path))
+    }
 }

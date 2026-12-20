@@ -1281,3 +1281,4 @@
 "Delete the theme “%@”?" = "Delete the theme “%@”?";
 "This can’t be undone. Export it first to keep a copy." = "This can’t be undone. Export it first to keep a copy.";
 "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting.";
+"Ready. Drag it again to drop it." = "Ready. Drag it again to drop it.";
