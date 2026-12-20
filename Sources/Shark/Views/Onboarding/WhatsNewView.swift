@@ -187,36 +187,36 @@ struct WhatsNewMockView: View {
         HStack(alignment: .top, spacing: 14) {
             viewCard(L10n.text("Mosaic")) {
                 VStack(spacing: 3) {
-                    ForEach([[1.5, 0.7, 1.0], [1.0, 1.8], [0.8, 1.2, 1.0]], id: \.self) { row in
-                        GeometryReader { geo in
-                            let total = row.reduce(0, +)
-                            HStack(spacing: 3) {
-                                ForEach(row.indices, id: \.self) { i in
-                                    RoundedRectangle(cornerRadius: 2)
-                                        .fill([Color.orange, .teal, .purple, .pink][(i + row.count) % 4].opacity(0.75))
-                                        .frame(width: (geo.size.width - CGFloat(row.count - 1) * 3) * row[i] / total)
-                                }
-                            }
-                        }
-                        .frame(height: 26)
+                    HStack(spacing: 3) {
+                        MiniPhoto(style: .sunset).frame(width: 58)
+                        MiniPhoto(style: .day)
+                    }
+                    HStack(spacing: 3) {
+                        MiniPhoto(style: .beach)
+                        MiniPhoto(style: .night).frame(width: 36)
+                        MiniPhoto(style: .forest)
+                    }
+                    HStack(spacing: 3) {
+                        MiniPhoto(style: .forest).frame(width: 40)
+                        MiniPhoto(style: .sunset)
+                        MiniPhoto(style: .day).frame(width: 30)
                     }
                 }
             }
             viewCard(L10n.text("Disk Usage")) {
                 HStack(spacing: 2) {
-                    RoundedRectangle(cornerRadius: 2).fill(Color.blue.gradient).frame(width: 66)
+                    usageTile("46%", hex: "4F7DF3").frame(width: 58)
                     VStack(spacing: 2) {
-                        RoundedRectangle(cornerRadius: 2).fill(Color.pink.gradient)
+                        usageTile("24%", hex: "8B6CF0")
                         HStack(spacing: 2) {
-                            RoundedRectangle(cornerRadius: 2).fill(Color.orange.gradient)
-                            RoundedRectangle(cornerRadius: 2).fill(Color.purple.gradient)
+                            usageTile("18%", hex: "2FB5A3")
+                            usageTile("12%", hex: "F0A23B")
                         }
                     }
                 }
-                .frame(height: 84)
             }
             viewCard(L10n.text("List")) {
-                VStack(alignment: .leading, spacing: 5) {
+                VStack(alignment: .leading, spacing: 7) {
                     treeRow("Photos", depth: 0, open: true)
                     treeRow("2025", depth: 1, open: false)
                     treeRow("beach.jpg", depth: 1, open: nil)
@@ -226,11 +226,22 @@ struct WhatsNewMockView: View {
         }
     }
 
+    /// The same window size for all three, so the views compare side by side.
     private func viewCard(_ title: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(spacing: 6) {
-            MockWindow(width: 150) { content() }
+            MockWindow(width: 150) {
+                content().frame(maxWidth: .infinity, alignment: .topLeading).frame(height: 96, alignment: .topLeading)
+            }
             Text(title).font(.system(size: 11))
         }
+    }
+
+    private func usageTile(_ percent: String, hex: String) -> some View {
+        RoundedRectangle(cornerRadius: 3)
+            .fill(Color(hex: hex).gradient)
+            .overlay(alignment: .topLeading) {
+                Text(verbatim: percent).font(.system(size: 9, weight: .semibold)).foregroundStyle(.white).padding(4)
+            }
     }
 
     private func treeRow(_ name: String, depth: Int, open: Bool?) -> some View {
@@ -301,6 +312,43 @@ struct WhatsNewMockView: View {
                 .overlay { badge().font(.system(size: 20)).foregroundStyle(.white.opacity(0.9)).offset(y: 4) }
             Text(verbatim: name).font(.system(size: 11))
         }
+    }
+}
+
+/// A tiny landscape photo: sky, sun and hills, so a mock reads as pictures without shipping real ones.
+private struct MiniPhoto: View {
+    enum Style { case sunset, day, night, beach, forest }
+    let style: Style
+
+    private var colors: (sky: [String], sun: String, hill: String) {
+        switch style {
+        case .sunset: (["F6B26B", "E8677C"], "FFE08A", "7A4E8C")
+        case .day: (["7FC4F5", "CDE9FB"], "FFFFFF", "5DAE6B")
+        case .night: (["1D2B53", "3B4A80"], "F2EFD0", "141C38")
+        case .beach: (["6FD3E8", "BDEEF5"], "FFF3B0", "E9CF95")
+        case .forest: (["B5E3C7", "E6F5EA"], "FFFFFF", "2F7D57")
+        }
+    }
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width, h = g.size.height
+            ZStack {
+                LinearGradient(colors: colors.sky.map { Color(hex: $0) }, startPoint: .top, endPoint: .bottom)
+                Circle().fill(Color(hex: colors.sun)).frame(width: h * 0.3).position(x: w * 0.74, y: h * 0.3)
+                Path { p in
+                    p.move(to: CGPoint(x: 0, y: h))
+                    p.addLine(to: CGPoint(x: w * 0.3, y: h * 0.5))
+                    p.addLine(to: CGPoint(x: w * 0.55, y: h * 0.75))
+                    p.addLine(to: CGPoint(x: w * 0.8, y: h * 0.55))
+                    p.addLine(to: CGPoint(x: w, y: h * 0.8))
+                    p.addLine(to: CGPoint(x: w, y: h))
+                    p.closeSubpath()
+                }
+                .fill(Color(hex: colors.hill))
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 2))
     }
 }
 
