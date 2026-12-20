@@ -115,21 +115,21 @@ public struct DetailsTableView: View {
                     }
                 }
                 .font(.system(.body, design: .monospaced))
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
             }
             .width(min: 80, ideal: 100)
 
             TableColumn("Date Modified", value: \.dateModified) { item in
                 Text(item.formattedDateModified)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
             }
             .width(min: 130, ideal: 160)
 
             TableColumn("Kind", value: \.kindDescription) { item in
                 Text(item.kindDescription)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
             }
             .width(min: 120, ideal: 150)

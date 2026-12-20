@@ -72,7 +72,7 @@ struct DiskUsageView: View {
             .fill(Self.color(for: item).gradient)
             .overlay {
                 RoundedRectangle(cornerRadius: 3)
-                    .strokeBorder(isSelected ? Color.accentColor : Color.black.opacity(0.25), lineWidth: isSelected ? 2.5 : 0.5)
+                    .strokeBorder(isSelected ? ThemeStore.shared.selection : Color.black.opacity(0.25), lineWidth: isSelected ? 2.5 : 0.5)
             }
             .overlay(alignment: .topLeading) {
                 if size.width > 56, size.height > 30 {

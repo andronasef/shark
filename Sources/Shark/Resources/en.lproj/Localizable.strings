@@ -1277,3 +1277,7 @@
 "Resize them." = "Resize them.";
 "Click the buttons in a pane's header" = "Click the buttons in a pane's header";
 "Split it right, split it down, or close it." = "Split it right, split it down, or close it.";
+"Delete…" = "Delete…";
+"Delete the theme “%@”?" = "Delete the theme “%@”?";
+"This can’t be undone. Export it first to keep a copy." = "This can’t be undone. Export it first to keep a copy.";
+"The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting.";

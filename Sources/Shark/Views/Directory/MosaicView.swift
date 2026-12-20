@@ -73,8 +73,8 @@ struct MosaicView: View {
             .background(Color.secondary.opacity(0.08))
             .overlay {
                 if isSelected {
-                    Rectangle().strokeBorder(Color.accentColor, lineWidth: 3)
-                    Color.accentColor.opacity(0.12)
+                    Rectangle().strokeBorder(ThemeStore.shared.selection, lineWidth: 3)
+                    ThemeStore.shared.selection.opacity(0.12)
                 }
             }
             .overlay(alignment: .bottomLeading) {

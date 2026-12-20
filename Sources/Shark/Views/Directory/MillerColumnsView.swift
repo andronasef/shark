@@ -91,7 +91,7 @@ public struct MillerColumnsView: View {
                         .scaleEffect(0.8)
                     Text(L10n.text("Loading..."))
                         .font(.system(size: 11))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .padding(.top, 4)
                     Spacer()
                 }
@@ -101,7 +101,7 @@ public struct MillerColumnsView: View {
                     Spacer()
                     Text(L10n.text("Empty"))
                         .font(.system(size: 11))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     Spacer()
                 }
                 .frame(width: 240)
@@ -120,7 +120,7 @@ public struct MillerColumnsView: View {
                                 Text(item.name)
                                     .font(.system(size: 12))
                                     .lineLimit(1)
-                                    .foregroundColor(isSelected ? ThemeStore.shared.selectedText : .primary)
+                                    .foregroundStyle(isSelected ? AnyShapeStyle(ThemeStore.shared.selectedText) : AnyShapeStyle(.primary))
                                 TagDots(tags: item.tags)
 
                                 Spacer()
@@ -128,7 +128,7 @@ public struct MillerColumnsView: View {
                                 if item.isDirectory {
                                     Image(systemName: "chevron.right")
                                         .font(.system(size: 10, weight: .semibold))
-                                        .foregroundColor(isSelected ? ThemeStore.shared.selectedText.opacity(0.8) : .secondary.opacity(0.6))
+                                        .foregroundStyle(isSelected ? AnyShapeStyle(ThemeStore.shared.selectedText.opacity(0.8)) : AnyShapeStyle(.secondary.opacity(0.6)))
                                 }
                             }
                             .padding(.horizontal, 8)
@@ -195,12 +195,12 @@ public struct MillerColumnsView: View {
 
                 Text(item.kindDescription.isEmpty ? (item.isDirectory ? L10n.text("Folder") : L10n.text("Document")) : item.kindDescription)
                     .font(.system(size: 11))
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
 
                 if item.isRemote && !item.isDirectory {
                     Text(L10n.text("Press Space to preview"))
                         .font(.system(size: 13))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
             .padding(.horizontal, 16)
@@ -257,10 +257,10 @@ public struct MillerColumnsView: View {
     private func metadataRow(label: String, value: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Text(label)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .frame(width: 75, alignment: .trailing)
             Text(value)
-                .foregroundColor(.primary)
+                .foregroundStyle(.primary)
                 .lineLimit(2)
                 .truncationMode(.middle)
             Spacer()

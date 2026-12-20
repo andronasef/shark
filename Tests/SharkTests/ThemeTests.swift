@@ -74,4 +74,41 @@ struct ThemeTests {
         store.themeID = SharkTheme.nord.id
         #expect(store.theme?.translucency == nil)
     }
+
+    @Test func aCustomSeeThroughThemeKeepsItsOwnSolidity() {
+        let (store, file, _) = makeStore()
+        defer { try? FileManager.default.removeItem(at: file) }
+        var mine = SharkTheme.seeThrough
+        mine.id = "glass"
+        mine.translucency = 0.9
+        store.save(mine)
+        store.translucency = 0.3
+        store.themeID = "glass"
+        #expect(store.theme?.translucency == 0.9)
+    }
+
+    @Test func importRefusesJSONThatIsNotATheme() throws {
+        let (store, file, _) = makeStore()
+        let other = file.deletingLastPathComponent().appendingPathComponent("\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: other); try? FileManager.default.removeItem(at: file) }
+        try Data(#"{"name": "my-app", "version": "1.0.0"}"#.utf8).write(to: other)
+        #expect(throws: (any Error).self) { try store.importTheme(from: other) }
+        #expect(store.custom.isEmpty)
+    }
+
+    @Test func colorsWithoutAHashAreNormalized() throws {
+        let theme = try JSONDecoder().decode(SharkTheme.self, from: Data(#"{"selection": "ffd700"}"#.utf8))
+        #expect(theme.selection == "#FFD700")
+        #expect(theme.selectionIsLight)
+    }
+
+    @Test func oneDamagedThemeIsSkippedAndAnUnreadableFileKeptAside() throws {
+        let (_, file, defaults) = makeStore()
+        defer { try? FileManager.default.removeItem(at: file); try? FileManager.default.removeItem(at: file.appendingPathExtension("unreadable")) }
+        try Data(#"[{"id": "ok", "name": "OK"}, null]"#.utf8).write(to: file)
+        #expect(ThemeStore(fileURL: file, defaults: defaults).custom.map(\.id) == ["ok"])
+        try Data("not json".utf8).write(to: file)
+        #expect(ThemeStore(fileURL: file, defaults: defaults).custom.isEmpty)
+        #expect(FileManager.default.fileExists(atPath: file.appendingPathExtension("unreadable").path))
+    }
 }

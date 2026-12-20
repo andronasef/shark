@@ -22,8 +22,16 @@ struct ThemesSettingsTab: View {
             HStack {
                 if let theme = store.theme, theme.translucency != nil {
                     Text(L10n.text("See-through:"))
-                    Slider(value: Binding(get: { store.translucency ?? theme.translucency ?? 0.6 },
-                                          set: { store.translucency = $0 }), in: 0.2...1)
+                    // A custom theme's slider changes that theme; the built-in ones share one setting.
+                    Slider(value: Binding(get: { theme.translucency ?? 0.6 }, set: { value in
+                        if store.isCustom(theme) {
+                            var edited = theme
+                            edited.translucency = value
+                            store.save(edited)
+                        } else {
+                            store.translucency = value
+                        }
+                    }), in: 0.2...1)
                         .frame(width: 140)
                 }
                 Spacer()
@@ -64,10 +72,19 @@ struct ThemesSettingsTab: View {
                 Button(L10n.text("Export…")) { export(theme) }
                 if store.isCustom(theme) {
                     Divider()
-                    Button(L10n.text("Delete"), role: .destructive) { store.delete(theme) }
+                    Button(L10n.text("Delete…"), role: .destructive) { confirmDelete(theme) }
                 }
             }
         }
+    }
+
+    private func confirmDelete(_ theme: SharkTheme) {
+        let alert = NSAlert()
+        alert.messageText = L10n.format("Delete the theme “%@”?", theme.name)
+        alert.informativeText = L10n.text("This can’t be undone. Export it first to keep a copy.")
+        alert.addButton(withTitle: L10n.text("Delete")).hasDestructiveAction = true
+        alert.addButton(withTitle: L10n.text("Cancel"))
+        if alert.runModal() == .alertFirstButtonReturn { store.delete(theme) }
     }
 
     private func newTheme(from base: SharkTheme) -> SharkTheme {
@@ -112,6 +129,8 @@ struct ThemePreview: View {
         let secondary = theme?.secondaryTextColor ?? .secondary
         let selection = theme?.selectionColor ?? .accentColor
         let accent = theme?.accentColor ?? .accentColor
+        // The same text the window puts on this selection: dark on a light one.
+        let onSelection = theme?.selectionIsLight == true ? Color.black.opacity(0.85) : Color.white
         GeometryReader { proxy in
             let sidebarWidth = proxy.size.width * 0.3
             HStack(spacing: 0) {
@@ -145,9 +164,9 @@ struct ThemePreview: View {
                             HStack(spacing: 4) {
                                 RoundedRectangle(cornerRadius: 1.5).fill(index == 0 ? accent.opacity(0.8) : secondary.opacity(0.5))
                                     .frame(width: 7, height: 7)
-                                Capsule().fill(index == 1 ? Color.white : text.opacity(0.7)).frame(width: index == 2 ? 40 : 56, height: 3)
+                                Capsule().fill(index == 1 ? onSelection : text.opacity(0.7)).frame(width: index == 2 ? 40 : 56, height: 3)
                                 Spacer()
-                                Capsule().fill(index == 1 ? Color.white.opacity(0.8) : secondary.opacity(0.6)).frame(width: 14, height: 3)
+                                Capsule().fill(index == 1 ? onSelection.opacity(0.8) : secondary.opacity(0.6)).frame(width: 14, height: 3)
                             }
                             .padding(.horizontal, 4).padding(.vertical, 2.5)
                             .background(RoundedRectangle(cornerRadius: 3).fill(index == 1 ? selection : .clear))

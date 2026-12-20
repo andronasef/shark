@@ -406,7 +406,7 @@ struct IconGridItemView: View {
             // The editor floats over the label slot so the cell keeps its normal height.
             Text(item.name)
                 .font(.system(size: 11, weight: isSelected ? .medium : .regular))
-                .foregroundColor(isSelected ? ThemeStore.shared.selectedText : .primary)
+                .foregroundStyle(isSelected ? AnyShapeStyle(ThemeStore.shared.selectedText) : AnyShapeStyle(.primary))
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 6)

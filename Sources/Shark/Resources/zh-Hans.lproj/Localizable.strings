@@ -1277,3 +1277,7 @@
 "Resize them." = "调整它们的大小。";
 "Click the buttons in a pane's header" = "点按窗格标题栏中的按钮";
 "Split it right, split it down, or close it." = "向右拆分、向下拆分或关闭它。";
+"Delete…" = "删除…";
+"Delete the theme “%@”?" = "删除主题“%@”？";
+"This can’t be undone. Export it first to keep a copy." = "此操作无法撤销。请先导出以保留副本。";
+"The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "%@ 主题决定浅色或深色。要使用此设置，请在“主题”中选择 Shark（系统）。";

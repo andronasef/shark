@@ -76,6 +76,13 @@ public struct SettingsView: View {
                 .onChange(of: settings.appAppearance) { _, _ in
                     settings.applyAppearance()
                 }
+                // A theme sets light or dark itself, so this only applies to the Shark (System) theme.
+                .disabled(ThemeStore.shared.theme != nil)
+                if let theme = ThemeStore.shared.theme {
+                    Text(L10n.format("The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting.", theme.name))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
 
                 Toggle(L10n.text("Enable Liquid Glass translucency and vibrancy"), isOn: $settings.liquidGlassTranslucency)
             }

@@ -1277,3 +1277,7 @@
 "Resize them." = "Cambia su tamaño.";
 "Click the buttons in a pane's header" = "Hacer clic en los botones de la cabecera de un panel";
 "Split it right, split it down, or close it." = "Dividirlo a la derecha, hacia abajo o cerrarlo.";
+"Delete…" = "Eliminar…";
+"Delete the theme “%@”?" = "¿Eliminar el tema “%@”?";
+"This can’t be undone. Export it first to keep a copy." = "No se puede deshacer. Expórtalo antes para conservar una copia.";
+"The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "El tema %@ decide si es claro u oscuro. Elige Shark (Sistema) en Temas para usar este ajuste.";

@@ -369,7 +369,7 @@ public struct DirectoryView: View {
                 ProgressView()
                 Text(navigationState.isTrashFolder ? L10n.text("Loading Trash…")
                      : navigationState.isRemote ? L10n.text("Loading folder contents…") : L10n.text("Loading directory..."))
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .font(.callout)
                 if navigationState.isTrashFolder {
                     Text(L10n.text("A large Trash can take a few seconds the first time."))
@@ -389,13 +389,13 @@ public struct DirectoryView: View {
                     .font(.headline)
                 Text(error)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
                 if navigationState.isPermissionError {
                     Text("Shark requires authorization to browse this folder.")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal)
                     HStack(spacing: 8) {
@@ -426,7 +426,7 @@ public struct DirectoryView: View {
             VStack(spacing: 12) {
                 if navigationState.isSearching {
                     ProgressView()
-                    Text(L10n.text("Searching…")).foregroundColor(.secondary).font(.callout)
+                    Text(L10n.text("Searching…")).foregroundStyle(.secondary).font(.callout)
                 } else {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 44, weight: .light))
@@ -507,11 +507,11 @@ public struct DirectoryView: View {
 
                     Text("\(item.kindDescription) • \(item.formattedSize)")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     if item.isRemote && !item.isDirectory {
                         Text(L10n.text("Press Space to preview"))
                             .font(.system(size: 13))
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                     Spacer()
                 }
@@ -532,7 +532,7 @@ public struct DirectoryView: View {
 
                             Text(item.name)
                                 .font(.system(size: 10, weight: isSelected ? .medium : .regular))
-                                .foregroundColor(isSelected ? ThemeStore.shared.selectedText : .primary)
+                                .foregroundStyle(isSelected ? AnyShapeStyle(ThemeStore.shared.selectedText) : AnyShapeStyle(.primary))
                                 .lineLimit(1)
                                 .frame(width: 60)
                                 .padding(.horizontal, 4)
@@ -850,13 +850,13 @@ public struct DirectoryView: View {
         VStack(spacing: 12) {
             Image(systemName: "trash.slash")
                 .font(.system(size: 36))
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             Text(L10n.text("Shark can’t read the Trash yet"))
                 .font(.headline)
             #if Sparkle
             Text(L10n.text("macOS keeps the Trash private. Turn on Shark under Full Disk Access, then quit and reopen Shark. Until then you can open the Trash in Finder."))
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
             HStack(spacing: 8) {
@@ -870,7 +870,7 @@ public struct DirectoryView: View {
             #else
             Text(L10n.text("macOS keeps the Trash private. Choose Grant Access… and confirm the Trash folder, or use the Trash in Finder."))
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
             HStack(spacing: 8) {
@@ -1205,17 +1205,17 @@ private struct DirectoryStatusBar: View {
                         ? L10n.text("Calculating…")
                         : navigationState.selectedTotalSize.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
                     Text("• " + (sizeStr.map { L10n.format("%@ (%@)", selectedText, $0) } ?? selectedText))
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
                 }
 
                 // A server reports no free space.
                 if let diskSpaceSummary, !navigationState.isRemote {
                     Text("• \(diskSpaceSummary)")
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
             .font(.system(size: 11))
-            .foregroundColor(.secondary)
+            .foregroundStyle(.secondary)
 
 #if Sparkle
             TransferStatusView(transfers: navigationState.transfers + SFTPTransfers.shared.operations)
@@ -1231,7 +1231,7 @@ private struct DirectoryStatusBar: View {
                          ? L10n.format("Loading %d of %d…", navigationState.items.count, total)
                          : L10n.text("Updating…"))
                         .font(.system(size: 11))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -1240,7 +1240,7 @@ private struct DirectoryStatusBar: View {
                     ProgressView().controlSize(.mini)
                     Text(status)
                         .font(.system(size: 11))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -1250,12 +1250,12 @@ private struct DirectoryStatusBar: View {
                         .controlSize(.mini)
                     Text(title)
                         .font(.system(size: 11))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     if let cancel = navigationState.cancelActiveOperation {
                         Button(action: cancel) {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.system(size: 11))
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                         }
                         .buttonStyle(.plain)
                         .help(L10n.text("Stop"))
@@ -1282,14 +1282,14 @@ private struct DirectoryStatusBar: View {
                 HStack(spacing: 6) {
                     Image(systemName: "photo")
                         .font(.system(size: 10))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
 
                     Slider(value: $navigationState.iconSize, in: 48...192, step: 8)
                         .frame(width: 100)
 
                     Image(systemName: "photo.fill")
                         .font(.system(size: 12))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
         }

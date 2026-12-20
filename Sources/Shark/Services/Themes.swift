@@ -37,7 +37,7 @@ public struct SharkTheme: Codable, Identifiable, Hashable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let base = SharkTheme.midnight
         func color(_ key: CodingKeys, _ fallback: String) -> String {
-            (try? c.decodeIfPresent(String.self, forKey: key)).flatMap { $0 }.flatMap { Color.hexValid($0) ? $0 : nil } ?? fallback
+            (try? c.decodeIfPresent(String.self, forKey: key)).flatMap { $0 }.flatMap(Color.normalizedHex) ?? fallback
         }
         id = (try? c.decodeIfPresent(String.self, forKey: .id)).flatMap { $0 } ?? UUID().uuidString
         name = (try? c.decodeIfPresent(String.self, forKey: .name)).flatMap { $0 } ?? L10n.text("Untitled Theme")
@@ -141,7 +141,7 @@ public final class ThemeStore {
             apply()
         }
     }
-    /// The user's see-through setting, used by whichever see-through theme is on.
+    /// The user's see-through setting for the built-in see-through themes; a custom theme keeps its own.
     var translucency: Double? {
         didSet { defaults.set(translucency, forKey: "themeTranslucency") }
     }
@@ -151,7 +151,15 @@ public final class ThemeStore {
     init(fileURL: URL = URL.applicationSupportDirectory.appending(path: "Shark/themes.json"), defaults: UserDefaults = .standard) {
         self.fileURL = fileURL
         self.defaults = defaults
-        custom = (try? Data(contentsOf: fileURL)).flatMap { try? JSONDecoder().decode([SharkTheme].self, from: $0) } ?? []
+        custom = []
+        if let data = try? Data(contentsOf: fileURL) {
+            // One damaged theme is skipped; a file that isn't a list at all is kept aside, not overwritten later.
+            if let list = try? JSONDecoder().decode([Lenient<SharkTheme>].self, from: data) {
+                custom = list.compactMap(\.value)
+            } else {
+                FileManager.default.setAsideUnreadable(fileURL)
+            }
+        }
         themeID = defaults.string(forKey: "themeID") ?? Self.systemID
         translucency = defaults.object(forKey: "themeTranslucency") as? Double
     }
@@ -160,7 +168,7 @@ public final class ThemeStore {
     /// Nil for the system look.
     var theme: SharkTheme? {
         guard var theme = all.first(where: { $0.id == themeID }) else { return nil }
-        if theme.translucency != nil, let translucency { theme.translucency = translucency }
+        if theme.translucency != nil, !isCustom(theme), let translucency { theme.translucency = translucency }
         return theme
     }
     func isCustom(_ theme: SharkTheme) -> Bool { custom.contains { $0.id == theme.id } }
@@ -189,7 +197,16 @@ public final class ThemeStore {
     /// A theme read from a file always gets a new id, so importing twice never overwrites anything.
     @discardableResult
     func importTheme(from url: URL) throws -> SharkTheme {
-        var theme = try JSONDecoder().decode(SharkTheme.self, from: Data(contentsOf: url))
+        // Read on the main thread, so a huge file picked by mistake is refused before it is loaded.
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+        guard size <= 1_000_000 else { throw CocoaError(.fileReadTooLarge) }
+        let data = try Data(contentsOf: url)
+        // Any JSON object would otherwise decode as Midnight under a new name: it has to carry a theme color.
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+        let colorKeys: Set<String> = ["accent", "sidebarTop", "sidebarBottom", "content", "chrome", "paneHeader",
+                                      "selection", "text", "secondaryText", "separator"]
+        guard !colorKeys.isDisjoint(with: object.keys) else { throw CocoaError(.fileReadCorruptFile) }
+        var theme = try JSONDecoder().decode(SharkTheme.self, from: data)
         theme.id = UUID().uuidString
         save(theme)
         return theme
@@ -217,9 +234,13 @@ extension Color {
                   blue: Double(value & 0xFF) / 255)
     }
 
-    static func hexValid(_ hex: String) -> Bool {
+    static func hexValid(_ hex: String) -> Bool { normalizedHex(hex) != nil }
+
+    /// "#RRGGBB" in capitals from "#rrggbb" or "rrggbb"; nil for anything else.
+    static func normalizedHex(_ hex: String) -> String? {
         let digits = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
-        return digits.count == 6 && UInt64(digits, radix: 16) != nil
+        guard digits.count == 6, digits.allSatisfy(\.isHexDigit) else { return nil }
+        return "#" + digits.uppercased()
     }
 
     /// `#RRGGBB` in sRGB, for saving a color the user picked.
