@@ -116,89 +116,190 @@ struct WhatsNewMockView: View {
 
     var body: some View {
         switch mock {
-        case .connect: connect
-        case .serverFolder: serverFolder
-        case .editRemote: editRemote
-        case .serversSidebar: serversSidebar
+        case .themes: themes
+        case .archives: archives
+        case .views: views
+        case .splits: splits
+        case .folderIcons: folderIcons
         }
     }
 
-    private var connect: some View {
-        MockWindow(width: 360) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(L10n.text("Server Address:")).font(.system(size: 11, weight: .semibold))
-                Text(verbatim: "sftp://me@example.com")
-                    .font(.system(size: 11))
-                    .padding(.horizontal, 6).padding(.vertical, 4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 5).fill(.background))
-                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.accentColor, lineWidth: 1.5))
-                Text(L10n.text("Recent Servers:")).font(.system(size: 10)).foregroundStyle(.secondary)
-                MockFileRow(symbol: "server.rack", name: "me@example.com")
-                MockFileRow(symbol: "server.rack", name: "deploy@build-box")
-                HStack {
-                    Spacer()
-                    MockButton(title: L10n.text("Cancel"))
-                    MockButton(title: L10n.text("Connect"), prominent: true)
+    private var themes: some View {
+        HStack(spacing: 16) {
+            themeCard("Midnight", sidebar: "3A3F72", content: "1E2033", accent: "4D8DFF", selected: true)
+            themeCard("Ocean", sidebar: "CFE6F8", content: "FAFDFF", accent: "0A8FD6")
+            themeCard("Dracula", sidebar: "21222C", content: "282A36", accent: "BD93F9")
+        }
+    }
+
+    private func themeCard(_ name: String, sidebar: String, content: String, accent: String, selected: Bool = false) -> some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 0) {
+                Color(hex: sidebar).frame(width: 34)
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(0..<4, id: \.self) { row in
+                        Capsule().fill(row == 1 ? Color(hex: accent) : Color.gray.opacity(0.35)).frame(width: row == 1 ? 56 : 48, height: 6)
+                    }
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(Color(hex: content))
+            }
+            .frame(width: 130, height: 90)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(selected ? Color.accentColor : Color.secondary.opacity(0.3), lineWidth: selected ? 2.5 : 1))
+            .overlay(alignment: .topTrailing) {
+                if selected {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.white, Color.accentColor).padding(4)
+                }
+            }
+            Text(verbatim: name).font(.system(size: 11, weight: selected ? .semibold : .regular))
+        }
+    }
+
+    private var archives: some View {
+        VStack(spacing: 14) {
+            MockWindow(width: 300) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "archivebox.fill").foregroundStyle(.brown)
+                        Text(verbatim: "Trip.zip").font(.system(size: 11, weight: .semibold))
+                    }
+                    Divider()
+                    MockFileRow(symbol: "folder.fill", name: "Day 1", trailing: "--")
+                    MockFileRow(symbol: "photo", name: "beach.jpg", trailing: "3.2 MB")
+                        .padding(.horizontal, 4).padding(.vertical, 2)
+                        .background(RoundedRectangle(cornerRadius: 4).fill(Color.accentColor.opacity(0.2)))
+                    MockFileRow(symbol: "doc.text", name: "notes.txt", trailing: "2 KB")
+                }
+            }
+            HStack(spacing: 6) {
+                MockPill(title: "ZIP", selected: true)
+                MockPill(title: "7z")
+                MockPill(title: "tar.gz")
+                MockPill(title: "tar.xz")
+                Image(systemName: "lock.fill").font(.system(size: 11)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var views: some View {
+        HStack(alignment: .top, spacing: 14) {
+            viewCard(L10n.text("Mosaic")) {
+                VStack(spacing: 3) {
+                    ForEach([[1.5, 0.7, 1.0], [1.0, 1.8], [0.8, 1.2, 1.0]], id: \.self) { row in
+                        GeometryReader { geo in
+                            let total = row.reduce(0, +)
+                            HStack(spacing: 3) {
+                                ForEach(row.indices, id: \.self) { i in
+                                    RoundedRectangle(cornerRadius: 2)
+                                        .fill([Color.orange, .teal, .purple, .pink][(i + row.count) % 4].opacity(0.75))
+                                        .frame(width: (geo.size.width - CGFloat(row.count - 1) * 3) * row[i] / total)
+                                }
+                            }
+                        }
+                        .frame(height: 26)
+                    }
+                }
+            }
+            viewCard(L10n.text("Disk Usage")) {
+                HStack(spacing: 2) {
+                    RoundedRectangle(cornerRadius: 2).fill(Color.blue.gradient).frame(width: 66)
+                    VStack(spacing: 2) {
+                        RoundedRectangle(cornerRadius: 2).fill(Color.pink.gradient)
+                        HStack(spacing: 2) {
+                            RoundedRectangle(cornerRadius: 2).fill(Color.orange.gradient)
+                            RoundedRectangle(cornerRadius: 2).fill(Color.purple.gradient)
+                        }
+                    }
+                }
+                .frame(height: 84)
+            }
+            viewCard(L10n.text("List")) {
+                VStack(alignment: .leading, spacing: 5) {
+                    treeRow("Photos", depth: 0, open: true)
+                    treeRow("2025", depth: 1, open: false)
+                    treeRow("beach.jpg", depth: 1, open: nil)
+                    treeRow("Music", depth: 0, open: false)
                 }
             }
         }
     }
 
-    private var serverFolder: some View {
+    private func viewCard(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(spacing: 6) {
+            MockWindow(width: 150) { content() }
+            Text(title).font(.system(size: 11))
+        }
+    }
+
+    private func treeRow(_ name: String, depth: Int, open: Bool?) -> some View {
+        HStack(spacing: 3) {
+            Spacer().frame(width: CGFloat(depth) * 10)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 7, weight: .semibold))
+                .rotationEffect(.degrees(open == true ? 90 : 0))
+                .opacity(open == nil ? 0 : 1)
+                .frame(width: 8)
+            Image(systemName: open == nil ? "photo" : "folder.fill").font(.system(size: 9)).foregroundStyle(Color.accentColor)
+            Text(verbatim: name).font(.system(size: 9)).lineLimit(1)
+        }
+    }
+
+    private var splits: some View {
         MockWindow(width: 360) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 4) {
-                    Image(systemName: "server.rack").foregroundStyle(Color.accentColor)
-                    Text(verbatim: "example.com  ›  site  ›  public").foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                pane(active: true)
+                VStack(spacing: 6) {
+                    pane(active: false)
+                    pane(active: false)
                 }
-                .font(.system(size: 10))
-                Divider()
-                MockFileRow(symbol: "folder.fill", name: "images", trailing: "--")
-                MockFileRow(symbol: "doc.text", name: "index.html", trailing: "4 KB")
-                    .padding(.horizontal, 4).padding(.vertical, 2)
-                    .background(RoundedRectangle(cornerRadius: 4).fill(Color.accentColor.opacity(0.2)))
-                MockFileRow(symbol: "doc.text", name: "style.css", trailing: "2 KB")
             }
+            .frame(height: 140)
         }
     }
 
-    private var editRemote: some View {
-        HStack(spacing: 18) {
-            VStack(spacing: 6) {
-                Image(systemName: "doc.text.fill").font(.system(size: 40)).foregroundStyle(Color.accentColor)
-                Text(verbatim: "index.html").font(.system(size: 11))
+    private func pane(active: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 4) {
+                Circle().fill(active ? Color.accentColor : Color.secondary.opacity(0.4)).frame(width: 5, height: 5)
+                Capsule().fill(.quaternary).frame(width: 40, height: 5)
+                Spacer()
+                Image(systemName: "rectangle.split.2x1").font(.system(size: 8)).foregroundStyle(.secondary)
+                Image(systemName: "xmark").font(.system(size: 7)).foregroundStyle(.secondary)
             }
-            VStack(spacing: 4) {
-                Image(systemName: "arrow.up.circle.fill").font(.system(size: 22)).foregroundStyle(.green)
-                Text(verbatim: "⌘S").font(.system(size: 10, weight: .medium)).foregroundStyle(.secondary)
+            .padding(5)
+            .background(active ? Color.accentColor.opacity(0.14) : Color.clear)
+            VStack(alignment: .leading, spacing: 5) {
+                MockBar(fraction: 0.7)
+                MockBar(fraction: 0.5)
+                MockBar(fraction: 0.6)
             }
-            VStack(spacing: 6) {
-                Image(systemName: "server.rack").font(.system(size: 40)).foregroundStyle(.secondary)
-                Text(verbatim: "example.com").font(.system(size: 11))
-            }
+            .padding(.horizontal, 6)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipShape(RoundedRectangle(cornerRadius: 5))
+        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(active ? Color.accentColor : Color.secondary.opacity(0.3), lineWidth: active ? 2 : 0.5))
+        .shadow(color: active ? Color.accentColor.opacity(0.55) : .clear, radius: 6)
+    }
+
+    private var folderIcons: some View {
+        HStack(spacing: 22) {
+            folder("Ideas", tint: .orange) { Image(systemName: "lightbulb.fill") }
+            folder("Music", tint: .purple) { Image(systemName: "music.note") }
+            folder("Photos", tint: .green) { Image(systemName: "camera.fill") }
+            folder("Shark", tint: .blue) { Text(verbatim: "🦈") }
         }
     }
 
-    private var serversSidebar: some View {
-        MockWindow(width: 240) {
-            VStack(alignment: .leading, spacing: 7) {
-                Text(L10n.text("Servers")).font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
-                serverRow("example.com") { Image(systemName: "eject").foregroundStyle(.secondary) }
-                    .padding(.horizontal, 4).padding(.vertical, 2)
-                    .background(RoundedRectangle(cornerRadius: 4).fill(Color.accentColor.opacity(0.2)))
-                serverRow("build-box") { ProgressView().controlSize(.mini) }
-                serverRow("old-host") { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow) }
-            }
-        }
-    }
-
-    private func serverRow(_ name: String, @ViewBuilder status: () -> some View) -> some View {
-        HStack(spacing: 7) {
-            Image(systemName: "server.rack").foregroundStyle(Color.accentColor).frame(width: 16)
+    private func folder(_ name: String, tint: Color, @ViewBuilder badge: () -> some View) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: "folder.fill")
+                .font(.system(size: 58))
+                .foregroundStyle(tint.gradient)
+                .overlay { badge().font(.system(size: 20)).foregroundStyle(.white.opacity(0.9)).offset(y: 4) }
             Text(verbatim: name).font(.system(size: 11))
-            Spacer()
-            status().font(.system(size: 10))
         }
     }
 }
