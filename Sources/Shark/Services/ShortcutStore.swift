@@ -229,6 +229,12 @@ final class ShortcutStore {
         for (key, value) in stored {
             if let command = MenuCommand(rawValue: key) { overrides[command] = value?.shortcut }
         }
+        // A key the user gave one command wins over a default a newer Shark added for another (⌘D for Split Right
+        // after the user put it on something else): that default starts unbound instead of sharing the key.
+        let chosen = overrides.values.compactMap { $0 }
+        for command in MenuCommand.allCases where overrides[command] == nil {
+            if let key = command.defaultShortcut, chosen.contains(key) { overrides[command] = .some(nil) }
+        }
         self.overrides = overrides
     }
 

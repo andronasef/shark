@@ -54,6 +54,17 @@ struct ShortcutStoreTests {
         #expect(store.shortcut(for: .newFolder) == nil)
     }
 
+    @Test func aNewDefaultGivesWayToAKeyTheUserChose() throws {
+        let (_, defaults) = store()
+        let splitKey = try #require(MenuCommand.splitRight.defaultShortcut)
+        // Saved by an older Shark, before Split Right had this key: only the user's own choice is stored.
+        let stored = try JSONEncoder().encode(["newTab": StoredShortcut(splitKey)] as [String: StoredShortcut?])
+        defaults.set(stored, forKey: ShortcutStore.defaultsKey)
+        let reloaded = ShortcutStore(defaults: defaults)
+        #expect(reloaded.shortcut(for: .newTab) == splitKey)
+        #expect(reloaded.shortcut(for: .splitRight) == nil)
+    }
+
     @Test func refusesSystemReservedAndBareKeys() {
         let (store, _) = store()
         #expect(store.conflict(for: KeyboardShortcut("q", modifiers: .command)) == .system)
