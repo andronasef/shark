@@ -164,9 +164,13 @@ struct FolderIconSheet: View {
         guard let icon else { return }
         let service = FolderIconService.shared
         // One kind at a time: the hidden image would hide a new Finder icon, and an old Finder icon would
-        // leave an `Icon\r` file in a Git folder that now carries its icon as an image.
-        service.resetIcon(on: targets.urls)
-        finish(saveHidden ? service.setHiddenIcon(icon, on: targets.urls) : service.setCustomIcon(icon, on: targets.urls))
+        // leave an `Icon\r` file in a Git folder that now carries its icon as an image. The other kind goes only
+        // once the new icon is written, so a folder that refuses keeps the icon it had.
+        let urls = targets.urls
+        let refused = saveHidden ? service.setHiddenIcon(icon, on: urls) : service.setCustomIcon(icon, on: urls)
+        let written = urls.filter { !refused.contains($0) }
+        if saveHidden { service.setCustomIcon(nil, on: written) } else { service.trashHiddenIcon(on: written) }
+        finish(refused)
     }
 
     private func finish(_ refused: [URL]) {

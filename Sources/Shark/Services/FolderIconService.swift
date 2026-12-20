@@ -136,15 +136,33 @@ public final class FolderIconService {
         return folders.filter { (try? png.write(to: $0.appendingPathComponent(Self.hiddenIconName), options: .atomic)) == nil }
     }
 
-    /// Removes both kinds of custom icon. The hidden image goes to the Trash, since someone may have put it there by hand.
+    /// Removes both kinds of custom icon. Returns the folders that refused.
     @discardableResult
     public func resetIcon(on folders: [URL]) -> [URL] {
-        var failed = Set(setCustomIcon(nil, on: folders))
-        for folder in folders {
-            let hidden = folder.appendingPathComponent(Self.hiddenIconName)
-            guard FileManager.default.fileExists(atPath: hidden.path) else { continue }
-            if (try? FileManager.default.trashItem(at: hidden, resultingItemURL: nil)) == nil { failed.insert(folder) }
-        }
+        let failed = Set(setCustomIcon(nil, on: folders)).union(trashHiddenIcon(on: folders))
         return folders.filter(failed.contains)
+    }
+
+    /// Moves `.folder-icon.png` to the Trash, since someone may have put it there by hand. Returns the folders that refused.
+    @discardableResult
+    public func trashHiddenIcon(on folders: [URL]) -> [URL] {
+        folders.filter { folder in
+            let hidden = folder.appendingPathComponent(Self.hiddenIconName)
+            guard FileManager.default.fileExists(atPath: hidden.path) else { return false }
+            return (try? FileManager.default.trashItem(at: hidden, resultingItemURL: nil)) == nil
+        }
+    }
+
+    /// A folder's `.folder-icon.png`, read as a 512 px thumbnail: it comes from any folder Shark browses, so a huge
+    /// image must not be decoded whole, and a link of that name is not followed.
+    nonisolated static func loadHiddenIcon(_ url: URL) -> NSImage? {
+        guard (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true,
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                  kCGImageSourceCreateThumbnailFromImageAlways: true,
+                  kCGImageSourceThumbnailMaxPixelSize: 512,
+                  kCGImageSourceCreateThumbnailWithTransform: true,
+              ] as CFDictionary) else { return nil }
+        return NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
     }
 }

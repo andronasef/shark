@@ -52,4 +52,21 @@ struct FolderIconTests {
         #expect(!FileManager.default.fileExists(atPath: hidden.path))
         #expect(FileSystemService.makeItem(folder).customIconDate == nil)
     }
+
+    @Test func hiddenIconLoadsSmallAndIgnoresLinks() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("shark-hidden-load-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let icon = try #require(FolderIconService.shared.composedIcon(color: .blue, badge: .none))
+        #expect(FolderIconService.shared.setHiddenIcon(icon, on: [folder]).isEmpty)
+        let hidden = folder.appendingPathComponent(FolderIconService.hiddenIconName)
+        let loaded = try #require(FolderIconService.loadHiddenIcon(hidden))
+        #expect(max(loaded.size.width, loaded.size.height) <= 512)
+
+        let linked = folder.appendingPathComponent("linked")
+        try FileManager.default.createDirectory(at: linked, withIntermediateDirectories: true)
+        let link = linked.appendingPathComponent(FolderIconService.hiddenIconName)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: hidden)
+        #expect(FolderIconService.loadHiddenIcon(link) == nil)
+    }
 }
