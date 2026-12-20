@@ -794,7 +794,7 @@ public final class NavigationState {
 
     /// Opens or closes `folder` in place in List. Its items are read when it opens.
     public func toggleExpanded(_ folder: FileItem) async {
-        guard folder.isNavigableDirectory else { return }
+        guard folder.isNavigableDirectory, !isShowingSearchResults else { return }
         if expandedFolders.contains(folder.url) {
             expandedFolders.remove(folder.url)
             refreshVisibleItems()
@@ -816,6 +816,8 @@ public final class NavigationState {
         let open = expandedFolders.contains(lead.url)
         if right, lead.isNavigableDirectory, !open {
             await toggleExpanded(lead)
+        } else if right, open, treeChildren[lead.url] == nil {
+            return  // still being read (a slow server): a second → waits instead of moving the selection down
         } else if !right, open {
             await toggleExpanded(lead)
         } else if !right, let depth = treeDepths[lead.url], let index = visibleIndices[lead.url],
@@ -830,12 +832,21 @@ public final class NavigationState {
 
     /// Re-reads every open folder, dropping ones that are gone, so the tree follows changes.
     private func reloadTreeChildren(hidden: Bool) async {
+        let reading = expandedFolders
         var fresh: [URL: [FileItem]] = [:]
-        for folder in expandedFolders {
+        for folder in reading {
             if let read = try? await readDirectory(folder, hidden, { _, _ in }) { fresh[folder] = read }
         }
-        treeChildren = fresh
-        expandedFolders.formIntersection(fresh.keys)
+        // Folders opened or closed while this read (slow on a server) are left as the user just set them.
+        for folder in reading {
+            if let read = fresh[folder] {
+                if expandedFolders.contains(folder) { treeChildren[folder] = read }
+            } else {
+                treeChildren[folder] = nil
+                expandedFolders.remove(folder)
+            }
+        }
+        for folder in treeChildren.keys where !expandedFolders.contains(folder) { treeChildren[folder] = nil }
     }
 
     public func reloadCurrentDirectory() async {
@@ -1545,8 +1556,9 @@ public final class NavigationState {
             let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
             isFolder = (values?.isDirectory ?? false) && !(values?.isPackage ?? false)
         } else {
-            // A server item has no resource values: its kind comes from the listing.
-            let listed = items.first { $0.url == url }
+            // A server item has no resource values: its kind comes from the listing, which in List
+            // includes the items of folders opened in place.
+            let listed = items.first { $0.url == url } ?? filteredAndSortedItems.first { $0.url == url }
             isFolder = (listed?.isDirectory ?? false) && !(listed?.isPackage ?? false)
         }
         if let change = ExtensionChange.check(oldName: url.lastPathComponent, newName: newName, isFolder: isFolder) {

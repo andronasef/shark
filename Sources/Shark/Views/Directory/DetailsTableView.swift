@@ -165,7 +165,8 @@ public struct DetailsTableView: View {
         let open = navigationState.expandedFolders.contains(item.url)
         return HStack(spacing: 0) {
             Spacer().frame(width: CGFloat(navigationState.treeDepths[item.url] ?? 0) * 16)
-            if item.isNavigableDirectory {
+            // Search, tag and Recents results are a flat list: nothing opens in place there.
+            if item.isNavigableDirectory, !navigationState.isShowingSearchResults {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)

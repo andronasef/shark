@@ -48,6 +48,25 @@ struct TreeViewTests {
         #expect(await reads.count == 2)
     }
 
+    @Test func aReloadShowsNewItemsInAnOpenFolderAndDropsAFolderThatWentAway() async {
+        let listing = Listing()
+        let nav = NavigationState(initialURL: URL(fileURLWithPath: "/r"), readDirectory: { url, _ in
+            try await listing.read(url)
+        }, folderViews: nil)
+        nav.viewMode = .details
+        await nav.reloadCurrentDirectory()
+        await nav.toggleExpanded(nav.filteredAndSortedItems[0])
+        #expect(nav.filteredAndSortedItems.map(\.name) == ["a", "in"])
+
+        await listing.add("new")
+        await nav.reloadCurrentDirectory()
+        #expect(nav.filteredAndSortedItems.map(\.name) == ["a", "in", "new"])
+
+        await listing.removeFolder()
+        await nav.reloadCurrentDirectory()
+        #expect(nav.expandedFolders.isEmpty)
+    }
+
     @Test func rightOpensLeftClosesAndLeftOnAChildGoesToItsFolder() async {
         let nav = NavigationState(initialURL: URL(fileURLWithPath: "/r"), readDirectory: { url, _ in
             url.path == "/r"
@@ -74,4 +93,18 @@ struct TreeViewTests {
 private actor Counter {
     private(set) var count = 0
     func bump() { count += 1 }
+}
+
+private actor Listing {
+    private var inside = ["in"]
+    private var folderExists = true
+    func add(_ name: String) { inside.append(name) }
+    func removeFolder() { folderExists = false }
+    func read(_ url: URL) throws -> [FileItem] {
+        if url.path == "/r" {
+            return folderExists ? [FileItem(url: URL(fileURLWithPath: "/r/a"), name: "a", isDirectory: true)] : []
+        }
+        guard folderExists else { throw CocoaError(.fileNoSuchFile) }
+        return inside.map { FileItem(url: url.appendingPathComponent($0), name: $0, isDirectory: false) }
+    }
 }

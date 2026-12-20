@@ -50,6 +50,7 @@ public struct DirectoryView: View {
             DirectoryStatusBar(navigationState: navigationState, diskSpaceSummary: diskSpaceSummary)
         }
         .themedContent()
+        .onChange(of: navigationState.expandedFolders) { _, folders in fseventsWatcher.alsoWatch(folders) }
         .task(id: navigationState.currentURL) {
             let url = navigationState.currentURL
             await navigationState.reloadCurrentDirectory()
@@ -310,6 +311,7 @@ public struct DirectoryView: View {
                 navigationState?.requestReload()
             }
         }
+        fseventsWatcher.alsoWatch(navigationState.expandedFolders)
     }
 
     // MARK: - Main Content Area
