@@ -89,6 +89,13 @@ struct DiskUsageView: View {
             .contentShape(Rectangle())
             .help("\(item.name) — \(label)")
             .fileDragSource(item: item, navigationState: navigationState)
+            .fileDropDestination { droppedURLs, _ in
+                guard item.isNavigableDirectory else { return false }
+                return navigationState.acceptDrop(droppedURLs, into: item.url)
+            } isTargeted: { targeted in
+                guard item.isNavigableDirectory else { return }
+                SpringLoader.shared.target(targeted, id: item.url) { navigationState.navigateTo(item.url) }
+            }
             .opacity(navigationState.isCut(item) ? 0.45 : 1)
             .onTapGesture {
                 if clicks.isDoubleClick(on: item.url) { onActivate(item); return }
