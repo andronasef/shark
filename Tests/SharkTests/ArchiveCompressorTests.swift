@@ -55,7 +55,7 @@ struct ArchiveCompressorTests {
         let zip = ArchiveCompressor.arguments(for: options, output: URL(fileURLWithPath: "/o"), parent: URL(fileURLWithPath: "/p"), names: ["-a"])
         #expect(zip.contains("zip:compression-level=9,zip:encryption=aes256"))
         #expect(zip.contains("--passphrase"))
-        #expect(zip.suffix(2) == ["--", "-a"])
+        #expect(zip.suffix(2) == ["--", "./-a"])
         options.format = .sevenZip
         let sevenZip = ArchiveCompressor.arguments(for: options, output: URL(fileURLWithPath: "/o"), parent: URL(fileURLWithPath: "/p"), names: ["a"])
         #expect(!sevenZip.contains("--passphrase"))

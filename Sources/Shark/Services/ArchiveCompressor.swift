@@ -84,14 +84,14 @@ public enum ArchiveCompressor {
         let encrypt = options.format.supportsPassword && !options.password.isEmpty
         if encrypt { settings.append("zip:encryption=aes256") }
         arguments += ["--options", settings.joined(separator: ",")]
-        // The passphrase is an argument: macOS shows another process's arguments only to its own user and root.
+        // ponytail: bsdtar takes the passphrase only on its command line, where `ps` shows it to every local
+        // user while the archive is written. Moving to libarchive's passphrase callback would hide it.
         if encrypt { arguments += ["--passphrase", options.password] }
         if options.excludeMacFiles {
             arguments += ["--no-mac-metadata"]
             for pattern in [".DS_Store", "._*", "__MACOSX", ".localized"] { arguments += ["--exclude", pattern] }
         }
-        // "--" keeps a file named like an option from being read as one.
-        return arguments + ["-C", parent.path, "--"] + names
+        return arguments + ["-C", parent.path] + ArchiveExtractor.createOperands(names)
     }
 
     /// Compresses `items` (all in one folder) beside them. Returns the archives made.
@@ -126,7 +126,8 @@ public enum ArchiveCompressor {
         let errorHandle = try FileHandle(forWritingTo: errors)
         let status = try await ProcessRunner.run("/usr/bin/bsdtar",
                                                  arguments(for: options, output: output, parent: parent, names: items.map(\.lastPathComponent)),
-                                                 standardOutput: FileHandle.nullDevice, standardError: errorHandle)
+                                                 standardOutput: FileHandle.nullDevice, standardError: errorHandle,
+                                                 environment: ArchiveExtractor.bsdtarEnvironment)
         try? errorHandle.close()
         try Task.checkCancellation()
         guard status == 0 else {

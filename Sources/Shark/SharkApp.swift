@@ -70,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         TelemetryService.shared.initialize()
         UpdateChecker.checkAutomatically()
         NameIndex.shared.start()
+        DispatchQueue.global(qos: .utility).async { ArchiveBrowser.removeStaleTempItems() }
         #if Sparkle
         // ssh prompts (password, passphrase, host key) are answered through Shark's own sheets.
         Task { await SFTPService.shared.setAskpassHandler(AskpassBroker.shared) }

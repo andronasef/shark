@@ -1268,3 +1268,4 @@
 "Connect to Server opens in the active pane of a split tab." = "Se connecter au serveur s’ouvre dans la sous-fenêtre active d’un onglet divisé.";
 "Empty Trash works without asking Finder." = "Vider la corbeille fonctionne sans passer par le Finder.";
 "The Trash row points at your real Trash." = "La ligne Corbeille pointe vers votre vraie corbeille.";
+"It holds names that differ only in capital letters, which this Mac can't keep apart, so Shark left it unchanged." = "Il contient des noms qui ne diffèrent que par les majuscules, que ce Mac ne peut pas distinguer ; Shark l’a donc laissé inchangé.";

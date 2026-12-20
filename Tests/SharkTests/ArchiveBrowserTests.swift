@@ -93,4 +93,62 @@ struct ArchiveBrowserTests {
         _ = try await ArchiveBrowser.extract([a], from: archive, password: "pw", into: out)
         #expect(try String(contentsOf: out.appendingPathComponent("a.txt"), encoding: .utf8) == "a")
     }
+
+    /// A zip of `files` (name → contents) built straight with bsdtar.
+    private func makeZip(_ files: [String: String], rename: [String] = []) throws -> (root: URL, archive: URL) {
+        let root = fm.temporaryDirectory.appendingPathComponent("shark_browse_\(UUID().uuidString)")
+        let src = root.appendingPathComponent("src")
+        try fm.createDirectory(at: src, withIntermediateDirectories: true)
+        for (name, text) in files { try text.write(to: src.appendingPathComponent(name), atomically: true, encoding: .utf8) }
+        let archive = root.appendingPathComponent("x.zip")
+        let process = try Process.run(URL(fileURLWithPath: "/usr/bin/bsdtar"),
+                                      arguments: ["-c", "-f", archive.path, "--format", "zip"] + rename + ["-C", src.path, "--"]
+                                        + files.keys.sorted().map { "./" + $0 })
+        process.waitUntilExit()
+        #expect(process.terminationStatus == 0)
+        return (root, archive)
+    }
+
+    @Test func bracketsInANameAreNotAPattern() async throws {
+        let (root, archive) = try makeZip(["report[1].txt": "bracket", "report1.txt": "plain"])
+        defer { try? fm.removeItem(at: root) }
+        let entries = try await ArchiveBrowser.list(archive)
+        let bracket = try #require(entries.first { $0.name == "report[1].txt" })
+        let out = root.appendingPathComponent("out")
+        try fm.createDirectory(at: out, withIntermediateDirectories: true)
+        let landed = try await ArchiveBrowser.extract([bracket], from: archive, into: out)
+        #expect(try String(contentsOf: landed[0], encoding: .utf8) == "bracket")
+        let dragged = try ArchiveBrowser.extractForDrag([bracket], from: archive)
+        #expect(try String(contentsOf: dragged[0], encoding: .utf8) == "bracket")
+    }
+
+    @Test func editingKeepsNamesThatLookLikeOptions() async throws {
+        let (root, archive) = try makeZip(["@inner": "at", "-Cdir": "dash", "gone.txt": "x"])
+        defer { try? fm.removeItem(at: root) }
+        try await ArchiveBrowser.rewrite(archive, removing: ["gone.txt"])
+        #expect(Set(try await ArchiveBrowser.list(archive).map(\.path)) == ["@inner", "-Cdir"])
+    }
+
+    @Test func editingRefusesNamesThatDifferOnlyInCase() async throws {
+        // Built from two different files renamed inside the archive, since this disk can't hold both names.
+        let (root, archive) = try makeZip(["one": "1", "two": "2"], rename: ["-s", ",^\\./one$,README,", "-s", ",^\\./two$,readme,"])
+        defer { try? fm.removeItem(at: root) }
+        #expect(Set(try await ArchiveBrowser.list(archive).map(\.path)) == ["README", "readme"])
+        await #expect(throws: ArchiveError.self) { try await ArchiveBrowser.rewrite(archive, removing: ["README"]) }
+        #expect(Set(try await ArchiveBrowser.list(archive).map(\.path)) == ["README", "readme"])
+    }
+
+    @Test func extractsCharacterEscapingIsOnlyForPatterns() {
+        #expect(ArchiveExtractor.memberPattern("a[1]*?.txt") == "a\\[1]\\*\\?.txt")
+        #expect(ArchiveExtractor.createOperands(["a", "@b"]) == ["-s", ",^\\./,,", "--", "a", "./@b"])
+        #expect(ArchiveExtractor.createOperands(["a"]) == ["--", "a"])
+    }
+
+    @Test func staleDragLeftoversAreRemovedAtLaunch() throws {
+        let old = ArchiveBrowser.tempItemsFolder.appendingPathComponent("test-\(UUID().uuidString)")
+        try fm.createDirectory(at: old, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: old) }
+        ArchiveBrowser.removeStaleTempItems(now: Date().addingTimeInterval(2 * 86_400))
+        #expect(!fm.fileExists(atPath: old.path))
+    }
 }

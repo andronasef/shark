@@ -1268,3 +1268,4 @@
 "Connect to Server opens in the active pane of a split tab." = "Conectarse al servidor abre en el panel activo de una pestaña dividida.";
 "Empty Trash works without asking Finder." = "Vaciar la papelera funciona sin pedírselo al Finder.";
 "The Trash row points at your real Trash." = "La fila Papelera apunta a tu papelera real.";
+"It holds names that differ only in capital letters, which this Mac can't keep apart, so Shark left it unchanged." = "Contiene nombres que solo se diferencian en mayúsculas, que este Mac no puede distinguir, así que Shark lo ha dejado sin cambios.";

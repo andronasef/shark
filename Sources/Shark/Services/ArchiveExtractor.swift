@@ -180,6 +180,29 @@ public enum ArchiveExtractor {
         }
         let out = try handle(output), err = try handle(errors)
         defer { try? out?.close(); try? err?.close() }
-        return try await ProcessRunner.run("/usr/bin/bsdtar", arguments, standardOutput: out ?? FileHandle.nullDevice, standardError: err)
+        return try await ProcessRunner.run("/usr/bin/bsdtar", arguments, standardOutput: out ?? FileHandle.nullDevice,
+                                           standardError: err, environment: bsdtarEnvironment)
+    }
+
+    /// A Finder-launched app has no LANG, and bsdtar then octal-escapes every non-ASCII name ("caf\303\251.txt").
+    static let bsdtarEnvironment = ["LC_ALL": "en_US.UTF-8"]
+
+    /// An entry path as a bsdtar member pattern: extract treats names as globs, so "report[1].txt" would
+    /// otherwise match "report1.txt".
+    static func memberPattern(_ path: String) -> String {
+        var escaped = ""
+        for character in path {
+            if "\\*?[".contains(character) { escaped.append("\\") }
+            escaped.append(character)
+        }
+        return escaped
+    }
+
+    /// Names to archive in create mode, where "--" does not stop bsdtar reading "@name" as another archive
+    /// to copy or "-Cdir" as an option. Those get "./" in front, and `-s` takes it off again in the archive.
+    static func createOperands(_ names: [String]) -> [String] {
+        let risky = names.contains { $0.hasPrefix("@") || $0.hasPrefix("-") }
+        let operands = names.map { $0.hasPrefix("@") || $0.hasPrefix("-") ? "./" + $0 : $0 }
+        return (risky ? ["-s", ",^\\./,,"] : []) + ["--"] + operands
     }
 }

@@ -153,7 +153,7 @@ final class ArchiveModel {
         }
         let files = chosen.filter { !$0.isDirectory }
         guard !files.isEmpty else { return }
-        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("Shark Archive Items/\(UUID().uuidString)", isDirectory: true)
+        let scratch = ArchiveBrowser.tempItemsFolder.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try? FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
         if let urls = await run({ [archive] password in try await ArchiveBrowser.extract(files, from: archive, password: password, into: scratch) }) {
             for url in urls { NSWorkspace.shared.open(url) }
@@ -176,7 +176,8 @@ final class ArchiveModel {
 
     func deleteSelection() async {
         let chosen = selectedRows
-        guard canEdit, !chosen.isEmpty else { return }
+        // A second rewrite started from the same original would undo the first one's edit.
+        guard canEdit, !busy, !chosen.isEmpty else { return }
         let alert = NSAlert()
         alert.messageText = chosen.count == 1
             ? L10n.format("Delete “%@” from the archive?", L10n.literal(chosen[0].name))
@@ -194,7 +195,7 @@ final class ArchiveModel {
     /// Files dropped in go into the folder being shown; a name already there is replaced after asking.
     func add(_ urls: [URL]) async {
         let urls = urls.filter(\.isFileURL)
-        guard canEdit, !urls.isEmpty, !urls.contains(archive.standardizedFileURL) else { return }
+        guard canEdit, !busy, !urls.isEmpty, !urls.contains(archive.standardizedFileURL) else { return }
         let existing = Set(rows.map(\.name))
         let clashes = urls.map(\.lastPathComponent).filter(existing.contains)
         if !clashes.isEmpty {

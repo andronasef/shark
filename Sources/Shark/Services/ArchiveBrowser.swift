@@ -110,7 +110,7 @@ public enum ArchiveBrowser {
             let errors = scratch.appendingPathComponent("errors.txt")
             let strip = parent.isEmpty ? [] : ["--strip-components", String(parent.split(separator: "/").count)]
             let status = try await ArchiveExtractor.run(["-xf", archive.path, "-C", payload.path] + strip + passphrase(password)
-                                                        + ["--"] + entries.map(\.path), output: nil, errors: errors)
+                                                        + ["--"] + entries.map { ArchiveExtractor.memberPattern($0.path) }, output: nil, errors: errors)
             guard status == 0 else { throw ArchiveExtractor.error(for: archive, status: status, errors: errors, password: password) }
             ArchiveExtractor.carryQuarantine(from: archive, to: payload)
             return try entries.map { entry in
@@ -138,9 +138,11 @@ public enum ArchiveBrowser {
     public static func extractForDrag(_ entries: [ArchiveEntry], from archive: URL, password: String? = nil) throws -> [URL] {
         guard let parent = entries.first?.parent else { return [] }
         let fileManager = FileManager.default
-        let base = fileManager.temporaryDirectory.appendingPathComponent("Shark Archive Items/\(UUID().uuidString)", isDirectory: true)
+        let base = tempItemsFolder.appendingPathComponent(UUID().uuidString, isDirectory: true)
         let folder = base.appendingPathComponent("items", isDirectory: true)
         try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+        var succeeded = false
+        defer { if !succeeded { try? fileManager.removeItem(at: base) } }
         let errors = base.appendingPathComponent("errors.txt")
         fileManager.createFile(atPath: errors.path, contents: nil)
         let errorHandle = try FileHandle(forWritingTo: errors)
@@ -148,7 +150,9 @@ public enum ArchiveBrowser {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/bsdtar")
         let strip = parent.isEmpty ? [] : ["--strip-components", String(parent.split(separator: "/").count)]
-        process.arguments = ["-xf", archive.path, "-C", folder.path] + strip + passphrase(password) + ["--"] + entries.map(\.path)
+        process.arguments = ["-xf", archive.path, "-C", folder.path] + strip + passphrase(password)
+            + ["--"] + entries.map { ArchiveExtractor.memberPattern($0.path) }
+        process.environment = ProcessInfo.processInfo.environment.merging(ArchiveExtractor.bsdtarEnvironment) { _, new in new }
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = FileHandle.nullDevice
         process.standardError = errorHandle
@@ -158,7 +162,23 @@ public enum ArchiveBrowser {
             throw ArchiveExtractor.error(for: archive, status: process.terminationStatus, errors: errors, password: password)
         }
         ArchiveExtractor.carryQuarantine(from: archive, to: folder)
+        succeeded = true
         return entries.map { folder.appendingPathComponent($0.name) }
+    }
+
+    /// Where dragged-out and opened entries are extracted. Entries can hold decrypted contents, so leftovers
+    /// older than a day are removed at launch; newer ones may still be open in another app.
+    static var tempItemsFolder: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("Shark Archive Items", isDirectory: true)
+    }
+
+    public static func removeStaleTempItems(olderThan age: TimeInterval = 86_400, now: Date = Date()) {
+        let fileManager = FileManager.default
+        guard let folders = try? fileManager.contentsOfDirectory(at: tempItemsFolder, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+        for folder in folders {
+            let modified = (try? folder.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+            if now.timeIntervalSince(modified) > age { try? fileManager.removeItem(at: folder) }
+        }
     }
 
     /// Rewrites the archive without `removing` (paths inside it, folders with everything in them) and with
@@ -176,7 +196,17 @@ public enum ArchiveBrowser {
             let tree = scratch.appendingPathComponent("tree", isDirectory: true)
             try fileManager.createDirectory(at: tree, withIntermediateDirectories: false)
             let errors = scratch.appendingPathComponent("errors.txt")
-            var status = try await ArchiveExtractor.run(["-xf", archive.path, "-C", tree.path] + passphrase(password), output: nil, errors: errors)
+            // This disk can't keep "README" and "readme" apart: extracting would silently keep one, and the rebuilt
+            // archive would lose the other. Refuse instead.
+            let names = scratch.appendingPathComponent("names.txt")
+            var status = try await ArchiveExtractor.run(["-tf", archive.path] + passphrase(password), output: names, errors: errors)
+            guard status == 0 else { throw ArchiveExtractor.error(for: archive, status: status, errors: errors, password: password) }
+            let paths = parse(names: (try? String(contentsOf: names, encoding: .utf8)) ?? "", verbose: "").map(\.path)
+            if Set(paths.map { $0.lowercased() }).count != Set(paths).count {
+                throw ArchiveError.failed(archive.lastPathComponent,
+                                          L10n.text("It holds names that differ only in capital letters, which this Mac can't keep apart, so Shark left it unchanged."))
+            }
+            status = try await ArchiveExtractor.run(["-xf", archive.path, "-C", tree.path] + passphrase(password), output: nil, errors: errors)
             guard status == 0 else { throw ArchiveExtractor.error(for: archive, status: status, errors: errors, password: password) }
 
             let target = folder.isEmpty ? tree : tree.appendingPathComponent(folder, isDirectory: true)
@@ -190,13 +220,13 @@ public enum ArchiveBrowser {
             if !adding.isEmpty { try fileManager.createDirectory(at: target, withIntermediateDirectories: true) }
             for url in adding { try fileManager.copyItem(at: url, to: target.appendingPathComponent(url.lastPathComponent)) }
 
-            let names = try fileManager.contentsOfDirectory(atPath: tree.path)
+            let topLevel = try fileManager.contentsOfDirectory(atPath: tree.path)
             let output = scratch.appendingPathComponent("new." + format.fileExtension)
             var arguments = ["-c", "-f", output.path] + format.formatArguments
             if let password, !password.isEmpty, format.supportsPassword {
                 arguments += ["--options", "zip:encryption=aes256", "--passphrase", password]
             }
-            arguments += ["--exclude", ".DS_Store", "-C", tree.path, "--"] + names
+            arguments += ["--exclude", ".DS_Store", "-C", tree.path] + ArchiveExtractor.createOperands(topLevel)
             status = try await ArchiveExtractor.run(arguments, output: nil, errors: errors)
             guard status == 0 else { throw ArchiveExtractor.error(for: archive, status: status, errors: errors, password: password) }
             _ = try fileManager.replaceItemAt(archive, withItemAt: output)

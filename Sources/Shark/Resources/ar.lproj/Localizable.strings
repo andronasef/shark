@@ -1268,3 +1268,4 @@
 "Connect to Server opens in the active pane of a split tab." = "«الاتصال بخادم» يفتح في الجزء النشط من علامة تبويب مقسّمة.";
 "Empty Trash works without asking Finder." = "«إفراغ سلة المهملات» يعمل دون الرجوع إلى Finder.";
 "The Trash row points at your real Trash." = "صف سلة المهملات يشير إلى سلة مهملاتك الحقيقية.";
+"It holds names that differ only in capital letters, which this Mac can't keep apart, so Shark left it unchanged." = "يحتوي على أسماء لا تختلف إلا في الأحرف الكبيرة، ولا يستطيع هذا الـ Mac التمييز بينها، لذا تركه Shark دون تغيير.";
