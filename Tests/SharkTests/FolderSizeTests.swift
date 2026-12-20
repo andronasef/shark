@@ -128,18 +128,15 @@ struct FolderSizeTests {
         #expect(await starts.value == 1)
     }
 
-    @Test func independentCalculatorReceivesItsOwnResult() async throws {
+    @Test(.timeLimit(.minutes(1))) func independentCalculatorReceivesItsOwnResult() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         try Data([1, 2, 3]).write(to: root.appendingPathComponent("file"))
         let calculator = FolderSizeCalculator()
         calculator.requestSize(for: root)
-        let deadline = ContinuousClock.now + .seconds(2)
-        while calculator.isCalculating(url: root), ContinuousClock.now < deadline {
-            await Task.yield()
-        }
-        #expect(!calculator.isCalculating(url: root))
+        // A busy CI runner can take seconds; the time limit catches a scan that never ends.
+        while calculator.isCalculating(url: root) { try await Task.sleep(for: .milliseconds(10)) }
         #expect(calculator.size(for: root) == 3)
     }
 
