@@ -12,6 +12,10 @@ public struct SavedTabSnapshot: Codable, Sendable, Identifiable {
     public var color: TabColor?
     public var isPinned: Bool
     public var isLocked: Bool
+    /// Every pane's folder in reading order and how they are split, for tabs split more than once.
+    /// Groups saved before multi-split have neither and come back as one row of two.
+    public var panePaths: [String]?
+    public var layout: PaneShape?
 
     public init(
         id: UUID = UUID(),
@@ -20,7 +24,9 @@ public struct SavedTabSnapshot: Codable, Sendable, Identifiable {
         isSplit: Bool = false,
         color: TabColor? = nil,
         isPinned: Bool = false,
-        isLocked: Bool = false
+        isLocked: Bool = false,
+        panePaths: [String]? = nil,
+        layout: PaneShape? = nil
     ) {
         self.id = id
         self.primaryPath = primaryPath
@@ -29,6 +35,8 @@ public struct SavedTabSnapshot: Codable, Sendable, Identifiable {
         self.color = color
         self.isPinned = isPinned
         self.isLocked = isLocked
+        self.panePaths = panePaths
+        self.layout = layout
     }
 }
 
@@ -75,7 +83,9 @@ public final class TabGroupService {
                 isSplit: tab.isSplit,
                 color: tab.color,
                 isPinned: tab.isPinned,
-                isLocked: tab.isLocked
+                isLocked: tab.isLocked,
+                panePaths: tab.isSplit ? tab.panes.map(\.currentURL.path) : nil,
+                layout: tab.isSplit ? tab.layout.shape : nil
             )
         }
 
@@ -112,6 +122,12 @@ public final class TabGroupService {
             )
             if let sec = snapshot.secondaryPath {
                 tab.secondaryPane.navigateTo(URL(fileURLWithPath: sec))
+            }
+            if let paths = snapshot.panePaths, let shape = snapshot.layout, paths.count > 2 {
+                let extra = paths.dropFirst(2).map { NavigationState(initialURL: URL(fileURLWithPath: $0)) }
+                tab.restore(shape, panes: [tab.primaryPane, tab.secondaryPane] + extra, activeIndex: 0)
+            } else if let shape = snapshot.layout, snapshot.isSplit {
+                tab.restore(shape, panes: [tab.primaryPane, tab.secondaryPane], activeIndex: 0)
             }
             workspace.tabs.append(tab)
         }

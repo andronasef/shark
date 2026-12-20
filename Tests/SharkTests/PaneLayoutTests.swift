@@ -77,6 +77,40 @@ struct PaneLayoutTests {
         #expect(restored.isSplit && restored.panes.count == 2)
     }
 
+    @Test func f3AfterClosingTheFirstPaneOpensAFreshPane() {
+        let tab = WorkspaceTab(initialURL: home)
+        tab.toggleSplit()
+        tab.close(tab.primaryPane)
+        let left = tab.primaryPane
+        tab.toggleSplit()
+        #expect(tab.panes.count == 2)
+        #expect(Set(tab.panes.map(ObjectIdentifier.init)).count == 2)
+        #expect(tab.activeNavigationState === left)
+        tab.close(tab.panes[1])
+        #expect(tab.panes.count == 1)
+    }
+
+    @Test func theHiddenSecondPaneNeverBecomesActive() {
+        let tab = WorkspaceTab(initialURL: home)
+        let hidden = tab.secondaryPane
+        tab.activePane = .secondary
+        #expect(tab.activeNavigationState === tab.primaryPane)
+        #expect(!tab.contains(hidden))
+    }
+
+    @Test func aTabGroupKeepsEveryPaneAndHowTheyAreSplit() {
+        let service = TabGroupService(storageURL: tmp.appendingPathComponent("groups-\(UUID().uuidString).json"))
+        let tab = WorkspaceTab(initialURL: home)
+        tab.split(axis: .horizontal)
+        tab.split(axis: .vertical).navigateTo(tmp)
+        let group = service.saveGroup(name: "Three", tabs: [tab])
+        let workspace = WorkspaceState()
+        service.restore(group: group, into: workspace)
+        let restored = workspace.tabs[0]
+        #expect(restored.layout.shape == tab.layout.shape)
+        #expect(restored.panes[2].currentURL.standardizedFileURL == tmp.standardizedFileURL)
+    }
+
     @Test func aShapeThatDoesNotFitIsRefused() {
         let panes = [NavigationState(initialURL: home), NavigationState(initialURL: home)]
         #expect(PaneLayout(shape: .split(.horizontal, [.pane(0), .pane(5)]), panes: panes) == nil)

@@ -64,6 +64,13 @@ public final class WorkspaceTab: Identifiable {
         set {
             guard newValue != isSplit else { return }
             if newValue {
+                // The spare is already the one pane left when the first was closed: open a fresh one beside it.
+                guard !panes.contains(where: { $0 === spare }) else {
+                    let active = activeNavigationState
+                    split(primaryPane, axis: .horizontal)
+                    activeNavigationState = active
+                    return
+                }
                 layout = .split(.horizontal, [layout, .pane(spare)])
             } else {
                 layout = .pane(primaryPane)
@@ -75,11 +82,15 @@ public final class WorkspaceTab: Identifiable {
     /// Which of the first two panes is active; `.secondary` for any pane after the first.
     public var activePane: PaneIdentifier {
         get { activeNavigationState === primaryPane ? .primary : .secondary }
-        set { activeNavigationState = newValue == .primary ? primaryPane : secondaryPane }
+        set {
+            // Never the hidden spare: the toolbar and file commands would act on a folder nobody can see.
+            guard newValue == .primary || isSplit else { return }
+            activeNavigationState = newValue == .primary ? primaryPane : secondaryPane
+        }
     }
 
     public func contains(_ pane: NavigationState) -> Bool {
-        panes.contains { $0 === pane } || pane === spare
+        panes.contains { $0 === pane }
     }
 
     /// The pane's place: a virtual one (Recents, a tag, a Smart Folder) or its folder.
