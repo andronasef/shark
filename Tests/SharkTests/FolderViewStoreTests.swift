@@ -43,6 +43,23 @@ final class FolderViewStoreTests: XCTestCase {
 
     private func key(_ url: URL) -> String { FolderViewStore.key(for: url)! }
 
+    func testAnUnreadableEntryIsSkippedAndTheRestKept() throws {
+        let json = """
+        {"/a": {"settings": {"viewMode": "Icons", "sortField": "Size", "sortAscending": false, "iconSize": 90, "groupField": "None"}, "used": 2},
+         "/b": {"settings": {"viewMode": "Hologram", "sortField": "Size", "sortAscending": false, "iconSize": 90, "groupField": "None"}, "used": 1}}
+        """
+        try Data(json.utf8).write(to: file)
+        let store = makeStore()
+        XCTAssertEqual(store.count, 1)
+        XCTAssertNotNil(store.settings(for: "/a"))
+    }
+
+    func testAFileThatIsNotAMapIsSetAside() throws {
+        try Data("[1, 2".utf8).write(to: file)
+        XCTAssertEqual(makeStore().count, 0)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.appendingPathExtension("unreadable").path))
+    }
+
     func testSettingsSurviveNavigatingAwayAndBackAndAReload() throws {
         let a = try folder("A"), b = try folder("B")
         let store = makeStore()

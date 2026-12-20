@@ -5,6 +5,23 @@ extension ViewMode: Codable {}
 extension SortField: Codable {}
 extension GroupField: Codable {}
 
+/// Decodes a value, or nil when it doesn't decode, so one unreadable entry in a saved list or map is skipped
+/// instead of losing everything (a view or field renamed in a later Shark, or a file run by an older one).
+struct Lenient<Value: Decodable>: Decodable {
+    let value: Value?
+    init(from decoder: Decoder) throws { value = try? Value(from: decoder) }
+}
+
+extension FileManager {
+    /// Keeps a settings file that could not be read beside itself as "name.unreadable", so the next save
+    /// doesn't overwrite what someone may still want back.
+    func setAsideUnreadable(_ url: URL) {
+        let aside = url.appendingPathExtension("unreadable")
+        try? removeItem(at: aside)
+        try? moveItem(at: url, to: aside)
+    }
+}
+
 /// What a folder remembers about how it is shown. List column layout stays window-wide.
 struct FolderViewSettings: Codable, Equatable, Sendable {
     var viewMode: ViewMode
@@ -48,9 +65,10 @@ public final class FolderViewStore {
         self.capacity = capacity
         guard let data = try? Data(contentsOf: fileURL) else { return }
         do {
-            entries = try JSONDecoder().decode([String: Entry].self, from: data)
+            entries = try JSONDecoder().decode([String: Lenient<Entry>].self, from: data).compactMapValues(\.value)
         } catch {
             logger.error("Folder views load failed: \(error, privacy: .public); starting empty")
+            FileManager.default.setAsideUnreadable(fileURL)
             return
         }
         tick = entries.values.map(\.used).max() ?? 0
