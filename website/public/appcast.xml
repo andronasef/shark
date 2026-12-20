@@ -3,17 +3,18 @@
   <channel>
     <title>Shark</title>
     <item>
-      <title>Shark 1.1.0</title>
-      <pubDate>Fri, 04 Dec 2026 13:05:35 +0000</pubDate>
-      <sparkle:version>25</sparkle:version>
-      <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+      <title>Shark 1.2.0</title>
+      <pubDate>Sun, 20 Dec 2026 21:44:39 +0000</pubDate>
+      <sparkle:version>28</sparkle:version>
+      <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <sparkle:fullReleaseNotesLink>https://github.com/andronasef/shark/releases/tag/v1.1.0</sparkle:fullReleaseNotesLink>
-      <description><![CDATA[<ul><li><b>Connect to SFTP Servers</b>: open a server with your existing SSH keys and settings (DMG and Homebrew only).</li>
-<li><b>Servers Work Like Folders</b>: browse, copy, drag, rename and delete on a server in tabs and split panes.</li>
-<li><b>Edit Server Files Directly</b>: open a server file in its app, and every save goes back to the server.</li>
-<li><b>Servers in the Sidebar</b>: saved servers sit in the sidebar with their status and one-click disconnect.</li></ul>]]></description>
-      <enclosure url="https://github.com/andronasef/shark/releases/download/v1.1.0/Shark-1.1.0.dmg" type="application/octet-stream" sparkle:edSignature="g5MOrH22RytuPnF8L6wqaDEAveflhOpHXGeu/E8mpY2g4xQ/R0fVxiLeWaG/p4Hg4A3QYiMQngU0Zj1fBMlGBw==" length="40951420"/>
+      <sparkle:fullReleaseNotesLink>https://github.com/andronasef/shark/releases/tag/v1.2.0</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<ul><li><b>Themes</b>: pick Midnight, Ocean, See-through, Dracula, Nord and more, or design and share your own.</li>
+<li><b>Archives Your Way</b>: browse a ZIP, 7z or RAR and drag out what you need; compress to any format, with passwords.</li>
+<li><b>New Ways to View</b>: Mosaic shows photos whole, Disk Usage shows what fills a folder, and List opens folders in place.</li>
+<li><b>Split as You Like</b>: split any pane right or down again and again; the pane you're in glows.</li>
+<li><b>Custom Folder Icons</b>: give any folder a color and symbol, an emoji or your own image; Finder shows it too.</li></ul>]]></description>
+      <enclosure url="https://github.com/andronasef/shark/releases/download/v1.2.0/Shark-1.2.0.dmg" type="application/octet-stream" sparkle:edSignature="pcKfyuuvuP+D7MVNWI3eAapfzV7cWarlP9O7Peffds0EyXNcX8v6v/xb4uuXnvI2xc622n2uAbBOoIxv5IXoDg==" length="42370712"/>
     </item>
   </channel>
 </rss>
