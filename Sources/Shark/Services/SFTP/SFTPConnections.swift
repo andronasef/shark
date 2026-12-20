@@ -18,6 +18,8 @@ final class SFTPConnections {
     }
 
     var states: [SFTPServer: ConnectionState] = [:]
+    /// Bumped by each Disconnect, so a connect that was already under way when it came cannot undo it.
+    private var disconnects: [SFTPServer: Int] = [:]
 
     func state(for server: SFTPServer) -> ConnectionState { states[server] ?? .disconnected(byUser: false) }
 
@@ -29,7 +31,10 @@ final class SFTPConnections {
     /// A warm master stays `connected` throughout, so only a real (re)connect shows `connecting`.
     func ensureConnected(_ server: SFTPServer) async throws {
         let wasConnected = state(for: server) == .connected
-        if await SFTPService.shared.isAlive(server) {
+        let generation = disconnects[server, default: 0]
+        let alive = await SFTPService.shared.isAlive(server)
+        guard disconnects[server, default: 0] == generation else { throw CancellationError() }
+        if alive {
             states[server] = .connected
             // Coming back from anything but a live connection is a reconnect: edits waiting for it go now.
             if !wasConnected { RemoteEditCache.shared.retryPending(for: server) }
@@ -38,9 +43,14 @@ final class SFTPConnections {
         states[server] = .connecting
         do {
             try await SFTPService.shared.ensureConnected(server)
+            guard disconnects[server, default: 0] == generation else {
+                await SFTPService.shared.disconnect(server)
+                throw CancellationError()
+            }
             states[server] = .connected
             RemoteEditCache.shared.retryPending(for: server)
         } catch {
+            guard disconnects[server, default: 0] == generation else { throw CancellationError() }
             let failure = RemoteFailure.classify(error, server: server, wasConnected: wasConnected)
             // A Cancel is the user's own choice, not a server problem the sidebar should flag.
             states[server] = failure == .notConnected ? .disconnected(byUser: false) : .failed(failure)
@@ -54,6 +64,7 @@ final class SFTPConnections {
     @discardableResult
     func disconnect(_ server: SFTPServer, confirm: @MainActor (SFTPServer) -> Bool = SFTPConnections.askToDisconnect) async -> Bool {
         if SFTPTransfers.shared.hasRunning(on: server), !confirm(server) { return false }
+        disconnects[server, default: 0] += 1
         await SFTPTransfers.shared.cancelAll(on: server)
         await SFTPService.shared.disconnect(server)
         states[server] = .disconnected(byUser: true)
