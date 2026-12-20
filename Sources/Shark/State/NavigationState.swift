@@ -393,6 +393,8 @@ public final class NavigationState {
         }
     }
     public var gridColumnCount: Int = 1
+    /// Mosaic's rows as item ranges, set by the view, for Up and Down.
+    @ObservationIgnored public var mosaicRows: [Range<Int>] = []
     public var groupField: GroupField = .none {
         didSet {
             guard oldValue != groupField else { return }
@@ -2029,6 +2031,13 @@ public final class NavigationState {
     }
 
     private func moveVertically(down: Bool, approximateColumns: Int?, extendingSelection: Bool) {
+        if viewMode == .mosaic, approximateColumns == nil, !mosaicRows.isEmpty {
+            let rows = mosaicRows
+            moveSelection(extendingSelection: extendingSelection) { current, _ in
+                MosaicLayout.verticalTarget(from: current, down: down, rows: rows)
+            }
+            return
+        }
         guard approximateColumns == nil, viewMode == .grid, !itemGroups.isEmpty else {
             let step = max(1, approximateColumns ?? rowLength)
             moveSelection(by: down ? step : -step, extendingSelection: extendingSelection)

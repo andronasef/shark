@@ -22,4 +22,13 @@ struct MosaicLayoutTests {
         #expect(MosaicLayout.clamp(.nan) == 1)
         #expect(MosaicLayout.rows(aspects: [], width: 600, targetHeight: 150, spacing: 4).isEmpty)
     }
+
+    @Test func upAndDownLandAtTheSamePlaceInTheNextRow() {
+        let rows = [0..<3, 3..<5, 5..<9]
+        #expect(MosaicLayout.verticalTarget(from: 2, down: true, rows: rows) == 4)   // last of three → last of two
+        #expect(MosaicLayout.verticalTarget(from: 3, down: true, rows: rows) == 5)   // first → first
+        #expect(MosaicLayout.verticalTarget(from: 4, down: false, rows: rows) == 2)
+        #expect(MosaicLayout.verticalTarget(from: 1, down: false, rows: rows) == 1)  // top row stays
+        #expect(MosaicLayout.verticalTarget(from: 8, down: true, rows: rows) == 8)   // bottom row stays
+    }
 }

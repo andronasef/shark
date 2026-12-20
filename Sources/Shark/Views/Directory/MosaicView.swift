@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Whole pictures in justified rows, edge to edge, nothing cropped. The zoom slider sets the row height.
 struct MosaicView: View {
@@ -22,18 +23,28 @@ struct MosaicView: View {
         GeometryReader { geo in
             let rows = MosaicLayout.rows(aspects: aspects, width: geo.size.width - 2 * spacing,
                                          targetHeight: navigationState.iconSize * 1.5, spacing: spacing)
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: spacing) {
-                    ForEach(rows, id: \.items) { row in
-                        HStack(spacing: spacing) {
-                            ForEach(row.items, id: \.self) { index in
-                                tile(items[index], size: CGSize(width: aspects[index] * row.height, height: row.height))
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: spacing) {
+                        ForEach(rows, id: \.items) { row in
+                            HStack(spacing: spacing) {
+                                ForEach(row.items, id: \.self) { index in
+                                    tile(items[index], size: CGSize(width: aspects[index] * row.height, height: row.height))
+                                }
                             }
+                            .id(row.items)
                         }
                     }
+                    .padding(spacing)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(spacing)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                // Arrow keys, type-to-select and Reveal select off-screen items too: bring their row into view.
+                .onChange(of: navigationState.scrollToURL) { _, url in
+                    guard let url, let index = items.firstIndex(where: { $0.url == url }),
+                          let row = rows.first(where: { $0.items.contains(index) }) else { return }
+                    withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(row.items) }
+                }
+                .onChange(of: rows.map(\.items), initial: true) { _, ranges in navigationState.mosaicRows = ranges }
             }
             .background {
                 Color.clear
@@ -41,7 +52,17 @@ struct MosaicView: View {
                     .onTapGesture { navigationState.selectedItemIDs.removeAll() }
             }
         }
-        .task(id: items.count) { shapes.load(items.filter(\.showsThumbnail).map(\.url)) }
+        // Keyed by folder too, so another folder with the same number of items is read as well.
+        .task(id: "\(navigationState.currentURL.path)|\(items.count)") {
+            await shapes.load(items.filter(Self.hasPictureShape).map { ($0.url, $0.dateModified) })
+        }
+    }
+
+    /// Only pictures already on this Mac: reading an iCloud file that isn't downloaded would fetch it.
+    static func hasPictureShape(_ item: FileItem) -> Bool {
+        guard item.showsThumbnail, item.cloudState != .cloudOnly,
+              let type = UTType(filenameExtension: item.url.pathExtension) else { return false }
+        return type.conforms(to: .image)
     }
 
     private func tile(_ item: FileItem, size: CGSize) -> some View {

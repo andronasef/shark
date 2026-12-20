@@ -216,13 +216,13 @@ public struct DirectoryView: View {
                     // Up / Down move row by row in Grid and one item at a time in List.
                     Button(String()) {
                         guard canNavigateByKeyboard else { return }
-                        navigationState.selectAboveItem(approximateColumns: navigationState.viewMode == .grid ? nil : 1, extendingSelection: shiftHeld)
+                        navigationState.selectAboveItem(approximateColumns: [.grid, .mosaic].contains(navigationState.viewMode) ? nil : 1, extendingSelection: shiftHeld)
                     }
                     .keyboardShortcut(.upArrow, modifiers: [])
 
                     Button(String()) {
                         guard canNavigateByKeyboard else { return }
-                        navigationState.selectBelowItem(approximateColumns: navigationState.viewMode == .grid ? nil : 1, extendingSelection: shiftHeld)
+                        navigationState.selectBelowItem(approximateColumns: [.grid, .mosaic].contains(navigationState.viewMode) ? nil : 1, extendingSelection: shiftHeld)
                     }
                     .keyboardShortcut(.downArrow, modifiers: [])
 
