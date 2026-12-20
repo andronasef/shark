@@ -1269,3 +1269,11 @@
 "Empty Trash works without asking Finder." = "Empty Trash works without asking Finder.";
 "The Trash row points at your real Trash." = "The Trash row points at your real Trash.";
 "It holds names that differ only in capital letters, which this Mac can't keep apart, so Shark left it unchanged." = "It holds names that differ only in capital letters, which this Mac can't keep apart, so Shark left it unchanged.";
+"Split panes" = "Split panes";
+"A tab split into several panes, each with its own header." = "A tab split into several panes, each with its own header.";
+"Click in a pane" = "Click in a pane";
+"Make it the active pane, which glows. File actions and the toolbar follow it." = "Make it the active pane, which glows. File actions and the toolbar follow it.";
+"Drag the line between panes" = "Drag the line between panes";
+"Resize them." = "Resize them.";
+"Click the buttons in a pane's header" = "Click the buttons in a pane's header";
+"Split it right, split it down, or close it." = "Split it right, split it down, or close it.";

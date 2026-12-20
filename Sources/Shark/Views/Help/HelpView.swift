@@ -85,6 +85,15 @@ enum MouseHelp {
             ]
         ),
         HelpZone(
+            title: L10n.text("Split panes"),
+            summary: L10n.text("A tab split into several panes, each with its own header."),
+            bindings: [
+                HelpBinding(gesture: L10n.text("Click in a pane"), action: L10n.text("Make it the active pane, which glows. File actions and the toolbar follow it.")),
+                HelpBinding(gesture: L10n.text("Drag the line between panes"), action: L10n.text("Resize them.")),
+                HelpBinding(gesture: L10n.text("Click the buttons in a pane's header"), action: L10n.text("Split it right, split it down, or close it.")),
+            ]
+        ),
+        HelpZone(
             title: L10n.text("The terminal drawer"),
             summary: L10n.text("The shell below the files."),
             bindings: [

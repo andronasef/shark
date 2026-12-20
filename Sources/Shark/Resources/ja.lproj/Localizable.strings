@@ -1269,3 +1269,11 @@
 "Empty Trash works without asking Finder." = "「ゴミ箱を空にする」が Finder を使わずに動作します。";
 "The Trash row points at your real Trash." = "「ゴミ箱」の行が実際のゴミ箱を指すようになりました。";
 "It holds names that differ only in capital letters, which this Mac can't keep apart, so Shark left it unchanged." = "大文字と小文字だけが異なる名前が含まれており、このMacでは区別できないため、Sharkは変更しませんでした。";
+"Split panes" = "分割ペイン";
+"A tab split into several panes, each with its own header." = "複数のペインに分割されたタブ。各ペインに専用のヘッダがあります。";
+"Click in a pane" = "ペイン内をクリック";
+"Make it the active pane, which glows. File actions and the toolbar follow it." = "アクティブなペインにします（光ります）。ファイル操作とツールバーはそのペインに従います。";
+"Drag the line between panes" = "ペインの間の線をドラッグ";
+"Resize them." = "サイズを変更します。";
+"Click the buttons in a pane's header" = "ペインのヘッダのボタンをクリック";
+"Split it right, split it down, or close it." = "右に分割、下に分割、または閉じます。";

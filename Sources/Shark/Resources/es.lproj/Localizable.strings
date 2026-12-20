@@ -1269,3 +1269,11 @@
 "Empty Trash works without asking Finder." = "Vaciar la papelera funciona sin pedírselo al Finder.";
 "The Trash row points at your real Trash." = "La fila Papelera apunta a tu papelera real.";
 "It holds names that differ only in capital letters, which this Mac can't keep apart, so Shark left it unchanged." = "Contiene nombres que solo se diferencian en mayúsculas, que este Mac no puede distinguir, así que Shark lo ha dejado sin cambios.";
+"Split panes" = "Paneles divididos";
+"A tab split into several panes, each with its own header." = "Una pestaña dividida en varios paneles, cada uno con su propia cabecera.";
+"Click in a pane" = "Hacer clic en un panel";
+"Make it the active pane, which glows. File actions and the toolbar follow it." = "Lo convierte en el panel activo, que se ilumina. Las acciones de archivo y la barra de herramientas lo siguen.";
+"Drag the line between panes" = "Arrastrar la línea entre paneles";
+"Resize them." = "Cambia su tamaño.";
+"Click the buttons in a pane's header" = "Hacer clic en los botones de la cabecera de un panel";
+"Split it right, split it down, or close it." = "Dividirlo a la derecha, hacia abajo o cerrarlo.";

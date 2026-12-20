@@ -1269,3 +1269,11 @@
 "Empty Trash works without asking Finder." = "“清倒废纸篓”无需访达即可完成。";
 "The Trash row points at your real Trash." = "“废纸篓”一行指向你真正的废纸篓。";
 "It holds names that differ only in capital letters, which this Mac can't keep apart, so Shark left it unchanged." = "其中包含仅大小写不同的名称，这台 Mac 无法区分它们，因此 Shark 未作更改。";
+"Split panes" = "拆分窗格";
+"A tab split into several panes, each with its own header." = "拆分为多个窗格的标签页，每个窗格都有自己的标题栏。";
+"Click in a pane" = "点按窗格内部";
+"Make it the active pane, which glows. File actions and the toolbar follow it." = "使其成为活动窗格（会发光）。文件操作和工具栏都跟随它。";
+"Drag the line between panes" = "拖移窗格之间的线";
+"Resize them." = "调整它们的大小。";
+"Click the buttons in a pane's header" = "点按窗格标题栏中的按钮";
+"Split it right, split it down, or close it." = "向右拆分、向下拆分或关闭它。";
