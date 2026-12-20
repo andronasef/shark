@@ -11,11 +11,12 @@ final class FolderSizeWindowController: NSWindowController, NSWindowDelegate {
     static func show(urls: [URL]) {
         let urls = urls.map(\.standardizedFileURL)
         guard !urls.isEmpty else { return }
-        for url in urls { FolderSizeCalculator.shared.requestSize(for: url) }
         if let open = controllers.first(where: { $0.urls == urls }) {
             open.window?.makeKeyAndOrderFront(nil)
             return
         }
+        // One request per window: closing it withdraws exactly that one.
+        for url in urls { FolderSizeCalculator.shared.requestSize(for: url) }
         let controller = FolderSizeWindowController(urls: urls)
         controllers.append(controller)
         controller.showWindow(nil)
@@ -45,9 +46,8 @@ final class FolderSizeWindowController: NSWindowController, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         Self.controllers.removeAll { $0 === self }
-        // A folder another open size window also shows keeps calculating.
-        let stillShown = Set(Self.controllers.flatMap(\.urls))
-        for url in urls where !stillShown.contains(url) { FolderSizeCalculator.shared.cancel(url) }
+        // Another window or Disk Usage still waiting on a folder keeps it calculating.
+        for url in urls { FolderSizeCalculator.shared.cancel(url) }
     }
 }
 

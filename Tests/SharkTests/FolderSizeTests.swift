@@ -11,6 +11,11 @@ private actor SizeReads {
     func finish(_ url: URL, size: Int64) { pending.removeValue(forKey: url)?.resume(returning: size) }
 }
 
+private actor Counter {
+    private(set) var value = 0
+    func add() { value += 1 }
+}
+
 @MainActor
 struct FolderSizeTests {
     @Test func selectionTotalUpdatesAfterCalculationAndRecalculation() async {
@@ -96,6 +101,31 @@ struct FolderSizeTests {
         while calculator.isCalculating(url: c) { await Task.yield() }
         calculator.cancel(c)
         #expect(calculator.size(for: c) == 7)
+    }
+
+    @Test(.timeLimit(.minutes(1))) func aSecondRequesterKeepsTheScanAndARequeueScansOnce() async {
+        let reads = SizeReads()
+        let busy = URL(fileURLWithPath: "/tmp/size-busy"), shared = URL(fileURLWithPath: "/tmp/size-shared")
+        let starts = Counter()
+        let calculator = FolderSizeCalculator(concurrency: 1) { url, _ in
+            if url == shared { await starts.add() }
+            return await reads.read(url)
+        }
+        calculator.requestSize(for: busy)
+        while !(await reads.started(busy)) { await Task.yield() }
+        // Queued behind `busy`: cancelled and asked for again, it must still be scanned only once.
+        calculator.requestSize(for: shared)
+        calculator.cancel(shared)
+        calculator.requestSize(for: shared)
+        calculator.requestSize(for: shared)  // a second requester, e.g. a size window over Disk Usage
+        calculator.cancel(shared)            // the window closes
+        #expect(calculator.isCalculating(url: shared))
+        await reads.finish(busy, size: 1)
+        while !(await reads.started(shared)) { await Task.yield() }
+        await reads.finish(shared, size: 40)
+        while calculator.isCalculating(url: shared) { await Task.yield() }
+        #expect(calculator.size(for: shared) == 40)
+        #expect(await starts.value == 1)
     }
 
     @Test func independentCalculatorReceivesItsOwnResult() async throws {

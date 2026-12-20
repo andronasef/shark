@@ -33,6 +33,9 @@ public final class FolderSizeCalculator {
     private var cache: [URL: FolderSize] = [:]
     private var calculating: Set<URL> = []
     @ObservationIgnored private var requests: [URL: UUID] = [:]
+    /// How many places (Disk Usage, size windows) asked for a folder still calculating: cancelling stops it only
+    /// once none of them wants it any more.
+    @ObservationIgnored private var requesters: [URL: Int] = [:]
     @ObservationIgnored private var progresses: [URL: FolderSizeProgress] = [:]
     @ObservationIgnored private var running: [UUID: Task<Void, Never>] = [:]
     @ObservationIgnored private var queue: [URL] = []
@@ -65,9 +68,14 @@ public final class FolderSizeCalculator {
         return cache[stdURL]
     }
 
-    /// Stops a queued or running calculation. A finished result stays cached.
+    /// Withdraws one request for `url`; the calculation stops when no other requester still wants it.
+    /// A finished result stays cached.
     public func cancel(_ url: URL) {
         let stdURL = url.standardizedFileURL
+        guard requests[stdURL] != nil else { return }
+        let remaining = (requesters[stdURL] ?? 1) - 1
+        guard remaining <= 0 else { requesters[stdURL] = remaining; return }
+        requesters.removeValue(forKey: stdURL)
         guard let id = requests.removeValue(forKey: stdURL) else { return }
         running[id]?.cancel()
         calculating.remove(stdURL)
@@ -80,6 +88,7 @@ public final class FolderSizeCalculator {
 
     public func requestSize(for url: URL) {
         let stdURL = url.standardizedFileURL
+        requesters[stdURL, default: 0] += 1
         // A repeat request recalculates: the folder may have changed since the cached size.
         if calculating.contains(stdURL) {
             return
@@ -96,7 +105,8 @@ public final class FolderSizeCalculator {
         while running.count < concurrency, queueIndex < queue.count {
             let url = queue[queueIndex]
             queueIndex += 1
-            guard let id = requests[url], let progress = progresses[url] else { continue }
+            // A folder cancelled and asked for again is queued twice; its second turn must not start a second scan.
+            guard let id = requests[url], running[id] == nil, let progress = progresses[url] else { continue }
             let scan = scan
             running[id] = Task { [weak self] in
                 let size = await scan(url, progress)
@@ -110,6 +120,7 @@ public final class FolderSizeCalculator {
         running.removeValue(forKey: id)
         if requests[url] == id {
             requests.removeValue(forKey: url)
+            requesters.removeValue(forKey: url)
             progresses.removeValue(forKey: url)
             calculating.remove(url)
             if let size { cache[url] = FolderSize(bytes: size, items: items) }
@@ -120,6 +131,7 @@ public final class FolderSizeCalculator {
     public func clearCache() {
         for task in running.values { task.cancel() }
         requests.removeAll()
+        requesters.removeAll()
         progresses.removeAll()
         queue.removeAll()
         queueIndex = 0
@@ -137,7 +149,7 @@ public final class FolderSizeCalculator {
         let fileManager = FileManager.default
         guard let enumerator = fileManager.enumerator(
             at: directoryURL,
-            includingPropertiesForKeys: [.fileSizeKey, .isDirectoryKey, .isRegularFileKey],
+            includingPropertiesForKeys: [.fileSizeKey, .isDirectoryKey, .isRegularFileKey, .isVolumeKey],
             options: [] // packages (apps, bundles) are descended so they count toward the total
         ) else {
             return nil
@@ -146,7 +158,9 @@ public final class FolderSizeCalculator {
         for case let fileURL as URL in enumerator {
             guard !Task.isCancelled else { return nil }
             do {
-                let resourceValues = try fileURL.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+                let resourceValues = try fileURL.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isVolumeKey])
+                // Another disk mounted inside (/Volumes/…, /System/Volumes/Data seen from /) is not this folder's size.
+                if resourceValues.isVolume == true { enumerator.skipDescendants(); continue }
                 let size = resourceValues.isRegularFile == true ? Int64(resourceValues.fileSize ?? 0) : 0
                 progress.record(bytes: size)
             } catch {

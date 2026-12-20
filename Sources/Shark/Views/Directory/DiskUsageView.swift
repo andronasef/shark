@@ -8,6 +8,8 @@ struct DiskUsageView: View {
     let onActivate: (FileItem) -> Void
     let contextMenuBuilder: (FileItem) -> AnyView
     @State private var clicks = DoubleClickTracker()
+    /// Folders this view asked to measure and has not withdrawn.
+    @State private var requested: Set<URL> = []
     private let sizes = FolderSizeCalculator.shared
 
     init(navigationState: NavigationState, onActivate: @escaping (FileItem) -> Void, @ViewBuilder contextMenu: @escaping (FileItem) -> some View) {
@@ -54,8 +56,13 @@ struct DiskUsageView: View {
             }
             .padding([.horizontal, .bottom], 8)
         }
-        .task(id: navigationState.currentURL) { measureFolders() }
-        .onChange(of: items.count) { measureFolders() }
+        // Each visit measures again (showing the last sizes meanwhile), so a folder emptied since shows its new size.
+        .task(id: navigationState.currentURL) {
+            withdrawRequests()
+            measureFolders(refresh: true)
+        }
+        .onChange(of: items.count) { measureFolders(refresh: false) }
+        .onDisappear { withdrawRequests() }
     }
 
     private func tile(_ item: FileItem, bytes: Int64, size: CGSize) -> some View {
@@ -103,12 +110,20 @@ struct DiskUsageView: View {
         item.isDirectory ? sizes.size(for: item.url) : item.fileSize
     }
 
-    /// Asks once for every unmeasured local folder; server folders have no size to measure.
-    private func measureFolders() {
-        for item in navigationState.filteredAndSortedItems where item.isDirectory && !item.isRemote
-            && sizes.size(for: item.url) == nil && !sizes.isCalculating(url: item.url) {
-            sizes.requestSize(for: item.url)
+    /// Asks for every local folder (with `refresh`) or only the unmeasured ones; server folders have no size to measure.
+    private func measureFolders(refresh: Bool) {
+        for item in navigationState.filteredAndSortedItems where item.isDirectory && !item.isRemote {
+            let url = item.url.standardizedFileURL
+            guard !requested.contains(url), refresh || sizes.size(for: url) == nil else { continue }
+            requested.insert(url)
+            sizes.requestSize(for: url)
         }
+    }
+
+    /// Leaving the folder or the view stops scans nothing else is waiting for.
+    private func withdrawRequests() {
+        for url in requested { sizes.cancel(url) }
+        requested.removeAll()
     }
 
     static func color(for item: FileItem) -> Color {
