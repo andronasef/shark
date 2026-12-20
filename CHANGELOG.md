@@ -9,9 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### User Changelog
 - **Themes**: pick Midnight, Ocean, See-through, Dracula, Nord and more, or design and share your own.
 - **Compress Your Way**: pick ZIP, 7z, tar.gz or tar.xz, the compression level and an optional ZIP password.
-- **Mosaic View**: browse photos whole and edge to edge in neat rows, nothing cropped.
-- **Disk Usage View**: see what fills a folder at a glance, every item drawn as big as the space it takes.
-- **Folders Open in Place**: in List view, click a folder's arrow to see its contents without leaving the folder.
+- **New Ways to View**: Mosaic shows photos whole, Disk Usage shows what fills a folder, and List opens folders in place.
 - **Look Inside Archives**: double-click a ZIP, 7z or RAR to browse it, drag out just what you need.
 - **Split as You Like**: split any pane right or down again and again; the pane you're in glows.
 - **Custom Folder Icons**: give any folder a color and symbol, an emoji or your own image; Finder shows it too.
