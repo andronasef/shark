@@ -6,12 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-22
+
 ### User Changelog
-- **Sidebar on macOS 27**: Recents no longer hides behind the window buttons.
-- **Look Inside Apps**: right-click any app or bundle and choose Show Package Contents.
-- **Eject in One Click**: disks and disk images get an eject button, and their files leave the window with them.
 - **Folder Icons, Your Way**: any folder color, thousands of symbols to search, your own text or picture, sized and placed as you like.
+- **Eject in One Click**: disks and disk images get an eject button, and their files leave the window with them.
+- **Look Inside Apps**: right-click any app or bundle and choose Show Package Contents.
 - **Copy Anything Finder Can**: locked or read-only folders and virtual machines now copy to other disks instead of failing.
+- **Sidebar on macOS 27**: Recents no longer hides behind the window buttons.
 
 ### Added
 - Right-click an app or other bundle › Show Package Contents opens it like a folder; hold ⌘ for a new tab (GitHub #7).
