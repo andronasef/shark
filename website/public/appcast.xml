@@ -3,18 +3,18 @@
   <channel>
     <title>Shark</title>
     <item>
-      <title>Shark 1.2.0</title>
-      <pubDate>Sun, 20 Dec 2026 21:44:39 +0000</pubDate>
-      <sparkle:version>28</sparkle:version>
-      <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
+      <title>Shark 1.2.1</title>
+      <pubDate>Tue, 22 Dec 2026 11:52:13 +0000</pubDate>
+      <sparkle:version>29</sparkle:version>
+      <sparkle:shortVersionString>1.2.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <sparkle:fullReleaseNotesLink>https://github.com/andronasef/shark/releases/tag/v1.2.0</sparkle:fullReleaseNotesLink>
-      <description><![CDATA[<ul><li><b>Themes</b>: pick Midnight, Ocean, See-through, Dracula, Nord and more, or design and share your own.</li>
-<li><b>Archives Your Way</b>: browse a ZIP, 7z or RAR and drag out what you need; compress to any format, with passwords.</li>
-<li><b>New Ways to View</b>: Mosaic shows photos whole, Disk Usage shows what fills a folder, and List opens folders in place.</li>
-<li><b>Split as You Like</b>: split any pane right or down again and again; the pane you're in glows.</li>
-<li><b>Custom Folder Icons</b>: give any folder a color and symbol, an emoji or your own image; Finder shows it too.</li></ul>]]></description>
-      <enclosure url="https://github.com/andronasef/shark/releases/download/v1.2.0/Shark-1.2.0.dmg" type="application/octet-stream" sparkle:edSignature="pcKfyuuvuP+D7MVNWI3eAapfzV7cWarlP9O7Peffds0EyXNcX8v6v/xb4uuXnvI2xc622n2uAbBOoIxv5IXoDg==" length="42370712"/>
+      <sparkle:fullReleaseNotesLink>https://github.com/andronasef/shark/releases/tag/v1.2.1</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<ul><li><b>Folder Icons, Your Way</b>: any folder color, thousands of symbols to search, your own text or picture, sized and placed as you like.</li>
+<li><b>Eject in One Click</b>: disks and disk images get an eject button, and their files leave the window with them.</li>
+<li><b>Look Inside Apps</b>: right-click any app or bundle and choose Show Package Contents.</li>
+<li><b>Copy Anything Finder Can</b>: locked or read-only folders and virtual machines now copy to other disks instead of failing.</li>
+<li><b>Sidebar on macOS 27</b>: Recents no longer hides behind the window buttons.</li></ul>]]></description>
+      <enclosure url="https://github.com/andronasef/shark/releases/download/v1.2.1/Shark-1.2.1.dmg" type="application/octet-stream" sparkle:edSignature="l8WK03XNACgQKQgIG5IIK83Vit4Oez3tJj/Ad32UBkhOShHnyvvn/NGy1SzecdlE0SNfMY+oQc3nY4JtG9X/CA==" length="42689085"/>
     </item>
   </channel>
 </rss>
