@@ -21,6 +21,18 @@ public final class FolderIconService {
         public var displayName: String {
             rawValue.capitalized
         }
+
+        /// The bundled color closest in hue to `color`; a colorless one gives gray, or black when very dark.
+        static func nearest(to color: NSColor) -> FolderColor {
+            guard let rgb = color.usingColorSpace(.sRGB) else { return .blue }
+            guard rgb.saturationComponent > 0.15, rgb.brightnessComponent > 0.1 else {
+                return rgb.brightnessComponent < 0.25 ? .black : .gray
+            }
+            let hue = rgb.hueComponent * 360
+            let hues: [(FolderColor, CGFloat)] = [(.red, 0), (.orange, 30), (.yellow, 50), (.lime, 85), (.green, 130), (.blue, 210), (.purple, 285)]
+            func distance(_ other: CGFloat) -> CGFloat { min(abs(hue - other), 360 - abs(hue - other)) }
+            return hues.min { distance($0.1) < distance($1.1) }!.0
+        }
     }
 
     /// Misses are cached too (as nil): without that, every folder cell drawn re-checked up to

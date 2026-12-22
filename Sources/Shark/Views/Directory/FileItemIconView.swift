@@ -13,7 +13,7 @@ public struct FileItemIconView: View {
     public var body: some View {
         Group {
             if item.isDirectory && !item.isPackage && item.customIconDate == nil {
-                if let customFolder = FolderIconService.shared.folderIcon(color: .blue) {
+                if let customFolder = FolderIconService.shared.folderIcon(color: ThemeStore.shared.folderColor) {
                     Image(nsImage: customFolder)
                         .resizable()
                         .aspectRatio(contentMode: .fit)

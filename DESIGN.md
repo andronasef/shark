@@ -74,8 +74,9 @@ Shark delivers native macOS translucency with desktop wallpaper bleed-through ac
 
 ### Themes
 
-- `Services/Themes.swift` holds `SharkTheme` (hex colors: accent, sidebar gradient, content, chrome, pane header, selection, text, secondary text, separator; optional translucency 0.2–1) and `ThemeStore`. Shark (System) is the default and changes nothing.
+- `Services/Themes.swift` holds `SharkTheme` (hex colors: accent, sidebar gradient, content, chrome, pane header, selection, text, secondary text, separator; optional alternate List row, by default the content with 5% of the text color; optional translucency 0.2–1) and `ThemeStore`. Shark (System) is the default and changes nothing.
 - With a theme set, its flat colors replace the material and glass fills on the sidebar, content, toolbar capsules, status and path bars; the window appearance follows the theme's light/dark mode. See-through themes put a behind-window blur under the content colors at the chosen alpha.
+- Settings › Themes › Folder color: one of the nine bundled folder colors (default blue), or Match Accent Color, which takes the bundled color nearest in hue to the theme's accent, or to the Mac's without a theme. Custom folder icons keep their own.
 - Known limits: List view's native table selection keeps the system highlight; popovers, sheets and alerts stay system-colored.
 - Listing text uses `.foregroundStyle(.primary)` / `.secondary`, never `.foregroundColor`, so it takes the theme's text colors; selections use `ThemeStore.shared.selection`.
 

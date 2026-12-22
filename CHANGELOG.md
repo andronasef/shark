@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Right-click an app or other bundle › Show Package Contents opens it like a folder; hold ⌘ for a new tab (GitHub #7).
 - An eject button beside every ejectable, external or network volume in the sidebar, in Places and Folder Tree (GitHub #7).
 - List view: right-click a column heading to hide or show Size, Date Modified and Kind, as Tags already could (GitHub #7).
+- Themes color every second row in List: a faint tint by default, or the theme's own color with Alternate rows in the designer (`alternatingRow` in a theme file) (GitHub #9).
+- Settings › Themes › Folder color: blue (default), any of the other bundled colors, or Match Accent Color, which follows the theme's or the Mac's accent (GitHub #9).
 
 ### Fixed
 - When a disk is unmounted, in Shark, Finder or by unplugging it, panes and tabs showing it go to the home folder instead of keeping its files on screen, and Back and Forward forget it (GitHub #7).

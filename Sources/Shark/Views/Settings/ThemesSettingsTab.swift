@@ -20,6 +20,12 @@ struct ThemesSettingsTab: View {
             }
             Divider().padding(.vertical, 8)
             HStack {
+                Picker(L10n.text("Folder color:"), selection: $store.folderColorChoice) {
+                    Text(L10n.text("Match Accent Color")).tag(ThemeStore.accentFolders)
+                    Divider()
+                    ForEach(FolderIconService.FolderColor.allCases) { Text(L10n.text($0.displayName)).tag($0.rawValue) }
+                }
+                .fixedSize()
                 if let theme = store.theme, theme.translucency != nil {
                     Text(L10n.text("See-through:"))
                     // A custom theme's slider changes that theme; the built-in ones share one setting.
@@ -124,6 +130,7 @@ struct ThemePreview: View {
     var body: some View {
         let sidebar = theme.map { AnyShapeStyle($0.sidebarGradient) } ?? AnyShapeStyle(.ultraThinMaterial)
         let content = theme.map { Color(hex: $0.content) } ?? Color(nsColor: .controlBackgroundColor)
+        let stripe = theme.map { Color(hex: $0.stripe) } ?? .clear
         let chrome = theme.map { Color(hex: $0.chrome) } ?? Color(nsColor: .windowBackgroundColor)
         let text = theme?.textColor ?? .primary
         let secondary = theme?.secondaryTextColor ?? .secondary
@@ -169,7 +176,7 @@ struct ThemePreview: View {
                                 Capsule().fill(index == 1 ? onSelection.opacity(0.8) : secondary.opacity(0.6)).frame(width: 14, height: 3)
                             }
                             .padding(.horizontal, 4).padding(.vertical, 2.5)
-                            .background(RoundedRectangle(cornerRadius: 3).fill(index == 1 ? selection : .clear))
+                            .background(RoundedRectangle(cornerRadius: 3).fill(index == 1 ? selection : index == 3 ? stripe : .clear))
                         }
                         Spacer()
                     }
@@ -193,7 +200,7 @@ private struct ThemeEditor: View {
 
     private static let colors: [(String, WritableKeyPath<SharkTheme, String>)] = [
         ("Accent", \.accent), ("Selection", \.selection), ("Sidebar top", \.sidebarTop),
-        ("Sidebar bottom", \.sidebarBottom), ("Content", \.content), ("Toolbar and bars", \.chrome),
+        ("Sidebar bottom", \.sidebarBottom), ("Content", \.content), ("Alternate rows", \.stripe), ("Toolbar and bars", \.chrome),
         ("Pane header", \.paneHeader), ("Text", \.text), ("Secondary text", \.secondaryText), ("Lines", \.separator)
     ]
 

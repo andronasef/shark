@@ -1282,6 +1282,9 @@
 "This can’t be undone. Export it first to keep a copy." = "لا يمكن التراجع عن ذلك. صدّرها أولاً للاحتفاظ بنسخة.";
 "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "سمة %@ تحدد الوضع الفاتح أو الداكن. اختر Shark (النظام) في السمات لاستخدام هذا الإعداد.";
 "Ready. Drag it again to drop it." = "جاهز. اسحبه مرة أخرى لإفلاته.";
+"Folder color:" = "لون المجلدات:";
+"Match Accent Color" = "مطابقة لون التمييز";
+"Alternate rows" = "الصفوف المتبادلة";
 "Show Package Contents" = "عرض محتويات الحزمة";
 "Click the eject button beside a disk" = "انقر زر الإخراج بجانب قرص";
 "Eject it. macOS reports an error if it is busy." = "إخراجه. يعرض macOS خطأ إذا كان قيد الاستخدام.";

@@ -1282,6 +1282,9 @@
 "This can’t be undone. Export it first to keep a copy." = "This can’t be undone. Export it first to keep a copy.";
 "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting.";
 "Ready. Drag it again to drop it." = "Ready. Drag it again to drop it.";
+"Folder color:" = "Folder color:";
+"Match Accent Color" = "Match Accent Color";
+"Alternate rows" = "Alternate rows";
 "Show Package Contents" = "Show Package Contents";
 "Click the eject button beside a disk" = "Click the eject button beside a disk";
 "Eject it. macOS reports an error if it is busy." = "Eject it. macOS reports an error if it is busy.";

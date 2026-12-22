@@ -45,6 +45,34 @@ struct ThemeTests {
         #expect(theme.translucency == 1)
     }
 
+    @Test func alternateRowsAreOptionalAndSurviveAFile() throws {
+        // Left out: a tint close to the content, still nil so it follows later edits of the content color.
+        var theme = try JSONDecoder().decode(SharkTheme.self, from: Data(##"{"content":"#000000","text":"#FFFFFF"}"##.utf8))
+        #expect(theme.alternatingRow == nil && theme.stripe == "#0D0D0D")
+        theme.stripe = "#112233"
+        let copy = try JSONDecoder().decode(SharkTheme.self, from: JSONEncoder().encode(theme))
+        #expect(copy.alternatingRow == "#112233" && copy == theme)
+    }
+
+    @Test func stripesCoverOddRowsAndTheEmptySpaceBelow() {
+        let rows = TableStripesNSView.stripes(rows: NSRange(location: 0, length: 3), count: 3,
+                                              rect: { NSRect(x: 0, y: CGFloat($0) * 20, width: 100, height: 20) }, rowHeight: 20, until: 130)
+        #expect(rows.map(\.minY) == [20, 60, 100])
+    }
+
+    @Test func foldersFollowTheAccentOnlyWhenAsked() {
+        let (store, _, defaults) = makeStore()
+        store.themeID = SharkTheme.gruvbox.id
+        #expect(store.folderColor == .blue)
+        store.folderColorChoice = ThemeStore.accentFolders
+        #expect(store.folderColor == .orange)
+        store.themeID = SharkTheme.dracula.id
+        #expect(store.folderColor == .purple)
+        store.folderColorChoice = "red"
+        #expect(store.folderColor == .red && defaults.string(forKey: "folderColor") == "red")
+        #expect(FolderIconService.FolderColor.nearest(to: .init(srgbRed: 0.55, green: 0.55, blue: 0.57, alpha: 1)) == .gray)
+    }
+
     @Test func customThemesSaveExportImportAndDelete() throws {
         let (store, file, _) = makeStore()
         defer { try? FileManager.default.removeItem(at: file) }

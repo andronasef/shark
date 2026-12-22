@@ -19,17 +19,19 @@ public struct SharkTheme: Codable, Identifiable, Hashable, Sendable {
     public var text: String
     public var secondaryText: String
     public var separator: String
+    /// Every second row in List. Nil is a faint tint of the text color over the content.
+    public var alternatingRow: String?
     /// Nil is an opaque window; a value (0.2...1) is how solid the surfaces are over the desktop behind it.
     public var translucency: Double?
 
     public init(id: String = UUID().uuidString, name: String, isDark: Bool, accent: String, sidebarTop: String,
                 sidebarBottom: String, content: String, chrome: String, paneHeader: String, selection: String,
-                text: String, secondaryText: String, separator: String, translucency: Double? = nil) {
+                text: String, secondaryText: String, separator: String, translucency: Double? = nil, alternatingRow: String? = nil) {
         self.id = id; self.name = name; self.isDark = isDark; self.accent = accent
         self.sidebarTop = sidebarTop; self.sidebarBottom = sidebarBottom; self.content = content
         self.chrome = chrome; self.paneHeader = paneHeader; self.selection = selection
         self.text = text; self.secondaryText = secondaryText; self.separator = separator
-        self.translucency = translucency
+        self.translucency = translucency; self.alternatingRow = alternatingRow
     }
 
     /// A missing field (an older or hand-written file) takes Midnight's value instead of failing.
@@ -52,6 +54,7 @@ public struct SharkTheme: Codable, Identifiable, Hashable, Sendable {
         text = color(.text, base.text)
         secondaryText = color(.secondaryText, base.secondaryText)
         separator = color(.separator, base.separator)
+        alternatingRow = (try? c.decodeIfPresent(String.self, forKey: .alternatingRow)).flatMap { $0 }.flatMap(Color.normalizedHex)
         translucency = (try? c.decodeIfPresent(Double.self, forKey: .translucency)).flatMap { $0 }.map { min(max($0, 0.2), 1) }
     }
 
@@ -60,6 +63,21 @@ public struct SharkTheme: Codable, Identifiable, Hashable, Sendable {
 
     var accentColor: Color { Color(hex: accent) }
     var contentColor: Color { Color(hex: content).opacity(alpha) }
+    /// The stripe color in use; setting it makes it the theme's own.
+    var stripe: String {
+        get {
+            if let alternatingRow { return alternatingRow }
+            let base = Self.rgb(content), tint = Self.rgb(text)
+            let mixed = zip(base, tint).map { Int(($0 * 0.95 + $1 * 0.05).rounded()) }
+            return String(format: "#%02X%02X%02X", mixed[0], mixed[1], mixed[2])
+        }
+        set { alternatingRow = newValue }
+    }
+    var alternatingRowColor: Color { Color(hex: stripe).opacity(alpha) }
+    private static func rgb(_ hex: String) -> [Double] {
+        let v = UInt64(hex.dropFirst(), radix: 16) ?? 0
+        return [16, 8, 0].map { Double((v >> $0) & 0xFF) }
+    }
     var chromeColor: Color { Color(hex: chrome).opacity(translucency == nil ? 1 : min(1, alpha + 0.15)) }
     var paneHeaderColor: Color { Color(hex: paneHeader).opacity(alpha) }
     var selectionColor: Color { Color(hex: selection) }
@@ -145,6 +163,18 @@ public final class ThemeStore {
     var translucency: Double? {
         didSet { defaults.set(translucency, forKey: "themeTranslucency") }
     }
+    /// The color of folders without a custom icon: a bundled color's name, or `accentFolders` to follow the
+    /// theme's accent (the Mac's accent color without a theme).
+    var folderColorChoice: String {
+        didSet {
+            defaults.set(folderColorChoice, forKey: "folderColor")
+            updateFolderColor()
+        }
+    }
+    static let accentFolders = "accent"
+    /// The bundled folder color to draw, resolved once so folder cells don't work it out each time.
+    private(set) var folderColor: FolderIconService.FolderColor = .blue
+    @ObservationIgnored private var accentObserver: NSObjectProtocol?
     @ObservationIgnored private let fileURL: URL
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -162,6 +192,20 @@ public final class ThemeStore {
         }
         themeID = defaults.string(forKey: "themeID") ?? Self.systemID
         translucency = defaults.object(forKey: "themeTranslucency") as? Double
+        folderColorChoice = defaults.string(forKey: "folderColor") ?? FolderIconService.FolderColor.blue.rawValue
+        updateFolderColor()
+        // The Mac's accent color changed in System Settings.
+        accentObserver = NotificationCenter.default.addObserver(forName: NSColor.systemColorsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateFolderColor() }
+        }
+    }
+
+    isolated deinit { accentObserver.map(NotificationCenter.default.removeObserver) }
+
+    private func updateFolderColor() {
+        let color = FolderIconService.FolderColor(rawValue: folderColorChoice)
+            ?? (folderColorChoice == Self.accentFolders ? .nearest(to: theme.map { NSColor($0.accentColor) } ?? .controlAccentColor) : .blue)
+        if color != folderColor { folderColor = color }
     }
 
     var all: [SharkTheme] { SharkTheme.builtIns + custom }
@@ -204,7 +248,7 @@ public final class ThemeStore {
         // Any JSON object would otherwise decode as Midnight under a new name: it has to carry a theme color.
         let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
         let colorKeys: Set<String> = ["accent", "sidebarTop", "sidebarBottom", "content", "chrome", "paneHeader",
-                                      "selection", "text", "secondaryText", "separator"]
+                                      "selection", "text", "secondaryText", "separator", "alternatingRow"]
         guard !colorKeys.isDisjoint(with: object.keys) else { throw CocoaError(.fileReadCorruptFile) }
         var theme = try JSONDecoder().decode(SharkTheme.self, from: data)
         theme.id = UUID().uuidString
@@ -224,7 +268,10 @@ public final class ThemeStore {
     }
 
     /// Light or dark follows the theme; the System theme keeps the Appearance setting.
-    func apply() { SharkSettings.shared.applyAppearance() }
+    func apply() {
+        SharkSettings.shared.applyAppearance()
+        updateFolderColor()
+    }
 }
 
 extension Color {

@@ -159,6 +159,11 @@ public struct DetailsTableView: View {
         }
         .onTableDoubleClick(margin: { navigationState.goUp() }, row: openRow)
         .scrollContentBackground(ThemeStore.shared.theme == nil ? .automatic : .hidden)
+        // The table draws its own stripes even with its background hidden.
+        .alternatingRowBackgrounds(ThemeStore.shared.theme == nil ? .automatic : .disabled)
+        .background {
+            if let theme = ThemeStore.shared.theme { ThemedTableStripes(color: NSColor(theme.alternatingRowColor)) }
+        }
         .overlay(TableScrollSynchronizer(index: navigationState.scrollToURL.flatMap(navigationState.visibleIndex(of:)), groups: navigationState.itemGroups))
     }
 
