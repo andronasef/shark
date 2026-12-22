@@ -286,6 +286,26 @@ final class SFTPIntegrationTests: XCTestCase {
         FileClipboardService.shared.clear()
     }
 
+    /// A pane reloading while Disconnect is still closing things (a cancelled paste does) must not reconnect.
+    func testReloadDuringDisconnectStaysDisconnected() async throws {
+        let dir = fixture.root.appendingPathComponent("race")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let nav = NavigationState(initialURL: location(dir.path).url)
+        await nav.reloadCurrentDirectory()
+        XCTAssertEqual(SFTPConnections.shared.state(for: fixture.server), .connected)
+
+        let server = fixture.server
+        let disconnecting = Task { await SFTPConnections.shared.disconnect(server) }
+        await Task.yield()
+        for _ in 0..<5 { await nav.reloadCurrentDirectory() }
+        _ = await disconnecting.value
+        await nav.reloadCurrentDirectory()
+
+        XCTAssertEqual(SFTPConnections.shared.state(for: server), .disconnected(byUser: true))
+        let alive = await SFTPService.shared.isAlive(server)
+        XCTAssertFalse(alive, "the reload opened the connection again")
+    }
+
     func testDisconnectedPaneStaysUntilReconnect() async throws {
         let dir = fixture.root.appendingPathComponent("disc")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

@@ -65,6 +65,8 @@ final class SFTPConnections {
     func disconnect(_ server: SFTPServer, confirm: @MainActor (SFTPServer) -> Bool = SFTPConnections.askToDisconnect) async -> Bool {
         if SFTPTransfers.shared.hasRunning(on: server), !confirm(server) { return false }
         disconnects[server, default: 0] += 1
+        // Said before anything closes: a cancelled paste reloads its pane, which would otherwise connect again.
+        states[server] = .disconnected(byUser: true)
         await SFTPTransfers.shared.cancelAll(on: server)
         await SFTPService.shared.disconnect(server)
         states[server] = .disconnected(byUser: true)
