@@ -5,7 +5,7 @@ public struct DetailsTableView: View {
     @Bindable var navigationState: NavigationState
     @Environment(WorkspaceState.self) private var workspace: WorkspaceState?
     let onActivate: (FileItem) -> Void
-    @State private var clicks = DoubleClickTracker()
+    @State private var arrowClicks = ArrowClicks()
     let contextMenuBuilder: (FileItem) -> AnyView
 
     public init(
@@ -80,10 +80,6 @@ public struct DetailsTableView: View {
                     SpringLoader.shared.target(targeted, id: item.url) { navigationState.navigateTo(item.url) }
                 }
                 .onTapGesture {
-                    if clicks.isDoubleClick(on: item.url) {
-                        onActivate(item)
-                        return
-                    }
                     navigationState.click(
                         item,
                         command: NSEvent.clickModifiers.contains(.command),
@@ -98,6 +94,9 @@ public struct DetailsTableView: View {
                 .fileHoverPreview(item, isRenaming: navigationState.renamingItemURL == item.url)
             }
             .width(min: 200, ideal: 320)
+            // Without an ID its width alone isn't kept, so it would shrink each time the table is rebuilt.
+            .customizationID("name")
+            .disabledCustomizationBehavior([.visibility, .reorder])
 
             TableColumn("Size", value: \.fileSize) { item in
                 Group {
@@ -119,6 +118,7 @@ public struct DetailsTableView: View {
                 .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
             }
             .width(min: 80, ideal: 100)
+            .customizationID("size")
 
             TableColumn("Date Modified", value: \.dateModified) { item in
                 Text(item.formattedDateModified)
@@ -126,6 +126,7 @@ public struct DetailsTableView: View {
                     .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
             }
             .width(min: 130, ideal: 160)
+            .customizationID("dateModified")
 
             TableColumn("Kind", value: \.kindDescription) { item in
                 Text(item.kindDescription)
@@ -133,6 +134,7 @@ public struct DetailsTableView: View {
                     .opacity(navigationState.isCut(item) ? 0.45 : 1.0)
             }
             .width(min: 120, ideal: 150)
+            .customizationID("kind")
 
             TableColumn(L10n.text("Tags"), value: \.tagsSortKey) { item in
                 TagDots(tags: item.tags)
@@ -155,9 +157,20 @@ public struct DetailsTableView: View {
                 }
             }
         }
-        .onTableMarginDoubleClick { navigationState.goUp() }
+        .onTableDoubleClick(margin: { navigationState.goUp() }, row: openRow)
         .scrollContentBackground(ThemeStore.shared.theme == nil ? .automatic : .hidden)
         .overlay(TableScrollSynchronizer(index: navigationState.scrollToURL.flatMap(navigationState.visibleIndex(of:)), groups: navigationState.itemGroups))
+    }
+
+    /// A double click on a table row opens its item. Quick clicks on a folder's arrow keep toggling it,
+    /// and a double click in a rename box selects a word.
+    private func openRow(_ row: Int) -> Bool {
+        guard navigationState.renamingItemURL == nil,
+              ProcessInfo.processInfo.systemUptime - arrowClicks.last > NSEvent.doubleClickInterval,
+              let index = ItemGroup.itemIndex(atTableRow: row, groups: navigationState.itemGroups),
+              navigationState.filteredAndSortedItems.indices.contains(index) else { return false }
+        onActivate(navigationState.filteredAndSortedItems[index])
+        return true
     }
 
     /// Indent by depth, then a chevron that opens the folder in place (a spacer for files).
@@ -173,7 +186,10 @@ public struct DetailsTableView: View {
                     .rotationEffect(.degrees(open ? 90 : 0))
                     .frame(width: 14, height: 18)
                     .contentShape(Rectangle())
-                    .onTapGesture { Task { await navigationState.toggleExpanded(item) } }
+                    .onTapGesture {
+                        arrowClicks.last = DoubleClickTracker.eventTime
+                        Task { await navigationState.toggleExpanded(item) }
+                    }
                     .accessibilityLabel(open ? L10n.text("Collapse") : L10n.text("Expand"))
                     .accessibilityAddTraits(.isButton)
             } else {
@@ -222,6 +238,34 @@ public struct DetailsTableView: View {
     }
 }
 
+/// When a folder's arrow was last clicked. A class, so noting it doesn't redraw the table.
+private final class ArrowClicks {
+    var last: TimeInterval = 0
+}
+
+/// Each group adds one header row above its items in the table.
+extension ItemGroup {
+    static func tableRow(ofItem index: Int, groups: [ItemGroup]) -> Int {
+        var remaining = index
+        for (headers, group) in groups.enumerated() {
+            if remaining < group.items.count { return index + headers + 1 }
+            remaining -= group.items.count
+        }
+        return index + groups.count
+    }
+
+    /// Nil for a group's header row.
+    static func itemIndex(atTableRow row: Int, groups: [ItemGroup]) -> Int? {
+        var remaining = row
+        for (headers, group) in groups.enumerated() {
+            if remaining == 0 { return nil }
+            if remaining <= group.items.count { return row - headers - 1 }
+            remaining -= group.items.count + 1
+        }
+        return groups.isEmpty ? row : nil
+    }
+}
+
 private struct TableScrollSynchronizer: NSViewRepresentable {
     let index: Int?
     let groups: [ItemGroup]
@@ -232,19 +276,7 @@ private struct TableScrollSynchronizer: NSViewRepresentable {
 
     func updateNSView(_ nsView: TableScrollNSView, context: Context) {
         guard let index else { return }
-        // Each group adds one header row above its items in the table.
-        var row = index
-        if !groups.isEmpty {
-            var remaining = index
-            row = 0
-            for group in groups {
-                row += 1
-                if remaining < group.items.count { row += remaining; break }
-                remaining -= group.items.count
-                row += group.items.count
-            }
-        }
-        nsView.scrollToRow(row)
+        nsView.scrollToRow(ItemGroup.tableRow(ofItem: index, groups: groups))
     }
 }
 
@@ -263,9 +295,11 @@ private final class TableScrollNSView: NSView {
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
 
-    /// SwiftUI hosts this overlay beside the table, not inside it, so search the nearest ancestor that contains one.
-    private func adjacentTableView() -> NSTableView? {
+extension NSView {
+    /// SwiftUI hosts a table's overlay or background beside it, not inside it, so search the nearest ancestor that contains one.
+    func adjacentTableView() -> NSTableView? {
         var ancestor = superview
         while let current = ancestor {
             if let table = current.firstDescendant(ofType: NSTableView.self) { return table }
@@ -273,10 +307,8 @@ private final class TableScrollNSView: NSView {
         }
         return nil
     }
-}
 
-private extension NSView {
-    func firstDescendant<T: NSView>(ofType type: T.Type) -> T? {
+    fileprivate func firstDescendant<T: NSView>(ofType type: T.Type) -> T? {
         for sub in subviews {
             if let match = sub as? T ?? sub.firstDescendant(ofType: type) { return match }
         }

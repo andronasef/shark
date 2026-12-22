@@ -102,6 +102,19 @@ struct IconGridItemViewTests {
     }
 }
 
+struct GroupedTableRowTests {
+    @Test func rowsAndItemsMapBothWaysAndHeadersAreNotItems() {
+        func item(_ name: String) -> FileItem {
+            FileItem(url: URL(fileURLWithPath: "/g/" + name), name: name, isDirectory: false,
+                     dateModified: .distantPast, dateCreated: .distantPast)
+        }
+        let groups = [ItemGroup(title: "A", items: [item("1"), item("2")]), ItemGroup(title: "B", items: [item("3")])]
+        #expect((0..<3).map { ItemGroup.tableRow(ofItem: $0, groups: groups) } == [1, 2, 4])
+        #expect((0..<6).map { ItemGroup.itemIndex(atTableRow: $0, groups: groups) } == [nil, 0, 1, nil, 2, nil])
+        #expect(ItemGroup.tableRow(ofItem: 7, groups: []) == 7 && ItemGroup.itemIndex(atTableRow: 7, groups: []) == 7)
+    }
+}
+
 struct DoubleClickTrackerTests {
     @Test func secondClickOnTheSameItemInsideTheIntervalIsADoubleClick() {
         var clicks = DoubleClickTracker()

@@ -784,6 +784,11 @@ public struct DirectoryView: View {
                 }
             }
         }
+        if !isMultiple && item.isPackage && item.isDirectory {
+            Button(L10n.text("Show Package Contents"), systemImage: "shippingbox") {
+                workspace?.open(item.url, from: navigationState, newTab: NSEvent.modifierFlags.contains(.command))
+            }
+        }
         Button(L10n.text("Quick Look"), systemImage: "eye") { QuickLookCoordinator.shared.toggleQuickLook(for: urls) }
         Button(L10n.text("Share…"), systemImage: "square.and.arrow.up") { OpenWithService.share(urls) }
         Button(L10n.text("Show in Finder"), systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting(urls) }

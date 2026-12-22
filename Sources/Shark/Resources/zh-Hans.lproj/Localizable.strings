@@ -1282,5 +1282,8 @@
 "This can’t be undone. Export it first to keep a copy." = "此操作无法撤销。请先导出以保留副本。";
 "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "%@ 主题决定浅色或深色。要使用此设置，请在“主题”中选择 Shark（系统）。";
 "Ready. Drag it again to drop it." = "已就绪。请再次拖移以放下。";
+"Show Package Contents" = "显示包内容";
 "Click the eject button beside a disk" = "点按磁盘旁的推出按钮";
 "Eject it. macOS reports an error if it is busy." = "推出该磁盘。如果正在使用，macOS 会报告错误。";
+"Right-click a column heading in List" = "在列表中右键点按列标题";
+"Show or hide the Size, Date Modified, Kind and Tags columns." = "显示或隐藏大小、修改日期、种类和标签列。";

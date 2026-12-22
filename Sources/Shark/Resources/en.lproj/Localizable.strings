@@ -1282,5 +1282,8 @@
 "This can’t be undone. Export it first to keep a copy." = "This can’t be undone. Export it first to keep a copy.";
 "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting.";
 "Ready. Drag it again to drop it." = "Ready. Drag it again to drop it.";
+"Show Package Contents" = "Show Package Contents";
 "Click the eject button beside a disk" = "Click the eject button beside a disk";
 "Eject it. macOS reports an error if it is busy." = "Eject it. macOS reports an error if it is busy.";
+"Right-click a column heading in List" = "Right-click a column heading in List";
+"Show or hide the Size, Date Modified, Kind and Tags columns." = "Show or hide the Size, Date Modified, Kind and Tags columns.";

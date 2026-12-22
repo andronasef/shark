@@ -8,14 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### User Changelog
 - **Sidebar on macOS 27**: Recents no longer hides behind the window buttons.
+- **Look Inside Apps**: right-click any app or bundle and choose Show Package Contents.
 - **Eject in One Click**: disks and disk images get an eject button, and their files leave the window with them.
 - **Copy Anything Finder Can**: locked or read-only folders and virtual machines now copy to other disks instead of failing.
 
 ### Added
+- Right-click an app or other bundle › Show Package Contents opens it like a folder; hold ⌘ for a new tab (GitHub #7).
 - An eject button beside every ejectable, external or network volume in the sidebar, in Places and Folder Tree (GitHub #7).
+- List view: right-click a column heading to hide or show Size, Date Modified and Kind, as Tags already could (GitHub #7).
 
 ### Fixed
 - When a disk is unmounted, in Shark, Finder or by unplugging it, panes and tabs showing it go to the home folder instead of keeping its files on screen, and Back and Forward forget it (GitHub #7).
+- List view: double-clicking opens the item anywhere on its row. Before, only the name itself reacted, not the empty space beside it or the other columns. In every view, a double click is no longer missed when Shark is busy after the first click (GitHub #7).
 - Copying a folder or bundle that is locked, read-only or has a deny ACL (or holds such a folder), and copying a locked file, no longer fails with "Operation not permitted" and no longer leaves a hidden `.shark-copy-…` folder at the destination. The copy keeps the original's lock, permissions and dates (GitHub #7).
 - The top of the sidebar no longer slides under the window buttons on macOS 27: a layout pass that reports no toolbar inset is ignored (GitHub #8).
 

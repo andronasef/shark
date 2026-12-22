@@ -1,27 +1,33 @@
 import SwiftUI
 import AppKit
 
-/// Double-clicking the empty space below a details table's rows runs `action` (go up one level).
-/// SwiftUI's `Table` exposes no background gesture, so this finds the underlying NSTableView.
+/// Double-clicking the empty space below a details table's rows runs `action` (go up one level), and
+/// double-clicking anywhere on a row, in any column, runs `onRow`. SwiftUI's `Table` exposes no background
+/// gesture and a tap gesture covers only a cell's own content, so this finds the underlying NSTableView.
 struct TableMarginDoubleClickModifier: ViewModifier {
     let action: () -> Void
+    /// Returns false to let the click through (a group header, the folder arrow, a rename in progress).
+    let onRow: (Int) -> Bool
 
     func body(content: Content) -> some View {
-        content.overlay(TableMarginRegion(action: action))
+        content.overlay(TableMarginRegion(action: action, onRow: onRow))
     }
 }
 
 private struct TableMarginRegion: NSViewRepresentable {
     let action: () -> Void
+    let onRow: (Int) -> Bool
 
     func makeNSView(context: Context) -> TableMarginNSView {
         let view = TableMarginNSView()
         view.action = action
+        view.onRow = onRow
         return view
     }
 
     func updateNSView(_ view: TableMarginNSView, context: Context) {
         view.action = action
+        view.onRow = onRow
     }
 
     static func dismantleNSView(_ view: TableMarginNSView, coordinator: ()) {
@@ -31,6 +37,7 @@ private struct TableMarginRegion: NSViewRepresentable {
 
 private final class TableMarginNSView: NSView {
     var action: (() -> Void)?
+    var onRow: ((Int) -> Bool)?
     private var monitor: Any?
 
     override func viewDidMoveToWindow() {
@@ -38,13 +45,15 @@ private final class TableMarginNSView: NSView {
         stopMonitoring()
         guard window != nil else { return }
         monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
-            guard let self, event.clickCount == 2, MouseSetting.marginDoubleClickUp.isEnabled,
+            guard let self, event.clickCount == 2,
                   event.window === self.window,
                   !self.isHiddenOrHasHiddenAncestor,
                   self.bounds.intersection(self.visibleRect).contains(self.convert(event.locationInWindow, from: nil)),
                   let hit = self.window?.contentView?.hitTest(event.locationInWindow),
-                  let table = hit.enclosingTableView,
-                  table.row(at: table.convert(event.locationInWindow, from: nil)) == -1 else { return event }
+                  let table = hit.enclosingTableView else { return event }
+            let row = table.row(at: table.convert(event.locationInWindow, from: nil))
+            if row >= 0 { return self.onRow?(row) == true ? nil : event }
+            guard MouseSetting.marginDoubleClickUp.isEnabled else { return event }
             self.action?()
             return nil
         }
@@ -72,7 +81,7 @@ private extension NSView {
 }
 
 extension View {
-    func onTableMarginDoubleClick(_ action: @escaping () -> Void) -> some View {
-        modifier(TableMarginDoubleClickModifier(action: action))
+    func onTableDoubleClick(margin action: @escaping () -> Void, row: @escaping (Int) -> Bool) -> some View {
+        modifier(TableMarginDoubleClickModifier(action: action, onRow: row))
     }
 }

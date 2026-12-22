@@ -65,6 +65,7 @@ enum MouseHelp {
                 HelpBinding(gesture: L10n.text("Middle-click a folder"), action: L10n.text("Open it in a new tab.")),
                 HelpBinding(gesture: L10n.text("Hover a tile in Disk Usage"), action: L10n.text("Shows its name and size. Bigger tiles take more space.")),
                 HelpBinding(gesture: L10n.text("Click a folder's arrow in List"), action: L10n.text("Open it in place, showing its items indented below it; click again to close. → and ← do the same.")),
+                HelpBinding(gesture: L10n.text("Right-click a column heading in List"), action: L10n.text("Show or hide the Size, Date Modified, Kind and Tags columns.")),
                 HelpBinding(gesture: L10n.text("Hover a folder"), action: L10n.text("A drop-down arrow appears beside its name. Click it to browse everything inside, to any depth.")),
                 HelpBinding(gesture: L10n.text("In the subfolder menu"), action: L10n.text("Click opens, ⌘-click opens a folder in a new tab, ⌥-click copies.")),
                 HelpBinding(gesture: L10n.text("Hover a file"), action: L10n.text("After a short delay, a preview appears: images, text, video and audio with a seek bar, documents.")),

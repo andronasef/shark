@@ -1282,5 +1282,8 @@
 "This can’t be undone. Export it first to keep a copy." = "この操作は取り消せません。コピーを残すには先に書き出してください。";
 "The %@ theme sets light or dark. Choose Shark (System) in Themes to use this setting." = "テーマ「%@」がライト/ダークを決めます。この設定を使うには、テーマで Shark（システム）を選択してください。";
 "Ready. Drag it again to drop it." = "準備できました。もう一度ドラッグしてドロップしてください。";
+"Show Package Contents" = "パッケージの内容を表示";
 "Click the eject button beside a disk" = "ディスクの横の取り出しボタンをクリック";
 "Eject it. macOS reports an error if it is busy." = "ディスクを取り出します。使用中の場合は macOS がエラーを表示します。";
+"Right-click a column heading in List" = "リストの列見出しを右クリック";
+"Show or hide the Size, Date Modified, Kind and Tags columns." = "サイズ、変更日、種類、タグの列を表示または非表示にします。";

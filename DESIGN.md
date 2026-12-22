@@ -114,7 +114,8 @@ Shark uses the macOS San Francisco system font family with tabular figures where
    - Group By (Kind, Date Modified) keeps one lazy grid: each group is a section with a full-width `13` pt semibold secondary header, `18` pt tall with `24` pt below it, and starts on its own row. Up and Down move by row inside a group, keep the column, and cross into the next or previous group's nearest row.
 2. **List View (⌘2)**:
    - High-performance `NSTableView` backing for 100,000+ files.
-   - Column sorting by Name, Date Modified, Size, Kind, and POSIX Permissions.
+   - Column sorting by Name, Date Modified, Size, Kind, and POSIX Permissions. Every column but Name can be hidden from the header's context menu.
+   - Double-clicking anywhere on a row, in any column, opens it.
    - Optional asynchronous folder size calculation.
    - Folders open in place: a `10` pt semibold secondary chevron in a `14 × 18` pt hit area before the icon turns `90°` when open; each level indents `16` pt. → opens, ← closes or moves to the parent folder's row. Open folders close when the pane leaves the folder or the view.
 6. **Mosaic View (⌘6)**:
