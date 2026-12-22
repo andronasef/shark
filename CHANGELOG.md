@@ -7,10 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### User Changelog
+- **Sidebar on macOS 27**: Recents no longer hides behind the window buttons.
 - **Copy Anything Finder Can**: locked or read-only folders and virtual machines now copy to other disks instead of failing.
 
 ### Fixed
 - Copying a folder or bundle that is locked, read-only or has a deny ACL (or holds such a folder), and copying a locked file, no longer fails with "Operation not permitted" and no longer leaves a hidden `.shark-copy-…` folder at the destination. The copy keeps the original's lock, permissions and dates (GitHub #7).
+- The top of the sidebar no longer slides under the window buttons on macOS 27: a layout pass that reports no toolbar inset is ignored (GitHub #8).
 
 ## [1.2.0] - 2026-12-20
 
