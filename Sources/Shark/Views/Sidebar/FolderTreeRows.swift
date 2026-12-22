@@ -90,6 +90,9 @@ struct FolderTreeRows: View {
                 .accessibilityHidden(!row.canExpand)
             Button(action: activate) { label(row, isSelected: isSelected) }
                 .buttonStyle(.plain)
+            if ejectableVolumes.contains(row.url) {
+                SidebarEjectButton(name: row.name, url: row.url) { onEject(row.url) }
+            }
         }
         .padding(.horizontal, 6)
         .background(RoundedRectangle(cornerRadius: 6).fill(tint))

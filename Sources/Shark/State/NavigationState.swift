@@ -736,6 +736,26 @@ public final class NavigationState {
         renamingItemURL = nil
     }
 
+    /// The disk at `volume` is gone: a pane inside it goes to the home folder, Back and Forward forget it,
+    /// and a pane listing it, or a folder opened in place on it, reads again.
+    func leaveVolume(_ volume: URL) {
+        let root = volume.standardizedFileURL.path
+        guard root != "/" else { return }
+        func isInside(_ url: URL) -> Bool {
+            guard url.isFileURL else { return false }
+            let path = url.standardizedFileURL.path
+            return path == root || path.hasPrefix(root + "/")
+        }
+        let wasInside = isInside(currentURL)
+        if wasInside { navigateTo(FileManager.default.homeDirectoryForCurrentUser) }
+        backStack.removeAll(where: isInside)
+        forwardStack.removeAll(where: isInside)
+        if !wasInside, currentURL.standardizedFileURL.path == volume.standardizedFileURL.deletingLastPathComponent().path
+            || expandedFolders.contains(where: isInside) {
+            requestReload()
+        }
+    }
+
     public func goUp() {
         guard canGoUp else { return }
         #if Sparkle

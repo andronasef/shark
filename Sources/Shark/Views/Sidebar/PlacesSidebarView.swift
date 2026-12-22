@@ -373,12 +373,17 @@ public struct PlacesSidebarView: View {
                     Circle().fill(ThemeStore.shared.accent.opacity(0.7)).frame(width: 5, height: 5)
                         .accessibilityLabel(L10n.text("Contains current folder"))
                 }
+                // Room for the eject button, which lies over the row's own button.
+                if isEjectable { Color.clear.frame(width: 14, height: 1) }
             }
             .opacity(available ? 1 : 0.55)
             .frame(height: 32)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .overlay(alignment: .trailing) {
+            if isEjectable { SidebarEjectButton(name: name, url: url) { ejectVolume(url) } }
+        }
         .padding(.horizontal, 10)
         .background(
             RoundedRectangle(cornerRadius: 6)

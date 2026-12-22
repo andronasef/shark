@@ -158,6 +158,14 @@ public final class WorkspaceState {
     }
     #endif
 
+    /// Every pane showing a disk that was just unmounted, here, in Finder or by unplugging it, moves off it.
+    func leaveVolume(_ volume: URL) {
+        for tab in tabs {
+            // The hidden second pane too: F3 would bring the missing disk back.
+            for pane in tab.panes + (tab.isSplit ? [] : [tab.secondaryPane]) { pane.leaveVolume(volume) }
+        }
+    }
+
     /// Opens each item's folder and selects the item, like Finder's Reveal. Returns URLs that do not exist.
     @discardableResult
     func reveal(_ urls: [URL]) -> [URL] {

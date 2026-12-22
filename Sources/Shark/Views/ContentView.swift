@@ -291,6 +291,10 @@ public struct ContentView: View {
             VStack(spacing: 0) {
                 // Pro Tab Strip (QTTabBar / Finder look)
                 TabStripView(workspace: workspaceState)
+                    // Here, not in the sidebar, so it also works while the sidebar is hidden.
+                    .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { note in
+                        if let volume = note.userInfo?[NSWorkspace.volumeURLUserInfoKey] as? URL { workspaceState.leaveVolume(volume) }
+                    }
 
                 // Middle Area: Dual Pane + optional Right Inspector
                 HStack(spacing: 0) {

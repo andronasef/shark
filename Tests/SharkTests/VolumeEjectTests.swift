@@ -42,3 +42,38 @@ struct VolumeEjectTests {
         #expect(service.ejecting.isEmpty)
     }
 }
+
+@MainActor
+struct LeaveVolumeTests {
+    private let volume = URL(fileURLWithPath: "/Volumes/Stick")
+
+    @Test func panesInsideAnUnmountedDiskGoHomeAndForgetIt() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL
+        let workspace = WorkspaceState(initialURL: URL(fileURLWithPath: "/tmp"))
+        workspace.activeNavigationState.navigateTo(volume)
+        workspace.activeNavigationState.navigateTo(volume.appendingPathComponent("Photos"))
+        workspace.newTab(url: volume)
+        workspace.newTab(url: URL(fileURLWithPath: "/Volumes/Stick 2"))
+        workspace.leaveVolume(volume)
+        #expect(workspace.tabs.map { $0.activeNavigationState.currentURL.path } == [home.path, home.path, "/Volumes/Stick 2"])
+        for tab in workspace.tabs {
+            let state = tab.activeNavigationState
+            #expect(!(state.backStack + state.forwardStack).contains { $0.path == volume.path || $0.path.hasPrefix(volume.path + "/") })
+        }
+    }
+
+    @Test func aPaneElsewhereOnlyForgetsTheDisk() {
+        let state = NavigationState(initialURL: volume)
+        state.navigateTo(URL(fileURLWithPath: "/tmp"))
+        let here = state.currentURL
+        state.leaveVolume(volume)
+        #expect(state.currentURL == here && state.backStack.isEmpty)
+    }
+
+    @Test func theStartupDiskIsNeverLeft() {
+        let state = NavigationState(initialURL: URL(fileURLWithPath: "/tmp"))
+        let here = state.currentURL
+        state.leaveVolume(URL(fileURLWithPath: "/"))
+        #expect(state.currentURL == here)
+    }
+}

@@ -135,6 +135,7 @@ enum MouseHelp {
                 HelpBinding(gesture: L10n.text("Click a tag"), action: L10n.text("Open a live Spotlight search for items with that tag.")),
                 HelpBinding(gesture: L10n.text("Right-click a tag"), action: L10n.text("Rename it, change its color or delete it; files with it change too. Right-click the Tags heading for New Tag… and Manage Tags….")),
                 HelpBinding(gesture: L10n.text("Click a Smart Folder"), action: L10n.text("Open its saved search and show live results.")),
+                HelpBinding(gesture: L10n.text("Click the eject button beside a disk"), action: L10n.text("Eject it. macOS reports an error if it is busy.")),
                 HelpBinding(gesture: L10n.text("Right-click an ejectable volume"), action: L10n.text("Eject the volume. Available in Places and Folder Tree; macOS reports an error if it is busy.")),
                 HelpBinding(gesture: L10n.text("Right-click a place or folder"), action: L10n.text("Open in a new tab, show in Finder, add to Favorites, or refresh the tree.")),
                 HelpBinding(gesture: L10n.text("Right-click a Smart Folder"), action: L10n.text("Rename it or remove it. Removing deletes only the saved search, never any files.")),
