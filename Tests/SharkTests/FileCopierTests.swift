@@ -102,6 +102,26 @@ final class FileCopierTests: XCTestCase {
         XCTAssertEqual(try fm.contentsOfDirectory(atPath: out.path).filter { $0.hasPrefix(".shark-copy-") }, [])
     }
 
+    /// Sockets and pipes hold no data, only a running app's connection point; a virtual machine can leave some behind.
+    func testSocketsAndPipesInsideAFolderAreLeftOut() async throws {
+        let fm = FileManager.default
+        // Short, because a socket path is limited to 104 bytes.
+        let root = URL(fileURLWithPath: "/tmp/sk-\(UUID().uuidString.prefix(8))")
+        let folder = root.appendingPathComponent("a")
+        try fm.createDirectory(at: folder.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: root) }
+        try Data([1, 2, 3]).write(to: folder.appendingPathComponent("sub/z.bin"))
+        XCTAssertEqual(mkfifo(folder.appendingPathComponent("pipe").path, 0o600), 0)
+        XCTAssertEqual(try run(["/usr/bin/python3", "-c", "import socket,sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])",
+                                folder.appendingPathComponent("sub/s").path]), 0)
+
+        let target = root.appendingPathComponent("b")
+        try await FileCopier.copy(folder, to: target, control: nil)
+        XCTAssertEqual(try fm.subpathsOfDirectory(atPath: target.path).sorted(), ["sub", "sub/z.bin"])
+        XCTAssertEqual(try Data(contentsOf: target.appendingPathComponent("sub/z.bin")), Data([1, 2, 3]))
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: root.path).sorted(), ["a", "b"])
+    }
+
     func testLockedFileCopiesAndStaysLocked() async throws {
         let (dir, file) = try makeSource()
         let copy = dir.appendingPathComponent("copy.bin")

@@ -50,13 +50,14 @@ public final class TransferControl: @unchecked Sendable {
 enum FileCopier {
     private final class Context {
         let control: TransferControl?
+        let source: String
         var lastCopied: off_t = 0
         var reported: Int64 = 0
         /// errno of the first item that could not be copied.
         var failure: Int32?
         /// Copied folders whose lock, permissions or ACL were lifted so their contents could be written.
         var unlocked: [(source: String, copy: String)] = []
-        init(_ control: TransferControl?) { self.control = control }
+        init(_ control: TransferControl?, source: String) { self.control = control; self.source = source }
     }
 
     // copyfile.h values, spelled out because the flag macros are not all imported into Swift.
@@ -78,6 +79,11 @@ enum FileCopier {
         if stage == 3 /* ERR */ {
             if context.failure == nil { context.failure = errno == 0 ? EIO : errno }
             return 2 /* QUIT */
+        }
+        // Sockets and pipes hold no data and `copyfile` can't copy them: leave them out instead of failing the folder.
+        if what == 1 /* RECURSE_FILE */, stage == 1 /* START */, let source, String(cString: source) != context.source {
+            var info = stat()
+            if lstat(source, &info) == 0, [S_IFSOCK, S_IFIFO].contains(info.st_mode & S_IFMT) { return 1 /* SKIP */ }
         }
         // A folder gets its lock and permissions before its contents, which then could not be written.
         if what == 2 /* RECURSE_DIR */, stage == 2 /* FINISH */, let source, let copy {
@@ -165,7 +171,7 @@ enum FileCopier {
         if lstat(target.path, &info) == 0 { throw POSIXError(.EEXIST) }
         control?.setCurrent(source.lastPathComponent)
         let scratch = target.deletingLastPathComponent().appendingPathComponent(".shark-copy-\(UUID().uuidString)")
-        let context = Context(control)
+        let context = Context(control, source: source.path)
         let state = copyfile_state_alloc()
         defer { copyfile_state_free(state) }
         copyfile_state_set(state, stateStatusCB, unsafeBitCast(callback, to: UnsafeRawPointer.self))
