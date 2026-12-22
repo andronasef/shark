@@ -566,7 +566,7 @@
     .footer p { font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
-  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .glass, .nav-links { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--line); } :root { --secondary: #344353; } }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .glass, .nav-links { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--line); } :root { --secondary: light-dark(#344353, #b7c0ca); } }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--surface); } }
   @media (forced-colors: active) { .glass, .button, kbd { border: 1px solid ButtonText; } .button-primary { background: ButtonFace; color: ButtonText; } .hero h1 span { color: CanvasText; } .feature-symbol svg, .tool-list svg { color: CanvasText; } }
 }
