@@ -1332,3 +1332,21 @@
 "System Font" = "系统字体";
 "Paste Image" = "粘贴图像";
 "Put the image on the folder" = "将图像放在文件夹上";
+
+"Folder Icons, Your Way" = "随心定制文件夹图标";
+"Any folder color, thousands of symbols to search, and your own text or picture, sized and placed as you like." = "任意文件夹颜色、数千个可搜索的符号，以及你自己的文字或图片，大小和位置随你调整。";
+"Eject in One Click" = "一键推出";
+"Disks and disk images have an eject button in the sidebar, and their files leave the window with them." = "磁盘和磁盘映像在边栏中有推出按钮，推出后其文件也会随之从窗口中消失。";
+"Look Inside Apps" = "查看 App 内部";
+"Right-click any app or bundle and choose Show Package Contents to browse it like a folder." = "右键点按任意 App 或包，选取“显示包内容”，即可像文件夹一样浏览。";
+"Copy Anything Finder Can" = "访达能拷贝的都能拷贝";
+"Locked or read-only folders and virtual machines now copy to other disks instead of failing." = "已锁定或只读的文件夹以及虚拟机现在可以拷贝到其他磁盘，不再失败。";
+"Sidebar on macOS 27" = "macOS 27 上的边栏";
+"Recents no longer hides behind the window buttons." = "“最近的内容”不再被窗口按钮遮挡。";
+"Right-click a column heading in List to hide or show Size, Date Modified and Kind." = "在列表中右键点按列标题，可隐藏或显示大小、修改日期和种类。";
+"Every second row in List has a soft tint, and themes can pick its color." = "列表中隔行带有淡淡的底色，主题可以自选颜色。";
+"Settings › Themes › Folder color recolors all folders, or matches your accent color." = "“设置”›“主题”›“文件夹颜色”可更改所有文件夹的颜色，或与强调色一致。";
+"Export a folder icon as an .icns file." = "可将文件夹图标导出为 .icns 文件。";
+"Double-clicking in List opens the item from anywhere on its row." = "在列表中连按某一行的任意位置都能打开该项目。";
+"A double click is no longer missed while Shark is busy." = "Shark 忙碌时不再漏掉连按操作。";
+"Disconnecting from a server stays disconnected." = "与服务器断开连接后会保持断开。";

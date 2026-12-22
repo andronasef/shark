@@ -1332,3 +1332,21 @@
 "System Font" = "Systemschrift";
 "Paste Image" = "Bild einsetzen";
 "Put the image on the folder" = "Bild auf den Ordner legen";
+
+"Folder Icons, Your Way" = "Ordnersymbole nach deinem Geschmack";
+"Any folder color, thousands of symbols to search, and your own text or picture, sized and placed as you like." = "Jede Ordnerfarbe, tausende durchsuchbare Symbole und dein eigener Text oder dein Bild, in Größe und Position frei wählbar.";
+"Eject in One Click" = "Auswerfen mit einem Klick";
+"Disks and disk images have an eject button in the sidebar, and their files leave the window with them." = "Festplatten und Images haben eine Auswurftaste in der Seitenleiste, und ihre Dateien verschwinden mit ihnen aus dem Fenster.";
+"Look Inside Apps" = "In Apps hineinschauen";
+"Right-click any app or bundle and choose Show Package Contents to browse it like a folder." = "Klicke mit der rechten Maustaste auf eine App oder ein Paket und wähle „Paketinhalt zeigen“, um sie wie einen Ordner zu durchsuchen.";
+"Copy Anything Finder Can" = "Kopiere alles, was der Finder kann";
+"Locked or read-only folders and virtual machines now copy to other disks instead of failing." = "Geschützte oder schreibgeschützte Ordner und virtuelle Maschinen lassen sich jetzt auf andere Festplatten kopieren, statt fehlzuschlagen.";
+"Sidebar on macOS 27" = "Seitenleiste unter macOS 27";
+"Recents no longer hides behind the window buttons." = "„Neueste“ verschwindet nicht mehr hinter den Fenstertasten.";
+"Right-click a column heading in List to hide or show Size, Date Modified and Kind." = "Rechtsklick auf eine Spaltenüberschrift in der Liste blendet Größe, Änderungsdatum und Art aus oder ein.";
+"Every second row in List has a soft tint, and themes can pick its color." = "Jede zweite Zeile in der Liste ist leicht getönt, und Themes können die Farbe wählen.";
+"Settings › Themes › Folder color recolors all folders, or matches your accent color." = "Einstellungen › Themes › Ordnerfarbe färbt alle Ordner um oder übernimmt deine Akzentfarbe.";
+"Export a folder icon as an .icns file." = "Ein Ordnersymbol als .icns-Datei exportieren.";
+"Double-clicking in List opens the item from anywhere on its row." = "Ein Doppelklick in der Liste öffnet das Objekt überall in seiner Zeile.";
+"A double click is no longer missed while Shark is busy." = "Ein Doppelklick geht nicht mehr verloren, während Shark beschäftigt ist.";
+"Disconnecting from a server stays disconnected." = "Eine getrennte Serververbindung bleibt getrennt.";

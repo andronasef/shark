@@ -1332,3 +1332,21 @@
 "System Font" = "خط النظام";
 "Paste Image" = "لصق صورة";
 "Put the image on the folder" = "وضع الصورة على المجلد";
+
+"Folder Icons, Your Way" = "أيقونات المجلدات على طريقتك";
+"Any folder color, thousands of symbols to search, and your own text or picture, sized and placed as you like." = "أي لون للمجلد، وآلاف الرموز للبحث فيها، ونصك أو صورتك الخاصة، بالحجم والموضع الذي تريده.";
+"Eject in One Click" = "إخراج بنقرة واحدة";
+"Disks and disk images have an eject button in the sidebar, and their files leave the window with them." = "للأقراص وصور الأقراص زر إخراج في الشريط الجانبي، وتختفي ملفاتها من النافذة معها.";
+"Look Inside Apps" = "انظر داخل التطبيقات";
+"Right-click any app or bundle and choose Show Package Contents to browse it like a folder." = "انقر بزر الفأرة الأيمن على أي تطبيق أو حزمة واختر «عرض محتويات الحزمة» لتصفحها كمجلد.";
+"Copy Anything Finder Can" = "انسخ كل ما ينسخه Finder";
+"Locked or read-only folders and virtual machines now copy to other disks instead of failing." = "المجلدات المقفلة أو المخصصة للقراءة فقط والأجهزة الافتراضية تُنسخ الآن إلى أقراص أخرى بدل أن تفشل.";
+"Sidebar on macOS 27" = "الشريط الجانبي على macOS 27";
+"Recents no longer hides behind the window buttons." = "لم تعد «الأخيرة» تختبئ خلف أزرار النافذة.";
+"Right-click a column heading in List to hide or show Size, Date Modified and Kind." = "انقر بزر الفأرة الأيمن على عنوان عمود في القائمة لإخفاء الحجم وتاريخ التعديل والنوع أو إظهارها.";
+"Every second row in List has a soft tint, and themes can pick its color." = "لكل صف ثانٍ في القائمة لون خفيف، ويمكن للسمات اختيار لونه.";
+"Settings › Themes › Folder color recolors all folders, or matches your accent color." = "الإعدادات › السمات › لون المجلدات يغيّر لون كل المجلدات، أو يطابق لون التمييز.";
+"Export a folder icon as an .icns file." = "صدّر أيقونة المجلد كملف ‎.icns.";
+"Double-clicking in List opens the item from anywhere on its row." = "النقر المزدوج في القائمة يفتح العنصر من أي مكان في صفه.";
+"A double click is no longer missed while Shark is busy." = "لم يعد النقر المزدوج يضيع عندما يكون Shark مشغولًا.";
+"Disconnecting from a server stays disconnected." = "عند قطع الاتصال بخادم يبقى الاتصال مقطوعًا.";

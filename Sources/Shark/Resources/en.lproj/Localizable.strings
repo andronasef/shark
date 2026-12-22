@@ -1332,3 +1332,21 @@
 "System Font" = "System Font";
 "Paste Image" = "Paste Image";
 "Put the image on the folder" = "Put the image on the folder";
+
+"Folder Icons, Your Way" = "Folder Icons, Your Way";
+"Any folder color, thousands of symbols to search, and your own text or picture, sized and placed as you like." = "Any folder color, thousands of symbols to search, and your own text or picture, sized and placed as you like.";
+"Eject in One Click" = "Eject in One Click";
+"Disks and disk images have an eject button in the sidebar, and their files leave the window with them." = "Disks and disk images have an eject button in the sidebar, and their files leave the window with them.";
+"Look Inside Apps" = "Look Inside Apps";
+"Right-click any app or bundle and choose Show Package Contents to browse it like a folder." = "Right-click any app or bundle and choose Show Package Contents to browse it like a folder.";
+"Copy Anything Finder Can" = "Copy Anything Finder Can";
+"Locked or read-only folders and virtual machines now copy to other disks instead of failing." = "Locked or read-only folders and virtual machines now copy to other disks instead of failing.";
+"Sidebar on macOS 27" = "Sidebar on macOS 27";
+"Recents no longer hides behind the window buttons." = "Recents no longer hides behind the window buttons.";
+"Right-click a column heading in List to hide or show Size, Date Modified and Kind." = "Right-click a column heading in List to hide or show Size, Date Modified and Kind.";
+"Every second row in List has a soft tint, and themes can pick its color." = "Every second row in List has a soft tint, and themes can pick its color.";
+"Settings › Themes › Folder color recolors all folders, or matches your accent color." = "Settings › Themes › Folder color recolors all folders, or matches your accent color.";
+"Export a folder icon as an .icns file." = "Export a folder icon as an .icns file.";
+"Double-clicking in List opens the item from anywhere on its row." = "Double-clicking in List opens the item from anywhere on its row.";
+"A double click is no longer missed while Shark is busy." = "A double click is no longer missed while Shark is busy.";
+"Disconnecting from a server stays disconnected." = "Disconnecting from a server stays disconnected.";

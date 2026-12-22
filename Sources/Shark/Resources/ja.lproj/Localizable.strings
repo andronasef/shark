@@ -1332,3 +1332,21 @@
 "System Font" = "システムフォント";
 "Paste Image" = "画像をペースト";
 "Put the image on the folder" = "画像をフォルダの上に置く";
+
+"Folder Icons, Your Way" = "フォルダアイコンを思いのままに";
+"Any folder color, thousands of symbols to search, and your own text or picture, sized and placed as you like." = "好きなフォルダの色、検索できる数千のシンボル、自分のテキストや画像を、好きなサイズと位置で。";
+"Eject in One Click" = "ワンクリックで取り出し";
+"Disks and disk images have an eject button in the sidebar, and their files leave the window with them." = "ディスクとディスクイメージのサイドバーに取り出しボタンが付き、取り出すとファイルもウインドウから消えます。";
+"Look Inside Apps" = "アプリの中身を見る";
+"Right-click any app or bundle and choose Show Package Contents to browse it like a folder." = "アプリやパッケージを右クリックして「パッケージの内容を表示」を選ぶと、フォルダのように開けます。";
+"Copy Anything Finder Can" = "Finderでコピーできるものは何でも";
+"Locked or read-only folders and virtual machines now copy to other disks instead of failing." = "ロックされたフォルダや読み出し専用のフォルダ、仮想マシンを、失敗せずにほかのディスクへコピーできるようになりました。";
+"Sidebar on macOS 27" = "macOS 27のサイドバー";
+"Recents no longer hides behind the window buttons." = "「最近」がウインドウのボタンの後ろに隠れなくなりました。";
+"Right-click a column heading in List to hide or show Size, Date Modified and Kind." = "リストの列見出しを右クリックして、サイズ、変更日、種類の表示を切り替えられます。";
+"Every second row in List has a soft tint, and themes can pick its color." = "リストの1行おきに淡い色が付き、テーマでその色を選べます。";
+"Settings › Themes › Folder color recolors all folders, or matches your accent color." = "「設定」›「テーマ」›「フォルダの色」で、すべてのフォルダの色を変えたり、アクセントカラーに合わせたりできます。";
+"Export a folder icon as an .icns file." = "フォルダアイコンを.icnsファイルとして書き出せます。";
+"Double-clicking in List opens the item from anywhere on its row." = "リストでは、行のどこをダブルクリックしても項目が開きます。";
+"A double click is no longer missed while Shark is busy." = "Sharkの処理中でも、ダブルクリックを取りこぼさなくなりました。";
+"Disconnecting from a server stays disconnected." = "サーバから接続解除すると、解除されたままになります。";

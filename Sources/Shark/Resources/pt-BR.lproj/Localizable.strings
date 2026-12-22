@@ -1332,3 +1332,21 @@
 "System Font" = "Fonte do sistema";
 "Paste Image" = "Colar imagem";
 "Put the image on the folder" = "Colocar a imagem sobre a pasta";
+
+"Folder Icons, Your Way" = "Ícones de pasta do seu jeito";
+"Any folder color, thousands of symbols to search, and your own text or picture, sized and placed as you like." = "Qualquer cor de pasta, milhares de símbolos para buscar e seu próprio texto ou imagem, no tamanho e na posição que quiser.";
+"Eject in One Click" = "Ejetar com um clique";
+"Disks and disk images have an eject button in the sidebar, and their files leave the window with them." = "Discos e imagens de disco têm um botão de ejetar na barra lateral, e os arquivos deles saem da janela junto.";
+"Look Inside Apps" = "Veja dentro dos apps";
+"Right-click any app or bundle and choose Show Package Contents to browse it like a folder." = "Clique com o botão direito em qualquer app ou pacote e escolha Mostrar Conteúdo do Pacote para navegar como em uma pasta.";
+"Copy Anything Finder Can" = "Copie tudo o que o Finder copia";
+"Locked or read-only folders and virtual machines now copy to other disks instead of failing." = "Pastas bloqueadas ou somente leitura e máquinas virtuais agora são copiadas para outros discos em vez de falhar.";
+"Sidebar on macOS 27" = "Barra lateral no macOS 27";
+"Recents no longer hides behind the window buttons." = "Recentes não fica mais escondido atrás dos botões da janela.";
+"Right-click a column heading in List to hide or show Size, Date Modified and Kind." = "Clique com o botão direito no título de uma coluna na Lista para ocultar ou mostrar Tamanho, Data de Modificação e Tipo.";
+"Every second row in List has a soft tint, and themes can pick its color." = "Linhas alternadas na Lista têm um tom suave, e os temas podem escolher a cor.";
+"Settings › Themes › Folder color recolors all folders, or matches your accent color." = "Ajustes › Temas › Cor das pastas muda a cor de todas as pastas ou usa sua cor de destaque.";
+"Export a folder icon as an .icns file." = "Exporte um ícone de pasta como arquivo .icns.";
+"Double-clicking in List opens the item from anywhere on its row." = "O clique duplo na Lista abre o item em qualquer ponto da linha.";
+"A double click is no longer missed while Shark is busy." = "O clique duplo não se perde mais quando o Shark está ocupado.";
+"Disconnecting from a server stays disconnected." = "Ao desconectar de um servidor, ele permanece desconectado.";
