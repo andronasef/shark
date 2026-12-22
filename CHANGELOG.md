@@ -4,6 +4,14 @@ All notable changes to the Shark file manager project are documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### User Changelog
+- **Copy Anything Finder Can**: locked or read-only folders and virtual machines now copy to other disks instead of failing.
+
+### Fixed
+- Copying a folder or bundle that is locked, read-only or has a deny ACL (or holds such a folder), and copying a locked file, no longer fails with "Operation not permitted" and no longer leaves a hidden `.shark-copy-…` folder at the destination. The copy keeps the original's lock, permissions and dates (GitHub #7).
+
 ## [1.2.0] - 2026-12-20
 
 ### User Changelog

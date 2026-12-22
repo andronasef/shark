@@ -54,11 +54,14 @@ enum FileCopier {
         var reported: Int64 = 0
         /// errno of the first item that could not be copied.
         var failure: Int32?
+        /// Copied folders whose lock, permissions or ACL were lifted so their contents could be written.
+        var unlocked: [(source: String, copy: String)] = []
         init(_ control: TransferControl?) { self.control = control }
     }
 
     // copyfile.h values, spelled out because the flag macros are not all imported into Swift.
     private static let flagAll: UInt32 = 0xF          // ACL | STAT | XATTR | DATA
+    private static let flagSecurity: UInt32 = 0x3     // ACL | STAT
     private static let flagRecursive: UInt32 = 1 << 15
     private static let flagNoFollow: UInt32 = (1 << 18) | (1 << 19)
     private static let flagExclusive: UInt32 = 1 << 17
@@ -68,13 +71,18 @@ enum FileCopier {
     private static let stateStatusCtx: UInt32 = 7
     private static let stateCopied: UInt32 = 8
 
-    private static let callback: copyfile_callback_t = { what, stage, state, _, _, ctx in
+    private static let callback: copyfile_callback_t = { what, stage, state, source, copy, ctx in
         guard let ctx else { return 0 }
         let context = Unmanaged<Context>.fromOpaque(ctx).takeUnretainedValue()
         // Continuing after an error makes a recursive copy skip that item and still report success.
         if stage == 3 /* ERR */ {
             if context.failure == nil { context.failure = errno == 0 ? EIO : errno }
             return 2 /* QUIT */
+        }
+        // A folder gets its lock and permissions before its contents, which then could not be written.
+        if what == 2 /* RECURSE_DIR */, stage == 2 /* FINISH */, let source, let copy {
+            let path = String(cString: copy)
+            if unlock(path) { context.unlocked.append((String(cString: source), path)) }
         }
         guard let control = context.control else { return 0 }
         if what == 4 /* COPY_DATA */, stage == 4 /* PROGRESS */ {
@@ -88,6 +96,41 @@ enum FileCopier {
             context.lastCopied = 0
         }
         return control.checkpoint() ? 0 : 2 /* QUIT */
+    }
+
+    /// Lifts whatever keeps `path` from being changed or renamed: the Locked flag, a deny ACL, a read-only
+    /// folder. Returns true when something was lifted, so `restoreAccess` can put it back.
+    private static func unlock(_ path: String) -> Bool {
+        var info = stat()
+        guard lstat(path, &info) == 0, info.st_mode & S_IFMT != S_IFLNK else { return false }
+        var changed = false
+        let locks = UInt32(UF_IMMUTABLE | UF_APPEND)
+        if info.st_flags & locks != 0 { changed = lchflags(path, info.st_flags & ~locks) == 0 }
+        if let acl = acl_get_link_np(path, ACL_TYPE_EXTENDED) {
+            acl_free(UnsafeMutableRawPointer(acl))
+            if let empty = acl_init(1) {
+                if acl_set_link_np(path, ACL_TYPE_EXTENDED, empty) == 0 { changed = true }
+                acl_free(UnsafeMutableRawPointer(empty))
+            }
+        }
+        if info.st_mode & S_IFMT == S_IFDIR, info.st_mode & S_IRWXU != S_IRWXU {
+            if chmod(path, (info.st_mode & 0o7777) | S_IRWXU) == 0 { changed = true }
+        }
+        return changed
+    }
+
+    /// Gives a finished copy its source's flags, permissions, ACL and dates again.
+    private static func restoreAccess(from source: String, to copy: String) {
+        _ = copyfile(source, copy, nil, flagSecurity | flagNoFollow)
+    }
+
+    /// Removes an unfinished copy, including locked items inside it that a plain delete refuses.
+    private static func discard(_ scratch: URL) {
+        _ = unlock(scratch.path)
+        if let items = FileManager.default.enumerator(atPath: scratch.path) {
+            for case let item as String in items { _ = unlock(scratch.path + "/" + item) }
+        }
+        try? FileManager.default.removeItem(at: scratch)
     }
 
     /// Bytes under `url`, for the progress denominator.
@@ -130,11 +173,15 @@ enum FileCopier {
         let result = copyfile(source.path, scratch.path, state, flagAll | flagRecursive | flagNoFollow | flagExclusive | flagClone)
         if result != 0 {
             let code = errno
-            try? FileManager.default.removeItem(at: scratch)
+            discard(scratch)
             if let failure = context.failure { throw POSIXError(POSIXErrorCode(rawValue: failure) ?? .EIO) }
             if control?.isCancelled == true || code == ECANCELED { throw CancellationError() }
             throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
         }
+        // Deepest first: locking a folder before its contents are done would block them again.
+        for (from, copy) in context.unlocked.reversed() where copy != scratch.path { restoreAccess(from: from, to: copy) }
+        // A locked item can't be renamed, so the item itself gets its lock back only once it is in place.
+        let relock = unlock(scratch.path) || context.unlocked.contains { $0.copy == scratch.path }
         // Publish without replacing anything. Volumes without exclusive rename (some network shares) get a plain one.
         var published = renamex_np(scratch.path, target.path, renameExclusive)
         if published != 0, errno == ENOTSUP || errno == EINVAL, lstat(target.path, &info) != 0 {
@@ -142,9 +189,10 @@ enum FileCopier {
         }
         if published != 0 {
             let code = errno
-            try? FileManager.default.removeItem(at: scratch)
+            discard(scratch)
             throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
         }
+        if relock { restoreAccess(from: source.path, to: target.path) }
         // A clone copies instantly and reports no progress: count what was not reported.
         if let control {
             let size = totalSize(of: [source])

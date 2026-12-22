@@ -65,6 +65,65 @@ final class FileCopierTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path).filter { $0.hasPrefix(".shark-copy-") }, [])
     }
 
+    /// A folder's lock, read-only mode or deny ACL used to land on the copy before its contents, so the copy
+    /// failed with "Operation not permitted" and left a hidden folder behind (GitHub #7).
+    func testLockedAndReadOnlyBundlesCopyWithTheirProtection() async throws {
+        let fm = FileManager.default
+        let root = try makeSource().dir
+        let out = root.appendingPathComponent("out")
+        try fm.createDirectory(at: out, withIntermediateDirectories: true)
+        defer {
+            for args in [["/usr/bin/chflags", "-R", "nouchg"], ["/bin/chmod", "-RN"], ["/bin/chmod", "-R", "u+rwx"]] {
+                _ = try? run(args + [root.path])
+            }
+            try? fm.removeItem(at: root)
+        }
+        let locks = [
+            ["/usr/bin/chflags", "uchg", "."], ["/usr/bin/chflags", "uchg", "Data"], ["/usr/bin/chflags", "uchg", "Data/disk.img"],
+            ["/bin/chmod", "555", "Data"], ["/bin/chmod", "+a", "group:everyone deny delete,add_file", "."],
+        ]
+        for (index, lock) in locks.enumerated() {
+            let bundle = root.appendingPathComponent("vm\(index).utm")
+            try fm.createDirectory(at: bundle.appendingPathComponent("Data"), withIntermediateDirectories: true)
+            try Data([1, 2, 3]).write(to: bundle.appendingPathComponent("Data/disk.img"))
+            let locked = bundle.appendingPathComponent(lock.last!).standardizedFileURL.path
+            try run(lock.dropLast() + [locked])
+            let copy = out.appendingPathComponent(bundle.lastPathComponent)
+            try await FileCopier.copy(bundle, to: copy, control: nil)
+            XCTAssertEqual(try Data(contentsOf: copy.appendingPathComponent("Data/disk.img")), Data([1, 2, 3]))
+            let copied = copy.appendingPathComponent(lock.last!).standardizedFileURL.path
+            var a = stat(), b = stat()
+            lstat(locked, &a); lstat(copied, &b)
+            XCTAssertEqual(a.st_flags & UInt32(UF_IMMUTABLE), b.st_flags & UInt32(UF_IMMUTABLE), "\(lock)")
+            XCTAssertEqual(a.st_mode, b.st_mode, "\(lock)")
+            XCTAssertEqual(a.st_mtimespec.tv_sec, b.st_mtimespec.tv_sec, "\(lock)")
+            XCTAssertEqual(acl_get_link_np(locked, ACL_TYPE_EXTENDED) != nil, acl_get_link_np(copied, ACL_TYPE_EXTENDED) != nil, "\(lock)")
+        }
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: out.path).filter { $0.hasPrefix(".shark-copy-") }, [])
+    }
+
+    func testLockedFileCopiesAndStaysLocked() async throws {
+        let (dir, file) = try makeSource()
+        let copy = dir.appendingPathComponent("copy.bin")
+        defer { _ = try? run(["/usr/bin/chflags", "-R", "nouchg", dir.path]); try? FileManager.default.removeItem(at: dir) }
+        try run(["/usr/bin/chflags", "uchg", file.path])
+        try await FileCopier.copy(file, to: copy, control: nil)
+        var info = stat()
+        lstat(copy.path, &info)
+        XCTAssertNotEqual(info.st_flags & UInt32(UF_IMMUTABLE), 0)
+    }
+
+    @discardableResult
+    private func run(_ command: [String]) throws -> Int32 {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: command[0])
+        process.arguments = Array(command.dropFirst())
+        try process.run()
+        process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 0, "\(command)")
+        return process.terminationStatus
+    }
+
     func testExistingTargetIsNeverOverwritten() async throws {
         let (dir, file) = try makeSource()
         defer { try? FileManager.default.removeItem(at: dir) }
