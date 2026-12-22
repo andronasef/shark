@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Sidebar on macOS 27**: Recents no longer hides behind the window buttons.
 - **Look Inside Apps**: right-click any app or bundle and choose Show Package Contents.
 - **Eject in One Click**: disks and disk images get an eject button, and their files leave the window with them.
+- **Folder Icons, Your Way**: any folder color, thousands of symbols to search, your own text or picture, sized and placed as you like.
 - **Copy Anything Finder Can**: locked or read-only folders and virtual machines now copy to other disks instead of failing.
 
 ### Added
@@ -18,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - List view: right-click a column heading to hide or show Size, Date Modified and Kind, as Tags already could (GitHub #7).
 - Themes color every second row in List: a faint tint by default, or the theme's own color with Alternate rows in the designer (`alternatingRow` in a theme file) (GitHub #9).
 - Settings › Themes › Folder color: blue (default), any of the other bundled colors, or Match Accent Color, which follows the theme's or the Mac's accent (GitHub #9).
+- Customize Icon…: any folder color besides the nine (with the color picker's eyedropper); every SF Symbol of your macOS, with search and categories, beside the short set; text in any installed font; an image placed on the folder as well as replacing it, chosen from a file or pasted; a color for symbols and text; size, opacity and position for every badge; and Export…, which saves the icon as an `.icns` file.
 
 ### Fixed
 - When a disk is unmounted, in Shark, Finder or by unplugging it, panes and tabs showing it go to the home folder instead of keeping its files on screen, and Back and Forward forget it (GitHub #7).
